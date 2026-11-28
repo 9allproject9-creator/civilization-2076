@@ -153,7 +153,7 @@ body:has(#caption.show) #prompt{bottom:calc(16% + 118px)}
   <h3>기획 · 장면 구성</h3><p>9allproject9</p>
   <h3>제작 도움</h3><p>AI Claude (Anthropic) — 코드 · 3D 모델 · 연출</p>
   <h3>나레이션 목소리</h3><p>타입캐스트(Typecast) AI 성우 「필재」</p>
-  <h3>사용한 기술</h3><p>three.js · Web Audio</p><p>모든 그래픽과 효과음, 오르골 멜로디는 코드로 직접 만들었습니다.</p>
+  <h3>사용한 기술</h3><p>three.js · Web Audio</p><p>주인공 모델은 Hyper3D(Rodin)로 만들었고,</p><p>그 밖의 그래픽과 효과음, 오르골 멜로디는 코드로 직접 만들었습니다.</p>
   <h3>감사한 분</h3><p>재미있는 이야기를 만들어 주신 「문명」 님</p><p>그리고 플레이해 주신 여러분</p>
   <p class="note">이 게임은 「문명」 님의 이야기를 바탕으로, 원작자의 허락을 받아 만든 비공식 팬 게임이며,<br>이야기와 설정의 모든 권리는 원작자께 있습니다.<br>상업적인 목적이 없는 순수한 팬 창작물로, 광고나 수익 없이 만들었고, 원작자께서 원하시면 언제든 내리겠습니다.</p>
 </div></div>
@@ -389,19 +389,21 @@ let fireLight,fireGlass,stoveDoor,smallPot,potOnStove,bigPot,homeBoxes=[],cupMes
   wallX(SH.z0+t/2,SH.x0,SH.x1,0,SH.h,t,[],ext,inn,+1);
   wallX(SH.z1-t/2,SH.x0,SH.x1,0,SH.h,t,[{a:-1.1,b:.1,lo:0,hi:2.1},{a:1.1,b:2.1,lo:1.2,hi:2.0}],ext,inn,-1);
   wallZ(SH.x0+t/2,SH.z0+t,SH.z1-t,0,SH.h,t,[],ext,inn,+1);
-  wallZ(SH.x1-t/2,SH.z0+t,SH.z1-t,0,SH.h,t,[{a:7.6,b:10.4,lo:1.0,hi:2.3}],ext,inn,-1);
+  wallZ(SH.x1-t/2,SH.z0+t,SH.z1-t,0,SH.h,t,[{a:8.4,b:9.6,lo:1.0,hi:2.3}],ext,inn,-1); // 침상 쪽 창문 한 개(가로 1.2m)
   box(6.5,.28,8.5,[ext,ext,ext,inn,ext,ext],0,SH.h,9,{occ:true});
   box(6.4,.18,8.4,M.concrete,0,-.16,9,{cast:false});
   const fl=new THREE.Mesh(new THREE.PlaneGeometry(5.5,7.5),M.floor); fl.rotation.x=-Math.PI/2; fl.position.set(0,.012,9); fl.receiveShadow=true; scene.add(fl);
   blocks.push({x0:-3.6,x1:3.6,z0:4.4,z1:13.6});
   const fr=std({color:0x2a2a2a,roughness:.7,metalness:.4});
-  box(.08,.06,2.8,fr,2.9,1.0,9,{}); box(.08,.06,2.8,fr,2.9,2.24,9,{}); box(.08,1.3,.06,fr,2.9,1.0,9,{}); box(.08,1.3,.06,fr,2.9,1.0,7.63,{}); box(.08,1.3,.06,fr,2.9,1.0,10.37,{}); box(.08,.05,2.8,fr,2.9,1.62,9,{});
+  box(.08,.06,1.2,fr,2.9,1.0,9,{}); box(.08,.06,1.2,fr,2.9,2.24,9,{}); box(.08,1.3,.06,fr,2.9,1.0,8.43,{}); box(.08,1.3,.06,fr,2.9,1.0,9.57,{}); box(.06,1.3,.035,fr,2.9,1.0,9,{}); box(.06,.035,1.2,fr,2.9,1.42,9,{}); box(.06,.035,1.2,fr,2.9,1.85,9,{});
   box(1.0,.05,.08,fr,1.6,1.2,12.9,{}); box(.05,.8,.08,fr,1.6,1.2,12.9,{});
   const glass=std({color:0x9fb0b8,roughness:.05,metalness:.2,transparent:true,opacity:.25,side:THREE.DoubleSide});
-  const sh=new THREE.Mesh(new THREE.ShapeGeometry(new THREE.Shape([new THREE.Vector2(0,0),new THREE.Vector2(1.3,0),new THREE.Vector2(.4,.5)])),glass); sh.position.set(2.88,1.03,7.65); sh.rotation.y=Math.PI/2; scene.add(sh);
+  const sh=new THREE.Mesh(new THREE.ShapeGeometry(new THREE.Shape([new THREE.Vector2(0,0),new THREE.Vector2(1.3,0),new THREE.Vector2(.4,.5)])),glass); sh.scale.setScalar(.7); sh.position.set(2.88,1.03,8.47); sh.rotation.y=-Math.PI/2; scene.add(sh);
   const dg=new THREE.Group(); dg.name='shedDoor'; dg.position.set(-1.1,0,12.98); dg.rotation.y=-2.95; scene.add(dg); box(1.18,2.05,.05,M.rust,.6,.02,0,{parent:dg});
-  const pipe=shadow(new THREE.Mesh(new THREE.CylinderGeometry(.075,.075,3.1,14),M.iron)); pipe.position.set(-2.3,2.45,5.62); scene.add(pipe);
-  const cap=shadow(new THREE.Mesh(new THREE.ConeGeometry(.16,.14,14),M.iron)); cap.position.set(-2.3,4.12,5.62); scene.add(cap);
+  const zinc=std({color:0xb4babd,roughness:.36,metalness:.9,envMap:envTex,envMapIntensity:.75}), zincD=std({color:0x8d9396,roughness:.5,metalness:.85,envMap:envTex,envMapIntensity:.6}); // 은색 함석 연통
+  const pipe=shadow(new THREE.Mesh(new THREE.CylinderGeometry(.078,.078,3.1,18),zinc)); pipe.position.set(-2.3,2.45,5.62); scene.add(pipe);
+  for(const y of [.93,1.62,2.34,2.93]){const ring=shadow(new THREE.Mesh(new THREE.CylinderGeometry(.086,.086,y<1?.06:.035,18),zincD)); ring.position.set(-2.3,y,5.62); scene.add(ring);}
+  const cap=shadow(new THREE.Mesh(new THREE.ConeGeometry(.16,.14,14),zincD)); cap.position.set(-2.3,4.12,5.62); scene.add(cap);
   // stove — far-left corner seen from the door
   const st=new THREE.Group(); st.position.set(-2.22,0,5.82); scene.add(st);
   for(const [lx,lz] of [[-.26,-.22],[.26,-.22],[-.26,.22],[.26,.22]]) box(.05,.16,.05,M.iron,lx,0,lz,{parent:st});
@@ -434,15 +436,15 @@ let fireLight,fireGlass,stoveDoor,smallPot,potOnStove,bigPot,homeBoxes=[],cupMes
       const nk=shadow(new THREE.Mesh(new THREE.CylinderGeometry(.07,.085,.14,12),sk)); nk.rotation.x=Math.PI/2; nk.position.set(BX,.36,6.17); g.add(nk);
       P.sleepHands=[-1,1].map(d=>{ const h=new THREE.Group(); const fist=shadow(new THREE.Mesh(new THREE.SphereGeometry(.058,14,10),sk)); fist.scale.set(1.05,.8,1.15); h.add(fist); for(let k=0;k<4;k++){ const fg=shadow(new THREE.Mesh(new THREE.CapsuleGeometry(.014,.035,4,8),sk)); fg.rotation.x=Math.PI/2-.5; fg.position.set(-.036+k*.024,-.012,.055); h.add(fg); } const arm=shadow(new THREE.Mesh(new THREE.CapsuleGeometry(.04,.2,4,10),sk)); arm.rotation.x=Math.PI/2+.25; arm.rotation.z=d*.5; arm.position.set(d*.07,-.03,-.13); h.add(arm); h.userData.x=BX+d*.19; g.add(h); return h; }); } P.bedIdle=mk(6.42,7.68,.04,1); P.bedSleep.visible=false;
     const lc=[0x7a4a20,0x8e5a26,0x5a3a22]; for(const [x,y,z] of [[BX-.2,.305,5.84],[BX+.22,.3,5.98],[BX-.3,.18,6.35],[BX+.1,.18,6.5],[BX+.33,.18,6.2]]){ const l=new THREE.Mesh(new THREE.PlaneGeometry(.1,.07),std({color:lc[(rand()*3)|0],roughness:1,side:THREE.DoubleSide})); l.rotation.set(-Math.PI/2+R(-.25,.25),0,rand()*6); l.position.set(x,y,z); scene.add(l); } }
-  // 침상 쪽 창문: 아래쪽 절반만 검은 비닐로 가려 고정
-  { const g=new THREE.PlaneGeometry(2.9,.76,30,9), p=g.attributes.position;
-    for(let i=0;i<p.count;i++){ const u=p.getX(i),v=p.getY(i),a=Math.atan2(v-.4,u-1.4),d=Math.hypot(u-1.4,v-.4),pull=Math.exp(-d*1.1);
-      p.setZ(i,.028*Math.sin(u*9+v*5)+.02*Math.sin(u*21-v*13)+.018*Math.sin(v*17)+.05*Math.sin(a*16)*pull); }
+  // 침상 쪽 창문(한 칸짜리): 아래쪽 절반만 검은 비닐로 가려 고정
+  { const g=new THREE.PlaneGeometry(1.42,.76,18,9), p=g.attributes.position;
+    for(let i=0;i<p.count;i++){ const u=p.getX(i),v=p.getY(i),a=Math.atan2(v-.4,u-.7),d=Math.hypot(u-.7,v-.4),pull=Math.exp(-d*1.5);
+      p.setZ(i,.026*Math.sin(u*11+v*5)+.018*Math.sin(u*23-v*13)+.016*Math.sin(v*17)+.045*Math.sin(a*14)*pull); }
     g.computeVertexNormals();
     const vm=std({color:0x0d0e11,roughness:.42,metalness:0,envMap:envTex,envMapIntensity:.45,side:THREE.DoubleSide});
     const sheet=shadow(new THREE.Mesh(g,vm)); sheet.rotation.y=-Math.PI/2; sheet.position.set(2.7,1.3,9); scene.add(sheet);
-    const knot=shadow(new THREE.Mesh(new THREE.SphereGeometry(.07,10,8),vm)); knot.scale.set(.8,1,1.2); knot.position.set(2.69,1.68,9-1.38); scene.add(knot);
-    const tape=std({color:0x8c8a80,roughness:.9}); for(const z of [7.75,8.5,9.3,10.2]) box(.012,.05,.16,tape,2.735,1.64,z,{}); for(const z of [7.66,10.34]) box(.012,.16,.05,tape,2.735,1.2,z,{}); }
+    const knot=shadow(new THREE.Mesh(new THREE.SphereGeometry(.07,10,8),vm)); knot.scale.set(.8,1,1.2); knot.position.set(2.69,1.68,9-.68); scene.add(knot);
+    const tape=std({color:0x8c8a80,roughness:.9}); for(const z of [8.45,8.85,9.25,9.6]) box(.012,.05,.14,tape,2.735,1.64,z,{}); for(const z of [8.32,9.68]) box(.012,.16,.05,tape,2.735,1.2,z,{}); }
   P.bag=V(1.55,0,6.6);
   // stones with stainless pots — immediately right of the door
   const sA=shadow(new THREE.Mesh(new RoundedBoxGeometry(.9,.5,1.0,2,.06),M.stone)); sA.position.set(2.2,.25,11.0); scene.add(sA);
@@ -597,7 +599,7 @@ function makeCharacter(){
   for(const s of [-1,1]){const c=new THREE.CatmullRomCurve3([V(s*.1,.2,-.14),V(s*.12,.3,-.03),V(s*.12,.26,.11),V(s*.11,.06,.148),V(s*.12,-.14,.118),V(s*.135,-.2,-.13)]);pack.add(shadow(new THREE.Mesh(new THREE.TubeGeometry(c,28,.019,6),strap)));}
   return {root,mesh,headMesh,hips,spine,chest,neck,head,ua,fa,hd,th,sh,ft,pack};
 }
-const char=makeCharacter(); scene.add(char.root);
+const char=makeCharacter(); scene.add(char.root); char.armOut=.07; // 가만히 있을 때 팔을 바깥으로 벌리는 정도(라디안)
 const sleepHead=shadow(new THREE.Mesh(new THREE.SphereGeometry(.28,40,28),std({color:0x090909,roughness:.7}))); sleepHead.position.set(2.2,.55,5.93); scene.add(sleepHead);
 const player={pos:V(1.5,0,6.6),y:0,theta:Math.PI,speed:0,phase:0,pose:'stand'};
 
@@ -839,7 +841,7 @@ ruin(292,-29,10,9,3.8,'n',{door:2.6,ext:M.plasterW});
   const foam=new THREE.Mesh(new THREE.CylinderGeometry(.06,.058,.04,24),std({color:0xfffbf0,roughness:.9})); foam.position.set(CX-.35,.92,CZ+.05); scene.add(foam);
   const lt=new THREE.PointLight(0xffc68a,10,8,1.6); lt.position.set(CX,2,CZ+.5); scene.add(lt); }
 /* home upgrades */
-winMesh=new THREE.Mesh(new THREE.PlaneGeometry(2.8,1.3),std({map:(()=>{const t=meshTex('#d6dadd');t.repeat.set(8,4);return t;})(),transparent:true,alphaTest:.35,metalness:.8,roughness:.3,side:THREE.DoubleSide,envMap:envTex}));
+winMesh=new THREE.Mesh(new THREE.PlaneGeometry(1.26,1.3),std({map:(()=>{const t=meshTex('#d6dadd');t.repeat.set(3.6,4);return t;})(),transparent:true,alphaTest:.35,metalness:.8,roughness:.3,side:THREE.DoubleSide,envMap:envTex}));
 winMesh.position.set(2.76,1.65,9); winMesh.rotation.y=-Math.PI/2; scene.add(winMesh);
 for(const [x,y,z] of [[3.17,.12,6.2],[3.17,.2,10.8],[-3.17,.15,7],[-3.17,.1,11.5],[-1.5,.12,4.83],[1.8,.15,4.83]]){const t=shadow(new THREE.Mesh(rockGeo(980+tufts.length,1),std({color:0x9a9ea2,roughness:1,metalness:.3})));t.scale.set(.09,.07,.09);t.position.set(x,y,z);scene.add(t);tufts.push(t);}
 for(const a of ASH){const [cx,cz,lx,lz]=a.l;const m=new THREE.Mesh(new THREE.PlaneGeometry(lx,lz),std({color:0xd9d7d0,roughness:1,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3}));m.rotation.x=-Math.PI/2;m.position.set(cx,.03,cz);m.receiveShadow=true;scene.add(m);ashLines.push(m);}
@@ -1136,7 +1138,7 @@ const hold=(g,rx,o={})=>{g.position.set(o.x||0,o.y??-.08,o.z||0);g.rotation.set(
   const ld=shadow(new THREE.Mesh(new THREE.CylinderGeometry(.142,.142,.035,24),M.silver)); ld.position.set(0,.017,.135); cylLid.add(ld);
   crate4=new THREE.Group(); crate4.position.set(WSEAT.x,0,WSEAT.z); scene.add(crate4);
   box(.46,.44,.4,std({map:T.wood,color:0xa88a60,roughness:.9}),0,0,0,{parent:crate4});
-  winGlow=new THREE.Mesh(new THREE.PlaneGeometry(2.7,1.2),new THREE.MeshBasicMaterial({color:0xffa04a,transparent:true,opacity:.42,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.FrontSide})); winGlow.position.set(2.84,1.62,9); winGlow.rotation.y=Math.PI/2; /* 바깥에서만 보이는 불빛(안에서 창밖을 볼 때는 가리지 않게) */ scene.add(winGlow);
+  winGlow=new THREE.Mesh(new THREE.PlaneGeometry(1.14,1.2),new THREE.MeshBasicMaterial({color:0xffa04a,transparent:true,opacity:.42,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.FrontSide})); winGlow.position.set(2.84,1.62,9); winGlow.rotation.y=Math.PI/2; /* 바깥에서만 보이는 불빛(안에서 창밖을 볼 때는 가리지 않게) */ scene.add(winGlow);
   // things held in the right hand
   sickleHeld=hold(toolSickle(),1.2,{z:-.08});
   pickHeld=hold(toolPick(),1.2,{z:-.12});
@@ -1496,7 +1498,7 @@ const S = {
   ],()=>{go('end1');showEnd(1);}); },
   /* ---------- EP.2 ---------- */
   e2_check(){ play([
-    {at:[TG.boxes,{from:FROM.boxes,d:.85},{dist:1.5,h:1.3}],dur:2.8,say:'서둘러 구석의 스테인리스 밀폐 용기들을 열어 확인한다.',pose:'crouch',up(k){homeBoxes.forEach(b=>b.userData.lid.rotation.x=-1.6*ease(clamp(k*1.5,0,1)));},fn(){clack();}},
+    {at:[TG.boxes,{from:FROM.boxes,d:.85},{dist:1.5,h:1.3}],dur:2.8,say:'서둘러 구석의 스테인리스 밀폐 용기들을 열어 확인한다.',pose:'crouch',up(k){homeBoxes.forEach(b=>b.userData.lid.rotation.x=-1.6*ease(clamp(k*1.5,0,1)));if(k<.75){handOn(homeBoxes[0].userData.lid,0,.03,.27);handOn(homeBoxes[1].userData.lid,0,.03,.27);}},fn(){clack();}},
     {cam:close(TG.boxes,{dist:.9,h:.8}),dur:3.6,say:'다행히 은빛 종자 팩들과 보관해 둔 식량들에는 아무 문제가 없다.'},
     {at:[TG.crack,{from:FROM.crack,d:.9},{dist:1.4,h:1.0}],dur:4.6,say:'하지만 안심할 수 없다. 야생 들쥐가 방 안을 드나든다는 건, 병균에 그대로 노출될 수 있다는 뜻이다.',fn(){homeBoxes.forEach(b=>b.userData.lid.rotation.x=0);clack();}},
     {cam:()=>faceCam({d:1.6}),dur:3.6,say:'약 하나 구할 수 없는 이 세상에서, 감염은 치명적이다.'},
@@ -1532,8 +1534,8 @@ const S = {
     {cam:close(T,{dist:.8,h:.6}),dur:2,say:'뚜껑을 닫는다.',end(){go('e2_roast');}},
   ],()=>hint('난로 철문을 열고 냄비를 안쪽 구석에 밀어 넣자.',3.5)); },
   e2_roast(){ play([
-    {at:[TG.stoveFront,{from:FROM.stove,d:.7},{dist:1.6,h:1.0}],dur:2.2,say:'화목 난로의 철문을 열고,',pose:'crouch',fn(){doorTarget=1;}},
-    {cam:close(TG.stoveFront,{dist:1.0,h:.45}),dur:3.4,say:'달궈진 안쪽 구석에 냄비를 그대로 밀어 넣어 익힌다.',fn(){potFill.visible=true;},up(k){potFill.position.set(-2.2+(1-k)*.25,.2,5.85+(1-k)*.9);if(k>.9)potFill.visible=false;},end(){doorTarget=0;potFill.position.set(.4,0,5.85);go('e2_soup');}},
+    {at:[TG.stoveFront,{from:FROM.stove,d:.7},{dist:1.6,h:1.0}],dur:2.2,say:'화목 난로의 철문을 열고,',pose:'crouch',fn(){doorTarget=1;},up(k){handOn(stoveDoor,.36,0,.04,0);}},
+    {cam:close(TG.stoveFront,{dist:1.0,h:.45}),dur:3.4,say:'달궈진 안쪽 구석에 냄비를 그대로 밀어 넣어 익힌다.',fn(){potFill.visible=true;},up(k){potFill.position.set(-2.2+(1-k)*.25,.2,5.85+(1-k)*.9);if(k>.9)potFill.visible=false;else handTo(V(potFill.position.x,.36,potFill.position.z+.13),1);},end(){doorTarget=0;potFill.position.set(.4,0,5.85);go('e2_soup');}},
   ],()=>hint('난로 상판에는 냉이국을 끓이자.',3)); },
   e2_soup(){ play([
     {at:[TG.stoveTop,{from:FROM.stove,d:.8},{dist:1.7,h:1.4}],dur:3.8,say:'난로 상판 위에는 냄비에 물과 마른 냉이, 고춧가루와 소금 한 꼬집을 넣어',pose:'reach',fn(){soupPot.visible=true;bigPot.visible=false;}},
@@ -1557,7 +1559,7 @@ const S = {
     {at:[V(WASH.x,WASH.y+.2,WASH.z),{from:[0,-1],d:.7},{dist:2,h:1.4}],dur:3.6,bar:'그릇 씻는 중…',say:'차가운 냇물에 그릇들을 깨끗이 씻어 낸다.',pose:'crouch',fn(){splash();const t=setInterval(splash,1100);setTimeout(()=>clearInterval(t),3300);},end(){go('e2_trap');}},
   ],()=>hint('물가에 페트병 통발을 설치하자.',3)); },
   e2_trap(){ play([
-    {at:[V(TRAP.x,WATER_Y,TRAP.z),{from:[0,-1],d:.9},{dist:2.2,h:1.5}],dur:3.6,say:'페트병 통발을 물가에 설치해 둔다.',pose:'crouch',fn(){trapObj.visible=true;splash();},up(k){trapObj.position.y=WATER_Y+.3*(1-ease(k))-.05;},end(){go('e2_home');}},
+    {at:[V(TRAP.x,WATER_Y,TRAP.z),{from:[0,-1],d:.75},{dist:2.2,h:1.5}],dur:3.6,say:'페트병 통발을 물가에 설치해 둔다.',pose:'crouch',fn(){trapObj.visible=true;splash();},up(k){trapObj.position.y=WATER_Y+.3*(1-ease(k))-.05;if(k<.9)handTo(wpos(trapObj).add(V(0,.08,0)),1);},end(){go('e2_home');}},
   ],()=>hint('집으로 돌아가자.',3)); },
   e2_home(){ ended=true; play([
     {cam:C([7,2.2,22],[0,1.5,9],[5,2.4,20],[0,1.5,9]),dur:3.4,say:'집으로 돌아온다.'},
@@ -1565,7 +1567,7 @@ const S = {
   ],()=>{go('end2');showEnd(2);}); },
   /* ---------- EP.3 ---------- */
   e3_trap(){ const T=V(TRAP.x,WATER_Y,TRAP.z); play([
-    {at:[T,{from:[0,-1],d:.9},{dist:2.2,h:1.5}],dur:3,say:'물속에서 통발을 건져 올리자,',pose:'reach',fn(){shrimp.visible=true;splash();},up(k){trapObj.position.y=WATER_Y-.05+ease(k)*.85;}},
+    {at:[T,{from:[0,-1],d:.75},{dist:2.2,h:1.5}],dur:3,say:'물속에서 통발을 건져 올리자,',pose:'reach',fn(){shrimp.visible=true;splash();},up(k){trapObj.position.y=WATER_Y-.05+ease(k)*.85;handTo(wpos(trapObj).add(V(0,.08,0)),1);}},
     {cam:close(V(TRAP.x,WATER_Y+.8,TRAP.z),{dist:.85,h:.95}),dur:3.4,say:'안쪽에서 작은 민물새우 몇 마리가 파닥거린다.'},
     {cam:()=>faceCam({d:1.8}),dur:3.6,say:'끼니로 삼기엔 턱없이 부족하지만, 미끼로는 더할 나위 없다.',end(){shrimp.visible=false;trapObj.position.y=WATER_Y-.05;toast('+ 민물새우 몇 마리');go('e3_cart');}},
   ],()=>hint('새우를 챙겨, 리어카를 끌고 섬진강교로 가자.',3.5)); },
@@ -1596,11 +1598,11 @@ const S = {
     {dur:3.4,say:'쥐의 날카로운 이빨로도 절대 갉아 낼 수 없는 든든한 물건이다.'},
     {cam:()=>faceCam({d:1.8}),dur:3.6,say:'내친김에 선반 구석구석을 더 뒤져 여러 물품들을 챙겨 나온다.',pose:'reach',end(){ssRoll.visible=false;toast('+ 스테인리스 롤망');toast('+ 철수세미');toast('+ 삽');go('e3_mortar');}},
   ],()=>hint('돌아가는 길, 옛 농가 쪽을 살펴보자.',3.5)); },
-  e3_mortar(){ if(d2D(cartCenter(),MORT)>10){hint('리어카를 가까이 끌고 와야 실어 옮길 수 있다.',3.5);return;}
-    const T=V(MORT.x,.3,MORT.z); let from; play([
+  e3_mortar(){ if(d2D(cartCenter(),MORT)>6){hint('리어카를 가까이 끌고 와야 실어 옮길 수 있다.',3.5);return;}
+    const T=V(MORT.x,.3,MORT.z); let from,p0,p1,th0,th1; play([
     {cam:C([MORT.x+5,2.6,MORT.z-6],[MORT.x-1.5,.6,MORT.z+1],[MORT.x+3.5,2.2,MORT.z-4.5],[MORT.x-1.5,.6,MORT.z+1]),dur:3.6,say:'허물어진 옛 농가 담장 너머로, 깨진 장독대들이 눈에 들어온다.'},
     {at:[T,{d:.9},{dist:1.6,h:1.1,lookT:true}],dur:3.6,say:'그 옆에, 세월을 견디며 덩그러니 남아 있는 화강암 돌절구 하나.'},
-    {cam:()=>{const c=cartCenter();return sideCam(player.pos,V(c.x,.6,c.z),{dist:2.6,h:1.9});},dur:3.6,say:'예전엔 무거워서 두고 왔지만, 이젠 다르다.',pose:'crouch',fn(){from=mortar.position.clone();},up(k){const c=cartCenter();mortar.position.set(from.x+(c.x-from.x)*k,from.y+(.46-from.y)*k+Math.sin(k*Math.PI)*.9,from.z+(c.z-from.z)*k);},end(){mortar.visible=false;mortarCart.visible=true;clack();go('e3_home');}},
+    {cam:()=>{const c=cartCenter();return sideCam(player.pos,V(c.x,.6,c.z),{dist:2.6,h:1.9});},dur:3.6,say:'예전엔 무거워서 두고 왔지만, 이젠 다르다.',pose:'crouch',fn(){from=mortar.position.clone();p0=player.pos.clone();th0=player.theta;const c=cartCenter(),dx=p0.x-c.x,dz=p0.z-c.z,l=Math.hypot(dx,dz)||1;p1=l>.95?V(c.x+dx/l*.9,0,c.z+dz/l*.9):p0.clone();th1=Math.atan2(c.x-p1.x,c.z-p1.z);},up(k){const c=cartCenter(),a=ease(segK(k,.08,.28)),b=ease(segK(k,.3,.74)),d=ease(segK(k,.78,.96));player.pos.x=p0.x+(p1.x-p0.x)*b;player.pos.z=p0.z+(p1.z-p0.z)*b;player.pos.y=player.y=groundH(player.pos.x,player.pos.z,player.y);const dt=th1-th0;player.theta=th0+Math.atan2(Math.sin(dt),Math.cos(dt))*ease(segK(k,.26,.5));player.speed=k>.32&&k<.72?Math.min(2.2,Math.hypot(p1.x-p0.x,p1.z-p0.z)/1.5):0;if(k>.24){player.pose=k<.8?'stand':'reach';carryPose=k<.8;}const fx=Math.sin(player.theta),fz=Math.cos(player.theta),hold=V(player.pos.x+fx*.45,player.pos.y+.72,player.pos.z+fz*.45),m=mortar.position;if(d>0){m.lerpVectors(hold,V(c.x,.46,c.z),d);m.y+=Math.sin(d*Math.PI)*.12;}else m.lerpVectors(from,hold,a);if(k>.03&&k<.97){handTo(V(m.x+fz*.26,m.y+.22,m.z-fx*.26),0);handTo(V(m.x-fz*.26,m.y+.22,m.z+fx*.26),1);}},end(){carryPose=false;player.speed=0;mortar.visible=false;mortarCart.visible=true;clack();go('e3_home');}},
   ],()=>hint('숙소로 돌아가자.',3)); },
   e3_window(){ play([
     {at:[TG.window,{from:FROM.window,d:.9},{dist:1.6,h:1.35,ly:1.2}],dur:3.8,bar:'철망 덧대는 중…',say:'창문을 스테인리스 철망으로 단단히 보강하고,',pose:'reach',fn(){winMesh.visible=true;},up(k){winMesh.scale.y=Math.max(.01,ease(k));}},
@@ -1661,8 +1663,8 @@ const S = {
   ],()=>hint('돋보기를 꺼내 책을 자세히 읽어 보자.',3)); },
   e4_read(){ const T=LIB_TABLE; play([
     {at:[T,{from:[0,1],d:.8},{dist:1.8,h:1.6,ly:1.0}],dur:3.4,say:'회상을 멈추고, 배낭에서 돋보기를 꺼내 빛바랜 활자들을 비춰 본다.',pose:'reach',fn(){openBook.visible=true;magHeld.visible=true;}},
-    {cam:C([T.x+.3,T.y+.5,T.z+.42],[T.x,T.y,T.z]),dur:4.4,say:'황무지를 일구는 순서부터, 산성화된 토양을 중화하는 방법까지 —',fn(){magHeld.visible=false;magFloat.visible=true;},up(k){magFloat.position.set(T.x+.03+k*.17,T.y+.07,T.z-.06+Math.sin(k*7)*.04);}},
-    {dur:3.8,say:'필요했던 모든 과정이, 이 책 한 권에 고스란히 남아 있다.',up(k){magFloat.position.set(T.x+.2-k*.32,T.y+.07+k*.02,T.z+.02);}},
+    {cam:C([T.x+.3,T.y+.5,T.z+.42],[T.x,T.y,T.z]),dur:4.4,say:'황무지를 일구는 순서부터, 산성화된 토양을 중화하는 방법까지 —',fn(){magHeld.visible=false;magFloat.visible=true;},up(k){magFloat.position.set(T.x+.03+k*.17,T.y+.07,T.z-.06+Math.sin(k*7)*.04);handOn(magFloat,0,0,.12,1);}},
+    {dur:3.8,say:'필요했던 모든 과정이, 이 책 한 권에 고스란히 남아 있다.',up(k){magFloat.position.set(T.x+.2-k*.32,T.y+.07+k*.02,T.z+.02);handOn(magFloat,0,0,.12,1);}},
     {cam:()=>faceCam({d:1.8}),dur:3.6,say:'도감을 배낭에 챙겨 넣고, 서둘러 도서관을 빠져나온다.',pose:'reach',fn(){magFloat.visible=false;openBook.visible=false;},end(){toast('+ 농사 도감');go('e4_center');}},
   ],()=>hint('집으로 돌아가는 길, 마을 어귀의 영농자재센터에 들러 보자. (바닥의 화살표 방향)',4)); },
   e4_center(){ play([
@@ -1728,15 +1730,15 @@ const S = {
   ],()=>hint('창가에 걸터앉아 쉬자.',3)); },
   e4_eat(){ ended=true; play([
     {cam:C([.5,1.55,10.7],[2.2,.85,9.0]),dur:4,say:'꾸덕꾸덕하게 말려 둔 농어 훈제포를 씹으며,',pose:'sitEatHigh',fn(){if(cart.attached)detachCart();mark(V(4,0,9),{pos:[WSEAT.x,WSEAT.z]});jerkyHeld.visible=true;if(tod.t<1.12)tod.t=1.12;tod.target=1.18;}},
-    {cam:C([1.45,2.08,9.95],[7,.95,8.1],[1.6,2.04,9.85],[7,.95,8.0]),dur:5.2,say:'창문 틈 너머, 달빛이 내려앉은 검은 밭을 가만히 바라본다.',pose:'sitHigh',fn(){jerkyHeld.visible=false;}},
+    {cam:C([1.3,2.08,9.42],[7,.95,8.1],[1.45,2.04,9.36],[7,.95,8.0]),dur:5.2,say:'창문 틈 너머, 달빛이 내려앉은 검은 밭을 가만히 바라본다.',pose:'sitHigh',fn(){jerkyHeld.visible=false;}},
     {cam:C([17,4,17.5],[6,.9,8.5],[19,5,20],[6,.9,8.5]),dur:5,say:'세상이 멸망한 지 50년.',pose:'sitHigh'},
   ],()=>{go('end4');showEnd(4);}); },
 };
 /* ================= 행동 연출: 손에 든 물건이 실제로 옮겨지고, 도구가 실제로 쓰이게 ================= */
 const _hp=new THREE.Vector3();
-const handW=(i=1)=>{char.hd[i].getWorldPosition(_hp);return _hp.clone();};
+const handW=(i=1)=>handFK[i].clone(); // 자세가 정한 손 위치(물건을 따라가느라 뻗기 전의 위치)
 const segK=(k,a,b)=>clamp((k-a)/(b-a),0,1);
-function fly(o,a,b,k,arc=.25){k=clamp(k,0,1);o.position.lerpVectors(a,b,ease(k));o.position.y+=Math.sin(k*Math.PI)*arc;}
+function fly(o,a,b,k,arc=.25){k=clamp(k,0,1);o.position.lerpVectors(a,b,ease(k));o.position.y+=Math.sin(k*Math.PI)*arc;if(k>0&&k<1&&seq)carry(o,a,b);}
 const wpos=o=>o.getWorldPosition(new THREE.Vector3());
 let carryPose=false;
 // 나무 부스러기
@@ -1801,44 +1803,44 @@ const _applyVisuals0=applyVisuals; applyVisuals=function(){_applyVisuals0();extr
 /* ---- 장면 다시 쓰기 (자막은 그대로, 행동이 보이게) ---- */
 Object.assign(S,{
   wood(){ play([
-    {at:[TG.cart(),{from:FROM.cart,d:.85},{dist:2.0,h:1.45}],dur:3.6,say:'방수포를 젖히고 마른 장작 몇 개를 꺼낸다.',pose:'reachLoop',fn(){tarpTarget=1;},up(k){const n=Math.min(3,Math.floor(segK(k,.25,.95)*3.999));cartObj.wood.forEach((w,i)=>w.visible=i>=n);logsHeld.visible=n>0;logsHeld.children.forEach((l,i)=>l.visible=i<n);},end(){tarpTarget=0;toast('+ 마른 장작 ×3');go('stove');}},
+    {at:[TG.cart(),{from:FROM.cart,d:.68},{dist:2.0,h:1.45}],dur:3.6,say:'방수포를 젖히고 마른 장작 몇 개를 꺼낸다.',pose:'reachLoop',fn(){tarpTarget=1;},up(k){const n=Math.min(3,Math.floor(segK(k,.25,.95)*3.999));cartObj.wood.forEach((w,i)=>w.visible=i>=n);logsHeld.visible=n>0;logsHeld.children.forEach((l,i)=>l.visible=i<n);const w=cartObj.wood[n];if(w&&k>.25&&k<.95&&(segK(k,.25,.95)*3.999)%1>.3)handTo(wpos(w),1);},end(){tarpTarget=0;toast('+ 마른 장작 ×3');go('stove');}},
   ]); },
   stove(){ play([
-    {at:[TG.stove,{from:FROM.stove,d:.85},{dist:1.9,h:1.3}],dur:2.2,say:'화목 난로의 철문을 연다.',pose:'reach',fn(){doorTarget=1;logsHeld.visible=true;burst(400,'lowpass',.2,.2);}},
+    {at:[TG.stove,{from:FROM.stove,d:.85},{dist:1.9,h:1.3}],dur:2.2,say:'화목 난로의 철문을 연다.',pose:'reach',fn(){doorTarget=1;logsHeld.visible=true;burst(400,'lowpass',.2,.2);},up(k){handOn(stoveDoor,.36,0,.04,0);}},
     {cam:C([-1.15,1.05,7.0],[-2.15,.42,6.0]),dur:3.6,say:'밤새 바닥에 살아남은 불씨 위로, 마른 장작을 얹는다.',pose:'crouch',fn(){fireTarget=.4;},up(k){stoveLogs.forEach((l,i)=>{const f=segK(k,i*.27,i*.27+.32);if(f<=0){l.visible=false;return;}l.visible=f<1;fly(l,handW(),l.userData.to,f,.08);});logsHeld.children.forEach((l,i)=>l.visible=segK(k,i*.27,i*.27+.32)<=0);if(k>.5)fireTarget=.6;},end(){logsHeld.visible=false;}},
-    {cam:close(TG.stove,{dist:1.2,h:.7}),dur:2.6,say:'불길이 다시 살아난다.',fn(){fireTarget=1;},end(){doorTarget=0;go('pot');}},
+    {cam:close(TG.stove,{dist:1.2,h:.7}),dur:2.6,say:'불길이 다시 살아난다.',fn(){fireTarget=1;},up(k){if(k>.5){doorTarget=0;handOn(stoveDoor,.36,0,.04,0);}},end(){doorTarget=0;go('pot');}},
   ]); },
   pot(){ const A=V(2.25,.78,10.95),B=V(2.1,.66,11.25); play([
-    {at:[TG.pots,{from:FROM.pots,d:.75},{dist:1.6,h:1.25}],dur:3.6,say:'작은 스텐 냄비에 물을 담는다.',pose:'reach',fn(){potWater.visible=true;potWater.position.y=.02;},up(k){const t=Math.sin(segK(k,0,.2)*Math.PI/2)*(k<.88?1:Math.max(0,1-(k-.88)*8));bigPot.rotation.x=t*.55;stream.visible=k>.18&&k<.88;streamBetween(A,B);potWater.position.y=.02+.1*segK(k,.18,.88);},end(){stream.visible=false;bigPot.rotation.x=0;toast('+ 작은 스텐 냄비 (물)');go('boil');}},
+    {at:[V(2.18,.55,10.95),{from:FROM.pots,d:.62},{dist:1.6,h:1.25}],dur:3.6,say:'작은 스텐 냄비에 물을 담는다.',pose:'reach',fn(){potWater.visible=true;potWater.position.y=.02;},up(k){const t=Math.sin(segK(k,0,.2)*Math.PI/2)*(k<.88?1:Math.max(0,1-(k-.88)*8));bigPot.rotation.x=t*.55;handOn(bigPot,-.13,.25,.15);handOn(bigPot,-.13,.25,-.15);stream.visible=k>.18&&k<.88;streamBetween(A,B);potWater.position.y=.02+.1*segK(k,.18,.88);},end(){stream.visible=false;bigPot.rotation.x=0;toast('+ 작은 스텐 냄비 (물)');go('boil');}},
   ]); },
   boil(){ play([
     {at:[TG.stoveTop,{from:FROM.stove,d:.8},{dist:1.8,h:1.4}],dur:2.6,say:'달궈진 난로 상판 위에 냄비를 올린다.',pose:'reach',fn(){potHeld.visible=false;flyPot.visible=true;potOnStove.visible=false;},up(k){fly(flyPot,handW().add(V(0,-.2,0)),V(-2.12,.87,5.82),k,.1);},end(){flyPot.visible=false;potOnStove.visible=true;clack();}},
-    {cam:close(TG.stoveTop,{dist:1.1,h:.75}),dur:3.6,bar:'물 끓이는 중…',fn(){potOnStove.visible=true;},up(k){steamK=k*.6;}},
+    {cam:close(TG.stoveTop,{dist:1.1,h:.75}),dur:3.6,bar:'물 끓이는 중…',pose:'stand',fn(){potOnStove.visible=true;},up(k){steamK=k*.6;}},
     {cam:close(TG.stoveTop,{dist:1.0,h:.55}),dur:2.6,say:'보글보글, 물이 끓기 시작한다.',up(k){steamK=.6+k*.4;},end(){go('drink');}},
   ]); },
   drink(){ let from; play([
     {at:[TG.cup,{from:FROM.cup,d:.7},{dist:1.7,h:1.25,ly:1.15}],dur:2.6,say:'벽 나무 지지대에 걸어 둔 굴 껍데기 잔을 꺼낸다.',pose:'reach',fn(){from=cupMesh.position.clone();},up(k){if(k>.4){fly(cupMesh,from,handW(),segK(k,.4,1),.05);cupMesh.rotation.set((Math.PI/2-.45)*(1-segK(k,.4,1)),0,0);}}},
-    {at:[TG.stoveTop,{from:FROM.stove,d:.8},{dist:1.4,h:1.15}],dur:3.2,say:'끓인 물을 굴 껍데기에 따른다.',pose:'reach',fn(){cupMesh.position.set(-1.95,.92,5.95);cupMesh.rotation.set(0,0,0);burst(1200,'bandpass',.1,1.2);},up(k){const a=V(-2.05,1.02,5.86),b=V(-1.95,.94,5.95);potOnStove.rotation.z=-Math.sin(segK(k,0,.25)*Math.PI/2)*.6*(k<.85?1:0);potOnStove.position.set(-2.12+Math.sin(segK(k,0,.25)*Math.PI/2)*.08*(k<.85?1:0),.87,5.82);stream.visible=k>.2&&k<.85;streamBetween(a,b);},end(){stream.visible=false;potOnStove.rotation.z=0;potOnStove.position.set(-2.12,.87,5.82);}},
-    {cam:()=>faceCam({d:1.6,h:1.5,ly:1.35}),dur:2.6,say:'따뜻한 물을 한 모금 마신다.',pose:'mouth',fn(){cupMesh.visible=false;heldShell.visible=true;}},
+    {at:[TG.stoveTop,{from:FROM.stove,d:.62},{dist:1.4,h:1.15}],dur:3.2,say:'끓인 물을 굴 껍데기에 따른다.',pose:'reach',fn(){cupMesh.position.set(-1.95,.92,5.95);cupMesh.rotation.set(0,0,0);burst(1200,'bandpass',.1,1.2);},up(k){const a=V(-2.05,1.02,5.86),b=V(-1.95,.94,5.95);handOn(potOnStove,-.135,.112,0,0);handTo(V(-1.93,.93,6.03),1);potOnStove.rotation.z=-Math.sin(segK(k,0,.25)*Math.PI/2)*.6*(k<.85?1:0);potOnStove.position.set(-2.12+Math.sin(segK(k,0,.25)*Math.PI/2)*.08*(k<.85?1:0),.87,5.82);stream.visible=k>.2&&k<.85;streamBetween(a,b);},end(){stream.visible=false;potOnStove.rotation.z=0;potOnStove.position.set(-2.12,.87,5.82);}},
+    {cam:()=>faceCam({d:1.6,h:1.5,ly:1.35}),dur:2.6,say:'따뜻한 물을 한 모금 마신다.',pose:'mouth',fn(){cupMesh.visible=false;heldShell.visible=true;player.theta+=Math.PI;}},
     {dur:3.8,say:'목구멍을 타고 내려가는 온기가 밤새 굳어 있던 몸을 부드럽게 깨운다.',pose:'stand',end(){heldShell.visible=false;cupMesh.visible=true;cupMesh.position.copy(cupMesh.userData.home);cupMesh.rotation.copy(cupMesh.userData.rot);go('exit');}},
   ],()=>hint('채비를 마치고 밖으로 나가자.',3)); },
   kitchen(){ const src=[]; play([
     {at:[TG.kitchen,{from:FROM.kitchen,d:.85},{dist:1.9,h:1.5}],dur:2.6,bar:'주방 안쪽 수색 중…',pose:'reachLoop',fn(){kitchenBoxes.children.forEach(c=>src.push(wpos(c)));}},
-    {cam:close(TG.kitchen,{dist:1.3,h:1.35}),dur:4.2,say:'뚜껑 양옆에 단단한 금속 걸쇠가 달린, 두꺼운 스테인리스 밀폐 용기들을 찾아냈다.',pose:'reach',up(k){kitchenBoxes.children.forEach((c,i)=>{const f=segK(k,.35+i*.18,.53+i*.18);c.position.set(103.2+i*.55,1.03,-77.45);if(f>0){const w=handW();const p=src[i].clone().lerp(w,ease(f));p.y+=Math.sin(f*Math.PI)*.15;c.position.copy(kitchenBoxes.worldToLocal(p));c.visible=f<1;}});boxesHeld.visible=k>.53;boxesHeld.children.forEach((c,i)=>c.visible=segK(k,.35+i*.18,.53+i*.18)>=1);},end(){kitchenBoxes.visible=false;kitchenBoxes.children.forEach((c,i)=>{c.visible=true;c.position.set(103.2+i*.55,1.03,-77.45);});toast('+ 스텐 밀폐용기 ×3');go('seeds');}},
+    {cam:close(TG.kitchen,{dist:1.3,h:1.35}),dur:4.2,say:'뚜껑 양옆에 단단한 금속 걸쇠가 달린, 두꺼운 스테인리스 밀폐 용기들을 찾아냈다.',pose:'reach',up(k){kitchenBoxes.children.forEach((c,i)=>{const f=segK(k,.35+i*.18,.53+i*.18);c.position.set(103.2+i*.55,1.03,-77.45);if(f>0){const w=handW();const p=src[i].clone().lerp(w,ease(f));p.y+=Math.sin(f*Math.PI)*.15;c.position.copy(kitchenBoxes.worldToLocal(p));c.visible=f<1;if(f<1)carry(c,src[i],w);}});boxesHeld.visible=k>.53;boxesHeld.children.forEach((c,i)=>c.visible=segK(k,.35+i*.18,.53+i*.18)>=1);},end(){kitchenBoxes.visible=false;kitchenBoxes.children.forEach((c,i)=>{c.visible=true;c.position.set(103.2+i*.55,1.03,-77.45);});toast('+ 스텐 밀폐용기 ×3');go('seeds');}},
   ],()=>hint('숙소로 돌아가자.',3)); },
   seeds(){ const box0=homeBoxes[0],box1=homeBoxes[1]; play([
-    {at:[TG.cart(),{from:FROM.cart,d:.85},{dist:2.0,h:1.45}],dur:3.4,say:'리어카에서 은빛 종자 팩들을 꺼낸다.',pose:'reachLoop',fn(){tarpTarget=1;boxesHeld.visible=false;homeBoxes[0].visible=homeBoxes[1].visible=true;homeBoxes[0].userData.lid.rotation.x=homeBoxes[1].userData.lid.rotation.x=-1.6;box0.userData.inside.visible=box1.userData.inside.visible=true;[box0,box1].forEach(b=>b.userData.inside.children.forEach(c=>c.visible=false));},up(k){const n=Math.floor(segK(k,.2,.9)*7.999);cartObj.seeds.children.forEach((c,i)=>c.visible=i>=n);packsHeld.visible=n>0;packsHeld.children.forEach((c,i)=>c.visible=i<Math.ceil(n/2));}},
+    {at:[TG.cart(),{from:FROM.cart,d:.68},{dist:2.0,h:1.45}],dur:3.4,say:'리어카에서 은빛 종자 팩들을 꺼낸다.',pose:'reachLoop',fn(){tarpTarget=1;boxesHeld.visible=false;homeBoxes[0].visible=homeBoxes[1].visible=true;homeBoxes[0].userData.lid.rotation.x=homeBoxes[1].userData.lid.rotation.x=-1.6;box0.userData.inside.visible=box1.userData.inside.visible=true;[box0,box1].forEach(b=>b.userData.inside.children.forEach(c=>c.visible=false));},up(k){const n=Math.floor(segK(k,.2,.9)*7.999);cartObj.seeds.children.forEach((c,i)=>c.visible=i>=n);packsHeld.visible=n>0;packsHeld.children.forEach((c,i)=>c.visible=i<Math.ceil(n/2));const sp=cartObj.seeds.children[n];if(sp&&k>.2&&k<.9&&(segK(k,.2,.9)*7.999)%1>.3)handTo(wpos(sp),1);}},
     {at:[TG.boxes,{from:FROM.boxes,d:.8},{dist:1.35,h:1.35}],cam:C([2.35,1.65,7.0],[1.35,.08,5.6]),dur:4.4,say:'종자 팩들과 재배 설명서를 스테인리스 용기 안에 옮겨 담는다.',pose:'reachLoop',fn(){tarpTarget=0;cartObj.seeds.visible=false;flyPack.visible=true;},up(k){const items=[...box0.userData.inside.children,...box1.userData.inside.children];const N=items.length,i=Math.min(N-1,Math.floor(k*N)),f=(k*N)%1;items.forEach((c,j)=>c.visible=j<i||(j===i&&f>.92));const t=wpos(items[i]);fly(flyPack,handW(),t,f,.12);flyPack.visible=f<.92;packsHeld.visible=k<.85;},end(){flyPack.visible=false;packsHeld.visible=false;[box0,box1].forEach(b=>b.userData.inside.children.forEach(c=>c.visible=true));}},
-    {cam:close(TG.boxes,{dist:.9,h:.85}),dur:2.8,say:'뚜껑을 덮고, 금속 걸쇠를 단단히 채워 잠근다.',pose:'crouch',up(k){box0.userData.lid.rotation.x=box1.userData.lid.rotation.x=-1.6*(1-ease(k));},fn(){setTimeout(clack,1500);setTimeout(clack,1800);},end(){go('food');}},
+    {cam:close(TG.boxes,{dist:.9,h:.85}),dur:2.8,say:'뚜껑을 덮고, 금속 걸쇠를 단단히 채워 잠근다.',pose:'crouch',up(k){box0.userData.lid.rotation.x=box1.userData.lid.rotation.x=-1.6*(1-ease(k));handOn(box0.userData.lid,0,.03,.27);handOn(box1.userData.lid,0,.03,.27);},fn(){setTimeout(clack,1500);setTimeout(clack,1800);},end(){go('food');}},
   ]); },
   food(){ const b2=homeBoxes[2],src=V(2.45,.08,6.35); play([
-    {at:[TG.food,{from:FROM.boxes,d:.8},{dist:1.35,h:1.35}],cam:C([2.7,1.6,6.95],[1.95,.08,5.6]),dur:4.4,say:'남아 있던 부들 뿌리와 마른 냉이, 말린 미역도 따로 담아 저장한다.',pose:'reachLoop',fn(){b2.visible=true;b2.userData.lid.rotation.x=-1.6;b2.userData.inside.visible=true;b2.userData.inside.children.forEach(c=>c.visible=false);foodPile.visible=true;flyItem.visible=true;},up(k){const items=b2.userData.inside.children,N=items.length,i=Math.min(N-1,Math.floor(k*N)),f=(k*N)%1;items.forEach((c,j)=>c.visible=j<i||(j===i&&f>.9));flyItem.children.forEach(c=>c.visible=false);const proto=items[i];if(!proto.userData.fly){const m=proto.clone();m.position.set(0,0,0);flyItem.add(m);proto.userData.fly=m;}proto.userData.fly.visible=f<.9;const hw=handW();const p=f<.45?src.clone().lerp(hw,ease(f/.45)):hw.clone().lerp(wpos(proto),ease((f-.45)/.45));flyItem.position.copy(p);foodPile.scale.setScalar(Math.max(.01,1-k));},end(){flyItem.visible=false;foodPile.visible=false;b2.userData.inside.children.forEach(c=>c.visible=true);}},
-    {cam:close(TG.food,{dist:.9,h:.85}),dur:3.4,say:'단단한 스테인리스라면, 그 어떤 쥐의 이빨로도 절대 뚫어낼 수 없다.',pose:'crouch',up(k){b2.userData.lid.rotation.x=-1.6*(1-ease(segK(k,0,.4)));},end(){clack();go('pull');}},
+    {at:[TG.food,{from:FROM.boxes,d:.8},{dist:1.35,h:1.35}],cam:C([2.7,1.6,6.95],[1.95,.08,5.6]),dur:4.4,say:'남아 있던 부들 뿌리와 마른 냉이, 말린 미역도 따로 담아 저장한다.',pose:'reachLoop',fn(){b2.visible=true;b2.userData.lid.rotation.x=-1.6;b2.userData.inside.visible=true;b2.userData.inside.children.forEach(c=>c.visible=false);foodPile.visible=true;flyItem.visible=true;},up(k){const items=b2.userData.inside.children,N=items.length,i=Math.min(N-1,Math.floor(k*N)),f=(k*N)%1;items.forEach((c,j)=>c.visible=j<i||(j===i&&f>.9));flyItem.children.forEach(c=>c.visible=false);const proto=items[i];if(!proto.userData.fly){const m=proto.clone();m.position.set(0,0,0);flyItem.add(m);proto.userData.fly=m;}proto.userData.fly.visible=f<.9;const hw=handW();const p=f<.45?src.clone().lerp(hw,ease(f/.45)):hw.clone().lerp(wpos(proto),ease((f-.45)/.45));flyItem.position.copy(p);if(f>0&&f<.9)carry(flyItem,src,hw);foodPile.scale.setScalar(Math.max(.01,1-k));},end(){flyItem.visible=false;foodPile.visible=false;b2.userData.inside.children.forEach(c=>c.visible=true);}},
+    {cam:close(TG.food,{dist:.9,h:.85}),dur:3.4,say:'단단한 스테인리스라면, 그 어떤 쥐의 이빨로도 절대 뚫어낼 수 없다.',pose:'crouch',up(k){b2.userData.lid.rotation.x=-1.6*(1-ease(segK(k,0,.4)));if(k<.55)handOn(b2.userData.lid,0,.03,.27);},end(){clack();go('pull');}},
   ],()=>hint('한시름 놓았다. 짐을 비운 리어카를 끌고 나서자.',3.5)); },
   shop(){ let s0; play([
-    {at:[TG.shop,{from:FROM.shop,d:.8},{dist:1.8,h:1.4}],dur:2.6,bar:'부서진 진열대 아래 뒤지는 중…',pose:'reachLoop',fn(){rustle();}},
-    {cam:close(TG.shop,{dist:.95,h:.75}),dur:4,say:'삭지 않고 온전히 남은 튼튼한 합사줄 여러 뭉치와 낚싯바늘 몇 개가 모습을 드러낸다.',pose:'crouch',fn(){shopFinds.visible=true;shopFinds.position.set(-79.4,0,-30.25);s0=shopFinds.position.clone();},up(k){shopFinds.position.y=Math.sin(segK(k,.1,.4)*Math.PI)*.04;}},
-    {cam:()=>faceCam({d:1.8}),dur:3.4,say:'강과 바다가 만나는 이곳에서 무엇보다 귀하게 쓰일 보물들이다.',pose:'reach',up(k){const f=segK(k,0,.5);shopFinds.position.copy(s0.clone().lerp(handW().add(V(-.15,-.05,0)),ease(f)));shopFinds.scale.setScalar(1-f*.6);},end(){shopFinds.visible=false;shopFinds.scale.setScalar(1);shopFinds.position.copy(s0);toast('+ 합사줄 ×4 뭉치');toast('+ 낚싯바늘 ×9');go('roots');}},
+    {at:[V(-79.4,.05,-30.25),{from:FROM.shop,d:.5},{dist:1.8,h:1.4}],dur:2.6,bar:'부서진 진열대 아래 뒤지는 중…',pose:'reachLoop',fn(){rustle();}},
+    {cam:close(TG.shop,{dist:.95,h:.75}),dur:4,say:'삭지 않고 온전히 남은 튼튼한 합사줄 여러 뭉치와 낚싯바늘 몇 개가 모습을 드러낸다.',pose:'crouch',fn(){shopFinds.visible=true;shopFinds.position.set(-79.4,0,-30.25);s0=shopFinds.position.clone();},up(k){shopFinds.position.y=Math.sin(segK(k,.1,.4)*Math.PI)*.04;if(k>.05&&k<.6)handTo(wpos(shopFinds).add(V(0,.07,0)),1);}},
+    {cam:()=>faceCam({d:1.8}),dur:3.4,say:'강과 바다가 만나는 이곳에서 무엇보다 귀하게 쓰일 보물들이다.',pose:'crouch',up(k){if(k>.32)player.pose='reach';const f=segK(k,.1,.62),b=handW().add(V(0,-.07,0));fly(shopFinds,s0,b,f,0);if(f<=0)carry(shopFinds,s0,b);shopFinds.scale.setScalar(1-f*.6);},end(){shopFinds.visible=false;shopFinds.scale.setScalar(1);shopFinds.position.copy(s0);toast('+ 합사줄 ×4 뭉치');toast('+ 낚싯바늘 ×9');go('roots');}},
   ],()=>hint('돌아가는 길엔 숙소 근처 수풀과 둑을 유심히 살피자.',3.5)); },
   branches(){ play([
     {at:[TG.tree,{d:1.0},{dist:2.4,h:1.7,ly:1.2}],dur:3.4,bar:'손도끼로 가지 자르는 중…',pose:'swing',fn(){hatchetHeld.visible=true;const t=setInterval(clack,520);setTimeout(()=>clearInterval(t),3300);},up(k){chipBurst(V(10,1.9,1.5),seq.t,true,.95);}},
@@ -1849,26 +1851,26 @@ Object.assign(S,{
     {cam:close(TG.logs,{dist:.95,h:.9}),dur:3.4,say:'썩어 쓰러진 고목 속에서 하늘소 유충들을 얻었다.',pose:'crouch',fn(){chipBurst(null,0,false);hatchetHeld.visible=false;larvaeObj.visible=true;},up(k){larvaeObj.children.forEach((l,i)=>l.rotation.y=Math.sin(seq.t*6+i)*.6);},end(){larvaeObj.visible=false;toast('+ 하늘소 유충 ×8');go('bridge');}},
   ],()=>hint('섬진강 휴게소를 지나, 강줄기를 가로지르는 섬진강교로 가자.',4)); },
   /* EP.2 */
-  acorn(i){ const p=acornSpots[i],g=acornObjs[i]; play([{at:[V(p.x,.05,p.z),{d:.6},{dist:1.5,h:1.15}],dur:2.2,say:'도토리를 주워 담는다.',pose:'crouch',up(k){const f=segK(k,.35,1);g.position.copy(p.clone().lerp(handW(),ease(f)));g.scale.setScalar(Math.max(.01,1-f*.8));},end(){acorns[i]=1;g.visible=false;g.position.copy(p);g.scale.setScalar(1);burst(2000,'bandpass',.06,.1);}}],()=>{const n=sum(acorns);toast(`+ 도토리 한 줌 (${n}/6)`);if(n===6){go('e2_stones');hint('넉넉히 주웠다. 이제 구멍을 막을 돌멩이를 찾자.',3.5);}else{updateHUD();save();}}); },
-  stone(i){ const p=stoneSpots[i],r=stoneObjs[i],p0=r.position.clone(); play([{at:[V(p.x,.05,p.z),{d:.6},{dist:1.5,h:1.15}],dur:2.2,say:'구멍을 틀어막을 돌멩이를 챙긴다.',pose:'crouch',up(k){fly(r,p0,handW(),segK(k,.35,1),.1);},end(){stones[i]=1;r.visible=false;r.position.copy(p0);clack();}}],()=>{const n=sum(stones);toast(`+ 돌멩이 (${n}/4)`);if(n===4){go('e2_mud');hint('끈적한 진흙도 필요하다.',3);}else{updateHUD();save();}}); },
-  e2_mud(){ play([{at:[V(MUD.x,.05,MUD.z),{d:1.0},{dist:1.9,h:1.3}],dur:3,say:'끈적한 진흙까지 넉넉히 퍼 담는다.',pose:'crouch',fn(){burst(300,'lowpass',.3,.5);mudHeld.visible=true;mudHeld.scale.set(.01,.01,.01);},up(k){const s=Math.max(.01,segK(k,.3,.9));mudHeld.scale.set(s,s*.7,s);},end(){mudHeld.visible=false;go('e2_return');}}],()=>hint('숙소로 돌아가자.',3)); },
+  acorn(i){ const p=acornSpots[i],g=acornObjs[i]; play([{at:[V(p.x,.05,p.z),{d:.6},{dist:1.5,h:1.15}],dur:2.2,say:'도토리를 주워 담는다.',pose:'crouch',up(k){const f=segK(k,.35,1);fly(g,p,handW(),f,0);if(f<=0&&k>.12)carry(g,p,handW());g.scale.setScalar(Math.max(.01,1-f*.8));},end(){acorns[i]=1;g.visible=false;g.position.copy(p);g.scale.setScalar(1);burst(2000,'bandpass',.06,.1);}}],()=>{const n=sum(acorns);toast(`+ 도토리 한 줌 (${n}/6)`);if(n===6){go('e2_stones');hint('넉넉히 주웠다. 이제 구멍을 막을 돌멩이를 찾자.',3.5);}else{updateHUD();save();}}); },
+  stone(i){ const p=stoneSpots[i],r=stoneObjs[i],p0=r.position.clone(); play([{at:[V(p.x,.05,p.z),{d:.6},{dist:1.5,h:1.15}],dur:2.2,say:'구멍을 틀어막을 돌멩이를 챙긴다.',pose:'crouch',up(k){fly(r,p0,handW(),segK(k,.35,1),.1);if(k<=.35&&k>.12)carry(r,p0,handW());},end(){stones[i]=1;r.visible=false;r.position.copy(p0);clack();}}],()=>{const n=sum(stones);toast(`+ 돌멩이 (${n}/4)`);if(n===4){go('e2_mud');hint('끈적한 진흙도 필요하다.',3);}else{updateHUD();save();}}); },
+  e2_mud(){ play([{at:[V(MUD.x,.05,MUD.z),{d:.72},{dist:1.9,h:1.3}],dur:3,say:'끈적한 진흙까지 넉넉히 퍼 담는다.',pose:'crouch',fn(){burst(300,'lowpass',.3,.5);mudHeld.visible=true;mudHeld.scale.set(.01,.01,.01);},up(k){const s=Math.max(.01,segK(k,.3,.9));mudHeld.scale.set(s,s*.7,s);if(k<.9)handTo(V(player.pos.x+(MUD.x-player.pos.x)*.62,.07,player.pos.z+(MUD.z-player.pos.z)*.62),0);},end(){mudHeld.visible=false;go('e2_return');}}],()=>hint('숙소로 돌아가자.',3)); },
   e2_plug(){ const rocks=crackPlug.children.filter(c=>c!==crackPlug.userData.mud); play([
     {at:[TG.crack,{from:FROM.crack,d:.7},{dist:1.3,h:.95}],dur:3.4,say:'벌어진 벽면 틈새에 돌들을 단단히 쑤셔 넣고,',pose:'reachLoop',fn(){crackPlug.visible=true;crackPlug.userData.mud.visible=false;rocks.forEach(r=>r.visible=false);flyRock.visible=true;stonesHeld.visible=true;const t=setInterval(clack,650);setTimeout(()=>clearInterval(t),3300);},up(k){const N=rocks.length,i=Math.min(N-1,Math.floor(k*N)),f=(k*N)%1;rocks.forEach((r,j)=>r.visible=j<i||(j===i&&f>.85));fly(flyRock,handW(),wpos(rocks[i]),f,.05);flyRock.visible=f<.85;stonesHeld.children.forEach((c,j)=>c.visible=j<3-Math.floor(k*3));},end(){flyRock.visible=false;stonesHeld.visible=false;rocks.forEach(r=>r.visible=true);}},
-    {cam:close(TG.crack,{dist:.8,h:.45}),dur:3.6,say:'그 위로 진흙을 두껍게 발라, 빈틈없이 막아 준다.',bar:'진흙 바르는 중…',pose:'reachLoop',fn(){crackPlug.userData.mud.visible=true;mudHeld.visible=true;},up(k){crackPlug.userData.mud.scale.set(.25,.6*ease(k)+.05,1*ease(k)+.05);const s=Math.max(.01,1-k);mudHeld.scale.set(s,s*.7,s);},end(){mudHeld.visible=false;go('e2_bucket');}},
+    {cam:close(TG.crack,{dist:.8,h:.45}),dur:3.6,say:'그 위로 진흙을 두껍게 발라, 빈틈없이 막아 준다.',bar:'진흙 바르는 중…',pose:'reachLoop',fn(){crackPlug.userData.mud.visible=true;mudHeld.visible=true;},up(k){crackPlug.userData.mud.scale.set(.25,.6*ease(k)+.05,1*ease(k)+.05);const s=Math.max(.01,1-k);mudHeld.scale.set(s,s*.7,s);handTo(wpos(crackPlug.userData.mud).add(V(0,.15+.12*Math.sin(seq.t*5),.1*Math.cos(seq.t*3.3))),0);},end(){mudHeld.visible=false;go('e2_bucket');}},
   ],()=>hint('이어서 큰 들통에 물을 받아 도토리를 불려 두자.',3.5)); },
-  e2_bucket(){ const h0=bucket.userData.home; play([{at:[TG.bucket,{from:FROM.bucket,d:.75},{dist:1.7,h:1.3}],dur:2.4,say:'큰 들통을 챙겨 든다.',pose:'reach',up(k){const w=handW();bucket.position.copy(h0.clone().lerp(V(w.x,w.y-.45,w.z),ease(segK(k,.3,1))));},end(){go('e2_water');}}],()=>hint('냇가로 가서 물을 받자.',3)); },
+  e2_bucket(){ const h0=bucket.userData.home; play([{at:[TG.bucket,{from:FROM.bucket,d:.75},{dist:1.7,h:1.3}],dur:2.4,say:'큰 들통을 챙겨 든다.',pose:'reach',up(k){const w=handW(),b=V(w.x,w.y-.45,w.z),f=segK(k,.3,1);fly(bucket,h0,b,f,0);if(f<=0&&k>.08)carry(bucket,h0,b);},end(){go('e2_water');}}],()=>hint('냇가로 가서 물을 받자.',3)); },
   e2_water(){ play([{at:[V(WASH.x,WASH.y+.2,WASH.z),{from:[0,-1],d:.7},{dist:2,h:1.4}],dur:3.4,say:'차가운 냇물을 들통 가득 받는다.',pose:'crouch',fn(){splash();bucketWater.visible=true;},up(k){bucketWater.position.y=.04+.32*segK(k,.1,.9);},end(){bucketWater.position.y=.36;go('e2_soak');}}],()=>hint('숙소로 돌아가 들통을 내려놓자.',3)); },
   e2_potato(){ const T=V(.4,.1,5.85),pots=potFill.children.slice(3),src=wpos(homeBoxes[2]).add(V(0,.15,0)); play([
-    {at:[T,{from:FROM.boxes,d:.75},{dist:1.35,h:1.2}],dur:4.2,say:'작은 스텐 냄비 바닥에 물을 살짝만 붓고, 돼지감자들을 채워 넣는다.',pose:'reachLoop',fn(){potOnStove.visible=false;potFill.visible=true;pots.forEach(p=>{p.visible=false;p.userData.home=p.position.clone();});flyRock.visible=true;},up(k){const N=pots.length,i=Math.min(N-1,Math.floor(k*N)),f=(k*N)%1;pots.forEach((p,j)=>p.visible=j<i||(j===i&&f>.88));fly(flyRock,src,wpos(pots[i]),f,.15);flyRock.visible=f<.88;},end(){flyRock.visible=false;pots.forEach(p=>p.visible=true);}},
+    {at:[T,{from:FROM.boxes,d:.5},{dist:1.35,h:1.2}],dur:4.2,say:'작은 스텐 냄비 바닥에 물을 살짝만 붓고, 돼지감자들을 채워 넣는다.',pose:'reachLoop',fn(){potOnStove.visible=false;potFill.visible=true;pots.forEach(p=>{p.visible=false;p.userData.home=p.position.clone();});flyRock.visible=true;},up(k){const N=pots.length,i=Math.min(N-1,Math.floor(k*N)),f=(k*N)%1;pots.forEach((p,j)=>p.visible=j<i||(j===i&&f>.88));fly(flyRock,src,wpos(pots[i]),f,.15);flyRock.visible=f<.88;},end(){flyRock.visible=false;pots.forEach(p=>p.visible=true);}},
     {cam:close(T,{dist:.8,h:.6}),dur:2,say:'뚜껑을 닫는다.',fn(){clack();},end(){go('e2_roast');}},
   ],()=>hint('난로 철문을 열고 냄비를 안쪽 구석에 밀어 넣자.',3.5)); },
   e2_soup(){ play([
-    {at:[TG.stoveTop,{from:FROM.stove,d:.8},{dist:1.5,h:1.35}],dur:4,say:'난로 상판 위에는 냄비에 물과 마른 냉이, 고춧가루와 소금 한 꼬집을 넣어',pose:'reachLoop',fn(){soupPot.visible=true;bigPot.visible=false;soupBits.forEach(b=>b.visible=true);},up(k){soupBits.forEach((b,i)=>{const f=segK(k,i*.08,i*.08+.25);const a=handW();const t=V(-2.22+Math.cos(i)*.08,1.04,5.82+Math.sin(i)*.08);b.visible=f>0&&f<1;b.position.lerpVectors(a,t,f);b.rotation.set(f*6,i,f*4);});},end(){soupBits.forEach(b=>b.visible=false);}},
+    {at:[TG.stoveTop,{from:FROM.stove,d:.8},{dist:1.5,h:1.35}],dur:4,say:'난로 상판 위에는 냄비에 물과 마른 냉이, 고춧가루와 소금 한 꼬집을 넣어',pose:'reachLoop',fn(){soupPot.visible=true;bigPot.visible=false;soupBits.forEach(b=>b.visible=true);},up(k){const hp=V(-2.2+Math.sin(seq.t*7)*.03,1.24,5.9);handTo(hp,1);soupBits.forEach((b,i)=>{const f=segK(k,i*.08,i*.08+.25);const a=hp;const t=V(-2.22+Math.cos(i)*.08,1.04,5.82+Math.sin(i)*.08);b.visible=f>0&&f<1;b.position.lerpVectors(a,t,f);b.rotation.set(f*6,i,f*4);});},end(){soupBits.forEach(b=>b.visible=false);}},
     {cam:close(TG.stoveTop,{dist:.9,h:.5}),dur:3.6,bar:'냉이국 끓이는 중…',say:'칼칼한 냉이국을 끓인다.',up(k){steamK=.4+k*.6;},end(){go('e2_eat');}},
   ],()=>hint('난롯가에 앉아 식사하자.',3)); },
   e2_dishes(){ play([
     {cam:C([.3,1.5,9.4],[-1.5,.3,7.0]),dur:3.8,say:'쥐가 나온 이상, 이제 집 안에 음식 찌꺼기가 남아 있어서는 안 된다.'},
-    {cam:()=>faceCam({d:1.7}),dur:3,say:'설거지 거리와 페트병 통발을 챙겨 들고, 인근 냇가로 향한다.',pose:'reach',fn(){mark(V(-1.5,0,7.05),{pos:[-1.1,7.7]});},up(k){dinner.visible=k<.5;dishesHeld.visible=k>=.5;},end(){dinner.visible=false;go('e2_wash');}},
+    {cam:()=>faceCam({d:1.7}),dur:3,say:'설거지 거리와 페트병 통발을 챙겨 들고, 인근 냇가로 향한다.',pose:'crouch',fn(){mark(V(-1.5,0,7.05),{pos:[-1.24,7.48]});},up(k){dinner.visible=k<.5;dishesHeld.visible=k>=.5;if(k<.5)handTo(V(-1.5,.1,7.05),1);else player.pose='reach';},end(){dinner.visible=false;go('e2_wash');}},
   ]); },
   e2_wash(){ play([
     {at:[V(WASH.x,WASH.y+.2,WASH.z),{from:[0,-1],d:.7},{dist:2,h:1.4}],dur:3.8,bar:'그릇 씻는 중…',say:'차가운 냇물에 그릇들을 깨끗이 씻어 낸다.',pose:'reachLoop',fn(){splash();dishesHeld.visible=true;const t=setInterval(splash,1100);setTimeout(()=>clearInterval(t),3500);},up(k){dishesHeld.position.set(0,-.14-Math.max(0,Math.sin(seq.t*4))*.08,.12);dishesHeld.rotation.z=Math.sin(seq.t*6)*.4;},end(){dishesHeld.position.set(0,-.14,.12);dishesHeld.rotation.z=0;dishesHeld.visible=false;go('e2_trap');}},
@@ -1883,13 +1885,13 @@ Object.assign(S,{
     {at:[T,{d:.9},{dist:1.6,h:1.5}],dur:3,bar:'무너진 선반들을 헤치며 안쪽 창고 뒤지는 중…',pose:'reachLoop',fn(){rustle();}},
     {cam:close(T,{dist:1.0,h:.9}),dur:3.6,say:'그때— 두꺼운 비닐에 싸인 스테인리스 롤망을 발견한다.'},
     {dur:3.4,say:'쥐의 날카로운 이빨로도 절대 갉아 낼 수 없는 든든한 물건이다.'},
-    {cam:()=>faceCam({d:2.0}),dur:3.6,say:'내친김에 선반 구석구석을 더 뒤져 여러 물품들을 챙겨 나온다.',pose:'reach',up(k){const f=segK(k,0,.5),w=handW();ssRoll.position.copy(r0.clone().lerp(V(w.x,w.y-.5,w.z),ease(f)));ssRoll.rotation.z=f*.3;},end(){ssRoll.visible=false;ssRoll.position.copy(r0);ssRoll.rotation.z=0;toast('+ 스테인리스 롤망');toast('+ 철수세미');toast('+ 삽');go('e3_mortar');}},
+    {cam:()=>faceCam({d:2.0}),dur:3.6,say:'내친김에 선반 구석구석을 더 뒤져 여러 물품들을 챙겨 나온다.',pose:'reach',up(k){const f=segK(k,.12,.6),w=handW(),b=V(w.x,w.y-.5,w.z);fly(ssRoll,r0,b,f,0);if(f<=0)carry(ssRoll,r0,b);ssRoll.rotation.z=f*.3;},end(){ssRoll.visible=false;ssRoll.position.copy(r0);ssRoll.rotation.z=0;toast('+ 스테인리스 롤망');toast('+ 철수세미');toast('+ 삽');go('e3_mortar');}},
   ],()=>hint('돌아가는 길, 옛 농가 쪽을 살펴보자.',3.5)); },
   e3_ashscoop(){ play([
     {at:[TG.stoveFront,{from:FROM.stove,d:.75},{dist:1.6,h:1.1}],dur:3.6,say:'철물점에서 가져온 삽으로, 화목 난로의 하얀 재를 퍼낸다.',pose:'dig',fn(){doorTarget=1;shovelHeld.visible=true;ashOnShovel.visible=false;},up(k){ashOnShovel.visible=k>.55;ashOnShovel.scale.set(1,.35*segK(k,.55,.8)+.01,1.2);},end(){doorTarget=0;go('e3_ash');}},
   ],()=>hint('집 둘레를 따라 재를 길게 뿌리자.',3)); },
   e3_fire(){ const T=V(BF.x,.2,BF.z),logs=fireGroup.children.slice(9,13); play([
-    {at:[T,{from:[0,-1],d:1.0},{dist:2.1,h:1.35}],dur:4,say:'오늘 저녁은 오랜만에, 집 앞마당에서 모닥불을 피운다.',pose:'reachLoop',fn(){fireGroup.visible=true;bfLevel=0;bfTarget=0;logs.forEach(l=>{l.visible=false;l.userData.p=l.position.clone();});},up(k){logs.forEach((l,i)=>{const f=segK(k,i*.15,i*.15+.2);l.visible=f>0;const w=fireGroup.worldToLocal(handW());l.position.copy(w.lerp(l.userData.p,ease(f)));});if(k>.75)bfTarget=1;},end(){logs.forEach(l=>{l.visible=true;l.position.copy(l.userData.p);});bfTarget=1;}},
+    {at:[T,{from:[0,-1],d:1.0},{dist:2.1,h:1.35}],dur:4,say:'오늘 저녁은 오랜만에, 집 앞마당에서 모닥불을 피운다.',pose:'reachLoop',fn(){fireGroup.visible=true;bfLevel=0;bfTarget=0;logs.forEach(l=>{l.visible=false;l.userData.p=l.position.clone();});},up(k){logs.forEach((l,i)=>{const f=segK(k,i*.15,i*.15+.2);l.visible=f>0;const w=fireGroup.worldToLocal(handW());l.position.copy(w.lerp(l.userData.p,ease(f)));if(f>0&&f<1)carry(l,handW(),wpos(l));});if(k>.75)bfTarget=1;},end(){logs.forEach(l=>{l.visible=true;l.position.copy(l.userData.p);});bfTarget=1;}},
   ],()=>{go('e3_clean');hint('농어를 손질하자.',3);}); },
   e3_clean(){ const T=V(BF.x,.2,BF.z); play([
     {at:[T,{from:[-1,-.4],d:1.1},{dist:1.8,h:1.2}],dur:4,bar:'농어 손질하는 중…',say:'깨끗이 손질한 두 마리 중 한 마리는,',pose:'saw',fn(){holdFish(false);knifeHeld.visible=true;scene.add(fishA);fishA.visible=true;fishA.position.set(BF.x-.75,.12,BF.z-.35);fishA.rotation.set(0,.4,0);},up(k){fishA.rotation.z=Math.sin(seq.t*3)*.05;}},
@@ -1899,10 +1901,10 @@ Object.assign(S,{
   e4_tools(){ const T=FARM_SHELF,parts=toolsShelf.children.slice(),p0=parts.map(p=>p.position.clone()); play([
     {at:[T,{from:[0,-1],d:.85},{dist:1.8,h:1.5}],dur:2.8,bar:'선반 살피는 중…',pose:'reachLoop'},
     {cam:C([FARM.x-1.6,1.6,-32.6],[FARM.x+1.0,.7,-29.8],[FARM.x-1.2,1.5,-32.3],[FARM.x+1.2,.7,-29.8]),dur:3.6,say:'철제 선반 위에 놓여 있는, 아직 쓸 만한 농기구들.'},
-    {cam:()=>faceCam({d:2.0}),dur:3.6,say:'낫과 곡괭이, 쇠스랑을 챙겨 나온다.',pose:'reachLoop',up(k){parts.forEach((p,i)=>{const f=segK(k,i*.2,i*.2+.3);p.position.copy(p0[i].clone().lerp(handW(),ease(f)));p.visible=f<1;});pickHeld.visible=k>.8;},end(){toolsShelf.visible=false;parts.forEach((p,i)=>{p.position.copy(p0[i]);p.visible=true;});pickHeld.visible=false;toast('+ 낫');toast('+ 곡괭이');toast('+ 쇠스랑');go('e4_home');}},
+    {cam:()=>faceCam({d:2.0}),dur:3.6,say:'낫과 곡괭이, 쇠스랑을 챙겨 나온다.',pose:'reachLoop',up(k){parts.forEach((p,i)=>{const f=segK(k,i*.2,i*.2+.3);p.position.copy(p0[i].clone().lerp(handW(),ease(f)));p.visible=f<1;if(f>0&&f<1&&handIK[1].frame!==time)handTo(wpos(p).add(V(0,.55*(1-ease(f)),0)),1);});pickHeld.visible=k>.8;},end(){toolsShelf.visible=false;parts.forEach((p,i)=>{p.position.copy(p0[i]);p.visible=true;});pickHeld.visible=false;toast('+ 낫');toast('+ 곡괭이');toast('+ 쇠스랑');go('e4_home');}},
   ],()=>hint('집으로 돌아가자.',3)); },
   e4_seed(){ const T=V(CYL.x,.35,CYL.z); let pk; play([
-    {at:[T,{from:[-1,.25],d:.75},{dist:1.4,h:1.2}],dur:2.6,say:'원통형 밀폐 용기의 뚜껑을 연다.',pose:'crouch',fn(){clack();},up(k){cylLid.rotation.x=-1.8*ease(k);}},
+    {at:[T,{from:[-1,.25],d:.75},{dist:1.4,h:1.2}],dur:2.6,say:'원통형 밀폐 용기의 뚜껑을 연다.',pose:'crouch',fn(){clack();},up(k){cylLid.rotation.x=-1.8*ease(k);handOn(cylLid,0,.02,.24);}},
     {cam:close(T,{dist:.8,h:.75}),dur:3.4,say:'보리 종자가 담긴 은빛 팩 하나를 꺼낸다.',pose:'reach',fn(){flyPack.visible=true;pk=V(CYL.x,.3,CYL.z);},up(k){fly(flyPack,pk,handW(),segK(k,.15,.8),.2);flyPack.visible=k<.8;packHeld.visible=k>=.8;packSeeds.visible=false;},end(){flyPack.visible=false;cylLid.rotation.x=0;clack();go('e4_sow');}},
   ],()=>hint('밭으로 가서 두둑에 씨앗을 심자.',3)); },
 });
@@ -2027,7 +2029,7 @@ function introEP5(){
 let e5Start=null;
 Object.assign(S,{
   e5_open(){ const T=V(2.25,.4,9.6); play([
-    {at:[T,{from:[-1,0],d:.75},{dist:1.6,h:1.3}],dur:3,say:'구석에 두었던 대형 스텐 들통의 뚜껑을 열어 본다.',pose:'reach',up(k){bucketLid.position.set(-.3*ease(k),.44+.25*Math.sin(k*Math.PI),0);bucketLid.rotation.z=ease(k)*1.2;},end(){bucketLid.visible=false;bucketLid.position.set(0,.44,0);bucketLid.rotation.z=0;}},
+    {at:[T,{from:[-1,0],d:.75},{dist:1.6,h:1.3}],dur:3,say:'구석에 두었던 대형 스텐 들통의 뚜껑을 열어 본다.',pose:'reach',up(k){bucketLid.position.set(-.3*ease(k),.44+.25*Math.sin(k*Math.PI),0);bucketLid.rotation.z=ease(k)*1.2;handOn(bucketLid,0,.03,0,1);},end(){bucketLid.visible=false;bucketLid.position.set(0,.44,0);bucketLid.rotation.z=0;}},
     {cam:close(T,{dist:.8,h:.8}),dur:3.8,say:'이틀 동안 몇 번씩 물을 갈아 주며 불려 둔 도토리들.',up(k){bucketAcorns.children.forEach((a,i)=>a.position.y=.37+Math.sin(seq.t*2+i)*.004);}},
     {cam:C([1.0,1.2,10.7],[1.7,.1,9.6]),dur:4.6,bar:'도토리 껍질 벗기는 중…',say:'껍질을 모두 벗겨 낸 알맹이들을 그릇에 담는다.',pose:'crouch',fn(){mark(V(1.7,0,9.6),{pos:[1.15,9.75]});kernelBowl.visible=true;kernelBowl.userData.k.forEach(k=>k.visible=false);shellPile.visible=true;shellPile.scale.setScalar(.01);},up(k){kernelBowl.userData.k.forEach((a,i)=>a.visible=i<Math.floor(k*14));shellPile.scale.setScalar(Math.max(.01,k));}},
   ],()=>{go('e5_pound');hint('깐 도토리를 마당의 돌절구로 가져가 빻자.',3.5);}); },
@@ -2038,7 +2040,7 @@ Object.assign(S,{
   ],()=>{go('e5_settle');hint('으깬 도토리를 대야의 물에 풀자.',3);}); },
   e5_settle(){ const T=V(BASIN.x,.15,BASIN.z),P=V(PAIL.x,.35,PAIL.z); play([
     {at:[T,{from:[-1,.2],d:.85},{dist:1.8,h:1.5}],dur:4,say:'빻아 낸 도토리를 물에 힘껏 풀어, 무거운 찌꺼기만 잠시 가라앉힌다.',pose:'reachLoop',fn(){mortarMash.visible=false;basinWater.visible=true;basinWater.material.color.setHex(0x8a6a44);},up(k){basinWater.material.color.lerpColors(_c1.setHex(0x8a6a44),_c2.setHex(0xd8d0bc),segK(k,.3,1));basinWater.rotation.z=seq.t*.6;}},
-    {cam:C([BASIN.x-1.4,1.3,BASIN.z+1.6],[BASIN.x+.3,.25,BASIN.z-.1]),dur:5,bar:'전분물 따라 내는 중…',say:'그 위로 뽀얀 전분물만 따라 내기를 수십 번.',pose:'reach',fn(){pailFill.visible=true;pailFill.position.y=.05;},up(k){const c=(k*3)%1,on=c>.15&&c<.75;basin.rotation.z=-Math.sin(Math.min(1,c*4)*Math.PI/2)*.45*(c<.8?1:0);basin.position.set(BASIN.x+Math.sin(Math.min(1,c*4)*Math.PI/2)*.12*(c<.8?1:0),Math.sin(Math.min(1,c*4)*Math.PI/2)*.25*(c<.8?1:0),BASIN.z);stream.visible=on;stream.material.color.setHex(0xf0ece0);streamBetween(V(BASIN.x+.4,.42,BASIN.z+.1),V(PAIL.x,.3,PAIL.z));pailFill.position.y=.05+.27*k;},end(){stream.visible=false;stream.material.color.setHex(0xbfd6e0);basin.rotation.z=0;basin.position.copy(BASIN);}},
+    {cam:C([BASIN.x-1.4,1.3,BASIN.z+1.6],[BASIN.x+.3,.25,BASIN.z-.1]),dur:5,bar:'전분물 따라 내는 중…',say:'그 위로 뽀얀 전분물만 따라 내기를 수십 번.',pose:'reach',fn(){pailFill.visible=true;pailFill.position.y=.05;},up(k){const c=(k*3)%1,on=c>.15&&c<.75;basin.rotation.z=-Math.sin(Math.min(1,c*4)*Math.PI/2)*.45*(c<.8?1:0);basin.position.set(BASIN.x+Math.sin(Math.min(1,c*4)*Math.PI/2)*.12*(c<.8?1:0),Math.sin(Math.min(1,c*4)*Math.PI/2)*.25*(c<.8?1:0),BASIN.z);handOn(basin,-.3,.18,.18);handOn(basin,-.3,.18,-.18);stream.visible=on;stream.material.color.setHex(0xf0ece0);streamBetween(V(BASIN.x+.4,.42,BASIN.z+.1),V(PAIL.x,.3,PAIL.z));pailFill.position.y=.05+.27*k;},end(){stream.visible=false;stream.material.color.setHex(0xbfd6e0);basin.rotation.z=0;basin.position.copy(BASIN);}},
     {cam:close(P,{dist:.7,h:1.0,k:1}),dur:4.6,say:'통 안에 뽀얀 녹말물이 가득 모였다. 이대로 반나절을 더 기다려야 한다.',end(){go('e5_cart');}},
   ],()=>hint('기다리는 동안 마당의 리어카를 살펴보자.',3)); },
   e5_cart(){ play([
@@ -2051,15 +2053,15 @@ Object.assign(S,{
   ],()=>hint('무너진 선반과 녹슨 공구 사이를 뒤져 보자.',3)); },
   e5_grease(){ const T=GREASE; play([
     {at:[T,{from:[0,1],d:.8},{dist:1.8,h:1.5}],dur:3.4,bar:'선반 뒤지는 중…',pose:'reachLoop',fn(){rustle();setTimeout(clack,700);}},
-    {cam:close(T,{dist:1.0,h:1.15}),dur:4,say:'무너진 선반과 녹슨 공구 사이에서, 오래된 구리스 통 하나를 찾아낸다.',pose:'reach',up(k){greaseShelfCan.position.set(T.x,1.08+Math.sin(segK(k,.3,.7)*Math.PI)*.04,T.z);}},
-    {cam:()=>handCam(),dur:4.2,say:'뚜껑을 열자 겉은 딱딱하게 굳고 기름도 일부 분리되어 있다.',pose:'hold',fn(){greaseShelfCan.visible=false;greaseCan.visible=true;},up(k){greaseCan.position.copy(handW()).add(V(0,-.02,0));greaseCan.userData.lid.position.set(.09*ease(segK(k,.1,.5)),.065+.06*Math.sin(segK(k,.1,.5)*Math.PI),0);greaseCan.userData.lid.rotation.z=-ease(segK(k,.1,.5))*1.4;}},
+    {cam:close(T,{dist:1.0,h:1.15}),dur:4,say:'무너진 선반과 녹슨 공구 사이에서, 오래된 구리스 통 하나를 찾아낸다.',pose:'reach',up(k){greaseShelfCan.position.set(T.x,1.08+Math.sin(segK(k,.3,.7)*Math.PI)*.04,T.z);if(k>.15)handTo(wpos(greaseShelfCan).add(V(0,.04,0)),1);}},
+    {cam:()=>handCam(),dur:4.2,say:'뚜껑을 열자 겉은 딱딱하게 굳고 기름도 일부 분리되어 있다.',pose:'hold',fn(){greaseShelfCan.visible=false;greaseCan.visible=true;},up(k){greaseCan.position.copy(handW()).add(V(0,-.02,0));greaseCan.userData.lid.position.set(.09*ease(segK(k,.1,.5)),.065+.06*Math.sin(segK(k,.1,.5)*Math.PI),0);greaseCan.userData.lid.rotation.z=-ease(segK(k,.1,.5))*1.4;if(k<.7)handOn(greaseCan.userData.lid,0,.02,0,0);}},
     {cam:()=>faceCam({d:1.9}),dur:4,say:'쓸 만한 상태는 아니지만, 천천히 굴러가는 리어카 축의 윤활제로는 충분하다.',pose:'stand',fn(){greaseCan.visible=false;greaseCan.userData.lid.position.set(0,.065,0);greaseCan.userData.lid.rotation.z=0;greaseHeld.visible=true;},end(){toast('+ 오래된 구리스 통');go('e5_return');}},
   ],()=>hint('집으로 돌아가 리어카를 고치자.',3)); },
-  e5_fix(){ const W=cartObj.wheels[0],C0=()=>{const c=cartCenter();return V(c.x-Math.cos(cart.yaw)*.55,.35,c.z+Math.sin(cart.yaw)*.55);}; let wc; play([
-    {at:[C0(),{d:.75},{dist:1.4,h:.95}],dur:3.6,say:'뻑뻑한 리어카 바퀴를 분해하고,',pose:'crouch',fn(){greaseHeld.visible=false;wc=C0();clack();},up(k){W.position.set(-.53-.45*ease(segK(k,.2,.8)),.33,0);}},
-    {cam:close(V(0,0,0).copy(C0()),{dist:.85,h:.55}),dur:4,bar:'녹 긁어내는 중…',say:'축에 엉겨 붙은 녹가루와 먼지를 긁어낸 뒤,',pose:'saw',fn(){knifeHeld.visible=true;},up(k){chipBurst(wc,seq.t,true,1.6);chips.forEach(c=>c.scale.setScalar(.5));}},
-    {dur:3.8,say:'구리스를 얇게 발라 다시 끼워 준다.',pose:'crouch',fn(){chipBurst(null,0,false);chips.forEach(c=>c.scale.setScalar(1));knifeHeld.visible=false;greaseBand.visible=true;},up(k){greaseBand.scale.set(1,Math.max(.05,segK(k,0,.45)),1);W.position.set(-.98+.45*ease(segK(k,.5,1)),.33,0);},end(){W.position.set(-.53,.33,0);clack();}},
-    {dur:4,say:'헐거워진 유격에는 크기에 맞는 와셔를 끼우고, 너트를 조여 준다.',pose:'reachLoop',fn(){washerNut.visible=true;},up(k){washerNut.position.set(-.6-.25*(1-ease(segK(k,0,.4))),.33,0);washerNut.rotation.x=segK(k,.4,1)*12;},end(){clack();setTimeout(clack,250);go('e5_test');}},
+  e5_fix(){ const W=cartObj.wheels[0],C0=()=>{const c=cartCenter();return V(c.x-Math.cos(cart.yaw)*.55,.35,c.z+Math.sin(cart.yaw)*.55);}; let wc; const grip=()=>{const p=(y,z)=>cartObj.g.localToWorld(V(W.position.x,.33+y,z));handTo(p(.27,-.15));handTo(p(-.02,-.32));}, axleCam=()=>{const c=C0(),ox=-Math.cos(cart.yaw),oz=Math.sin(cart.yaw),fx=Math.sin(cart.yaw),fz=Math.cos(cart.yaw);return [V(c.x+fx*1.15+ox*.45,.75,c.z+fz*1.15+oz*.45),V(c.x+ox*.2-fx*.15,.36,c.z+oz*.2-fz*.15),null,null];}; play([
+    {at:[C0(),{from:[-Math.sin(cart.yaw),-Math.cos(cart.yaw)],d:.72},{dist:1.4,h:.95,s:1}],dur:3.6,say:'뻑뻑한 리어카 바퀴를 분해하고,',pose:'crouch',fn(){greaseHeld.visible=false;wc=C0();clack();},up(k){W.position.set(-.53-.45*ease(segK(k,.2,.8)),.33,0);grip();}},
+    {cam:axleCam,dur:4,bar:'녹 긁어내는 중…',say:'축에 엉겨 붙은 녹가루와 먼지를 긁어낸 뒤,',pose:'crouch',fn(){knifeHeld.visible=true;},up(k){handTo(cartObj.g.localToWorld(V(-.72+.09*Math.sin(seq.t*10),.42,-.05)),1);chipBurst(wc,seq.t,true,1.6);chips.forEach(c=>c.scale.setScalar(.5));}},
+    {dur:3.8,say:'구리스를 얇게 발라 다시 끼워 준다.',pose:'crouch',fn(){chipBurst(null,0,false);chips.forEach(c=>c.scale.setScalar(1));knifeHeld.visible=false;greaseBand.visible=true;},up(k){greaseBand.scale.set(1,Math.max(.05,segK(k,0,.45)),1);W.position.set(-.98+.45*ease(segK(k,.5,1)),.33,0);if(k>.42)grip();else handTo(cartObj.g.localToWorld(V(-.72,.36+.03*Math.sin(seq.t*9),-.02)),1);},end(){W.position.set(-.53,.33,0);clack();}},
+    {dur:4,say:'헐거워진 유격에는 크기에 맞는 와셔를 끼우고, 너트를 조여 준다.',pose:'reachLoop',fn(){washerNut.visible=true;},up(k){washerNut.position.set(-.6-.25*(1-ease(segK(k,0,.4))),.33,0);washerNut.rotation.x=segK(k,.4,1)*12;handOn(washerNut,0,0,0,1);},end(){clack();setTimeout(clack,250);go('e5_test');}},
   ],()=>hint('리어카를 바로 세우고 손잡이를 끌어 보자.',3)); },
   e5_test(){ play([
     {cam:C([cart.x+3.2,1.4,cart.z+2.4],[cart.x,.5,cart.z]),dur:4.6,say:'귀를 찌르던 쇳소리가 크게 줄고, 뻑뻑하던 바퀴도 다시 부드럽게 굴러가기 시작한다.'},
@@ -2093,10 +2095,10 @@ Object.assign(S,{
   ],()=>hint('아침에 걸러 둔 들통을 확인하자.',3)); },
   e5_strain(){ const P=V(PAIL.x,.35,PAIL.z); play([
     {at:[P,{from:[-1,0],d:.75},{dist:1.6,h:1.35}],dur:3.4,say:'아침에 걸러 두었던 들통을 확인한다.',pose:'reach',fn(){pailFill.visible=true;pailFill.position.y=.32;}},
-    {cam:C([PAIL.x-1.2,1.0,PAIL.z+1.4],[PAIL.x+.3,.2,PAIL.z]),dur:4,say:'쓴맛이 나는 탄닌이 섞인 윗물을 따라 버리고,',pose:'reach',up(k){const t=Math.sin(segK(k,0,.25)*Math.PI/2)*(k<.85?1:0);pail.rotation.z=-t*.6;stream.visible=k>.2&&k<.85;stream.material.color.setHex(0x9a8a6a);streamBetween(V(PAIL.x+.2,.36,PAIL.z),V(PAIL.x+.75,0,PAIL.z));pailFill.position.y=.32-.2*segK(k,.2,.85);},end(){pail.rotation.z=0;stream.visible=false;stream.material.color.setHex(0xbfd6e0);go('e5_cook');}},
+    {cam:C([PAIL.x-1.2,1.0,PAIL.z+1.4],[PAIL.x+.3,.2,PAIL.z]),dur:4,say:'쓴맛이 나는 탄닌이 섞인 윗물을 따라 버리고,',pose:'reach',up(k){const t=Math.sin(segK(k,0,.25)*Math.PI/2)*(k<.85?1:0);pail.rotation.z=-t*.6;handOn(pail,-.19,.34,.1);handOn(pail,-.19,.34,-.1);stream.visible=k>.2&&k<.85;stream.material.color.setHex(0x9a8a6a);streamBetween(V(PAIL.x+.2,.36,PAIL.z),V(PAIL.x+.75,0,PAIL.z));pailFill.position.y=.32-.2*segK(k,.2,.85);},end(){pail.rotation.z=0;stream.visible=false;stream.material.color.setHex(0xbfd6e0);go('e5_cook');}},
   ],()=>hint('남은 전분을 냄비에 담아 난로 위에 올리자.',3)); },
   e5_cook(){ play([
-    {at:[TG.stoveTop,{from:FROM.stove,d:.8},{dist:1.6,h:1.35}],dur:4,say:'냄비에 남은 도토리 전분과 앙금물에 소금을 살짝 뿌려, 난로 위에 올린다.',pose:'reach',fn(){mukPot.visible=true;potOnStove.visible=false;mukTop.material.color.setHex(0xe8e2d4);soupBits.forEach(b=>{b.visible=true;b.material=b.material.clone();b.material.color.setHex(0xffffff);});},up(k){soupBits.forEach((b,i)=>{const f=segK(k,.4+i*.04,.6+i*.04),a=handW(),t=V(-2.22+Math.cos(i)*.06,1.0,5.82+Math.sin(i)*.06);b.visible=f>0&&f<1;b.scale.setScalar(.35);b.position.lerpVectors(a,t,f);});},end(){soupBits.forEach(b=>{b.visible=false;b.scale.setScalar(1);});}},
+    {at:[TG.stoveTop,{from:FROM.stove,d:.8},{dist:1.6,h:1.35}],dur:4,say:'냄비에 남은 도토리 전분과 앙금물에 소금을 살짝 뿌려, 난로 위에 올린다.',pose:'reach',fn(){mukPot.visible=true;potOnStove.visible=false;mukTop.material.color.setHex(0xe8e2d4);soupBits.forEach(b=>{b.visible=true;b.material=b.material.clone();b.material.color.setHex(0xffffff);});},up(k){const hp=V(-2.2+Math.sin(seq.t*8)*.03,1.2,5.9);if(k>.25&&k<.95)handTo(hp,1);soupBits.forEach((b,i)=>{const f=segK(k,.4+i*.04,.6+i*.04),a=hp,t=V(-2.22+Math.cos(i)*.06,1.0,5.82+Math.sin(i)*.06);b.visible=f>0&&f<1;b.scale.setScalar(.35);b.position.lerpVectors(a,t,f);});},end(){soupBits.forEach(b=>{b.visible=false;b.scale.setScalar(1);});}},
     {cam:close(TG.stoveTop,{dist:1.0,h:.65}),dur:4.4,bar:'저어 주는 중…',say:'바닥에 눌어붙지 않도록 나뭇가지로 쉬지 않고 저어 준다.',pose:'stir',fn(){stickHeld.visible=true;},up(k){steamK=.3+k*.4;mukTop.material.color.lerpColors(_c1.setHex(0xe8e2d4),_c2.setHex(0xa88a66),k);}},
     {dur:4.6,say:'보글보글 걸쭉한 거품이 터져 오르며, 윤기가 흐르는 진한 묵으로 변하기 시작한다.',pose:'stir',up(k){steamK=.7+k*.3;mukTop.material.color.lerpColors(_c1.setHex(0xa88a66),_c2.setHex(0x5a3a22),k);mukTop.position.y=.13+Math.sin(seq.t*9)*.004;}},
     {cam:close(TG.stoveTop,{dist:1.2,h:.9}),dur:3.8,say:'잠시 후, 김이 모락모락 피어오르는 따뜻한 묵이 완성된다.',pose:'stand',fn(){stickHeld.visible=false;},up(k){steamK=1;},end(){go('e5_eat');}},
@@ -2268,7 +2270,7 @@ Object.assign(S,{
   e6_map(){ const T=V(CITY.x,1.6,CITY.z-5.15); play([
     {cam:C([CITY.x+4,1.6,CITY.z+4.5],[CITY.x-1,1.2,CITY.z-2]),dur:3.6,say:'바닥의 잔해를 밟으며 어두운 로비 안으로 들어서자,',fn(){mark(T,{pos:[CITY.x+.3,CITY.z+1.5]});for(let i=0;i<3;i++)setTimeout(()=>burst(900,'bandpass',.12,.1),i*500);}},
     {cam:C([CITY.x+2.6,1.8,CITY.z],[CITY.x,2.2,CITY.z-5.2],[CITY.x+2,1.9,CITY.z-.6],[CITY.x,2.3,CITY.z-5.2]),dur:5,say:'벽면 한가운데 박혀 있는 거대한 금속 안내 지도가, 차가운 빛을 반사하며 모습을 드러낸다.'},
-    {at:[T,{pos:[CITY.x+.5,CITY.z-4.3]},{dist:1.6,h:1.7,ly:1.7}],dur:5,say:'손끝으로 먼지를 쓸어 내며, 지도 위에 표시된 특정 장소들을 하나하나 짚어 내려간다.',pose:'reachLoop',up(k){mapMarks.forEach((m,i)=>{const f=segK(k,i*.16,i*.16+.3);m.material.opacity=f>0?.6+.4*Math.sin(seq.t*6+i):0;});}},
+    {at:[T,{pos:[CITY.x+.5,CITY.z-4.3]},{dist:1.6,h:1.7,ly:1.7}],dur:5,say:'손끝으로 먼지를 쓸어 내며, 지도 위에 표시된 특정 장소들을 하나하나 짚어 내려간다.',pose:'reachLoop',up(k){mapMarks.forEach((m,i)=>{const f=segK(k,i*.16,i*.16+.3);m.material.opacity=f>0?.6+.4*Math.sin(seq.t*6+i):0;});{const m=mapMarks[Math.min(mapMarks.length-1,Math.floor(k/.16))],p=m&&wpos(m);if(p&&p.distanceTo(V(player.pos.x,player.pos.y+1.35,player.pos.z))<.95)handTo(p,1);}}},
     {cam:C([CITY.x+1.2,2.1,CITY.z-2.6],[CITY.x,2.3,CITY.z-5.2]),dur:4.6,say:'앞으로의 생존과 재건을 위해 들러야 할 핵심 거점들을, 머릿속에 다시 한번 각인시킨다.',up(k){mapMarks.forEach((m,i)=>m.material.opacity=.7+.3*Math.sin(seq.t*4+i));},end(){go('e6_shop');}},
   ],()=>hint('시청을 나와 상가 거리를 걸어 보자.',3)); },
   e6_shop(){ play([
@@ -2812,7 +2814,7 @@ Object.assign(S,{
     {at:[T,{from:[-.25,1],d:.85},{dist:1.6,h:1.25}],dur:7,say:'돼지감자와 부들 뿌리는 서늘한 구석의 용기에 담고, 촉촉한 흙으로 덮어 둔다.',pose:'crouch',fn(){soil7.visible=false;roots7.forEach(r=>r.userData.heap=r.position.clone());},
       up(k){roots7.forEach((r,i)=>{const kk=segK(k,i*.075,i*.075+.24);if(kk>0)via7(r,r.userData.heap,r.userData.to,kk,.12);});const sk=segK(k,.72,.97);soil7.visible=sk>0;soil7.scale.set(1.05,1+sk*6,1.05);soil7.position.y=.03+(.02+sk*.12)/2;},end(){roots7.forEach(r=>r.visible=false);rootBox7.userData.lid.rotation.x=0;clack();}},
     {at:[TG.stoveTop,{from:FROM.stove,d:.8},{dist:1.8,h:1.45,ly:1.1}],dur:4,bar:'냉이 데치는 중…',pose:'reach',up(k){steamK=.6;greens7.forEach((g,i)=>{const kk=segK(k,i*.08,i*.08+.5);g.visible=kk>0&&kk<1;if(kk<.5)fly(g,handW(1),pot,kk*2,.1);else fly(g,pot,handW(1),kk*2-1,.1);});}},
-    {at:[V(-.2,1.9,5.3),{from:[0,1],d:.8},{dist:2.2,h:1.6,ly:1.6}],dur:5.5,say:'냉이는 끓는 물에 살짝 데친 뒤, 바짝 말려 둔다.',pose:'reach',fn(){dryLine7.visible=true;},up(k){greens7.forEach((g,i)=>{const kk=segK(k,.05+i*.13,.25+i*.13);g.visible=kk>0;fly(g,handW(1),g.userData.to,kk,.12);});},end(){go('e7_wood');}},
+    {at:[V(-.2,1.9,5.3),{from:[0,1],d:.5},{dist:2.2,h:1.6,ly:1.6}],dur:5.5,say:'냉이는 끓는 물에 살짝 데친 뒤, 바짝 말려 둔다.',pose:'reach',fn(){dryLine7.visible=true;},up(k){greens7.forEach((g,i)=>{const kk=segK(k,.05+i*.13,.25+i*.13);g.visible=kk>0;fly(g,handW(1),g.userData.to,kk,.12);});},end(){go('e7_wood');}},
   ],()=>hint('처마 밑 장작더미에서 장작을 가져오자.',3.5)); },
   e7_wood(){ const T=V(-3.3,1.0,9); play([
     {at:[T,{pos:[STACKP.x,STACKP.z]},{dist:2.6,h:1.6,ly:1.1}],dur:4.8,say:'처마 밑 장작더미에서, 당장 쓸 만큼만 골라 안아 든다.',pose:'reachLoop',fn(){const t=setInterval(clack,520);setTimeout(()=>clearInterval(t),3300);},up(k){woodStack.count=stackN-Math.floor(k*15);logsHeld.visible=k>.3;},end(){go('e7_stackin');}},
@@ -2906,7 +2908,7 @@ Object.assign(S,{
     {cam:()=>faceCam({d:1.5,h:1.5,ly:1.3}),cut:true,dur:3.8,say:'순간, 등줄기가 서늘해진다.',pose:'stand'},
     {cam:C([PIT.x+.2,1.2,PIT.z+.7],[PIT.x,-1.25,PIT.z],[PIT.x+.1,.6,PIT.z+.5],[PIT.x,-1.25,PIT.z]),cut:true,dur:6.8,say:'이만한 짐승이 속살까지 돌처럼 얼어붙으려면, 하룻밤으로는 불가능하다.'},
     {cam:()=>faceCam({d:2.4,h:1.7,a:.3}),cut:true,dur:8.2,say:'꺼져 가던 감각, 식어 버린 난로, 다시 쌓인 눈. 모든 정황이 한 가지 사실을 가리키고 있다.',pose:'stand',fn(){pitLight7.intensity=0;}},
-    {cam:C([PIT.x+3.6,1.8,PIT.z+3.4],[PIT.x+.8,.3,PIT.z+.6]),cut:true,dur:6.8,say:'복잡한 생각은 잠시 접어 두고, 나뭇가지를 받쳐 썰매처럼 녀석을 끌어낸다.',pose:'reachLoop',fn(){sled7.visible=true;sled7.position.set(PIT.x+1.3,.02,PIT.z+1.1);sled7.rotation.y=.9;put7(PIT.x+.5,PIT.z+1.6,Math.PI*1.1);},up(k){const e=ease(segK(k,.1,.85));boar7.position.lerpVectors(V(PIT.x-.1,-1.3,PIT.z+.2),V(sled7.position.x,.36,sled7.position.z),e);boar7.position.y+=Math.sin(e*Math.PI)*.5;},end(){noSink=false;go('e7_drag');}},
+    {cam:C([PIT.x+3.6,1.8,PIT.z+3.4],[PIT.x+.8,.3,PIT.z+.6]),cut:true,dur:6.8,say:'복잡한 생각은 잠시 접어 두고, 나뭇가지를 받쳐 썰매처럼 녀석을 끌어낸다.',pose:'reachLoop',fn(){sled7.visible=true;sled7.position.set(PIT.x+1.3,.02,PIT.z+1.1);sled7.rotation.y=.9;put7(PIT.x+.5,PIT.z+1.6,Math.PI*1.1);},up(k){const e=ease(segK(k,.1,.85));boar7.position.lerpVectors(V(PIT.x-.1,-1.3,PIT.z+.2),V(sled7.position.x,.36,sled7.position.z),e);boar7.position.y+=Math.sin(e*Math.PI)*.5;{const b=boar7.position;if(k>.08&&k<.88&&b.y>-.45&&Math.hypot(b.x-player.pos.x,b.z-player.pos.z)<1.0){handTo(V(b.x+.15,b.y+.25,b.z+.1),0);handTo(V(b.x-.15,b.y+.25,b.z-.1),1);}}},end(){noSink=false;go('e7_drag');}},
   ],()=>hint('멧돼지를 냇가까지 끌고 가자.',3.5)); },
   e7_butcher(){ play([
     {cam:()=>{const s=sled7.position;return [V(s.x+2.6,s.y+1.5,s.z+2.2),V(s.x,s.y+.3,s.z),V(s.x+2.2,s.y+1.3,s.z+1.8),V(s.x,s.y+.3,s.z)];},dur:8,bar:'손질하는 중…',say:'통째로 얼어붙은 탓에, 손질하는 데만 몇 시간이 훌쩍 지나간다.',pose:'rub',
@@ -2916,7 +2918,7 @@ Object.assign(S,{
   ],()=>hint('손질한 고기를 챙겨 마당으로 돌아가자.',3.5)); },
   e7_store(){ const G=V(STORE7.x,0,STORE7.z), lay=i=>V(G.x+.15+(i%2)*.3,.1,G.z+.1+Math.floor(i/2)*.28); noSink=true; play([
     {at:[V(G.x,.1,G.z),{from:[.6,1],d:.85},{dist:2.1,h:1.3}],dur:4.6,say:'힘들게 얻은 고기다. 남은 것부터 갈무리한다.',pose:'crouch',fn(){tub7.visible=true;tub7.position.copy(TUB7);tubLid7.position.set(.5,.02,.35);bags7.forEach(b=>{b.visible=false;b.material.color.setHex(0x9c3836);b.material.roughness=.5;});},up(k){bags7.forEach((b,i)=>{const kk=segK(k,i*.18,i*.18+.3);b.visible=kk>0;fly(b,handW(1),lay(i),kk,.12);});meatHeld7.visible=k<.7;}},
-    {cam:close(V(G.x,.2,G.z),{dist:1.5,h:1.05}),dur:7.2,say:'냄새가 새지 않게 두꺼운 비닐로 단단히 감싸, 큰 스텐 들통에 차곡차곡 넣는다.',pose:'crouch',up(k){bags7.forEach((b,i)=>{const w=segK(k,i*.08,i*.08+.25);b.material.color.lerpColors(_c1.setHex(0x9c3836),_c2.setHex(0x101113),w);b.material.roughness=.5-.3*w;const kk=segK(k,.45+i*.1,.62+i*.1);if(kk>0)via7(b,lay(i),V(TUB7.x,.12+i*.09,TUB7.z),kk,.15);});const l=segK(k,.9,1);tubLid7.position.set(.5*(1-l),.02+.48*l,.35*(1-l));}},
+    {cam:close(V(G.x,.2,G.z),{dist:1.5,h:1.05}),dur:7.2,say:'냄새가 새지 않게 두꺼운 비닐로 단단히 감싸, 큰 스텐 들통에 차곡차곡 넣는다.',pose:'crouch',up(k){bags7.forEach((b,i)=>{const w=segK(k,i*.08,i*.08+.25);b.material.color.lerpColors(_c1.setHex(0x9c3836),_c2.setHex(0x101113),w);b.material.roughness=.5-.3*w;const kk=segK(k,.45+i*.1,.62+i*.1);if(kk>0)via7(b,lay(i),V(TUB7.x,.12+i*.09,TUB7.z),kk,.15);});const l=segK(k,.9,1);tubLid7.position.set(.5*(1-l),.02+.48*l,.35*(1-l));if(k>.82)handOn(tubLid7,0,.03,0);}},
     {cam:C([TUB7.x-2.2,1.5,TUB7.z+1.4],[TUB7.x+.4,.4,TUB7.z+.2],[TUB7.x-1.8,1.4,TUB7.z+1.2],[TUB7.x+.4,.4,TUB7.z+.2]),cut:true,dur:8.2,say:'들통을 눈 속 깊이 파묻고, 그 위에 무거운 장작을 빈틈없이 쌓아 덮는다.',pose:'dig',fn(){bags7.forEach(b=>b.visible=false);shovelHeld.visible=true;storeMound7.visible=true;storeMound7.position.set(TUB7.x,0,TUB7.z);storeMound7.scale.set(.01,.01,.01);put7(TUB7.x+.95,TUB7.z+.6,-Math.PI*.68);},
       up(k){const a=ease(segK(k,0,.45));tub7.position.y=-a*.55;storeMound7.scale.set(.2+a*.6,a*.32+.01,.2+a*.6);if(k<.45)clodArc(snowClods7,V(TUB7.x+.6,.15,TUB7.z+.4),V(TUB7.x,.2,TUB7.z),seq.t,1,.5);else{snowClods7.forEach(c=>c.visible=false);shovelHeld.visible=false;player.pose='reachLoop';}
         storeLogs7.forEach((l,i)=>{const kk=segK(k,.5+i*.04,.6+i*.04);l.visible=kk>0;fly(l,handW(1),storeLogPos(i),kk,.2);});},
@@ -3059,16 +3061,52 @@ if(isTouch){
 addEventListener('resize',()=>{renderer.setSize(innerWidth,innerHeight,false);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();});
 
 /* ================= main loop ================= */
-const ray=new THREE.Raycaster(),clock=new THREE.Clock(); let time=0,stepAcc=0;
+const ray=new THREE.Raycaster(),clock=new THREE.Clock(); let time=0,stepAcc=0,runK=0;
 const camTarget=new THREE.Vector3(),camWant=new THREE.Vector3();
 const lerpTo=(o,k,v,f)=>{o[k]+=(v-o[k])*f;};
+/* ---- 손이 옮기는 물건을 따라가게 하는 팔 IK ----
+   fly()로 물건이 손↔제자리 사이를 움직이는 동안, 그 물건을 든 손(어깨·팔꿈치)을 물건 위치에 맞춰 굽힌다.
+   handFK: 자세(FK)가 정한 손 위치. handIK[i].pos: 손이 가야 할 곳. 닿지 않으면 닿을 때까지 숙이거나 쪼그려 앉는다(armAssist). */
+const handFK=[new THREE.Vector3(),new THREE.Vector3()], handIK=[0,1].map(()=>({pos:new THREE.Vector3(),on:0,w:0,frame:-1}));
+let armAssist=0,armOver=-1,armAny=0,armLow=0,armLowK=0;
+const _ikd=new THREE.Vector3(),_ikn=new THREE.Vector3(),_ikb=new THREE.Vector3(),_ikx=new THREE.Vector3(),_ikg=new THREE.Vector3(),_ikm=new THREE.Matrix4(),_ikl=new THREE.Matrix4(),_ikq=new THREE.Quaternion(),_ikw=new THREE.Vector3();
+function carry(o,a,b){
+  if(o.parent!==scene)o.getWorldPosition(_ikw);else _ikw.copy(o.position);
+  if(!/^(reach|reachLoop|crouch|hold|rub|stir|sitEat|sitEatHigh)$/.test(player.pose))return; // 손으로 다루는 자세일 때만(떨어지는 나뭇가지·삽질 중인 물건 등은 제외)
+  if(Math.hypot(_ikw.x-player.pos.x,_ikw.z-player.pos.z)>1.2)return; // 팔 길이를 벗어난 물건은 손에서 놓는다(던지거나 멀리 놓는 물건)
+  let hi=1,g=null,bd=.62; // 어느 손이 드는지: 출발점이나 도착점이 손 가까이에 있는 쪽. 그때의 손-물건 간격(g)을 그대로 유지한다
+  for(let i=1;i>=0;i--){const h=handFK[i],da=h.distanceTo(a),db=h.distanceTo(b);if(da<bd){bd=da;hi=i;g=_ikg.subVectors(a,h);}if(db<bd){bd=db;hi=i;g=_ikg.subVectors(b,h);}}
+  const K=handIK[hi]; if(K.frame===time)return; K.frame=time; // 한 프레임에 여러 개가 움직이면 먼저 움직이기 시작한 것을 든다
+  K.pos.copy(_ikw); if(g)K.pos.sub(g); else K.pos.y+=.06; K.on=2;
+}
+/* 장면에서 손을 직접 물건에 댈 때(뚜껑·손잡이·문처럼 손이 잡고 움직여야 하는 것). 한 프레임만 유효하므로 up(k)에서 매번 부른다.
+   handTo(월드 좌표), handOn(물건, 물건 기준 좌표). 손 번호(0 왼손, 1 오른손)를 주지 않으면 그 프레임에 비어 있는 손 중 가까운 쪽. */
+function handTo(p,i=-1){
+  if(i<0){const f0=handIK[0].frame===time,f1=handIK[1].frame===time; i=f1&&!f0?0:f0&&!f1?1:(handFK[0].distanceToSquared(p)<handFK[1].distanceToSquared(p)-.03?0:1);}
+  const K=handIK[i]; K.frame=time; K.pos.copy(p); K.on=2; return i;
+}
+function handOn(o,x=0,y=0,z=0,i=-1){o.updateWorldMatrix(true,false);return handTo(o.localToWorld(_ikw.set(x,y,z)),i);}
+function solveArm(i,w){
+  const c=char,K=handIK[i],ua=c.ua[i],fa=c.fa[i],L1=fa.position.length(),L2=c.hd[i].position.length()+.07;
+  const d=c.chest.worldToLocal(_ikd.copy(K.pos)).sub(ua.position); let dist=d.length(); if(dist<1e-4)return;
+  const reach=L1+L2,ov=(dist-reach*.96)*w; if(!armAny||ov>armOver){armOver=ov;armLow=K.pos.y-player.pos.y<.62?1:0;} armAny=1;
+  _ikn.copy(d).divideScalar(dist); dist=clamp(dist,Math.abs(L1-L2)+.03,reach*.99);
+  const th=Math.PI-Math.acos(clamp((L1*L1+L2*L2-dist*dist)/(2*L1*L2),-1,1)); // 팔꿈치 굽힘
+  const cy=-L1-L2*Math.cos(th),cz=L2*Math.sin(th),cl=Math.hypot(cy,cz);
+  _ikb.set(i===0?.55:-.55,-.45,-1); _ikb.addScaledVector(_ikn,-_ikb.dot(_ikn)).normalize(); // 팔꿈치가 빠지는 쪽: 뒤·아래·바깥
+  _ikx.crossVectors(_ikn,_ikb); _ikm.makeBasis(_ikx,_ikn,_ikb);
+  _ikl.makeBasis(_ikx.set(1,0,0),_ikd.set(0,cy/cl,cz/cl),_ikg.set(0,-cz/cl,cy/cl)); _ikm.multiply(_ikl.transpose());
+  ua.quaternion.slerp(_ikq.setFromRotationMatrix(_ikm),w); fa.rotation.set(fa.rotation.x+(-th-fa.rotation.x)*w,0,0);
+}
 function animateChar(dt){
   const c=char,f=Math.min(1,dt*9);
   c.root.position.copy(player.pos); c.root.rotation.y=player.theta;
   const moving=player.speed>.2, amp=clamp(player.speed/3.2,0,1.5);
-  if(moving){player.phase+=dt*player.speed*2.5;stepAcc+=dt*player.speed;if(stepAcc>.8){stepAcc=0;burst(inShed(player.pos)?500:320,'lowpass',.05+.03*Math.min(1,amp),.09);}}
+  // run: 0=걷기 … 1=달리기. 달릴 때는 걸음 수를 줄이고(초당 약 3걸음) 보폭·무릎·팔꿈치·상체 기울기를 키운다. 이동 속도는 그대로.
+  runK+=((moving?smooth(3.8,6.2,player.speed):0)-runK)*Math.min(1,dt*7); const run=runK;
+  if(moving){const ph0=player.phase;player.phase+=dt*player.speed*(2.5-.95*run);if(Math.floor(player.phase/Math.PI)!==Math.floor(ph0/Math.PI))burst(inShed(player.pos)?500:320,'lowpass',.05+.03*Math.min(1,amp),.09);}
   const sw=Math.sin(player.phase)*amp*.55, br=Math.sin(time*1.8);
-  const T={hipsY:.9+(moving?Math.abs(Math.cos(player.phase))*.035*Math.min(1,amp):br*.004),spine:amp*.06,neckX:0,neckZ:0,th:[-sw,sw],sh:[Math.max(0,Math.sin(player.phase+1.6))*amp*.9,Math.max(0,Math.sin(player.phase+1.6+Math.PI))*amp*.9],ua:[sw*.9,-sw*.9],uaZ:[.07,-.07],fa:[-.15-amp*.25,-.15-amp*.25]};
+  const T={hipsY:.9+(moving?Math.abs(Math.cos(player.phase))*(.035+.04*run)*Math.min(1,amp)-.035*run:br*.004),spine:amp*.06+run*.17,neckX:-run*.1,neckZ:0,th:[-sw-.2*run,sw-.2*run],sh:[Math.max(0,Math.sin(player.phase+1.6))*amp*(.9+.4*run)+.16*run,Math.max(0,Math.sin(player.phase+1.6+Math.PI))*amp*(.9+.4*run)+.16*run],ua:[sw*(.9+.15*run),-sw*(.9+.15*run)],uaZ:[c.armOut,-c.armOut],fa:[-.15-amp*.25-run*.95,-.15-amp*.25-run*.95]};
   if(!moving){T.th=[0,0];T.sh=[0,0];T.ua=[br*.02,br*.02];}
   const pz=player.pose;
   if(cart.attached&&pz==='stand'){T.ua=[.5,.5];T.fa=[-.25,-.25];}
@@ -3094,8 +3132,18 @@ function animateChar(dt){
   if(pz==='shiver'){const j=Math.sin(time*38)*.035;T.hipsY=.86;T.spine=.3+j;T.ua=[-.75+j,-.75-j];T.fa=[-1.9,-1.9];T.uaZ=[-.55,.55];T.neckX=.3+j;}
   if(pz==='cough'){const c=Math.max(0,Math.sin(time*9))*Math.max(0,Math.sin(time*2.2));T.spine=.22+c*.3;T.ua[1]=-.9;T.uaZ[1]=.4;T.fa[1]=-2.05;T.neckX=.2+c*.25;}
   if(pz==='drag'){T.spine=.3;T.ua=[.5,.5];T.fa=[-.3,-.3];T.uaZ=[.12,-.12];}
+  // 손이 물건에 닿지 않으면 닿을 때까지 조금씩 더: 낮은 곳은 쪼그려 앉고, 그 밖에는 상체를 숙인다
+  if(armAny){armAssist=clamp(armAssist+clamp(Math.abs(armOver)<.02?0:armOver*8,-1.5,2.6)*dt,0,2);armLowK+=(armLow-armLowK)*Math.min(1,dt*6);}else armAssist*=1-Math.min(1,dt*8);
+  armAny=0; armOver=-1;
+  {const can=T.hipsY>.7, sq=can?clamp(armAssist,0,1)*armLowK:0, ln=can?armLowK*clamp(armAssist-1,0,1)*.45+(1-armLowK)*clamp(armAssist,0,1)*.6:clamp(armAssist,0,1.3)*.5;
+   if(!can&&T.hipsY>.4)T.hipsY-=Math.min(.1,T.hipsY-.4)*clamp(armAssist,0,1)*armLowK;
+   if(sq>0){T.hipsY+=(.48-T.hipsY)*sq;T.th[0]+=(-1.45-T.th[0])*sq;T.th[1]+=(-1.25-T.th[1])*sq;T.sh[0]+=(1.45-T.sh[0])*sq;T.sh[1]+=(1.6-T.sh[1])*sq;T.spine+=.4*sq;}
+   T.spine+=ln;}
   lerpTo(c.hips.position,'y',T.hipsY,f); lerpTo(c.spine.rotation,'x',T.spine,f); lerpTo(c.neck.rotation,'x',T.neckX,f); lerpTo(c.neck.rotation,'z',T.neckZ,f);
-  for(let i=0;i<2;i++){lerpTo(c.th[i].rotation,'x',T.th[i],moving?1:f);lerpTo(c.sh[i].rotation,'x',T.sh[i],moving?1:f);lerpTo(c.ua[i].rotation,'x',T.ua[i],moving?Math.min(1,dt*14):f);lerpTo(c.ua[i].rotation,'z',T.uaZ[i],f);lerpTo(c.fa[i].rotation,'x',T.fa[i],f);}
+  for(let i=0;i<2;i++){lerpTo(c.th[i].rotation,'x',T.th[i],moving?1:f);lerpTo(c.sh[i].rotation,'x',T.sh[i],moving?1:f);lerpTo(c.ua[i].rotation,'x',T.ua[i],moving?Math.min(1,dt*14):f);lerpTo(c.ua[i].rotation,'z',T.uaZ[i],f);lerpTo(c.ua[i].rotation,'y',0,f);lerpTo(c.fa[i].rotation,'x',T.fa[i],f);}
+  // 자세가 정한 손 위치를 기억해 두고, 물건을 옮기는 중이면 그 손을 물건 쪽으로 뻗는다
+  c.root.updateMatrixWorld(true); for(let i=0;i<2;i++)c.hd[i].getWorldPosition(handFK[i]);
+  for(let i=0;i<2;i++){const K=handIK[i];K.w+=((K.on>0?1:0)-K.w)*Math.min(1,dt*(K.on>0?12:7));if(K.on>0)K.on--;if(K.w>.004)solveArm(i,K.w);else K.w=0;}
 }
 function update(dt){
   time+=dt;
@@ -3213,7 +3261,36 @@ function update(dt){
 }
 function collide(p,r,y){for(const c of colliders){if(y+1.7<c.y0||y+.3>c.y1)continue;const cx=clamp(p.x,c.x0,c.x1),cz=clamp(p.z,c.z0,c.z1),dx=p.x-cx,dz=p.z-cz,d2=dx*dx+dz*dz;
   if(d2<r*r){if(d2>1e-9){const d=Math.sqrt(d2);p.x+=dx/d*(r-d);p.z+=dz/d*(r-d);}else{const l=p.x-c.x0,rr=c.x1-p.x,t=p.z-c.z0,b=c.z1-p.z,m=Math.min(l,rr,t,b);if(m===l)p.x=c.x0-r;else if(m===rr)p.x=c.x1+r;else if(m===t)p.z=c.z0-r;else p.z=c.z1+r;}}}}
-snowInit(); applyVisuals(); updateHUD(); placeCart(); applyTOD(0); camera.position.set(9,3.5,27); camLook.set(0,1.5,9);
+/* ================= 주인공 3D 모델 =================
+   Hyper3D(Rodin)로 만든 모델을 게임용으로 줄인 파일(model/hero.*)을 받아, 기존 뼈대에 그대로 연결한다.
+   - model/hero.bin : 위치(16비트)·법선(8비트)·그림 좌표(16비트)·뼈 번호·가중치(8비트)·삼각형 색인. 팔을 내린 게임 기본 자세로 저장돼 있다.
+   - model/hero.json: 개수, 위치 범위, 뼈 18개의 기본 위치(rest). 뼈 순서는 makeCharacter()의 bones와 같다.
+   못 받으면(오프라인 등) 코드로 만든 기존 몸이 그대로 쓰인다. 자세·손에 든 물건·카메라 가까이에서 숨기기는 모두 기존 뼈와 char.mesh를 그대로 쓴다. */
+async function loadHero(){
+  try{
+    const get=async(u,t)=>{const r=await fetch(u);if(!r.ok)throw new Error(u+' '+r.status);return r[t]();};
+    const [meta,buf]=await Promise.all([get('model/hero.json','json'),get('model/hero.bin','arrayBuffer')]);
+    const tl=new THREE.TextureLoader(), [map,nmap]=await Promise.all([tl.loadAsync('model/hero_color.jpg'),tl.loadAsync('model/hero_normal.jpg')]);
+    map.flipY=nmap.flipY=false; map.colorSpace=THREE.SRGBColorSpace; map.anisotropy=4;
+    const nv=meta.nv,o=meta.off,P=new Uint16Array(buf,o[0],nv*3),N=new Int8Array(buf,o[1],nv*4),U=new Uint16Array(buf,o[2],nv*2),J=new Uint8Array(buf,o[3],nv*4),Wq=new Uint8Array(buf,o[4],nv*4),I=new Uint32Array(buf,o[5],meta.ni);
+    const pos=new Float32Array(nv*3),nor=new Float32Array(nv*3),uv=new Float32Array(nv*2),sw=new Float32Array(nv*4);
+    for(let i=0;i<nv;i++){for(let k=0;k<3;k++){pos[i*3+k]=meta.min[k]+P[i*3+k]/65535*meta.size[k];nor[i*3+k]=N[i*4+k]/127;}uv[i*2]=U[i*2]/65535;uv[i*2+1]=U[i*2+1]/65535;for(let k=0;k<4;k++)sw[i*4+k]=Wq[i*4+k]/255;}
+    const geo=new THREE.BufferGeometry(); geo.setAttribute('position',new THREE.BufferAttribute(pos,3)); geo.setAttribute('normal',new THREE.BufferAttribute(nor,3)); geo.setAttribute('uv',new THREE.BufferAttribute(uv,2));
+    geo.setAttribute('skinIndex',new THREE.Uint16BufferAttribute(Uint16Array.from(J),4)); geo.setAttribute('skinWeight',new THREE.BufferAttribute(sw,4)); geo.setIndex(new THREE.BufferAttribute(I,1));
+    const c=char,bones=[c.hips.parent,c.hips,c.spine,c.chest,c.neck,c.head,c.ua[0],c.fa[0],c.hd[0],c.ua[1],c.fa[1],c.hd[1],c.th[0],c.sh[0],c.ft[0],c.th[1],c.sh[1],c.ft[1]],par=[-1,0,1,2,3,4,3,6,7,3,9,10,1,12,13,1,15,16],R=meta.rest;
+    // 뼈의 기본 위치를 새 모델의 관절 위치로 옮긴다(엉덩이 높이는 자세마다 animateChar가 정하므로 그대로 둔다)
+    bones.forEach((b,i)=>{if(i<2)return;const p=R[par[i]];b.position.set(R[i][0]-p[0],R[i][1]-p[1],R[i][2]-p[2]);});
+    const mat=noSnow(new THREE.MeshStandardMaterial({map,normalMap:nmap,roughness:.92,metalness:0})); mat.normalScale.set(.8,-.8);
+    const mesh=new THREE.SkinnedMesh(geo,mat); mesh.castShadow=mesh.receiveShadow=true; mesh.frustumCulled=false; mesh.renderOrder=-2.5;
+    c.mesh.add(mesh); mesh.bind(new THREE.Skeleton(bones,R.map(p=>new THREE.Matrix4().makeTranslation(-p[0],-p[1],-p[2]))),new THREE.Matrix4());
+    // 코드로 만든 기존 몸·머리·배낭은 보이지 않게 한다(뼈와 손에 든 물건은 그대로 쓴다)
+    c.mesh.material.visible=false; c.headMesh.material.visible=false; c.pack.traverse(x=>{if(x.isMesh)x.material.visible=false;});
+    sleepHead.scale.setScalar(.8); sleepHead.position.y-=.056; // 잠든 모습의 머리도 새 모델 머리 크기에 맞춤
+    c.armOut=.22; // 새 모델은 어깨가 좁아 팔이 몸에 파묻혀 보이므로 조금 더 벌린다
+    c.model=mesh;
+  }catch(e){ console.warn('주인공 모델을 불러오지 못해 기존 모습으로 진행합니다.',e); }
+}
+snowInit(); loadHero(); applyVisuals(); updateHUD(); placeCart(); applyTOD(0); camera.position.set(9,3.5,27); camLook.set(0,1.5,9);
 function lobbyCam(){ const a=.55+time*.035, r=17+Math.sin(time*.05)*2.5; camera.position.set(1+Math.sin(a)*r,5.2+Math.sin(time*.07)*.9,10+Math.cos(a)*r); camLook.set(1.5,1.7,9.5); camera.lookAt(camLook); sky.position.copy(camera.position); tod.t=tod.target=.8+.06*Math.sin(time*.04); fireTarget=1; if(time>.4&&!lobbyCam.shown){lobbyCam.shown=true;$('fade').style.opacity='0';document.body.classList.remove('loading');} }
 renderer.setAnimationLoop(()=>{const dt=Math.min(.05,clock.getDelta());update(dt);if(!started)lobbyCam();renderer.render(scene,camera);});
 window.__game={SNOW,WX,scene,camera,THREE,voice:VOICE,player,cart,go,S,get stage(){return stage;},get seq(){return seq;},tp:(x,z)=>{player.pos.x=x;player.pos.z=z;player.y=groundH(x,z);player.pos.y=player.y;},acts,sticks,tied,acorns,stones,ash,char,
