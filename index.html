@@ -3292,24 +3292,22 @@ async function loadHero(){
   }catch(e){ console.warn('주인공 모델을 불러오지 못해 기존 모습으로 진행합니다.',e); }
 }
 /* ---- 난로 모델(로딘으로 만든 것, model/stove.*) ----
-   받으면 코드로 만든 난로 몸통·다리·방 안 연통을 가리고 대신 보여 준다. 철문·불빛·굴뚝 갓은 게임 것을 그대로 쓴다. 못 받으면 기존 난로 그대로 진행.
+   받으면 코드로 만든 난로 몸통·다리·연통을 가리고 대신 보여 준다. 색·요철은 로딘 재질 그대로, 철문·불빛·굴뚝 갓은 게임 것을 그대로 쓴다. 못 받으면 기존 난로 그대로 진행.
    모델은 t/stove.mjs가 게임 난로 크기(윗면 높이 0.89, 너비 0.68)에 맞추고 연통을 지붕 위(4.0)까지 늘려 저장한 것이다. */
 async function loadStove(){
   try{
     const get=async(u,t)=>{const r=await fetch(u);if(!r.ok)throw new Error(u+' '+r.status);return r[t]();};
     const [meta,buf]=await Promise.all([get('model/stove.json','json'),get('model/stove.bin','arrayBuffer')]);
-    const nmap=await new THREE.TextureLoader().loadAsync('model/stove_normal.jpg'); nmap.flipY=false;
+    const tl=new THREE.TextureLoader(), [map,nmap,mr]=await Promise.all(['color','normal','mr'].map(k=>tl.loadAsync('model/stove_'+k+'.jpg')));
+    map.flipY=nmap.flipY=mr.flipY=false; map.colorSpace=THREE.SRGBColorSpace; map.anisotropy=4;
     const nv=meta.nv,o=meta.off,P=new Uint16Array(buf,o[0],nv*3),N=new Int8Array(buf,o[1],nv*4),U=new Uint16Array(buf,o[2],nv*2),I=new Uint16Array(buf,o[3],meta.ni);
     const pos=new Float32Array(nv*3),nor=new Float32Array(nv*3),uv=new Float32Array(nv*2);
     for(let i=0;i<nv;i++){for(let k=0;k<3;k++){pos[i*3+k]=meta.min[k]+P[i*3+k]/65535*meta.size[k];nor[i*3+k]=N[i*4+k]/127;}uv[i*2]=U[i*2]/65535;uv[i*2+1]=U[i*2+1]/65535;}
     const geo=new THREE.BufferGeometry(); geo.setAttribute('position',new THREE.BufferAttribute(pos,3)); geo.setAttribute('normal',new THREE.BufferAttribute(nor,3)); geo.setAttribute('uv',new THREE.BufferAttribute(uv,2));
-    // 로딘이 입힌 색은 흰색에 가까워 쓰지 않는다. 몸통(윗면 0.9 아래)은 녹슨 쇠, 연통은 은색 함석으로 나눠 칠한다(요철 그림은 로딘 것)
-    const body=[],flue=[]; const inFlue=v=>pos[v*3+1]>.885&&Math.hypot(pos[v*3]+.105,pos[v*3+2]+.18)<.13; for(let t=0;t<I.length;t+=3)(inFlue(I[t])&&inFlue(I[t+1])&&inFlue(I[t+2])?flue:body).push(I[t],I[t+1],I[t+2]);
-    geo.setIndex(body.concat(flue)); geo.addGroup(0,body.length,0); geo.addGroup(body.length,flue.length,1);
-    const rt=T.rust.clone(); rt.repeat.set(3,3); rt.needsUpdate=true;
-    const mats=[std({map:rt,color:0x6b625c,roughness:.8,metalness:.45,normalMap:nmap,envMap:envTex,envMapIntensity:.25,side:THREE.DoubleSide}),std({color:0xb4babd,roughness:.4,metalness:.9,normalMap:nmap,envMap:envTex,envMapIntensity:.75})];
-    mats.forEach(m=>{noSnow(m);m.normalScale.set(1,-1);});
-    const st=stoveParts.st, mesh=shadow(new THREE.Mesh(geo,mats)); st.add(mesh);
+    geo.setIndex(new THREE.BufferAttribute(I,1));
+    // 색·요철·금속/거칠기 모두 로딘이 만든 재질 그대로(녹슨 쇠 몸통, 은색 연통)
+    const mat=noSnow(new THREE.MeshStandardMaterial({map,normalMap:nmap,roughnessMap:mr,metalnessMap:mr,roughness:1,metalness:1,envMap:envTex,envMapIntensity:.9,side:THREE.DoubleSide})); mat.normalScale.set(1,-1);
+    const st=stoveParts.st, mesh=shadow(new THREE.Mesh(geo,mat)); st.add(mesh);
     stoveParts.old.forEach(m=>m.visible=false);
     // 철문은 화구 크기에 맞게 키우고, 불빛 판은 화구 안쪽 벽으로 옮긴다
     stoveDoor.position.set(-.29,.56,.262); stoveDoor.scale.set(1.38,1.58,1);
