@@ -466,7 +466,7 @@ let stoveParts=null,stoveFlames=null,fireLight,fireGlass,stoveDoor,smallPot,potO
   {const nail=shadow(new THREE.Mesh(new THREE.CylinderGeometry(.012,.014,.1,8),M.wood));nail.rotation.x=Math.PI/2;nail.position.set(1.85,1.66,5.26);scene.add(nail);
    scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([V(1.85,1.66,5.28),V(1.84,1.5,5.3)]),new THREE.LineBasicMaterial({color:0xb8a27a})));}
   cupMesh=makeOyster();
-  cupMesh.position.set(1.84,1.36,5.31); cupMesh.rotation.set(-Math.PI/2+.3,.2,.08); /* 넓은 안쪽 면이 방을 향하게, 벽에서 조금 띄워 건다 */ cupMesh.scale.setScalar(1.5); scene.add(cupMesh); cupMesh.userData.home=cupMesh.position.clone(); cupMesh.userData.rot=cupMesh.rotation.clone();
+  cupMesh.position.set(1.84,1.36,5.31); cupMesh.rotation.order='YXZ'; cupMesh.rotation.set(1.3,-.7,.12); /* 끈에 매달려 비스듬히: 뒷면이 아니라 안쪽과 옆 가장자리가 살짝 보이게, 벽에서 조금 띄워 건다 */ cupMesh.scale.setScalar(1.5); scene.add(cupMesh); cupMesh.userData.home=cupMesh.position.clone(); cupMesh.userData.rot=cupMesh.rotation.clone();
   P.cup=V(1.6,0,5.95);
   {const dawn=new THREE.PointLight(0xb4c2da,5,6,1.4);dawn.position.set(1.9,2.1,7.2);scene.add(dawn);}
   // clam shells (heap → scattered) and tiny footprints
@@ -1820,7 +1820,7 @@ Object.assign(S,{
     {cam:close(TG.stoveTop,{dist:1.0,h:.55}),dur:2.6,say:'보글보글, 물이 끓기 시작한다.',up(k){steamK=.6+k*.4;},end(){go('drink');}},
   ]); },
   drink(){ let from; play([
-    {at:[TG.cup,{from:FROM.cup,d:.7},{dist:1.7,h:1.25,ly:1.15}],dur:2.6,say:'벽 나무 지지대에 걸어 둔 굴 껍데기 잔을 꺼낸다.',pose:'reach',fn(){from=cupMesh.position.clone();},up(k){if(k>.4){fly(cupMesh,from,handW(),segK(k,.4,1),.05);cupMesh.scale.setScalar(1.5-.2*segK(k,.4,1));cupMesh.rotation.set((-Math.PI/2+.3)*(1-segK(k,.4,1)),0,0);}}},
+    {at:[TG.cup,{from:FROM.cup,d:.7},{dist:1.7,h:1.25,ly:1.15}],dur:2.6,say:'벽 나무 지지대에 걸어 둔 굴 껍데기 잔을 꺼낸다.',pose:'reach',fn(){from=cupMesh.position.clone();},up(k){if(k>.4){fly(cupMesh,from,handW(),segK(k,.4,1),.05);cupMesh.scale.setScalar(1.5-.2*segK(k,.4,1));{const q=1-segK(k,.4,1);cupMesh.rotation.set(1.3*q,-.7*q,.12*q);}}}},
     {at:[TG.stoveTop,{from:FROM.stove,d:.62},{dist:1.4,h:1.15}],dur:3.2,say:'끓인 물을 굴 껍데기에 따른다.',pose:'reach',fn(){cupMesh.position.set(-1.95,.92,5.95);cupMesh.rotation.set(0,0,0);burst(1200,'bandpass',.1,1.2);},up(k){const a=V(-2.05,1.02,5.86),b=V(-1.95,.94,5.95);handOn(potOnStove,-.135,.112,0,0);handTo(V(-1.93,.93,6.03),1);potOnStove.rotation.z=-Math.sin(segK(k,0,.25)*Math.PI/2)*.6*(k<.85?1:0);potOnStove.position.set(-2.12+Math.sin(segK(k,0,.25)*Math.PI/2)*.08*(k<.85?1:0),.87,5.82);stream.visible=k>.2&&k<.85;streamBetween(a,b);},end(){stream.visible=false;potOnStove.rotation.z=0;potOnStove.position.set(-2.12,.87,5.82);}},
     {cam:()=>faceCam({d:1.6,h:1.5,ly:1.35}),dur:2.6,say:'따뜻한 물을 한 모금 마신다.',pose:'mouth',fn(){cupMesh.visible=false;heldShell.visible=true;player.theta+=Math.PI;handIK.forEach(K=>{K.t=-9;K.w=0;K.has=false;});}},
     {dur:3.8,say:'목구멍을 타고 내려가는 온기가 밤새 굳어 있던 몸을 부드럽게 깨운다.',pose:'stand',end(){heldShell.visible=false;cupMesh.visible=true;cupMesh.scale.setScalar(1.5);cupMesh.position.copy(cupMesh.userData.home);cupMesh.rotation.copy(cupMesh.userData.rot);go('exit');}},
@@ -2992,6 +2992,7 @@ function showEnd(ep){
 }
 const sv=loadSave(); if(sv&&sv.stage&&sv.stage!=='wake'){ $('bCont').style.display=''; $('bNew').classList.remove('pri'); $('bNew').textContent='처음부터 시작'; const m=/^e(\d)_|^end(\d)/.exec(sv.stage), n=m?Math.min(7,+(m[1]||+m[2]+1)):1; $('bCont').textContent='▶ 이어하기 · EP.'+n; }
 function begin(mode){
+  if(!begin.counted){begin.counted=true;countHit('start');}
   initAudio(); unlockVoice(); $('start').style.display='none'; document.body.classList.remove('lobby'); started=true; ended=false;
   const all=()=>{sticks=[1,1,1,1,1];tied=[1,1,1,1,1,1,1,1];acorns=[1,1,1,1,1,1];stones=[1,1,1,1];};
   if(mode==='cont'&&sv){
@@ -3348,6 +3349,10 @@ async function loadStove(){
     stoveParts.model=mesh;
   }catch(e){ console.warn('난로 모델을 불러오지 못해 기존 난로로 진행합니다.',e); }
 }
+/* 방문 수 세기: 공개 사이트에 접속하면 외부 집계 서비스(abacus)에 "1 올림" 신호만 보낸다.
+   이름·주소 같은 정보는 보내지 않고, 실패해도 게임에는 영향이 없다. visit=접속 횟수, people=이 브라우저로 처음 온 사람, start=게임을 시작한 횟수, d날짜=그날 접속 횟수 */
+const countHit=k=>{try{if(!/github.io$/.test(location.hostname))return;fetch('https://abacus.jasoncameron.dev/hit/c2076-81737659e238/'+k,{mode:'no-cors',keepalive:true}).catch(()=>{});}catch(e){}};
+try{countHit('visit');countHit('d'+new Date(Date.now()+9*3600e3).toISOString().slice(0,10));if(!localStorage.getItem('civ2076_seen')){localStorage.setItem('civ2076_seen','1');countHit('people');}}catch(e){}
 snowInit(); loadHero(); loadStove(); applyVisuals(); updateHUD(); placeCart(); applyTOD(0); camera.position.set(9,3.5,27); camLook.set(0,1.5,9);
 function lobbyCam(){ const a=.55+time*.035, r=17+Math.sin(time*.05)*2.5; camera.position.set(1+Math.sin(a)*r,5.2+Math.sin(time*.07)*.9,10+Math.cos(a)*r); camLook.set(1.5,1.7,9.5); camera.lookAt(camLook); sky.position.copy(camera.position); tod.t=tod.target=.8+.06*Math.sin(time*.04); fireTarget=1; if(time>.4&&!lobbyCam.shown){lobbyCam.shown=true;$('fade').style.opacity='0';document.body.classList.remove('loading');} }
 /* 느린 기기 보호: 게임 중 2초 평균이 두 번 연속 27fps 아래면 그리는 해상도를 한 단계 낮춘다(처음의 절반 조금 넘게까지).
