@@ -1213,6 +1213,7 @@ function mark(T,o={}){
   const d=o.d??.75, M=o.pos?V(o.pos[0],0,o.pos[1]):V(T.x+dx*d,0,T.z+dz*d);
   M.y=groundH(M.x,M.z,o.y??player.y);
   player.pos.copy(M); player.y=M.y; player.speed=0; player.theta=Math.atan2(T.x-M.x,T.z-M.z);
+  handIK.forEach(K=>{K.t=-9;K.w=0;K.has=false;}); // 자리를 옮겼으면 손이 예전 자리의 물건을 향해 뻗지 않게 바로 놓는다
   return M;
 }
 function sideCam(M,T,o={}){
@@ -1821,7 +1822,7 @@ Object.assign(S,{
   drink(){ let from; play([
     {at:[TG.cup,{from:FROM.cup,d:.7},{dist:1.7,h:1.25,ly:1.15}],dur:2.6,say:'벽 나무 지지대에 걸어 둔 굴 껍데기 잔을 꺼낸다.',pose:'reach',fn(){from=cupMesh.position.clone();},up(k){if(k>.4){fly(cupMesh,from,handW(),segK(k,.4,1),.05);cupMesh.rotation.set((Math.PI/2-.45)*(1-segK(k,.4,1)),0,0);}}},
     {at:[TG.stoveTop,{from:FROM.stove,d:.62},{dist:1.4,h:1.15}],dur:3.2,say:'끓인 물을 굴 껍데기에 따른다.',pose:'reach',fn(){cupMesh.position.set(-1.95,.92,5.95);cupMesh.rotation.set(0,0,0);burst(1200,'bandpass',.1,1.2);},up(k){const a=V(-2.05,1.02,5.86),b=V(-1.95,.94,5.95);handOn(potOnStove,-.135,.112,0,0);handTo(V(-1.93,.93,6.03),1);potOnStove.rotation.z=-Math.sin(segK(k,0,.25)*Math.PI/2)*.6*(k<.85?1:0);potOnStove.position.set(-2.12+Math.sin(segK(k,0,.25)*Math.PI/2)*.08*(k<.85?1:0),.87,5.82);stream.visible=k>.2&&k<.85;streamBetween(a,b);},end(){stream.visible=false;potOnStove.rotation.z=0;potOnStove.position.set(-2.12,.87,5.82);}},
-    {cam:()=>faceCam({d:1.6,h:1.5,ly:1.35}),dur:2.6,say:'따뜻한 물을 한 모금 마신다.',pose:'mouth',fn(){cupMesh.visible=false;heldShell.visible=true;player.theta+=Math.PI;}},
+    {cam:()=>faceCam({d:1.6,h:1.5,ly:1.35}),dur:2.6,say:'따뜻한 물을 한 모금 마신다.',pose:'mouth',fn(){cupMesh.visible=false;heldShell.visible=true;player.theta+=Math.PI;handIK.forEach(K=>{K.t=-9;K.w=0;K.has=false;});}},
     {dur:3.8,say:'목구멍을 타고 내려가는 온기가 밤새 굳어 있던 몸을 부드럽게 깨운다.',pose:'stand',end(){heldShell.visible=false;cupMesh.visible=true;cupMesh.position.copy(cupMesh.userData.home);cupMesh.rotation.copy(cupMesh.userData.rot);go('exit');}},
   ],()=>hint('채비를 마치고 밖으로 나가자.',3)); },
   kitchen(){ const src=[]; play([
@@ -3148,7 +3149,7 @@ function animateChar(dt){
     const k=c.fk||(c.fk={ua:[0,0],uz:[c.armOut,-c.armOut],fa:[-.15,-.15]});lerpTo(k.ua,i,T.ua[i],moving?Math.min(1,dt*14):f);lerpTo(k.uz,i,T.uaZ[i],f);lerpTo(k.fa,i,T.fa[i],f);c.ua[i].rotation.set(k.ua[i],0,k.uz[i]);c.fa[i].rotation.set(k.fa[i],0,0);}
   // 자세가 정한 손 위치를 기억해 두고, 물건을 옮기는 중이면 그 손을 물건 쪽으로 뻗는다
   c.root.updateMatrixWorld(true); for(let i=0;i<2;i++)c.hd[i].getWorldPosition(handFK[i]);
-  for(let i=0;i<2;i++){const K=handIK[i],act=time-K.t<.3; // 마지막 지정 뒤 0.3초는 그 자리에 머문다(물건을 연달아 옮길 때 손이 매번 제자리로 튕겨 돌아가지 않게)
+  for(let i=0;i<2;i++){const K=handIK[i],act=time-K.t<.3&&K.tgt.distanceToSquared(player.pos)<6.3; // 마지막 지정 뒤 0.3초는 그 자리에 머문다(물건을 연달아 옮길 때 손이 매번 제자리로 튕겨 돌아가지 않게)
     if(act){const d=K.pos.distanceTo(K.tgt);if(K.w<.02||d<1e-4)K.pos.copy(K.tgt);else K.pos.lerp(K.tgt,Math.min(1,Math.min(d*14*dt,2.4*dt)/d));} K.on=act?1:0;
     K.w+=((act?1:0)-K.w)*Math.min(1,dt*(act?6:4)); if(K.w>.004)solveArm(i,K.w,dt);else{K.w=0;K.has=false;}}
 }
@@ -3350,7 +3351,7 @@ async function loadStove(){
 snowInit(); loadHero(); loadStove(); applyVisuals(); updateHUD(); placeCart(); applyTOD(0); camera.position.set(9,3.5,27); camLook.set(0,1.5,9);
 function lobbyCam(){ const a=.55+time*.035, r=17+Math.sin(time*.05)*2.5; camera.position.set(1+Math.sin(a)*r,5.2+Math.sin(time*.07)*.9,10+Math.cos(a)*r); camLook.set(1.5,1.7,9.5); camera.lookAt(camLook); sky.position.copy(camera.position); tod.t=tod.target=.8+.06*Math.sin(time*.04); fireTarget=1; if(time>.4&&!lobbyCam.shown){lobbyCam.shown=true;$('fade').style.opacity='0';document.body.classList.remove('loading');} }
 /* 느린 기기 보호: 게임 중 2초 평균이 두 번 연속 27fps 아래면 그리는 해상도를 한 단계 낮춘다(처음의 절반 조금 넘게까지).
-   그래도 22fps 아래면 해 그림자를 끈다. 빠른 기기에서는 아무 일도 하지 않고, 한 번 낮춘 것은 다시 올리지 않는다(오르내리며 끊기지 않게). */
+   계속 느리면 풀 수를 줄이고 해 그림자를 끈다. 빠른 기기에서는 아무 일도 하지 않고, 한 번 낮춘 것은 다시 올리지 않는다(오르내리며 끊기지 않게). */
 const perf={pr:renderer.getPixelRatio(),min:Math.max(.7,renderer.getPixelRatio()*.55),t:performance.now(),n:0,acc:0,slow:0,since:0,level:0};
 function perfTick(){
   const now=performance.now(),d=now-perf.t; perf.t=now;
@@ -3359,8 +3360,12 @@ function perfTick(){
   perf.acc+=d; perf.n++; if(perf.acc<2000)return;
   const fps=perf.n*1000/perf.acc; perf.acc=0; perf.n=0; perf.fps=fps;
   if(fps>=27)return;
-  if(perf.pr>perf.min+.01){perf.pr=Math.max(perf.min,perf.pr*.82);renderer.setPixelRatio(perf.pr);perf.level++;}
-  else if(fps<22&&sun.castShadow){sun.castShadow=false;perf.level++;}
+  // 낮추는 순서: 해상도 → 풀 수 줄이기 → 해 그림자 끄기 → 해상도 → 풀 → 해상도… (가장 무거운 것이 풀(삼각형 수십만 개)과 그림자라서)
+  const acts=['pr','grass','shadow','pr','grass','pr','pr']; if(grassIM&&!perf.g0)perf.g0=grassIM.count;
+  while(perf.level<acts.length){const k=acts[perf.level++];
+    if(k==='pr'&&perf.pr>perf.min+.01){perf.pr=Math.max(perf.min,perf.pr*.82);renderer.setPixelRatio(perf.pr);break;}
+    if(k==='grass'&&grassIM&&grassIM.count>perf.g0*.3){grassIM.count=Math.floor(grassIM.count*.6);break;}
+    if(k==='shadow'&&sun.castShadow){sun.castShadow=false;break;}}
 }
 renderer.setAnimationLoop(()=>{const dt=Math.min(.05,clock.getDelta());update(dt);if(!started)lobbyCam();renderer.render(scene,camera);perfTick();});
 window.__game={perf,renderer,SNOW,WX,scene,camera,THREE,voice:VOICE,player,cart,go,S,get stage(){return stage;},get seq(){return seq;},tp:(x,z)=>{player.pos.x=x;player.pos.z=z;player.y=groundH(x,z);player.pos.y=player.y;},acts,sticks,tied,acorns,stones,ash,char,
