@@ -1534,7 +1534,7 @@ const S = {
     {cam:close(T,{dist:.8,h:.6}),dur:2,say:'뚜껑을 닫는다.',end(){go('e2_roast');}},
   ],()=>hint('난로 철문을 열고 냄비를 안쪽 구석에 밀어 넣자.',3.5)); },
   e2_roast(){ play([
-    {at:[TG.stoveFront,{from:FROM.stove,d:.7},{dist:1.6,h:1.0}],dur:2.2,say:'화목 난로의 철문을 열고,',pose:'crouch',fn(){doorTarget=1;},up(k){handOn(stoveDoor,.36,0,.04,0);}},
+    {at:[TG.stoveFront,{from:FROM.stove,d:.7},{dist:1.6,h:1.0}],dur:2.2,say:'화목 난로의 철문을 열고,',pose:'crouch',fn(){doorTarget=1;},up(k){handOn(stoveDoor,stoveDoor.userData.hx||.36,0,.05,0);}},
     {cam:close(TG.stoveFront,{dist:1.0,h:.45}),dur:3.4,say:'달궈진 안쪽 구석에 냄비를 그대로 밀어 넣어 익힌다.',fn(){potFill.visible=true;},up(k){potFill.position.set(-2.2+(1-k)*.25,.29,5.85+(1-k)*.9);if(k>.9)potFill.visible=false;else handTo(V(potFill.position.x,.45,potFill.position.z+.13),1);},end(){doorTarget=0;potFill.position.set(.4,0,5.85);go('e2_soup');}},
   ],()=>hint('난로 상판에는 냉이국을 끓이자.',3)); },
   e2_soup(){ play([
@@ -1806,9 +1806,9 @@ Object.assign(S,{
     {at:[TG.cart(),{from:FROM.cart,d:.68},{dist:2.0,h:1.45}],dur:3.6,say:'방수포를 젖히고 마른 장작 몇 개를 꺼낸다.',pose:'reachLoop',fn(){tarpTarget=1;},up(k){const n=Math.min(3,Math.floor(segK(k,.25,.95)*3.999));cartObj.wood.forEach((w,i)=>w.visible=i>=n);logsHeld.visible=n>0;logsHeld.children.forEach((l,i)=>l.visible=i<n);const w=cartObj.wood[n];if(w&&k>.25&&k<.95&&(segK(k,.25,.95)*3.999)%1>.3)handTo(wpos(w),1);},end(){tarpTarget=0;toast('+ 마른 장작 ×3');go('stove');}},
   ]); },
   stove(){ play([
-    {at:[TG.stove,{from:FROM.stove,d:.85},{dist:1.9,h:1.3}],dur:2.2,say:'화목 난로의 철문을 연다.',pose:'reach',fn(){doorTarget=1;logsHeld.visible=true;burst(400,'lowpass',.2,.2);},up(k){handOn(stoveDoor,.36,0,.04,0);}},
+    {at:[TG.stove,{from:FROM.stove,d:.85},{dist:1.9,h:1.3}],dur:2.2,say:'화목 난로의 철문을 연다.',pose:'reach',fn(){doorTarget=1;logsHeld.visible=true;burst(400,'lowpass',.2,.2);},up(k){handOn(stoveDoor,stoveDoor.userData.hx||.36,0,.05,0);}},
     {cam:C([-1.15,1.05,7.0],[-2.15,.42,6.0]),dur:3.6,say:'밤새 바닥에 살아남은 불씨 위로, 마른 장작을 얹는다.',pose:'crouch',fn(){fireTarget=.4;},up(k){stoveLogs.forEach((l,i)=>{const f=segK(k,i*.27,i*.27+.32);if(f<=0){l.visible=false;return;}l.visible=f<1;fly(l,handW(),l.userData.to,f,.08);});logsHeld.children.forEach((l,i)=>l.visible=segK(k,i*.27,i*.27+.32)<=0);if(k>.5)fireTarget=.6;},end(){logsHeld.visible=false;}},
-    {cam:close(TG.stove,{dist:1.2,h:.7}),dur:2.6,say:'불길이 다시 살아난다.',fn(){fireTarget=1;},up(k){if(k>.5){doorTarget=0;handOn(stoveDoor,.36,0,.04,0);}},end(){doorTarget=0;go('pot');}},
+    {cam:close(TG.stove,{dist:1.2,h:.7}),dur:2.6,say:'불길이 다시 살아난다.',fn(){fireTarget=1;},up(k){if(k>.5){doorTarget=0;handOn(stoveDoor,stoveDoor.userData.hx||.36,0,.05,0);}},end(){doorTarget=0;go('pot');}},
   ]); },
   pot(){ const A=V(2.25,.78,10.95),B=V(2.1,.66,11.25); play([
     {at:[V(2.18,.55,10.95),{from:FROM.pots,d:.62},{dist:1.6,h:1.25}],dur:3.6,say:'작은 스텐 냄비에 물을 담는다.',pose:'reach',fn(){potWater.visible=true;potWater.position.y=.02;},up(k){const t=Math.sin(segK(k,0,.2)*Math.PI/2)*(k<.88?1:Math.max(0,1-(k-.88)*8));bigPot.rotation.x=t*.55;handOn(bigPot,-.13,.25,.15);handOn(bigPot,-.13,.25,-.15);stream.visible=k>.18&&k<.88;streamBetween(A,B);potWater.position.y=.02+.1*segK(k,.18,.88);},end(){stream.visible=false;bigPot.rotation.x=0;toast('+ 작은 스텐 냄비 (물)');go('boil');}},
@@ -3174,7 +3174,7 @@ function update(dt){
   fireLevel+=(fireTarget-fireLevel)*Math.min(1,dt*.9);
   const fl=.82+.18*Math.sin(time*13)*Math.sin(time*7.3+1)+.06*Math.sin(time*31);
   fireLight.intensity=(1.2+fireLevel*7)*fl; fireGlass.material.emissiveIntensity=(.5+fireLevel*2.6)*fl; stoveDoor.userData.glass.material.emissiveIntensity=(.6+fireLevel*2.4)*fl;
-  if(stoveFlames)stoveFlames.forEach((f,i)=>{const a=fireLevel*(typeof cold7==='number'?1-cold7:1),v=a*(.75+.25*Math.sin(time*(9+i*1.7)+i*2.1))*fl;f.visible=a>.06;f.scale.set(.55+.5*a,Math.max(.05,v*1.25),.55+.5*a);f.rotation.y=time*(1.5+i*.4);});
+  if(stoveFlames)stoveFlames(fireLevel*(typeof cold7==='number'?1-cold7:1),fl);
   const potTop=potOnStove.visible||soupPot.visible; const sk=seq?steamK:(potTop?.5:0);
   steam.forEach((s,i)=>{s.userData.k=(s.userData.k+dt*.35)%1;const k=s.userData.k;s.position.set(-2.15+Math.sin(k*9+i)*.05,1.05+k*.9,5.82+Math.cos(k*7+i)*.04);s.scale.setScalar(.6+k*1.6);s.material.opacity=potTop?(1-k)*.22*sk:0;});
   if(!seq) steamK=0;
@@ -3309,16 +3309,34 @@ async function loadStove(){
     const mat=noSnow(new THREE.MeshStandardMaterial({map,normalMap:nmap,roughnessMap:mr,metalnessMap:mr,roughness:1,metalness:1,envMap:envTex,envMapIntensity:.9,side:THREE.DoubleSide})); mat.normalScale.set(1,-1);
     const st=stoveParts.st, mesh=shadow(new THREE.Mesh(geo,mat)); st.add(mesh);
     stoveParts.old.forEach(m=>m.visible=false);
-    // 철문은 화구 크기에 맞게 키우고, 불빛 판은 화구 안쪽 벽으로 옮긴다
-    stoveDoor.position.set(-.29,.56,.262); stoveDoor.scale.set(1.38,1.58,1);
-    fireGlass.position.set(0,.52,-.2); fireGlass.scale.set(1.45,1.55,1);
-    // 화구 안: 불씨 바닥, 타다 남은 장작, 불꽃
-    const bed=new THREE.Mesh(new THREE.PlaneGeometry(.46,.36),fireGlass.material); bed.rotation.x=-Math.PI/2; bed.position.set(0,.3,-.02); st.add(bed);
-    const char2=noSnow(std({color:0x17110d,roughness:1,emissive:0xa83208,emissiveIntensity:.55}));
+    // 철문: 난로와 같은 녹슨 쇠 테두리 + 그을린 큰 유리 + 작은 손잡이 + 경첩 (예전 검은 판과 주황 유리는 가린다)
+    const W=.58,H=.54,t=.075,door=stoveDoor; door.children.forEach(c=>c.visible=false); door.position.set(-.29,.56,.262); door.scale.set(1,1,1);
+    const rbox=(w,h,d,x,y,z)=>{const g=new THREE.BoxGeometry(w,h,d),u=g.attributes.uv,su=clamp(w/W,.18,1)*.2,sv=clamp(h/H,.18,1)*.24;for(let i=0;i<u.count;i++)u.setXY(i,.2+u.getX(i)*su,.07+u.getY(i)*sv);const m=shadow(new THREE.Mesh(g,mat));m.position.set(x,y,z);door.add(m);return m;};
+    rbox(t,H,.03,t/2,0,0); rbox(t,H,.03,W-t/2,0,0); rbox(W-2*t,t,.03,W/2,H/2-t/2,0); rbox(W-2*t,t+.02,.03,W/2,-H/2+t/2+.01,0);
+    const glass=new THREE.Mesh(new THREE.PlaneGeometry(W-2*t+.01,H-2*t),noSnow(std({color:0x15100c,roughness:.12,metalness:0,transparent:true,opacity:.3,emissive:0x3a1204,emissiveIntensity:1,envMap:envTex,envMapIntensity:.5,side:THREE.DoubleSide,depthWrite:false}))); glass.position.set(W/2,-.01,.004); door.add(glass); door.userData.glass=glass;
+    const dark=noSnow(std({color:0x2a2420,roughness:.5,metalness:.8,envMap:envTex,envMapIntensity:.4}));
+    const hd=new THREE.Mesh(new THREE.CylinderGeometry(.011,.011,.1,8),dark); hd.position.set(W-t/2,0,.046); door.add(hd);
+    for(const y of [-.036,.036]){const p=new THREE.Mesh(new THREE.CylinderGeometry(.007,.007,.034,6),dark);p.rotation.x=Math.PI/2;p.position.set(W-t/2,y,.03);door.add(p);}
+    for(const y of [-.17,.17]){const hg=new THREE.Mesh(new THREE.CylinderGeometry(.014,.014,.075,8),dark);hg.position.set(0,y,.014);door.add(hg);}
+    door.userData.hx=W-t/2; // 손이 잡는 곳(손잡이)
+    // 불: 납작한 주황 판 대신, 이글거리는 불씨 바닥 + 타는 장작 + 겹겹이 흔들리는 불꽃 + 튀는 불티
+    fireGlass.visible=false;
+    const cv=(w,h,draw)=>{const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const tx=new THREE.CanvasTexture(c);tx.colorSpace=THREE.SRGBColorSpace;return tx;};
+    const flameTex=cv(64,128,(g,w,h)=>{g.save();g.translate(32,94);g.scale(1,2.7);const gr=g.createRadialGradient(0,0,0,0,0,30);gr.addColorStop(0,'rgba(255,247,214,1)');gr.addColorStop(.22,'rgba(255,212,100,.95)');gr.addColorStop(.5,'rgba(255,120,28,.62)');gr.addColorStop(.8,'rgba(190,40,6,.22)');gr.addColorStop(1,'rgba(120,10,0,0)');g.fillStyle=gr;g.fillRect(-32,-40,64,80);g.restore();});
+    const emberTex=cv(128,128,(g,w,h)=>{g.fillStyle='#0e0704';g.fillRect(0,0,w,h);for(let i=0;i<260;i++){const x=Math.random()*w,y=Math.random()*h,r=2+Math.random()*9,hot=Math.random();const gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,hot>.8?'rgba(255,236,170,.95)':hot>.4?'rgba(255,140,40,.85)':'rgba(200,50,10,.7)');gr.addColorStop(1,'rgba(60,8,0,0)');g.fillStyle=gr;g.fillRect(x-r,y-r,r*2,r*2);}for(let i=0;i<70;i++){g.fillStyle='rgba(20,14,12,'+(.3+Math.random()*.5)+')';g.beginPath();g.arc(Math.random()*w,Math.random()*h,2+Math.random()*6,0,7);g.fill();}});
+    const bed=new THREE.Mesh(new THREE.PlaneGeometry(.5,.44),new THREE.MeshBasicMaterial({map:emberTex})); bed.rotation.x=-Math.PI/2; bed.position.set(0,.292,-.03); st.add(bed);
+    const char2=noSnow(std({color:0x17110d,roughness:1,emissive:0xd0480c,emissiveMap:emberTex,emissiveIntensity:.6}));
     for(const [x,z,r] of [[-.02,-.1,.12],[.03,.0,-.2],[-.05,.09,.3]]){const l=new THREE.Mesh(new THREE.CylinderGeometry(.034,.04,.4,7),char2);l.rotation.set(0,r,Math.PI/2);l.position.set(x,.335,z);st.add(l);}
-    const fg=new THREE.ConeGeometry(.07,.2,6); fg.translate(0,.1,0);
-    const fm=new THREE.MeshBasicMaterial({color:0xffa83c,transparent:true,opacity:.82,depthWrite:false});
-    stoveFlames=[[-.1,-.06],[.02,-.1],[.11,.0],[-.03,.06]].map(([x,z])=>{const f=new THREE.Mesh(fg,fm);f.position.set(x,.36,z);st.add(f);return f;});
+    const fgeo=new THREE.PlaneGeometry(.2,.34); fgeo.translate(0,.17,0);
+    const fmat=new THREE.MeshBasicMaterial({map:flameTex,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide});
+    const flames=[[-.13,-.08,1],[0,-.12,1.25],[.12,-.05,.95],[-.06,.03,.8],[.07,.06,.7],[-.17,.05,.6],[.18,.04,.55]].map(([x,z,sc],i)=>{const f=new THREE.Group();for(const ry of [0,Math.PI/2]){const p=new THREE.Mesh(fgeo,fmat);p.rotation.y=ry+i;p.renderOrder=3;f.add(p);}f.position.set(x,.33,z);f.userData.s=sc;st.add(f);return f;});
+    const sgeo=new THREE.PlaneGeometry(.014,.014), sparks=[0,1,2,3,4,5].map(i=>{const p=new THREE.Mesh(sgeo,new THREE.MeshBasicMaterial({color:0xffc060,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));p.renderOrder=3;st.add(p);return p;});
+    stoveFlames=(a,fl)=>{ // a: 불 세기 0~1, fl: 깜박임
+      flames.forEach((f,i)=>{const nz=Math.sin(time*(7+i*1.3)+i*1.9)*.5+Math.sin(time*(13.7+i)+i)*.3+Math.sin(time*23+i*4)*.2,h=Math.max(0,a*1.15-.1*i/7)*(1+.3*nz)*f.userData.s;f.visible=h>.05;f.scale.set((.55+.45*Math.min(1,a*1.2))*f.userData.s*(1-.14*nz),h,(.55+.45*Math.min(1,a*1.2))*f.userData.s);f.rotation.z=.13*Math.sin(time*(3+i*.7)+i);});
+      bed.material.color.setScalar(.22+.78*Math.min(1,a*1.7)*(.84+.16*Math.sin(time*2.3))*fl);
+      char2.emissiveIntensity=.25+1.5*a*fl;
+      sparks.forEach((p,i)=>{const k=(time*(.33+i*.05)+i*.37)%1;p.visible=a>.3&&k<.8;p.position.set(Math.sin(i*2.4+k*5)*.12,.38+k*.42,-.03+Math.cos(i*1.7+k*3)*.08);p.scale.setScalar(1-k);});
+    };
     stoveParts.model=mesh;
   }catch(e){ console.warn('난로 모델을 불러오지 못해 기존 난로로 진행합니다.',e); }
 }
