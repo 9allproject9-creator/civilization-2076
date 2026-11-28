@@ -389,19 +389,21 @@ let fireLight,fireGlass,stoveDoor,smallPot,potOnStove,bigPot,homeBoxes=[],cupMes
   wallX(SH.z0+t/2,SH.x0,SH.x1,0,SH.h,t,[],ext,inn,+1);
   wallX(SH.z1-t/2,SH.x0,SH.x1,0,SH.h,t,[{a:-1.1,b:.1,lo:0,hi:2.1},{a:1.1,b:2.1,lo:1.2,hi:2.0}],ext,inn,-1);
   wallZ(SH.x0+t/2,SH.z0+t,SH.z1-t,0,SH.h,t,[],ext,inn,+1);
-  wallZ(SH.x1-t/2,SH.z0+t,SH.z1-t,0,SH.h,t,[{a:7.6,b:10.4,lo:1.0,hi:2.3}],ext,inn,-1);
+  wallZ(SH.x1-t/2,SH.z0+t,SH.z1-t,0,SH.h,t,[{a:8.4,b:9.6,lo:1.0,hi:2.3}],ext,inn,-1); // 침상 쪽 창문 한 개(가로 1.2m)
   box(6.5,.28,8.5,[ext,ext,ext,inn,ext,ext],0,SH.h,9,{occ:true});
   box(6.4,.18,8.4,M.concrete,0,-.16,9,{cast:false});
   const fl=new THREE.Mesh(new THREE.PlaneGeometry(5.5,7.5),M.floor); fl.rotation.x=-Math.PI/2; fl.position.set(0,.012,9); fl.receiveShadow=true; scene.add(fl);
   blocks.push({x0:-3.6,x1:3.6,z0:4.4,z1:13.6});
   const fr=std({color:0x2a2a2a,roughness:.7,metalness:.4});
-  box(.08,.06,2.8,fr,2.9,1.0,9,{}); box(.08,.06,2.8,fr,2.9,2.24,9,{}); box(.08,1.3,.06,fr,2.9,1.0,9,{}); box(.08,1.3,.06,fr,2.9,1.0,7.63,{}); box(.08,1.3,.06,fr,2.9,1.0,10.37,{}); box(.08,.05,2.8,fr,2.9,1.62,9,{});
+  box(.08,.06,1.2,fr,2.9,1.0,9,{}); box(.08,.06,1.2,fr,2.9,2.24,9,{}); box(.08,1.3,.06,fr,2.9,1.0,8.43,{}); box(.08,1.3,.06,fr,2.9,1.0,9.57,{}); box(.06,1.3,.035,fr,2.9,1.0,9,{}); box(.06,.035,1.2,fr,2.9,1.42,9,{}); box(.06,.035,1.2,fr,2.9,1.85,9,{});
   box(1.0,.05,.08,fr,1.6,1.2,12.9,{}); box(.05,.8,.08,fr,1.6,1.2,12.9,{});
   const glass=std({color:0x9fb0b8,roughness:.05,metalness:.2,transparent:true,opacity:.25,side:THREE.DoubleSide});
-  const sh=new THREE.Mesh(new THREE.ShapeGeometry(new THREE.Shape([new THREE.Vector2(0,0),new THREE.Vector2(1.3,0),new THREE.Vector2(.4,.5)])),glass); sh.position.set(2.88,1.03,7.65); sh.rotation.y=Math.PI/2; scene.add(sh);
+  const sh=new THREE.Mesh(new THREE.ShapeGeometry(new THREE.Shape([new THREE.Vector2(0,0),new THREE.Vector2(1.3,0),new THREE.Vector2(.4,.5)])),glass); sh.scale.setScalar(.7); sh.position.set(2.88,1.03,8.47); sh.rotation.y=-Math.PI/2; scene.add(sh);
   const dg=new THREE.Group(); dg.name='shedDoor'; dg.position.set(-1.1,0,12.98); dg.rotation.y=-2.95; scene.add(dg); box(1.18,2.05,.05,M.rust,.6,.02,0,{parent:dg});
-  const pipe=shadow(new THREE.Mesh(new THREE.CylinderGeometry(.075,.075,3.1,14),M.iron)); pipe.position.set(-2.3,2.45,5.62); scene.add(pipe);
-  const cap=shadow(new THREE.Mesh(new THREE.ConeGeometry(.16,.14,14),M.iron)); cap.position.set(-2.3,4.12,5.62); scene.add(cap);
+  const zinc=std({color:0xb4babd,roughness:.36,metalness:.9,envMap:envTex,envMapIntensity:.75}), zincD=std({color:0x8d9396,roughness:.5,metalness:.85,envMap:envTex,envMapIntensity:.6}); // 은색 함석 연통
+  const pipe=shadow(new THREE.Mesh(new THREE.CylinderGeometry(.078,.078,3.1,18),zinc)); pipe.position.set(-2.3,2.45,5.62); scene.add(pipe);
+  for(const y of [.93,1.62,2.34,2.93]){const ring=shadow(new THREE.Mesh(new THREE.CylinderGeometry(.086,.086,y<1?.06:.035,18),zincD)); ring.position.set(-2.3,y,5.62); scene.add(ring);}
+  const cap=shadow(new THREE.Mesh(new THREE.ConeGeometry(.16,.14,14),zincD)); cap.position.set(-2.3,4.12,5.62); scene.add(cap);
   // stove — far-left corner seen from the door
   const st=new THREE.Group(); st.position.set(-2.22,0,5.82); scene.add(st);
   for(const [lx,lz] of [[-.26,-.22],[.26,-.22],[-.26,.22],[.26,.22]]) box(.05,.16,.05,M.iron,lx,0,lz,{parent:st});
@@ -434,15 +436,15 @@ let fireLight,fireGlass,stoveDoor,smallPot,potOnStove,bigPot,homeBoxes=[],cupMes
       const nk=shadow(new THREE.Mesh(new THREE.CylinderGeometry(.07,.085,.14,12),sk)); nk.rotation.x=Math.PI/2; nk.position.set(BX,.36,6.17); g.add(nk);
       P.sleepHands=[-1,1].map(d=>{ const h=new THREE.Group(); const fist=shadow(new THREE.Mesh(new THREE.SphereGeometry(.058,14,10),sk)); fist.scale.set(1.05,.8,1.15); h.add(fist); for(let k=0;k<4;k++){ const fg=shadow(new THREE.Mesh(new THREE.CapsuleGeometry(.014,.035,4,8),sk)); fg.rotation.x=Math.PI/2-.5; fg.position.set(-.036+k*.024,-.012,.055); h.add(fg); } const arm=shadow(new THREE.Mesh(new THREE.CapsuleGeometry(.04,.2,4,10),sk)); arm.rotation.x=Math.PI/2+.25; arm.rotation.z=d*.5; arm.position.set(d*.07,-.03,-.13); h.add(arm); h.userData.x=BX+d*.19; g.add(h); return h; }); } P.bedIdle=mk(6.42,7.68,.04,1); P.bedSleep.visible=false;
     const lc=[0x7a4a20,0x8e5a26,0x5a3a22]; for(const [x,y,z] of [[BX-.2,.305,5.84],[BX+.22,.3,5.98],[BX-.3,.18,6.35],[BX+.1,.18,6.5],[BX+.33,.18,6.2]]){ const l=new THREE.Mesh(new THREE.PlaneGeometry(.1,.07),std({color:lc[(rand()*3)|0],roughness:1,side:THREE.DoubleSide})); l.rotation.set(-Math.PI/2+R(-.25,.25),0,rand()*6); l.position.set(x,y,z); scene.add(l); } }
-  // 침상 쪽 창문: 아래쪽 절반만 검은 비닐로 가려 고정
-  { const g=new THREE.PlaneGeometry(2.9,.76,30,9), p=g.attributes.position;
-    for(let i=0;i<p.count;i++){ const u=p.getX(i),v=p.getY(i),a=Math.atan2(v-.4,u-1.4),d=Math.hypot(u-1.4,v-.4),pull=Math.exp(-d*1.1);
-      p.setZ(i,.028*Math.sin(u*9+v*5)+.02*Math.sin(u*21-v*13)+.018*Math.sin(v*17)+.05*Math.sin(a*16)*pull); }
+  // 침상 쪽 창문(한 칸짜리): 아래쪽 절반만 검은 비닐로 가려 고정
+  { const g=new THREE.PlaneGeometry(1.42,.76,18,9), p=g.attributes.position;
+    for(let i=0;i<p.count;i++){ const u=p.getX(i),v=p.getY(i),a=Math.atan2(v-.4,u-.7),d=Math.hypot(u-.7,v-.4),pull=Math.exp(-d*1.5);
+      p.setZ(i,.026*Math.sin(u*11+v*5)+.018*Math.sin(u*23-v*13)+.016*Math.sin(v*17)+.045*Math.sin(a*14)*pull); }
     g.computeVertexNormals();
     const vm=std({color:0x0d0e11,roughness:.42,metalness:0,envMap:envTex,envMapIntensity:.45,side:THREE.DoubleSide});
     const sheet=shadow(new THREE.Mesh(g,vm)); sheet.rotation.y=-Math.PI/2; sheet.position.set(2.7,1.3,9); scene.add(sheet);
-    const knot=shadow(new THREE.Mesh(new THREE.SphereGeometry(.07,10,8),vm)); knot.scale.set(.8,1,1.2); knot.position.set(2.69,1.68,9-1.38); scene.add(knot);
-    const tape=std({color:0x8c8a80,roughness:.9}); for(const z of [7.75,8.5,9.3,10.2]) box(.012,.05,.16,tape,2.735,1.64,z,{}); for(const z of [7.66,10.34]) box(.012,.16,.05,tape,2.735,1.2,z,{}); }
+    const knot=shadow(new THREE.Mesh(new THREE.SphereGeometry(.07,10,8),vm)); knot.scale.set(.8,1,1.2); knot.position.set(2.69,1.68,9-.68); scene.add(knot);
+    const tape=std({color:0x8c8a80,roughness:.9}); for(const z of [8.45,8.85,9.25,9.6]) box(.012,.05,.14,tape,2.735,1.64,z,{}); for(const z of [8.32,9.68]) box(.012,.16,.05,tape,2.735,1.2,z,{}); }
   P.bag=V(1.55,0,6.6);
   // stones with stainless pots — immediately right of the door
   const sA=shadow(new THREE.Mesh(new RoundedBoxGeometry(.9,.5,1.0,2,.06),M.stone)); sA.position.set(2.2,.25,11.0); scene.add(sA);
@@ -839,7 +841,7 @@ ruin(292,-29,10,9,3.8,'n',{door:2.6,ext:M.plasterW});
   const foam=new THREE.Mesh(new THREE.CylinderGeometry(.06,.058,.04,24),std({color:0xfffbf0,roughness:.9})); foam.position.set(CX-.35,.92,CZ+.05); scene.add(foam);
   const lt=new THREE.PointLight(0xffc68a,10,8,1.6); lt.position.set(CX,2,CZ+.5); scene.add(lt); }
 /* home upgrades */
-winMesh=new THREE.Mesh(new THREE.PlaneGeometry(2.8,1.3),std({map:(()=>{const t=meshTex('#d6dadd');t.repeat.set(8,4);return t;})(),transparent:true,alphaTest:.35,metalness:.8,roughness:.3,side:THREE.DoubleSide,envMap:envTex}));
+winMesh=new THREE.Mesh(new THREE.PlaneGeometry(1.26,1.3),std({map:(()=>{const t=meshTex('#d6dadd');t.repeat.set(3.6,4);return t;})(),transparent:true,alphaTest:.35,metalness:.8,roughness:.3,side:THREE.DoubleSide,envMap:envTex}));
 winMesh.position.set(2.76,1.65,9); winMesh.rotation.y=-Math.PI/2; scene.add(winMesh);
 for(const [x,y,z] of [[3.17,.12,6.2],[3.17,.2,10.8],[-3.17,.15,7],[-3.17,.1,11.5],[-1.5,.12,4.83],[1.8,.15,4.83]]){const t=shadow(new THREE.Mesh(rockGeo(980+tufts.length,1),std({color:0x9a9ea2,roughness:1,metalness:.3})));t.scale.set(.09,.07,.09);t.position.set(x,y,z);scene.add(t);tufts.push(t);}
 for(const a of ASH){const [cx,cz,lx,lz]=a.l;const m=new THREE.Mesh(new THREE.PlaneGeometry(lx,lz),std({color:0xd9d7d0,roughness:1,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3}));m.rotation.x=-Math.PI/2;m.position.set(cx,.03,cz);m.receiveShadow=true;scene.add(m);ashLines.push(m);}
@@ -1136,7 +1138,7 @@ const hold=(g,rx,o={})=>{g.position.set(o.x||0,o.y??-.08,o.z||0);g.rotation.set(
   const ld=shadow(new THREE.Mesh(new THREE.CylinderGeometry(.142,.142,.035,24),M.silver)); ld.position.set(0,.017,.135); cylLid.add(ld);
   crate4=new THREE.Group(); crate4.position.set(WSEAT.x,0,WSEAT.z); scene.add(crate4);
   box(.46,.44,.4,std({map:T.wood,color:0xa88a60,roughness:.9}),0,0,0,{parent:crate4});
-  winGlow=new THREE.Mesh(new THREE.PlaneGeometry(2.7,1.2),new THREE.MeshBasicMaterial({color:0xffa04a,transparent:true,opacity:.42,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.FrontSide})); winGlow.position.set(2.84,1.62,9); winGlow.rotation.y=Math.PI/2; /* 바깥에서만 보이는 불빛(안에서 창밖을 볼 때는 가리지 않게) */ scene.add(winGlow);
+  winGlow=new THREE.Mesh(new THREE.PlaneGeometry(1.14,1.2),new THREE.MeshBasicMaterial({color:0xffa04a,transparent:true,opacity:.42,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.FrontSide})); winGlow.position.set(2.84,1.62,9); winGlow.rotation.y=Math.PI/2; /* 바깥에서만 보이는 불빛(안에서 창밖을 볼 때는 가리지 않게) */ scene.add(winGlow);
   // things held in the right hand
   sickleHeld=hold(toolSickle(),1.2,{z:-.08});
   pickHeld=hold(toolPick(),1.2,{z:-.12});
@@ -1728,7 +1730,7 @@ const S = {
   ],()=>hint('창가에 걸터앉아 쉬자.',3)); },
   e4_eat(){ ended=true; play([
     {cam:C([.5,1.55,10.7],[2.2,.85,9.0]),dur:4,say:'꾸덕꾸덕하게 말려 둔 농어 훈제포를 씹으며,',pose:'sitEatHigh',fn(){if(cart.attached)detachCart();mark(V(4,0,9),{pos:[WSEAT.x,WSEAT.z]});jerkyHeld.visible=true;if(tod.t<1.12)tod.t=1.12;tod.target=1.18;}},
-    {cam:C([1.45,2.08,9.95],[7,.95,8.1],[1.6,2.04,9.85],[7,.95,8.0]),dur:5.2,say:'창문 틈 너머, 달빛이 내려앉은 검은 밭을 가만히 바라본다.',pose:'sitHigh',fn(){jerkyHeld.visible=false;}},
+    {cam:C([1.3,2.08,9.42],[7,.95,8.1],[1.45,2.04,9.36],[7,.95,8.0]),dur:5.2,say:'창문 틈 너머, 달빛이 내려앉은 검은 밭을 가만히 바라본다.',pose:'sitHigh',fn(){jerkyHeld.visible=false;}},
     {cam:C([17,4,17.5],[6,.9,8.5],[19,5,20],[6,.9,8.5]),dur:5,say:'세상이 멸망한 지 50년.',pose:'sitHigh'},
   ],()=>{go('end4');showEnd(4);}); },
 };
@@ -3059,16 +3061,18 @@ if(isTouch){
 addEventListener('resize',()=>{renderer.setSize(innerWidth,innerHeight,false);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();});
 
 /* ================= main loop ================= */
-const ray=new THREE.Raycaster(),clock=new THREE.Clock(); let time=0,stepAcc=0;
+const ray=new THREE.Raycaster(),clock=new THREE.Clock(); let time=0,stepAcc=0,runK=0;
 const camTarget=new THREE.Vector3(),camWant=new THREE.Vector3();
 const lerpTo=(o,k,v,f)=>{o[k]+=(v-o[k])*f;};
 function animateChar(dt){
   const c=char,f=Math.min(1,dt*9);
   c.root.position.copy(player.pos); c.root.rotation.y=player.theta;
   const moving=player.speed>.2, amp=clamp(player.speed/3.2,0,1.5);
-  if(moving){player.phase+=dt*player.speed*2.5;stepAcc+=dt*player.speed;if(stepAcc>.8){stepAcc=0;burst(inShed(player.pos)?500:320,'lowpass',.05+.03*Math.min(1,amp),.09);}}
+  // run: 0=걷기 … 1=달리기. 달릴 때는 걸음 수를 줄이고(초당 약 3걸음) 보폭·무릎·팔꿈치·상체 기울기를 키운다. 이동 속도는 그대로.
+  runK+=((moving?smooth(3.8,6.2,player.speed):0)-runK)*Math.min(1,dt*7); const run=runK;
+  if(moving){const ph0=player.phase;player.phase+=dt*player.speed*(2.5-.95*run);if(Math.floor(player.phase/Math.PI)!==Math.floor(ph0/Math.PI))burst(inShed(player.pos)?500:320,'lowpass',.05+.03*Math.min(1,amp),.09);}
   const sw=Math.sin(player.phase)*amp*.55, br=Math.sin(time*1.8);
-  const T={hipsY:.9+(moving?Math.abs(Math.cos(player.phase))*.035*Math.min(1,amp):br*.004),spine:amp*.06,neckX:0,neckZ:0,th:[-sw,sw],sh:[Math.max(0,Math.sin(player.phase+1.6))*amp*.9,Math.max(0,Math.sin(player.phase+1.6+Math.PI))*amp*.9],ua:[sw*.9,-sw*.9],uaZ:[c.armOut,-c.armOut],fa:[-.15-amp*.25,-.15-amp*.25]};
+  const T={hipsY:.9+(moving?Math.abs(Math.cos(player.phase))*(.035+.04*run)*Math.min(1,amp)-.035*run:br*.004),spine:amp*.06+run*.17,neckX:-run*.1,neckZ:0,th:[-sw-.2*run,sw-.2*run],sh:[Math.max(0,Math.sin(player.phase+1.6))*amp*(.9+.4*run)+.16*run,Math.max(0,Math.sin(player.phase+1.6+Math.PI))*amp*(.9+.4*run)+.16*run],ua:[sw*(.9+.15*run),-sw*(.9+.15*run)],uaZ:[c.armOut,-c.armOut],fa:[-.15-amp*.25-run*.95,-.15-amp*.25-run*.95]};
   if(!moving){T.th=[0,0];T.sh=[0,0];T.ua=[br*.02,br*.02];}
   const pz=player.pose;
   if(cart.attached&&pz==='stand'){T.ua=[.5,.5];T.fa=[-.25,-.25];}
