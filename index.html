@@ -463,10 +463,10 @@ let stoveParts=null,stoveFlames=null,fireLight,fireGlass,stoveDoor,smallPot,potO
   const soup=new THREE.Mesh(new THREE.CircleGeometry(.19,20),std({color:0x8a3b1c,roughness:.25})); soup.rotation.x=-Math.PI/2; soup.position.y=.16; soupPot.add(soup);
   for(let i=0;i<8;i++){const s=new THREE.Mesh(new THREE.SphereGeometry(.05,8,6),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0,depthWrite:false}));s.userData.k=i/8;scene.add(s);steam.push(s);}
   // oyster-shell cup hanging from a nail on the back wall, above the head of the sleeping bag
-  {const nail=shadow(new THREE.Mesh(new THREE.CylinderGeometry(.012,.014,.1,8),M.wood));nail.rotation.x=Math.PI/2;nail.position.set(1.85,1.64,5.17);scene.add(nail);
-   scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([V(1.85,1.64,5.17),V(1.84,1.47,5.19)]),new THREE.LineBasicMaterial({color:0xb8a27a})));}
+  {const nail=shadow(new THREE.Mesh(new THREE.CylinderGeometry(.012,.014,.1,8),M.wood));nail.rotation.x=Math.PI/2;nail.position.set(1.85,1.66,5.26);scene.add(nail);
+   scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([V(1.85,1.66,5.28),V(1.84,1.5,5.3)]),new THREE.LineBasicMaterial({color:0xb8a27a})));}
   cupMesh=makeOyster();
-  cupMesh.position.set(1.84,1.36,5.24); cupMesh.rotation.set(Math.PI/2-.45,.3,.08); cupMesh.scale.setScalar(1.3); scene.add(cupMesh); cupMesh.userData.home=cupMesh.position.clone(); cupMesh.userData.rot=cupMesh.rotation.clone();
+  cupMesh.position.set(1.84,1.36,5.31); cupMesh.rotation.set(-Math.PI/2+.3,.2,.08); /* 넓은 안쪽 면이 방을 향하게, 벽에서 조금 띄워 건다 */ cupMesh.scale.setScalar(1.5); scene.add(cupMesh); cupMesh.userData.home=cupMesh.position.clone(); cupMesh.userData.rot=cupMesh.rotation.clone();
   P.cup=V(1.6,0,5.95);
   {const dawn=new THREE.PointLight(0xb4c2da,5,6,1.4);dawn.position.set(1.9,2.1,7.2);scene.add(dawn);}
   // clam shells (heap → scattered) and tiny footprints
@@ -1274,7 +1274,7 @@ function applyVisuals(){
   lineObjs.forEach((g,i)=>g.visible=!!tied[i]);
   sleepHead.visible = stage==='wake'; char.root.visible = stage!=='wake';
   shopFinds.visible=false; larvaeObj.visible=false;
-  cupMesh.position.copy(cupMesh.userData.home); cupMesh.rotation.copy(cupMesh.userData.rot); cupMesh.visible=true; heldShell.visible=false;
+  cupMesh.position.copy(cupMesh.userData.home); cupMesh.rotation.copy(cupMesh.userData.rot); cupMesh.scale.setScalar(1.5); cupMesh.visible=true; heldShell.visible=false;
   crackPlug.visible = s>SI('e2_plug');
   bucketWater.visible = s>SI('e2_water'); bucketAcorns.visible = s>SI('e2_soak');
   potFill.visible = stage==='e2_roast';
@@ -1431,7 +1431,7 @@ const S = {
     {at:[TG.cup,{from:FROM.cup,d:.7},{dist:1.7,h:1.25,ly:1.15}],dur:2.4,say:'벽 나무 지지대에 걸어 둔 굴 껍데기 잔을 꺼낸다.',pose:'reach'},
     {at:[TG.stoveTop,{from:FROM.stove,d:.8},{dist:1.6,h:1.25}],dur:2.8,say:'끓인 물을 굴 껍데기에 따른다.',pose:'reach',fn(){pourCup();burst(1200,'bandpass',.1,1.2);}},
     {cam:()=>faceCam({d:1.6,h:1.5,ly:1.35}),dur:2.6,say:'따뜻한 물을 한 모금 마신다.',pose:'mouth',fn(){cupMesh.visible=false;heldShell.visible=true;}},
-    {dur:3.8,say:'목구멍을 타고 내려가는 온기가 밤새 굳어 있던 몸을 부드럽게 깨운다.',pose:'stand',end(){heldShell.visible=false;cupMesh.visible=true;cupMesh.position.copy(cupMesh.userData.home);cupMesh.rotation.copy(cupMesh.userData.rot);go('exit');}},
+    {dur:3.8,say:'목구멍을 타고 내려가는 온기가 밤새 굳어 있던 몸을 부드럽게 깨운다.',pose:'stand',end(){heldShell.visible=false;cupMesh.visible=true;cupMesh.scale.setScalar(1.5);cupMesh.position.copy(cupMesh.userData.home);cupMesh.rotation.copy(cupMesh.userData.rot);go('exit');}},
   ],()=>hint('채비를 마치고 밖으로 나가자.',3)); },
   exit(){ play([
     {cam:C([.2,1.5,10.6],[.8,0,12.35]),dur:3,say:'채비를 마치고 밖으로 나서던 찰나, 문가 구석에서 걸음이 멈칫한다.',fn(){mark(V(.8,0,12.3),{pos:[-.5,11.4]});shellK=0;printK=0;}},
@@ -1820,10 +1820,10 @@ Object.assign(S,{
     {cam:close(TG.stoveTop,{dist:1.0,h:.55}),dur:2.6,say:'보글보글, 물이 끓기 시작한다.',up(k){steamK=.6+k*.4;},end(){go('drink');}},
   ]); },
   drink(){ let from; play([
-    {at:[TG.cup,{from:FROM.cup,d:.7},{dist:1.7,h:1.25,ly:1.15}],dur:2.6,say:'벽 나무 지지대에 걸어 둔 굴 껍데기 잔을 꺼낸다.',pose:'reach',fn(){from=cupMesh.position.clone();},up(k){if(k>.4){fly(cupMesh,from,handW(),segK(k,.4,1),.05);cupMesh.rotation.set((Math.PI/2-.45)*(1-segK(k,.4,1)),0,0);}}},
+    {at:[TG.cup,{from:FROM.cup,d:.7},{dist:1.7,h:1.25,ly:1.15}],dur:2.6,say:'벽 나무 지지대에 걸어 둔 굴 껍데기 잔을 꺼낸다.',pose:'reach',fn(){from=cupMesh.position.clone();},up(k){if(k>.4){fly(cupMesh,from,handW(),segK(k,.4,1),.05);cupMesh.scale.setScalar(1.5-.2*segK(k,.4,1));cupMesh.rotation.set((-Math.PI/2+.3)*(1-segK(k,.4,1)),0,0);}}},
     {at:[TG.stoveTop,{from:FROM.stove,d:.62},{dist:1.4,h:1.15}],dur:3.2,say:'끓인 물을 굴 껍데기에 따른다.',pose:'reach',fn(){cupMesh.position.set(-1.95,.92,5.95);cupMesh.rotation.set(0,0,0);burst(1200,'bandpass',.1,1.2);},up(k){const a=V(-2.05,1.02,5.86),b=V(-1.95,.94,5.95);handOn(potOnStove,-.135,.112,0,0);handTo(V(-1.93,.93,6.03),1);potOnStove.rotation.z=-Math.sin(segK(k,0,.25)*Math.PI/2)*.6*(k<.85?1:0);potOnStove.position.set(-2.12+Math.sin(segK(k,0,.25)*Math.PI/2)*.08*(k<.85?1:0),.87,5.82);stream.visible=k>.2&&k<.85;streamBetween(a,b);},end(){stream.visible=false;potOnStove.rotation.z=0;potOnStove.position.set(-2.12,.87,5.82);}},
     {cam:()=>faceCam({d:1.6,h:1.5,ly:1.35}),dur:2.6,say:'따뜻한 물을 한 모금 마신다.',pose:'mouth',fn(){cupMesh.visible=false;heldShell.visible=true;player.theta+=Math.PI;handIK.forEach(K=>{K.t=-9;K.w=0;K.has=false;});}},
-    {dur:3.8,say:'목구멍을 타고 내려가는 온기가 밤새 굳어 있던 몸을 부드럽게 깨운다.',pose:'stand',end(){heldShell.visible=false;cupMesh.visible=true;cupMesh.position.copy(cupMesh.userData.home);cupMesh.rotation.copy(cupMesh.userData.rot);go('exit');}},
+    {dur:3.8,say:'목구멍을 타고 내려가는 온기가 밤새 굳어 있던 몸을 부드럽게 깨운다.',pose:'stand',end(){heldShell.visible=false;cupMesh.visible=true;cupMesh.scale.setScalar(1.5);cupMesh.position.copy(cupMesh.userData.home);cupMesh.rotation.copy(cupMesh.userData.rot);go('exit');}},
   ],()=>hint('채비를 마치고 밖으로 나가자.',3)); },
   kitchen(){ const src=[]; play([
     {at:[TG.kitchen,{from:FROM.kitchen,d:.85},{dist:1.9,h:1.5}],dur:2.6,bar:'주방 안쪽 수색 중…',pose:'reachLoop',fn(){kitchenBoxes.children.forEach(c=>src.push(wpos(c)));}},
