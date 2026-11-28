@@ -401,20 +401,20 @@ let stoveParts=null,stoveFlames=null,fireLight,fireGlass,stoveDoor,smallPot,potO
   const sh=new THREE.Mesh(new THREE.ShapeGeometry(new THREE.Shape([new THREE.Vector2(0,0),new THREE.Vector2(1.3,0),new THREE.Vector2(.4,.5)])),glass); sh.scale.setScalar(.7); sh.position.set(2.88,1.03,8.47); sh.rotation.y=-Math.PI/2; scene.add(sh);
   const dg=new THREE.Group(); dg.name='shedDoor'; dg.position.set(-1.1,0,12.98); dg.rotation.y=-2.95; scene.add(dg); box(1.18,2.05,.05,M.rust,.6,.02,0,{parent:dg});
   const zinc=std({color:0xb4babd,roughness:.36,metalness:.9,envMap:envTex,envMapIntensity:.75}), zincD=std({color:0x8d9396,roughness:.5,metalness:.85,envMap:envTex,envMapIntensity:.6}); // 은색 함석 연통
-  const pipe=shadow(new THREE.Mesh(new THREE.CylinderGeometry(.078,.078,3.1,18),zinc)); pipe.position.set(-2.3,2.45,5.62); scene.add(pipe); const stoveOld=[pipe]; // 난로 모델을 받으면 가릴 것들
-  for(const y of [.93,1.62,2.34,2.93]){const ring=shadow(new THREE.Mesh(new THREE.CylinderGeometry(.086,.086,y<1?.06:.035,18),zincD)); ring.position.set(-2.3,y,5.62); scene.add(ring); stoveOld.push(ring);}
-  const cap=shadow(new THREE.Mesh(new THREE.ConeGeometry(.16,.14,14),zincD)); cap.position.set(-2.3,4.12,5.62); scene.add(cap);
+  const pipe=shadow(new THREE.Mesh(new THREE.CylinderGeometry(.078,.078,3.1,18),zinc)); pipe.position.set(-2.42,2.45,5.75); scene.add(pipe); const stoveOld=[pipe]; // 난로 모델을 받으면 가릴 것들
+  for(const y of [.93,1.62,2.34,2.93]){const ring=shadow(new THREE.Mesh(new THREE.CylinderGeometry(.086,.086,y<1?.06:.035,18),zincD)); ring.position.set(-2.42,y,5.75); scene.add(ring); stoveOld.push(ring);}
+  const cap=shadow(new THREE.Mesh(new THREE.ConeGeometry(.16,.14,14),zincD)); cap.position.set(-2.42,4.12,5.76); scene.add(cap);
   // stove — far-left corner seen from the door
-  const st=new THREE.Group(); st.position.set(-2.22,0,5.82); scene.add(st);
+  const st=new THREE.Group(); st.position.set(-2.22,0,5.82); st.rotation.y=Math.PI/4; scene.add(st); // 뒤쪽이 방 모서리를, 문이 방 가운데를 향한다
   for(const [lx,lz] of [[-.26,-.22],[.26,-.22],[-.26,.22],[.26,.22]]) box(.05,.16,.05,M.iron,lx,0,lz,{parent:st});
   box(.62,.7,.55,M.iron,0,.15,0,{parent:st}); box(.68,.04,.6,M.iron,0,.85,0,{parent:st}); stoveOld.push(...st.children); stoveParts={st,old:stoveOld};
   fireGlass=new THREE.Mesh(new THREE.PlaneGeometry(.36,.28),std({color:0x1a0600,emissive:0xff6a1a,emissiveIntensity:.6})); fireGlass.position.set(0,.47,.276); st.add(fireGlass);
   stoveDoor=new THREE.Group(); stoveDoor.position.set(-.21,.47,.285); st.add(stoveDoor);
   const dfr=new THREE.Mesh(new THREE.BoxGeometry(.42,.34,.02),M.iron); dfr.position.x=.21; stoveDoor.add(dfr);
   const dgl=new THREE.Mesh(new THREE.PlaneGeometry(.3,.22),std({color:0x220800,emissive:0xff5a10,emissiveIntensity:1,transparent:true,opacity:.85})); dgl.position.set(.21,0,.011); stoveDoor.add(dgl); stoveDoor.userData.glass=dgl;
-  colliders.push({x0:-2.56,x1:-1.88,z0:5.5,z1:6.15,y0:0,y1:.9});
-  fireLight=new THREE.PointLight(0xff8a3a,4,9,1.8); fireLight.position.set(-2.1,.6,6.3); scene.add(fireLight);
-  P.stove=V(-1.95,0,6.75);
+  colliders.push({x0:-2.66,x1:-1.8,z0:5.38,z1:6.24,y0:0,y1:.9});
+  fireLight=new THREE.PointLight(0xff8a3a,4,9,1.8); fireLight.position.set(-1.88,.6,6.16); scene.add(fireLight);
+  P.stove=V(-1.62,0,6.42);
   // sleeping bag — far-right corner seen from the door, along the east wall, head at the back
   // 낮은 매트리스 + 검은 비닐 베개 + 모포 (동쪽 벽을 따라, 머리는 북쪽)
   { const BX=2.2,BZ=6.62;
@@ -1366,8 +1366,8 @@ function attachCart(){cart.attached=true;applyVisuals();updateHUD();burst(300,'l
 function detachCart(){cart.attached=false;cart.pitch=0;placeCart();applyVisuals();updateHUD();save();burst(260,'lowpass',.15,.2);}
 
 /* ---- fixed targets & the side each action is done from ---- */
-const TG={cart:()=>{const c=cartCenter();c.y=.7;return c;},stove:V(-2.2,.6,5.85),stoveTop:V(-2.15,.9,5.82),stoveFront:V(-2.2,.42,6.1),pots:V(2.1,.55,11.2),cup:V(1.84,1.38,5.2),boxes:V(-.48,.2,5.6),food:V(-.01,.2,5.6),crack:V(2.72,.1,8.0),bucket:V(2.25,.35,9.6),kitchen:V(104,1.05,-77.45),shop:V(-79.2,.05,-30.25),tree:V(10,1.6,1.5),logs:V(45.3,.75,-7.4),window:V(2.78,1.6,9)};
-const FROM={cart:[1,.15],stove:[.35,1],pots:[-1,0],cup:[-.25,1],boxes:[0,1],crack:[-1,.15],bucket:[-1,0],kitchen:[0,1],shop:[.5,1],logs:[-.3,1],window:[-1,0]};
+const TG={cart:()=>{const c=cartCenter();c.y=.7;return c;},stove:V(-2.2,.6,5.85),stoveTop:V(-2.15,.9,5.82),stoveFront:V(-2.02,.42,6.02),pots:V(2.1,.55,11.2),cup:V(1.84,1.38,5.2),boxes:V(-.48,.2,5.6),food:V(-.01,.2,5.6),crack:V(2.72,.1,8.0),bucket:V(2.25,.35,9.6),kitchen:V(104,1.05,-77.45),shop:V(-79.2,.05,-30.25),tree:V(10,1.6,1.5),logs:V(45.3,.75,-7.4),window:V(2.78,1.6,9)};
+const FROM={cart:[1,.15],stove:[1,1],pots:[-1,0],cup:[-.25,1],boxes:[0,1],crack:[-1,.15],bucket:[-1,0],kitchen:[0,1],shop:[.5,1],logs:[-.3,1],window:[-1,0]};
 const rail=i=>V(lineSpots[i].x,5.95,-49.9);
 
 /* ================= SCENES ================= */
@@ -1535,7 +1535,7 @@ const S = {
   ],()=>hint('난로 철문을 열고 냄비를 안쪽 구석에 밀어 넣자.',3.5)); },
   e2_roast(){ play([
     {at:[TG.stoveFront,{from:FROM.stove,d:.7},{dist:1.6,h:1.0}],dur:2.2,say:'화목 난로의 철문을 열고,',pose:'crouch',fn(){doorTarget=1;},up(k){handOn(stoveDoor,stoveDoor.userData.hx||.36,0,.05,0);}},
-    {cam:close(TG.stoveFront,{dist:1.0,h:.45}),dur:3.4,say:'달궈진 안쪽 구석에 냄비를 그대로 밀어 넣어 익힌다.',fn(){potFill.visible=true;},up(k){potFill.position.set(-2.2+(1-k)*.25,.29,5.85+(1-k)*.9);if(k>.9)potFill.visible=false;else handTo(V(potFill.position.x,.45,potFill.position.z+.13),1);},end(){doorTarget=0;potFill.position.set(.4,0,5.85);go('e2_soup');}},
+    {cam:C([-.95,.9,5.62],[-2.15,.42,5.95]),dur:3.4,say:'달궈진 안쪽 구석에 냄비를 그대로 밀어 넣어 익힌다.',fn(){potFill.visible=true;},up(k){potFill.position.set(-2.2+(1-k)*.62,.29,5.85+(1-k)*.62);if(k>.9)potFill.visible=false;else handTo(V(potFill.position.x+.09,.45,potFill.position.z+.09),1);},end(){doorTarget=0;potFill.position.set(.4,0,5.85);go('e2_soup');}},
   ],()=>hint('난로 상판에는 냉이국을 끓이자.',3)); },
   e2_soup(){ play([
     {at:[TG.stoveTop,{from:FROM.stove,d:.8},{dist:1.7,h:1.4}],dur:3.8,say:'난로 상판 위에는 냄비에 물과 마른 냉이, 고춧가루와 소금 한 꼬집을 넣어',pose:'reach',fn(){soupPot.visible=true;bigPot.visible=false;}},
@@ -1760,7 +1760,7 @@ const mudHeld=shadow(new THREE.Mesh(new THREE.SphereGeometry(.07,12,8),M.mud)); 
 const dishesHeld=new THREE.Group(); {const a=makeBowl(.1);a.position.y=0;dishesHeld.add(a);const b=makeBowl(.1);b.position.y=.03;dishesHeld.add(b);const p=shadow(new THREE.Mesh(new THREE.CylinderGeometry(.13,.11,.02,20),M.steel));p.position.y=-.02;dishesHeld.add(p);} dishesHeld.position.set(0,-.14,.12); char.hd[1].add(dishesHeld); dishesHeld.visible=false;
 const ashOnShovel=new THREE.Mesh(new THREE.SphereGeometry(.1,10,6),std({color:0xdcdad3,roughness:1})); ashOnShovel.scale.set(1,.35,1.2); ashOnShovel.position.set(0,-.4,.03); shovelHeld.add(ashOnShovel); ashOnShovel.visible=false;
 // 날아가는 물건들 (세계 좌표)
-const stoveLogs=[]; for(let i=0;i<3;i++){const l=shadow(new THREE.Mesh(new THREE.CylinderGeometry(.035,.04,.5,7),M.bark));l.rotation.set(0,Math.PI/2+.2*(i-1),Math.PI/2);l.userData.to=V(-2.22+(i-1)*.07,.36,5.98);l.visible=false;scene.add(l);stoveLogs.push(l);}
+const stoveLogs=[]; for(let i=0;i<3;i++){const l=shadow(new THREE.Mesh(new THREE.CylinderGeometry(.035,.04,.5,7),M.bark));l.rotation.set(0,Math.PI/2+.2*(i-1),Math.PI/2);l.userData.to=V(-2.14+(i-1)*.05,.36,5.9-(i-1)*.05);l.visible=false;scene.add(l);stoveLogs.push(l);}
 const flyPot=makePot(.13,.14,true); flyPot.visible=false; scene.add(flyPot);
 const potWater=new THREE.Mesh(new THREE.CircleGeometry(.125,20),std({color:0x5a6870,roughness:.1,metalness:.3})); potWater.rotation.x=-Math.PI/2; potWater.position.y=.02; smallPot.add(potWater); potWater.visible=false;
 {const w=potWater.clone(); w.position.y=.12; w.visible=true; potOnStove.add(w);}
@@ -1808,7 +1808,7 @@ Object.assign(S,{
   stove(){ play([
     {at:[TG.stove,{from:FROM.stove,d:.85},{dist:1.9,h:1.3}],dur:2.2,say:'화목 난로의 철문을 연다.',pose:'reach',fn(){doorTarget=1;logsHeld.visible=true;burst(400,'lowpass',.2,.2);},up(k){handOn(stoveDoor,stoveDoor.userData.hx||.36,0,.05,0);}},
     {cam:C([-1.15,1.05,7.0],[-2.15,.42,6.0]),dur:3.6,say:'밤새 바닥에 살아남은 불씨 위로, 마른 장작을 얹는다.',pose:'crouch',fn(){fireTarget=.4;},up(k){stoveLogs.forEach((l,i)=>{const f=segK(k,i*.27,i*.27+.32);if(f<=0){l.visible=false;return;}l.visible=f<1;fly(l,handW(),l.userData.to,f,.08);});logsHeld.children.forEach((l,i)=>l.visible=segK(k,i*.27,i*.27+.32)<=0);if(k>.5)fireTarget=.6;},end(){logsHeld.visible=false;}},
-    {cam:close(TG.stove,{dist:1.2,h:.7}),dur:2.6,say:'불길이 다시 살아난다.',fn(){fireTarget=1;},up(k){if(k>.5){doorTarget=0;handOn(stoveDoor,stoveDoor.userData.hx||.36,0,.05,0);}},end(){doorTarget=0;go('pot');}},
+    {cam:C([-.95,.95,5.62],[-2.2,.5,5.9]),dur:2.6,say:'불길이 다시 살아난다.',fn(){fireTarget=1;},up(k){if(k>.5){doorTarget=0;handOn(stoveDoor,stoveDoor.userData.hx||.36,0,.05,0);}},end(){doorTarget=0;go('pot');}},
   ]); },
   pot(){ const A=V(2.25,.78,10.95),B=V(2.1,.66,11.25); play([
     {at:[V(2.18,.55,10.95),{from:FROM.pots,d:.62},{dist:1.6,h:1.25}],dur:3.6,say:'작은 스텐 냄비에 물을 담는다.',pose:'reach',fn(){potWater.visible=true;potWater.position.y=.02;},up(k){const t=Math.sin(segK(k,0,.2)*Math.PI/2)*(k<.88?1:Math.max(0,1-(k-.88)*8));bigPot.rotation.x=t*.55;handOn(bigPot,-.13,.25,.15);handOn(bigPot,-.13,.25,-.15);stream.visible=k>.18&&k<.88;streamBetween(A,B);potWater.position.y=.02+.1*segK(k,.18,.88);},end(){stream.visible=false;bigPot.rotation.x=0;toast('+ 작은 스텐 냄비 (물)');go('boil');}},
@@ -2595,7 +2595,7 @@ function makeBoar(){ const g=new THREE.Group(), fur=noSnow(std({color:0x5a4636,r
   steelHeld7=hold(mkSteel(),0,{y:-.1,z:.05});
   shovelIn7=new THREE.Group(); box(.03,.95,.03,M.wood,0,.24,0,{parent:shovelIn7}); box(.2,.26,.02,M.steel,0,0,0,{parent:shovelIn7}); shovelIn7.position.set(.62,.02,12.6); shovelIn7.rotation.x=.14; shovelIn7.visible=false; scene.add(shovelIn7);
   blanket7=shadow(new THREE.Mesh(new THREE.SphereGeometry(.5,16,10),std({color:0x6b5a48,roughness:1}))); blanket7.scale.set(.75,.3,1.75); blanket7.position.set(2.27,.2,6.75); blanket7.visible=false; blanket7.material.visible=false; scene.add(blanket7);
-  ash7=new THREE.Mesh(new THREE.SphereGeometry(.16,12,8),std({color:0xbdbab3,roughness:1})); ash7.scale.set(1.2,.3,1); ash7.position.set(-2.22,.2,5.98); ash7.visible=false; scene.add(ash7);
+  ash7=new THREE.Mesh(new THREE.SphereGeometry(.16,12,8),std({color:0xbdbab3,roughness:1})); ash7.scale.set(1.2,.3,1); ash7.position.set(-2.14,.3,5.9); ash7.visible=false; scene.add(ash7);
   { const sm=new THREE.MeshBasicMaterial({color:0xffe9a0}); for(let i=0;i<10;i++){ const s=new THREE.Mesh(new THREE.SphereGeometry(.007,5,4),sm); s.visible=false; scene.add(s); sparks7.push(s); } sparkLight7=new THREE.PointLight(0xffc060,0,3,1.5); sparkLight7.position.set(TIND7.x,.25,TIND7.z); scene.add(sparkLight7); pitLight7=new THREE.PointLight(0xb4c8ff,0,4.5,1.4); pitLight7.position.set(PIT.x+.2,-.25,PIT.z+.2); scene.add(pitLight7); }
   rand=_r;
 }
@@ -2834,7 +2834,7 @@ Object.assign(S,{
   ],()=>hint('난로에 장작을 든든히 채워 넣자.',3)); },
   e7_stove(){ play([
     {cam:C([.9,1.2,10.6],[-.5,.7,12.9],[.7,1.1,10.9],[-.5,.6,12.9]),dur:4.4,say:'문틈으로 스미는 한기에, 겨울이 왔음을 실감한다.',pose:'shiver',fn(){put7(-.4,11.5,0);},up(){breathStep(time,true);}},
-    {at:[TG.stoveFront,{from:FROM.stove,d:.75},{dist:1.6,h:1.1}],dur:6.4,say:'화목 난로에 마른 장작과 생나무 기둥을 든든히 채워 넣는다.',pose:'crouch',fn(){breathStep(0,false);doorTarget=1;pile7.count=12;},up(k){stoveLogs.forEach((l,i)=>{const kk=segK(k,.05+i*.13,.3+i*.13);l.visible=kk>0&&kk<1;fly(l,handW(1),l.userData.to,kk,.12);});const g=segK(k,.55,.92);if(g>0){fly(green7,handW(1),V(-2.22,.42,6.0),g,.15);green7.rotation.set(0,Math.PI/2,Math.PI/2);green7.visible=g<1;}},end(){doorTarget=0;green7.visible=false;}},
+    {at:[TG.stoveFront,{from:FROM.stove,d:.75},{dist:1.6,h:1.1}],dur:6.4,say:'화목 난로에 마른 장작과 생나무 기둥을 든든히 채워 넣는다.',pose:'crouch',fn(){breathStep(0,false);doorTarget=1;pile7.count=12;},up(k){stoveLogs.forEach((l,i)=>{const kk=segK(k,.05+i*.13,.3+i*.13);l.visible=kk>0&&kk<1;fly(l,handW(1),l.userData.to,kk,.12);});const g=segK(k,.55,.92);if(g>0){fly(green7,handW(1),V(-2.12,.42,5.92),g,.15);green7.rotation.set(0,Math.PI/2,Math.PI/2);green7.visible=g<1;}},end(){doorTarget=0;green7.visible=false;}},
     {cam:C([.4,1.6,9.6],[2.9,1.65,9],[.2,1.7,10.2],[2.9,1.6,9]),dur:6.5,say:'길고 지루한 시간이 흐르고, 창고를 뒤흔들던 바람 소리가 마침내 잦아든다.',pose:'sit',fn(){mark(V(-2.2,0,5.82),{pos:[P.seat.x,P.seat.z]});WX.tf=0;WX.tg=0;WX.tb=1;tod.target=.24;},end(){go('e7_push');}},
   ],()=>hint('문을 열고 밖을 살펴보자.',3)); },
   e7_push(){ play([
@@ -2889,7 +2889,7 @@ Object.assign(S,{
     {cam:C([-.6,1.0,7.6],[-2.2,.5,5.9],[-.9,.9,7.3],[-2.2,.5,5.9]),dur:6.2,say:'하얀 입김이 훅 뿜어져 나오고, 뜨겁던 난로는 온기 하나 없이 식어 있다.',pose:'sit',up(){breathStep(time,true);}},
     {cam:C([.5,1.6,9.2],[2.9,1.65,9],[.8,1.6,9.1],[2.9,1.65,9]),dur:7.2,say:'창틈 너머는 어느새 해가 저물어 어둑하다. 손끝이 곱아 오지만, 당장 불부터 피워야 한다.',pose:'sit',up(){breathStep(time,true);},end(){breathStep(0,false);go('e7_spark');}},
   ],()=>hint('손 닿는 곳에 둔 파이어스틸을 집자.',3)); },
-  e7_spark(){ const T=V(TIND7.x,.05,TIND7.z), SF=V(-2.22,.3,6.0); play([
+  e7_spark(){ const T=V(TIND7.x,.05,TIND7.z), SF=V(-2.12,.32,5.92); play([
     {at:[T,{from:[1,.25],d:.7},{dist:1.5,h:.95}],dur:5.2,say:'파이어스틸을 집어, 마른 부싯깃 위로 거칠게 불꽃을 튀긴다.',pose:'rub',fn(){steel7.visible=false;steelHeld7.visible=true;sparkLight7.color.setHex(0xffc060);},up(){sparkBurst(T,seq.t);if(Math.random()<.09)burst(4200,'highpass',.12,.05);breathStep(time,true);}},
     {cam:close(T,{dist:.8,h:.5}),dur:5.2,say:'작은 불똥이 부싯깃에 옮겨붙어, 가느다란 연기를 피워 올린다.',pose:'crouch',fn(){breathStep(0,false);sparks7.forEach(s=>s.visible=false);sparkLight7.intensity=1.3;sparkLight7.color.setHex(0xff8a3a);},up(k){ember7.scale.setScalar(.4+k*1.2+Math.sin(seq.t*12)*.1);smokeStep(V(T.x,.06,T.z),true,.9,.5,.2);}},
     {at:[TG.stoveFront,{from:FROM.stove,d:.75},{dist:1.6,h:1.1}],dur:6.2,say:'불씨를 조심스레 감싸 난로 안에 밀어 넣고, 마른 잔가지를 얹는다.',pose:'crouch',fn(){smokeStep(T,false);sparkLight7.intensity=0;doorTarget=1;steelHeld7.visible=false;steel7.visible=true;},up(k){const a=segK(k,.05,.4);fly(tinder7,handW(1),SF,a,.08);tinder7.visible=a<1;const b=segK(k,.45,.8);if(b>0){fly(twigs7,handW(1),V(SF.x,.36,SF.z),b,.1);twigs7.visible=b<1;}cold7=1-ease(segK(k,.4,1));fireTarget=.25+segK(k,.4,1)*.6;},end(){doorTarget=0;twigs7.visible=true;twigs7.position.set(TIND7.x-.1,0,TIND7.z+.35);}},
