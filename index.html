@@ -92,8 +92,10 @@ body.lobby .hud,body.lobby #touch{opacity:0!important;pointer-events:none}
 .screen .notice b{color:var(--accent)}
 .screen .links{margin-top:14px;display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
 .screen .links a,.screen .links button{font:inherit;font-size:14px;font-weight:700;padding:9px 18px;border-radius:999px;border:1px solid rgba(255,255,255,.22);background:rgba(0,0,0,.25);color:var(--fg);cursor:pointer;text-decoration:none}
-.screen .links a.yt{border-color:#e0453a;color:#ffd9d4}
-.screen .links a.yt.dev{border-color:#e0a23a;color:#ffe9c4}
+/* 채널 버튼 두 개는 눈에 잘 띄게: 색을 채우고 조금 크게 */
+.screen .links a.yt{background:#d93a2f;border-color:#ff8a7e;color:#fff;font-size:15px;padding:11px 20px;box-shadow:0 4px 18px rgba(217,58,47,.45);text-shadow:0 1px 2px rgba(0,0,0,.35)}
+.screen .links a.yt.dev{background:#f0a646;border-color:#ffd693;color:#2b1a06;box-shadow:0 4px 18px rgba(240,166,70,.45);text-shadow:none}
+.screen .links a.yt:hover{filter:brightness(1.12);transform:translateY(-1px)}
 #credits{position:fixed;inset:0;z-index:20;display:none;background:#050506;overflow:hidden;cursor:pointer}
 #credits .roll{position:absolute;left:50%;width:min(560px,calc(100vw - 32px));transform:translateX(-50%);text-align:center;color:#e9e3d6;line-height:1.7;animation:roll 34s linear forwards}
 #credits h2{font-size:clamp(30px,7vw,48px);margin:0 0 6px;letter-spacing:.06em}
