@@ -57,6 +57,10 @@ body.cine #help{opacity:0}
 .screen .credit{margin-top:22px;max-width:760px;font-size:10px;line-height:1.4;color:#8a8478}
 .screen{overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;justify-content:flex-start}
 .screen>:first-child{margin-top:auto}.screen>:last-child{margin-bottom:auto}
+.screen{scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.22) transparent}
+#loading{align-self:center;margin-left:4px;font-size:13px;color:var(--dim);letter-spacing:.04em}
+body:not(.loading) #loading{display:none}
+body.loading #start button{opacity:.5;pointer-events:none}
 @media (max-width:640px),(max-height:520px){.screen{padding:16px 12px}.screen h1{font-size:44px}.screen .btns{margin-top:16px;gap:7px}.screen button{font-size:14px;padding:9px 15px}.screen .links{margin-top:10px}.screen .links a,.screen .links button{font-size:13px;padding:8px 14px}.screen .notice{margin-top:12px;font-size:12px;padding:8px 12px}.screen .keys{margin-top:12px;font-size:12px;line-height:1.6}.screen .fan{font-size:12px}}
 @media (max-height:520px){#quest{max-width:46vw}#caption{bottom:10%;font-size:16px;padding:6px 14px;max-width:62vw}#prompt{bottom:calc(10% + 52px);font-size:13px}#joy{left:18px;bottom:18px;width:104px;height:104px}#bE{right:18px;bottom:84px;width:60px;height:60px}#bRun{right:88px;bottom:22px;width:52px;height:52px}#bVoice{top:auto;bottom:150px}}
 #bVoice{right:22px;top:58px;width:46px;height:46px;font-size:12px}#bVoice.off{opacity:.45}
@@ -78,9 +82,9 @@ body.lobby .hud,body.lobby #touch{opacity:0!important;pointer-events:none}
 .lobby .ep i{font-style:normal;font-size:11px;letter-spacing:.12em;color:var(--accent);font-weight:800}
 .lobby .ep i em{font-style:normal;margin-left:6px;padding:1px 6px;border-radius:999px;background:var(--accent);color:#1b140c;font-size:9px;letter-spacing:.05em}
 .lobby .ep b{font-size:15px;font-weight:800}
-.lobby .ep span{font-size:11.5px;font-weight:500;color:var(--dim);line-height:1.35}
-.lobby .links{justify-content:flex-start;margin-top:18px}
-.lobby .notice{margin-top:16px;max-width:none;font-size:12px}
+.lobby .ep span{font-size:11.5px;font-weight:500;color:var(--dim);line-height:1.35;word-break:keep-all}
+.screen.lobby .links{justify-content:flex-start;margin-top:18px}
+.screen.lobby .notice{margin-top:16px;max-width:none}
 .lobby .keys{margin-top:12px;font-size:12px;line-height:1.7}
 .lobby .credit{margin-top:10px}
 @media (max-width:640px){.lobby{align-items:center;padding:20px 14px;background:linear-gradient(180deg,rgba(6,6,8,.55) 0%,rgba(6,6,8,.82) 38%,rgba(6,6,8,.92) 100%)}.lobby-in{margin:auto}.lobby h1{font-size:60px}.lobby .eps{grid-template-columns:1fr 1fr}.lobby .btns button{flex:1 1 auto;font-size:16px;padding:12px 18px}}
@@ -105,10 +109,15 @@ body.lobby .hud,body.lobby #touch{opacity:0!important;pointer-events:none}
 #joy{position:fixed;z-index:6;left:26px;bottom:34px;width:120px;height:120px;border-radius:50%;background:rgba(0,0,0,.3);border:2px solid rgba(255,255,255,.25);touch-action:none}
 #joy i{position:absolute;left:50%;top:50%;width:50px;height:50px;margin:-25px 0 0 -25px;border-radius:50%;background:rgba(255,255,255,.35)}
 @media (max-width:640px){#help{display:none}#quest{padding:8px 10px}#quest .obj{font-size:13px}#compass{top:auto;bottom:calc(16% + 118px)}#caption{bottom:24%}}
+/* 안내 자막이 떠 있는 동안에는 [E] 안내를 자막 위로 올려 서로 겹치지 않게 */
+body:has(#caption.show) #prompt{bottom:calc(16% + 118px)}
+@media (max-width:640px){body:has(#caption.show) #prompt{bottom:calc(24% + 106px)}}
+@media (max-height:520px){body:has(#caption.show) #prompt{bottom:calc(10% + 84px)}}
+.screen{word-break:keep-all}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head>
-<body class="lobby">
+<body class="lobby loading">
 <canvas id="c" tabindex="0"></canvas>
 <div id="vig"></div>
 <div class="lb" id="lbT"></div><div class="lb" id="lbB"></div>
@@ -129,7 +138,7 @@ body.lobby .hud,body.lobby #touch{opacity:0!important;pointer-events:none}
     <div class="tag">비공식 팬 게임 · 원작 유튜브 「문명」</div>
     <h1>문명<small>2076</small></h1>
     <div class="sub">세상이 멸망한 지 50년. 다시, 하루가 시작된다.</div>
-    <div class="btns"><button class="pri" id="bCont" style="display:none">▶ 이어하기</button><button class="pri" id="bNew">▶ 처음부터 시작</button></div>
+    <div class="btns"><button class="pri" id="bCont" style="display:none">▶ 이어하기</button><button class="pri" id="bNew">▶ 처음부터 시작</button><span id="loading">불러오는 중…</span></div>
     <div class="eplabel">에피소드 골라서 시작</div>
     <div class="eps"><button class="ep" id="bEp1"><i>EP.1</i><b>「시작」</b><span>새벽, 침낭에서 눈을 뜨다</span></button><button class="ep" id="bEp2"><i>EP.2</i><b>「일상」</b><span>도토리와 냉이국, 쥐구멍 막기</span></button><button class="ep" id="bEp3"><i>EP.3</i><b>「낚시왕」</b><span>다리 위 낚싯줄과 농어 두 마리</span></button><button class="ep" id="bEp4"><i>EP.4</i><b>「첫 삽」</b><span>농사 도감을 찾아 보리를 심다</span></button><button class="ep" id="bEp5"><i>EP.5</i><b>「월동준비」</b><span>도토리묵과 장작 담벼락</span></button><button class="ep" id="bEp6"><i>EP.6</i><b>「과거의 오르골」</b><span>해안도로와 잠들어 있던 멜로디</span></button><button class="ep" id="bEp7"><i>EP.7<em>NEW</em></i><b>「사라진 밤」</b><span>폭설과 덫, 통째로 비어 버린 시간</span></button></div>
     <div class="links"><button id="bCredits" type="button">크레딧 영상 보기</button><a class="yt" href="https://www.youtube.com/@civilization_bk" target="_blank" rel="noopener noreferrer">▶ 원작 「문명」 채널 가기</a></div>
@@ -156,6 +165,7 @@ body.lobby .hud,body.lobby #touch{opacity:0!important;pointer-events:none}
   <div class="btns" id="endB"></div>
 </div>
 
+<script>setTimeout(function(){if(!window.__game){var l=document.getElementById("loading");if(l)l.textContent="불러오는 데 시간이 오래 걸리고 있습니다. 계속 안 되면 새로 고침 해 주세요.";}},30000);</script>
 <script type="module">
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
@@ -1126,7 +1136,7 @@ const hold=(g,rx,o={})=>{g.position.set(o.x||0,o.y??-.08,o.z||0);g.rotation.set(
   const ld=shadow(new THREE.Mesh(new THREE.CylinderGeometry(.142,.142,.035,24),M.silver)); ld.position.set(0,.017,.135); cylLid.add(ld);
   crate4=new THREE.Group(); crate4.position.set(WSEAT.x,0,WSEAT.z); scene.add(crate4);
   box(.46,.44,.4,std({map:T.wood,color:0xa88a60,roughness:.9}),0,0,0,{parent:crate4});
-  winGlow=new THREE.Mesh(new THREE.PlaneGeometry(2.7,1.2),new THREE.MeshBasicMaterial({color:0xffa04a,transparent:true,opacity:.42,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide})); winGlow.position.set(2.84,1.62,9); winGlow.rotation.y=Math.PI/2; scene.add(winGlow);
+  winGlow=new THREE.Mesh(new THREE.PlaneGeometry(2.7,1.2),new THREE.MeshBasicMaterial({color:0xffa04a,transparent:true,opacity:.42,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.FrontSide})); winGlow.position.set(2.84,1.62,9); winGlow.rotation.y=Math.PI/2; /* 바깥에서만 보이는 불빛(안에서 창밖을 볼 때는 가리지 않게) */ scene.add(winGlow);
   // things held in the right hand
   sickleHeld=hold(toolSickle(),1.2,{z:-.08});
   pickHeld=hold(toolPick(),1.2,{z:-.12});
@@ -1367,7 +1377,7 @@ function introEP1(){
     {cam:C([.7,1.3,7.8],[2.1,.75,5.6],[.82,1.2,7.55],[2.1,.7,5.6]),dur:3.8,say:'이렇게 깊고 온전한 숙면이 얼마 만인지 모른다.'},
     {dur:3.2,say:'따뜻한 침낭 속에서 조금 더 눈을 붙이고 싶지만…'},
     {cam:C([0,2.4,12.4],[1.6,.5,6.5]),dur:4,say:'다가올 혹독한 겨울을 나려면, 부지런히 몸을 움직여야 한다.'},
-  ],()=>hint('[E] 키로 침낭에서 일어나자.',3));
+  ],()=>hint(isTouch?'E 버튼을 눌러 침낭에서 일어나자.':'[E] 키로 침낭에서 일어나자.',3));
 }
 function introEP2(){
   bigText('EP.2<small>「일상」</small>');
@@ -1401,7 +1411,7 @@ function cardCam(){const p=player.pos,t=player.theta,fx=Math.sin(t),fz=Math.cos(
 function handCam(o={}){const p=player.pos,t=player.theta,fx=Math.sin(t),fz=Math.cos(t),rx=-Math.cos(t),rz=Math.sin(t),fc=o.fc??.6,r=o.r??.6,h=o.h??1.45,f=o.f??.3,ly=o.ly??1.0;return [V(p.x+fx*fc+rx*r,player.y+h,p.z+fz*fc+rz*r),V(p.x+fx*f,player.y+ly,p.z+fz*f),null,null];}
 const pourCup=()=>{cupMesh.position.set(-1.95,.92,5.95);cupMesh.rotation.set(0,0,0);};
 const S = {
-  wake(){ play([{cam:C([.2,1.8,9.4],[1.7,.8,6.6]),dur:2.2,say:'침낭을 걷고 몸을 일으킨다.',fn(){player.pos.set(1.5,0,6.7);player.theta=-Math.PI*.6;go('wood');}}],()=>hint('난로 불씨가 꺼지기 전에 장작부터 꺼내자.',3.5)); },
+  wake(){ play([{cam:C([.2,1.8,9.4],[1.7,.8,6.6]),dur:2.6,say:'침낭을 걷고 몸을 일으킨다.',pose:'sit',fn(){player.pos.set(1.5,0,6.7);player.theta=-Math.PI*.6;go('wood');animateChar(1);},up(k){if(k>.42)player.pose='stand';/* 앉은 자세에서 일어서는 모습이 보이게 */}}],()=>hint('난로 불씨가 꺼지기 전에 장작부터 꺼내자.',3.5)); },
   wood(){ play([{at:[TG.cart(),{from:FROM.cart,d:.85},{dist:2.0,h:1.45}],dur:2.8,say:'방수포를 젖히고 마른 장작 몇 개를 꺼낸다.',pose:'reach',fn(){tarpTarget=1;},end(){tarpTarget=0;toast('+ 마른 장작 ×3');go('stove');}}]); },
   stove(){ play([
     {at:[TG.stove,{from:FROM.stove,d:.85},{dist:1.9,h:1.3}],dur:2.2,say:'화목 난로의 철문을 연다.',pose:'reach',fn(){doorTarget=1;burst(400,'lowpass',.2,.2);}},
@@ -1432,7 +1442,7 @@ const S = {
     {cam:close(TG.cart(),{dist:1.0,h:.9}),dur:3.2,say:'다행히 리어카 안의 종자 팩들과 짐은 이상이 없다.'},
     {cam:()=>faceCam({d:1.8}),dur:3.8,say:'하지만 이대로 두면 안 된다. 쥐의 이빨로도 뚫을 수 없는 용기가 필요하다.',fn(){tarpTarget=0;}},
     {cam:C([0,1.8,11.5],[-.5,1.2,16]),dur:3,say:'어제 뒤졌던 섬진강 휴게소 식당 주방 안쪽이라면…',end(){go('kitchen');}},
-  ],()=>hint('섬진강 휴게소로 가자. (나침반 방향)',3.5)); },
+  ],()=>hint('섬진강 휴게소로 가자. (바닥의 화살표 방향)',3.5)); },
   kitchen(){ play([
     {at:[TG.kitchen,{from:FROM.kitchen,d:.85},{dist:1.9,h:1.5}],dur:2.6,bar:'주방 안쪽 수색 중…',pose:'reach'},
     {cam:close(TG.kitchen,{dist:.95,h:1.25}),dur:3.8,say:'뚜껑 양옆에 단단한 금속 걸쇠가 달린, 두꺼운 스테인리스 밀폐 용기들을 찾아냈다.',end(){kitchenBoxes.visible=false;toast('+ 스텐 밀폐용기 ×3');go('seeds');}},
@@ -1654,7 +1664,7 @@ const S = {
     {cam:C([T.x+.3,T.y+.5,T.z+.42],[T.x,T.y,T.z]),dur:4.4,say:'황무지를 일구는 순서부터, 산성화된 토양을 중화하는 방법까지 —',fn(){magHeld.visible=false;magFloat.visible=true;},up(k){magFloat.position.set(T.x+.03+k*.17,T.y+.07,T.z-.06+Math.sin(k*7)*.04);}},
     {dur:3.8,say:'필요했던 모든 과정이, 이 책 한 권에 고스란히 남아 있다.',up(k){magFloat.position.set(T.x+.2-k*.32,T.y+.07+k*.02,T.z+.02);}},
     {cam:()=>faceCam({d:1.8}),dur:3.6,say:'도감을 배낭에 챙겨 넣고, 서둘러 도서관을 빠져나온다.',pose:'reach',fn(){magFloat.visible=false;openBook.visible=false;},end(){toast('+ 농사 도감');go('e4_center');}},
-  ],()=>hint('집으로 돌아가는 길, 마을 어귀의 영농자재센터에 들러 보자. (나침반 방향)',4)); },
+  ],()=>hint('집으로 돌아가는 길, 마을 어귀의 영농자재센터에 들러 보자. (바닥의 화살표 방향)',4)); },
   e4_center(){ play([
     {cam:C([FARM.x-10,3.4,-47],[FARM.x,1.8,-36],[FARM.x-6,3,-46],[FARM.x,1.8,-36]),dur:4.4,say:'집으로 돌아오는 길, 마을 어귀에서 반쯤 허물어진 영농자재센터에 잠시 들른다.',end(){go('e4_tools');}},
   ],()=>hint('안쪽 철제 선반을 살펴보자.',3)); },
@@ -1674,7 +1684,7 @@ const S = {
     {at:[T,{d:1.5},{dist:2.6,h:2.3,ly:.7}],dur:3.4,say:i===0?'사람 키만큼 자란 억새와 가시덤불을, 밑동부터 거칠게 베어 낸다.':'억새와 가시덤불을 밑동부터 베어 낸다.',pose:'mow',fn(){sickleHeld.visible=true;rustle();const t=setInterval(rustle,700);setTimeout(()=>clearInterval(t),3300);},up(k){g.scale.y=1-ease(k)*.93;},end(){cut[i]=1;}},
   ],()=>{const n=sum(cut);applyVisuals();toast(`억새 베기 (${n}/4)`);if(n===4){go('e4_pick');hint('곡괭이로 단단하게 굳은 땅을 부수자.',3.5);}else{updateHUD();save();}}); },
   pick(i){ const T=V(FCX,.1,FROW[i].z),g=brokenRows[i]; play([
-    {at:[T,{d:1.1},{dist:2.4,h:1.7}],dur:3.6,bar:'곡괭이질 하는 중…',say:i===0?'곡괭이로 단단하게 굳은 땅을 힘껏 내려찍어 부순다.':'굳은 땅을 힘껏 내려찍어 부순다.',pose:'swing',fn(){pickHeld.visible=true;g.visible=true;debris[i].visible=true;g.scale.z=.001;const t=setInterval(()=>{burst(240,'lowpass',.4,.18);burst(1800,'bandpass',.05,.06);},560);setTimeout(()=>clearInterval(t),3500);},up(k){g.scale.z=Math.max(.001,ease(k));},end(){pick[i]=1;}},
+    {at:[T,{d:1.1},{dist:2.4,h:1.7}],dur:3.6,bar:'곡괭이질하는 중…',say:i===0?'곡괭이로 단단하게 굳은 땅을 힘껏 내려찍어 부순다.':'굳은 땅을 힘껏 내려찍어 부순다.',pose:'swing',fn(){pickHeld.visible=true;g.visible=true;debris[i].visible=true;g.scale.z=.001;const t=setInterval(()=>{burst(240,'lowpass',.4,.18);burst(1800,'bandpass',.05,.06);},560);setTimeout(()=>clearInterval(t),3500);},up(k){g.scale.z=Math.max(.001,ease(k));},end(){pick[i]=1;}},
   ],()=>{const n=sum(pick);applyVisuals();toast(`땅 부수기 (${n}/3)`);if(n===3){go('e4_rake');hint('쇠스랑으로 얽힌 풀뿌리와 돌멩이를 긁어내자.',3.5);}else{updateHUD();save();}}); },
   e4_rake(){ const T=V(FCX,.1,FCZ); play([
     {at:[T,{d:1.3},{dist:2.7,h:1.8}],dur:4.6,bar:'쇠스랑으로 긁어내는 중…',say:'세 갈래 쇠스랑으로, 땅속 깊이 그물처럼 얽힌 여러해살이 풀뿌리와 돌멩이들을 끈질기게 긁어낸다.',pose:'dig',fn(){rakeHeld.visible=true;overgrowth.forEach(g=>g.visible=false);const t=setInterval(rustle,800);setTimeout(()=>clearInterval(t),4500);},up(k){debris.forEach((d,j)=>d.visible=k<(j+1)/3.2);}},
@@ -2035,7 +2045,7 @@ Object.assign(S,{
     {at:[TG.cart(),{from:FROM.cart,d:.9},{dist:2.2,h:1.5}],dur:3.6,say:'기다리는 동안, 마당 한편에 세워 둔 리어카로 다가간다.',pose:'reach'},
     {cam:close(V(cart.x-Math.cos(cart.yaw)*.55,.35,cart.z+Math.sin(cart.yaw)*.55),{dist:1.1,h:.6}),dur:5,say:'오래전부터 날카로운 비명을 지르던 바퀴 축이, 무거운 짐을 연달아 실어 나르며 한계에 다다랐다.',pose:'reach',fn(){squealCart();setTimeout(squealCart,900);setTimeout(squealCart,1900);},up(k){cart.spin=Math.sin(seq.t*2)*.4;placeCart();}},
     {cam:()=>faceCam({d:1.9}),dur:3.8,say:'이대로 두면 겨울이 가기도 전에 주저앉고 말 것이다.',end(){go('e5_garage');}},
-  ],()=>hint('휴게소 한편의 낡은 차량 관리 창고로 가자. (나침반 방향)',4)); },
+  ],()=>hint('휴게소 한편의 낡은 차량 관리 창고로 가자. (바닥의 화살표 방향)',4)); },
   e5_garage(){ play([
     {cam:C([GAR.x-7,3,GAR.z+11],[GAR.x,1.8,GAR.z+3],[GAR.x-5,2.6,GAR.z+10],[GAR.x,1.8,GAR.z+3]),dur:4,say:'휴게소 한편의 낡은 차량 관리 창고로 향한다.',end(){go('e5_grease');}},
   ],()=>hint('무너진 선반과 녹슨 공구 사이를 뒤져 보자.',3)); },
@@ -2054,7 +2064,7 @@ Object.assign(S,{
   e5_test(){ play([
     {cam:C([cart.x+3.2,1.4,cart.z+2.4],[cart.x,.5,cart.z]),dur:4.6,say:'귀를 찌르던 쇳소리가 크게 줄고, 뻑뻑하던 바퀴도 다시 부드럽게 굴러가기 시작한다.'},
     {cam:()=>faceCam({d:2.2,h:1.6}),dur:4.4,say:'수리를 마친 리어카에 목공용 톱과 손도끼를 싣고, 뒷산 비탈면으로 오른다.',end(){toast('+ 목공용 톱');go('e5_hill');}},
-  ],()=>hint('리어카를 끌고 뒷산 비탈면으로 가자. (나침반 방향)',4)); },
+  ],()=>hint('리어카를 끌고 뒷산 비탈면으로 가자. (바닥의 화살표 방향)',4)); },
   e5_hill(){ play([
     {cam:C([HILL.x+14,9,HILL.z+18],[HILL.x,4,HILL.z+6],[HILL.x+11,8,HILL.z+16],[HILL.x,4,HILL.z+6]),dur:4.6,say:'본격적인 혹한이 닥치기 전에, 겨우내 화목 난로를 지필 많은 땔감을 확보해야 한다.'},
     {cam:C([-14,2,-30],[-18,.2,-22]),cut:true,dur:4.2,say:'숲 바닥에 쓰러진 나무들은 습기를 먹어 속이 스펀지처럼 썩어 있다.'},
@@ -2413,7 +2423,7 @@ function target(){
     case 'e5_open': return V(2.25,0,9.6); case 'e5_pound': return MORT4; case 'e5_settle': return BASIN; case 'e5_cart': case 'e5_return': case 'e5_fix': return cartCenter(); case 'e5_test': return cart.attached?V(cart.x,0,cart.z+6):cartHandle();
     case 'e5_garage': return V(GAR.x,0,GAR.z+5); case 'e5_grease': return GREASE; case 'e5_hill': return SNAGS[1]; case 'e5_saw': return nearestOf(SNAGS.filter((p,i)=>!snags[i])); case 'e5_green': return GREEN;
     case 'end5': return P.bag; case 'e6_intro': return player.pos.x<160?V(166,5,-45):COAST; case 'e6_mill': return MILLVIEW; case 'e6_city': return V(CITY.x,0,CITY.z+8); case 'e6_map': return V(CITY.x,0,CITY.z-4);
-    case 'e6_shop': return V(GIFT_SHOP.x,0,GIFT_SHOP.z+8); case 'e6_gift': return GIFT; case 'e6_mussel': return V(BREAK.x,0,-145.4); case 'e6_home': return player.pos.x>200?V(205,5,-45):player.pos.x>118?V(112,0,-45):V(0,0,14);
+    case 'e6_shop': return V(GIFT_SHOP.x,0,GIFT_SHOP.z+8); case 'e6_gift': return GIFT; case 'e6_mussel': return V(BREAK.x,0,-145.4); case 'e6_home': return player.pos.x>200&&!(player.pos.x<209&&Math.abs(player.pos.z+45)<6)?V(205,5,-45):player.pos.x>118?V(112,0,-45):V(0,0,14);
     case 'e6_cook': return P.stove; case 'e6_eat': case 'e6_box': return P.seat;
     case 'e5_haul': return V(-1.5,0,16); case 'e5_stack': return STACKP; case 'e5_strain': return PAIL; case 'e5_cook': return P.stove; case 'e5_eat': return P.seat; case 'e5_door': return P.door;
   }
@@ -2729,7 +2739,7 @@ function ep7Visuals(){
   pit7.caveSticks.forEach((x,i)=>{x.visible=caved;const a=i/6*6.28;x.position.set(Math.cos(a)*.55,.1,Math.sin(a)*.55);});
   // 멧돼지 · 썰매 · 고기
   boar7.visible = e7 && s>=st('e7_spark') && s<=st('e7_drag'); boar7.scale.setScalar(1);
-  if(stage==='e7_drag'){ if(boar7.parent!==sled7) sled7.add(boar7); boar7.position.set(0,.36,-.15); boar7.rotation.set(Math.PI/2*.92,Math.PI/2,0);
+  if(stage==='e7_drag'){ if(boar7.parent!==sled7) sled7.add(boar7); boar7.position.set(.52,.47,-.45); boar7.rotation.set(Math.PI/2-.3,0,Math.PI/2); /* 썰매 위에 옆으로 눕힘(머리는 끄는 사람 쪽) */
     if(d2D(sled7.position,player.pos)>4){ sled7.position.set(player.pos.x-Math.sin(player.theta)*1.7,0,player.pos.z-Math.cos(player.theta)*1.7); } }
   else { if(boar7.parent!==scene) scene.add(boar7); boar7.position.set(PIT.x-.1,-1.3,PIT.z+.2); boar7.rotation.set(1.35,.6,0); }
   sled7.visible = e7 && s>=st('e7_drag'); if(s>st('e7_drag')&&!sled7.userData.placed){ sled7.position.set(BUTCH7.x-.7,BUTCH7.y+.02,BUTCH7.z+.3); sled7.rotation.y=2.2; }
@@ -2882,7 +2892,7 @@ Object.assign(S,{
     {cam:close(T,{dist:.8,h:.5}),dur:5.2,say:'작은 불똥이 부싯깃에 옮겨붙어, 가느다란 연기를 피워 올린다.',pose:'crouch',fn(){breathStep(0,false);sparks7.forEach(s=>s.visible=false);sparkLight7.intensity=1.3;sparkLight7.color.setHex(0xff8a3a);},up(k){ember7.scale.setScalar(.4+k*1.2+Math.sin(seq.t*12)*.1);smokeStep(V(T.x,.06,T.z),true,.9,.5,.2);}},
     {at:[TG.stoveFront,{from:FROM.stove,d:.75},{dist:1.6,h:1.1}],dur:6.2,say:'불씨를 조심스레 감싸 난로 안에 밀어 넣고, 마른 잔가지를 얹는다.',pose:'crouch',fn(){smokeStep(T,false);sparkLight7.intensity=0;doorTarget=1;steelHeld7.visible=false;steel7.visible=true;},up(k){const a=segK(k,.05,.4);fly(tinder7,handW(1),SF,a,.08);tinder7.visible=a<1;const b=segK(k,.45,.8);if(b>0){fly(twigs7,handW(1),V(SF.x,.36,SF.z),b,.1);twigs7.visible=b<1;}cold7=1-ease(segK(k,.4,1));fireTarget=.25+segK(k,.4,1)*.6;},end(){doorTarget=0;twigs7.visible=true;twigs7.position.set(TIND7.x-.1,0,TIND7.z+.35);}},
     {cam:()=>faceCam({d:1.7,h:1.2,ly:1.0}),dur:4.8,say:'다시 타오르는 불빛 앞에서, 묘한 위화감이 밀려온다.',pose:'crouch',fn(){fireTarget=1;cold7=0;}},
-    {cam:C([-1.5,.75,7.0],[-2.22,.3,5.95],[-1.7,.6,6.7],[-2.22,.28,5.95]),dur:7.4,say:'낮에 잠깐 눈을 붙였을 뿐인데, 가득 채워 둔 장작과 생나무 기둥이 한 줌 재가 되어 있다.',pose:'crouch',fn(){doorTarget=1;ash7.visible=true;},end(){doorTarget=0;go('e7_out');}},
+    {cam:C([-2.3,.8,7.25],[-2.22,.3,5.95],[-2.25,.55,6.95],[-2.22,.3,5.95]),cut:true,dur:7.4,say:'낮에 잠깐 눈을 붙였을 뿐인데, 가득 채워 둔 장작과 생나무 기둥이 한 줌 재가 되어 있다.',pose:'crouch',fn(){doorTarget=1;ash7.visible=true;put7(-1.45,6.75,Math.PI+.5);/* 카메라가 몸속으로 들어가지 않게 난로 오른쪽으로 비켜 앉힘 */},end(){doorTarget=0;go('e7_out');}},
   ],()=>hint('몸을 조금 녹였으면, 문을 열고 나가 보자.',3.5)); },
   e7_out(){ play([
     {cam:C([1.5,1.5,10.6],[-.5,1.1,12.9]),dur:4.2,say:'철문을 열자, 기이한 광경이 펼쳐진다.',pose:'push',fn(){put7(-.45,12.25,0);door7.t=-1.75;clack();}},
@@ -2907,7 +2917,7 @@ Object.assign(S,{
   e7_store(){ const G=V(STORE7.x,0,STORE7.z), lay=i=>V(G.x+.15+(i%2)*.3,.1,G.z+.1+Math.floor(i/2)*.28); noSink=true; play([
     {at:[V(G.x,.1,G.z),{from:[.6,1],d:.85},{dist:2.1,h:1.3}],dur:4.6,say:'힘들게 얻은 고기다. 남은 것부터 갈무리한다.',pose:'crouch',fn(){tub7.visible=true;tub7.position.copy(TUB7);tubLid7.position.set(.5,.02,.35);bags7.forEach(b=>{b.visible=false;b.material.color.setHex(0x9c3836);b.material.roughness=.5;});},up(k){bags7.forEach((b,i)=>{const kk=segK(k,i*.18,i*.18+.3);b.visible=kk>0;fly(b,handW(1),lay(i),kk,.12);});meatHeld7.visible=k<.7;}},
     {cam:close(V(G.x,.2,G.z),{dist:1.5,h:1.05}),dur:7.2,say:'냄새가 새지 않게 두꺼운 비닐로 단단히 감싸, 큰 스텐 들통에 차곡차곡 넣는다.',pose:'crouch',up(k){bags7.forEach((b,i)=>{const w=segK(k,i*.08,i*.08+.25);b.material.color.lerpColors(_c1.setHex(0x9c3836),_c2.setHex(0x101113),w);b.material.roughness=.5-.3*w;const kk=segK(k,.45+i*.1,.62+i*.1);if(kk>0)via7(b,lay(i),V(TUB7.x,.12+i*.09,TUB7.z),kk,.15);});const l=segK(k,.9,1);tubLid7.position.set(.5*(1-l),.02+.48*l,.35*(1-l));}},
-    {cam:C([G.x+2.6,1.7,G.z+2.4],[TUB7.x,.2,TUB7.z]),cut:true,dur:8.2,say:'들통을 눈 속 깊이 파묻고, 그 위에 무거운 장작을 빈틈없이 쌓아 덮는다.',pose:'dig',fn(){bags7.forEach(b=>b.visible=false);shovelHeld.visible=true;storeMound7.visible=true;storeMound7.position.set(TUB7.x,0,TUB7.z);storeMound7.scale.set(.01,.01,.01);put7(TUB7.x+.95,TUB7.z+.6,-Math.PI*.68);},
+    {cam:C([TUB7.x-2.2,1.5,TUB7.z+1.4],[TUB7.x+.4,.4,TUB7.z+.2],[TUB7.x-1.8,1.4,TUB7.z+1.2],[TUB7.x+.4,.4,TUB7.z+.2]),cut:true,dur:8.2,say:'들통을 눈 속 깊이 파묻고, 그 위에 무거운 장작을 빈틈없이 쌓아 덮는다.',pose:'dig',fn(){bags7.forEach(b=>b.visible=false);shovelHeld.visible=true;storeMound7.visible=true;storeMound7.position.set(TUB7.x,0,TUB7.z);storeMound7.scale.set(.01,.01,.01);put7(TUB7.x+.95,TUB7.z+.6,-Math.PI*.68);},
       up(k){const a=ease(segK(k,0,.45));tub7.position.y=-a*.55;storeMound7.scale.set(.2+a*.6,a*.32+.01,.2+a*.6);if(k<.45)clodArc(snowClods7,V(TUB7.x+.6,.15,TUB7.z+.4),V(TUB7.x,.2,TUB7.z),seq.t,1,.5);else{snowClods7.forEach(c=>c.visible=false);shovelHeld.visible=false;player.pose='reachLoop';}
         storeLogs7.forEach((l,i)=>{const kk=segK(k,.5+i*.04,.6+i*.04);l.visible=kk>0;fly(l,handW(1),storeLogPos(i),kk,.2);});},
       end(){tub7.visible=false;}},
@@ -3204,7 +3214,7 @@ function update(dt){
 function collide(p,r,y){for(const c of colliders){if(y+1.7<c.y0||y+.3>c.y1)continue;const cx=clamp(p.x,c.x0,c.x1),cz=clamp(p.z,c.z0,c.z1),dx=p.x-cx,dz=p.z-cz,d2=dx*dx+dz*dz;
   if(d2<r*r){if(d2>1e-9){const d=Math.sqrt(d2);p.x+=dx/d*(r-d);p.z+=dz/d*(r-d);}else{const l=p.x-c.x0,rr=c.x1-p.x,t=p.z-c.z0,b=c.z1-p.z,m=Math.min(l,rr,t,b);if(m===l)p.x=c.x0-r;else if(m===rr)p.x=c.x1+r;else if(m===t)p.z=c.z0-r;else p.z=c.z1+r;}}}}
 snowInit(); applyVisuals(); updateHUD(); placeCart(); applyTOD(0); camera.position.set(9,3.5,27); camLook.set(0,1.5,9);
-function lobbyCam(){ const a=.55+time*.035, r=17+Math.sin(time*.05)*2.5; camera.position.set(1+Math.sin(a)*r,5.2+Math.sin(time*.07)*.9,10+Math.cos(a)*r); camLook.set(1.5,1.7,9.5); camera.lookAt(camLook); sky.position.copy(camera.position); tod.t=tod.target=.8+.06*Math.sin(time*.04); fireTarget=1; if(time>.4&&!lobbyCam.shown){lobbyCam.shown=true;$('fade').style.opacity='0';} }
+function lobbyCam(){ const a=.55+time*.035, r=17+Math.sin(time*.05)*2.5; camera.position.set(1+Math.sin(a)*r,5.2+Math.sin(time*.07)*.9,10+Math.cos(a)*r); camLook.set(1.5,1.7,9.5); camera.lookAt(camLook); sky.position.copy(camera.position); tod.t=tod.target=.8+.06*Math.sin(time*.04); fireTarget=1; if(time>.4&&!lobbyCam.shown){lobbyCam.shown=true;$('fade').style.opacity='0';document.body.classList.remove('loading');} }
 renderer.setAnimationLoop(()=>{const dt=Math.min(.05,clock.getDelta());update(dt);if(!started)lobbyCam();renderer.render(scene,camera);});
 window.__game={SNOW,WX,scene,camera,THREE,voice:VOICE,player,cart,go,S,get stage(){return stage;},get seq(){return seq;},tp:(x,z)=>{player.pos.x=x;player.pos.z=z;player.y=groundH(x,z);player.pos.y=player.y;},acts,sticks,tied,acorns,stones,ash,char,
   setYaw:(y,p)=>{yaw=y;if(p!==undefined)pitch=p;},rend:()=>renderer.render(scene,camera),lobby:()=>{lobbyCam();renderer.render(scene,camera);},begin,step:(n=1,dt=1/30)=>{for(let i=0;i<n;i++)update(dt);renderer.render(scene,camera);},skip:()=>{let g=0;while(seq&&g++<50)skipStep();},interact};
