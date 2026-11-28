@@ -153,7 +153,7 @@ body:has(#caption.show) #prompt{bottom:calc(16% + 118px)}
   <h3>기획 · 장면 구성</h3><p>9allproject9</p>
   <h3>제작 도움</h3><p>AI Claude (Anthropic) — 코드 · 3D 모델 · 연출</p>
   <h3>나레이션 목소리</h3><p>타입캐스트(Typecast) AI 성우 「필재」</p>
-  <h3>사용한 기술</h3><p>three.js · Web Audio</p><p>주인공 모델은 Hyper3D(Rodin)로 만들었고,</p><p>그 밖의 그래픽과 효과음, 오르골 멜로디는 코드로 직접 만들었습니다.</p>
+  <h3>사용한 기술</h3><p>three.js · Web Audio</p><p>주인공과 화목 난로 모델은 Hyper3D(Rodin)로 만들었고,</p><p>그 밖의 그래픽과 효과음, 오르골 멜로디는 코드로 직접 만들었습니다.</p>
   <h3>감사한 분</h3><p>재미있는 이야기를 만들어 주신 「문명」 님</p><p>그리고 플레이해 주신 여러분</p>
   <p class="note">이 게임은 「문명」 님의 이야기를 바탕으로, 원작자의 허락을 받아 만든 비공식 팬 게임이며,<br>이야기와 설정의 모든 권리는 원작자께 있습니다.<br>상업적인 목적이 없는 순수한 팬 창작물로, 광고나 수익 없이 만들었고, 원작자께서 원하시면 언제든 내리겠습니다.</p>
 </div></div>
@@ -383,7 +383,7 @@ function applyTOD(t){
 /* ================= HOME (shed) ================= */
 const SH={x0:-3,x1:3,z0:5,z1:13,h:3,t:.25};
 const P={};
-let fireLight,fireGlass,stoveDoor,smallPot,potOnStove,bigPot,homeBoxes=[],cupMesh,steam=[],shells=[],prints=[],crackPlug,bucket,bucketWater,bucketAcorns,potFill,soupPot,dinner,potInStove;
+let stoveParts=null,stoveFlames=null,fireLight,fireGlass,stoveDoor,smallPot,potOnStove,bigPot,homeBoxes=[],cupMesh,steam=[],shells=[],prints=[],crackPlug,bucket,bucketWater,bucketAcorns,potFill,soupPot,dinner,potInStove;
 {
   const t=SH.t,ext=M.concrete,inn=M.concreteIn;
   wallX(SH.z0+t/2,SH.x0,SH.x1,0,SH.h,t,[],ext,inn,+1);
@@ -401,13 +401,13 @@ let fireLight,fireGlass,stoveDoor,smallPot,potOnStove,bigPot,homeBoxes=[],cupMes
   const sh=new THREE.Mesh(new THREE.ShapeGeometry(new THREE.Shape([new THREE.Vector2(0,0),new THREE.Vector2(1.3,0),new THREE.Vector2(.4,.5)])),glass); sh.scale.setScalar(.7); sh.position.set(2.88,1.03,8.47); sh.rotation.y=-Math.PI/2; scene.add(sh);
   const dg=new THREE.Group(); dg.name='shedDoor'; dg.position.set(-1.1,0,12.98); dg.rotation.y=-2.95; scene.add(dg); box(1.18,2.05,.05,M.rust,.6,.02,0,{parent:dg});
   const zinc=std({color:0xb4babd,roughness:.36,metalness:.9,envMap:envTex,envMapIntensity:.75}), zincD=std({color:0x8d9396,roughness:.5,metalness:.85,envMap:envTex,envMapIntensity:.6}); // 은색 함석 연통
-  const pipe=shadow(new THREE.Mesh(new THREE.CylinderGeometry(.078,.078,3.1,18),zinc)); pipe.position.set(-2.3,2.45,5.62); scene.add(pipe);
-  for(const y of [.93,1.62,2.34,2.93]){const ring=shadow(new THREE.Mesh(new THREE.CylinderGeometry(.086,.086,y<1?.06:.035,18),zincD)); ring.position.set(-2.3,y,5.62); scene.add(ring);}
+  const pipe=shadow(new THREE.Mesh(new THREE.CylinderGeometry(.078,.078,3.1,18),zinc)); pipe.position.set(-2.3,2.45,5.62); scene.add(pipe); const stoveOld=[pipe]; // 난로 모델을 받으면 가릴 것들
+  for(const y of [.93,1.62,2.34,2.93]){const ring=shadow(new THREE.Mesh(new THREE.CylinderGeometry(.086,.086,y<1?.06:.035,18),zincD)); ring.position.set(-2.3,y,5.62); scene.add(ring); stoveOld.push(ring);}
   const cap=shadow(new THREE.Mesh(new THREE.ConeGeometry(.16,.14,14),zincD)); cap.position.set(-2.3,4.12,5.62); scene.add(cap);
   // stove — far-left corner seen from the door
   const st=new THREE.Group(); st.position.set(-2.22,0,5.82); scene.add(st);
   for(const [lx,lz] of [[-.26,-.22],[.26,-.22],[-.26,.22],[.26,.22]]) box(.05,.16,.05,M.iron,lx,0,lz,{parent:st});
-  box(.62,.7,.55,M.iron,0,.15,0,{parent:st}); box(.68,.04,.6,M.iron,0,.85,0,{parent:st});
+  box(.62,.7,.55,M.iron,0,.15,0,{parent:st}); box(.68,.04,.6,M.iron,0,.85,0,{parent:st}); stoveOld.push(...st.children); stoveParts={st,old:stoveOld};
   fireGlass=new THREE.Mesh(new THREE.PlaneGeometry(.36,.28),std({color:0x1a0600,emissive:0xff6a1a,emissiveIntensity:.6})); fireGlass.position.set(0,.47,.276); st.add(fireGlass);
   stoveDoor=new THREE.Group(); stoveDoor.position.set(-.21,.47,.285); st.add(stoveDoor);
   const dfr=new THREE.Mesh(new THREE.BoxGeometry(.42,.34,.02),M.iron); dfr.position.x=.21; stoveDoor.add(dfr);
@@ -458,7 +458,7 @@ let fireLight,fireGlass,stoveDoor,smallPot,potOnStove,bigPot,homeBoxes=[],cupMes
   const sp2=makeSpoon(); sp2.position.set(2.2,.43,11.95); sp2.rotation.set(.3,1.2,0); scene.add(sp2);
   P.pots=V(1.45,0,11.2);
   potOnStove=makePot(.13,.14,true); potOnStove.position.set(-2.12,.87,5.82); scene.add(potOnStove);
-  potInStove=makePot(.13,.14,true); potInStove.position.set(-2.2,.2,5.8); potInStove.visible=false; scene.add(potInStove);
+  potInStove=makePot(.13,.14,true); potInStove.position.set(-2.2,.29,5.8); potInStove.visible=false; scene.add(potInStove);
   soupPot=makePot(.2,.2,false); soupPot.position.set(-2.22,.87,5.82); scene.add(soupPot);
   const soup=new THREE.Mesh(new THREE.CircleGeometry(.19,20),std({color:0x8a3b1c,roughness:.25})); soup.rotation.x=-Math.PI/2; soup.position.y=.16; soupPot.add(soup);
   for(let i=0;i<8;i++){const s=new THREE.Mesh(new THREE.SphereGeometry(.05,8,6),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0,depthWrite:false}));s.userData.k=i/8;scene.add(s);steam.push(s);}
@@ -1535,7 +1535,7 @@ const S = {
   ],()=>hint('난로 철문을 열고 냄비를 안쪽 구석에 밀어 넣자.',3.5)); },
   e2_roast(){ play([
     {at:[TG.stoveFront,{from:FROM.stove,d:.7},{dist:1.6,h:1.0}],dur:2.2,say:'화목 난로의 철문을 열고,',pose:'crouch',fn(){doorTarget=1;},up(k){handOn(stoveDoor,.36,0,.04,0);}},
-    {cam:close(TG.stoveFront,{dist:1.0,h:.45}),dur:3.4,say:'달궈진 안쪽 구석에 냄비를 그대로 밀어 넣어 익힌다.',fn(){potFill.visible=true;},up(k){potFill.position.set(-2.2+(1-k)*.25,.2,5.85+(1-k)*.9);if(k>.9)potFill.visible=false;else handTo(V(potFill.position.x,.36,potFill.position.z+.13),1);},end(){doorTarget=0;potFill.position.set(.4,0,5.85);go('e2_soup');}},
+    {cam:close(TG.stoveFront,{dist:1.0,h:.45}),dur:3.4,say:'달궈진 안쪽 구석에 냄비를 그대로 밀어 넣어 익힌다.',fn(){potFill.visible=true;},up(k){potFill.position.set(-2.2+(1-k)*.25,.29,5.85+(1-k)*.9);if(k>.9)potFill.visible=false;else handTo(V(potFill.position.x,.45,potFill.position.z+.13),1);},end(){doorTarget=0;potFill.position.set(.4,0,5.85);go('e2_soup');}},
   ],()=>hint('난로 상판에는 냉이국을 끓이자.',3)); },
   e2_soup(){ play([
     {at:[TG.stoveTop,{from:FROM.stove,d:.8},{dist:1.7,h:1.4}],dur:3.8,say:'난로 상판 위에는 냄비에 물과 마른 냉이, 고춧가루와 소금 한 꼬집을 넣어',pose:'reach',fn(){soupPot.visible=true;bigPot.visible=false;}},
@@ -1760,7 +1760,7 @@ const mudHeld=shadow(new THREE.Mesh(new THREE.SphereGeometry(.07,12,8),M.mud)); 
 const dishesHeld=new THREE.Group(); {const a=makeBowl(.1);a.position.y=0;dishesHeld.add(a);const b=makeBowl(.1);b.position.y=.03;dishesHeld.add(b);const p=shadow(new THREE.Mesh(new THREE.CylinderGeometry(.13,.11,.02,20),M.steel));p.position.y=-.02;dishesHeld.add(p);} dishesHeld.position.set(0,-.14,.12); char.hd[1].add(dishesHeld); dishesHeld.visible=false;
 const ashOnShovel=new THREE.Mesh(new THREE.SphereGeometry(.1,10,6),std({color:0xdcdad3,roughness:1})); ashOnShovel.scale.set(1,.35,1.2); ashOnShovel.position.set(0,-.4,.03); shovelHeld.add(ashOnShovel); ashOnShovel.visible=false;
 // 날아가는 물건들 (세계 좌표)
-const stoveLogs=[]; for(let i=0;i<3;i++){const l=shadow(new THREE.Mesh(new THREE.CylinderGeometry(.035,.04,.5,7),M.bark));l.rotation.set(0,Math.PI/2+.2*(i-1),Math.PI/2);l.userData.to=V(-2.22+(i-1)*.07,.4,6.08);l.visible=false;scene.add(l);stoveLogs.push(l);}
+const stoveLogs=[]; for(let i=0;i<3;i++){const l=shadow(new THREE.Mesh(new THREE.CylinderGeometry(.035,.04,.5,7),M.bark));l.rotation.set(0,Math.PI/2+.2*(i-1),Math.PI/2);l.userData.to=V(-2.22+(i-1)*.07,.36,5.98);l.visible=false;scene.add(l);stoveLogs.push(l);}
 const flyPot=makePot(.13,.14,true); flyPot.visible=false; scene.add(flyPot);
 const potWater=new THREE.Mesh(new THREE.CircleGeometry(.125,20),std({color:0x5a6870,roughness:.1,metalness:.3})); potWater.rotation.x=-Math.PI/2; potWater.position.y=.02; smallPot.add(potWater); potWater.visible=false;
 {const w=potWater.clone(); w.position.y=.12; w.visible=true; potOnStove.add(w);}
@@ -3174,6 +3174,7 @@ function update(dt){
   fireLevel+=(fireTarget-fireLevel)*Math.min(1,dt*.9);
   const fl=.82+.18*Math.sin(time*13)*Math.sin(time*7.3+1)+.06*Math.sin(time*31);
   fireLight.intensity=(1.2+fireLevel*7)*fl; fireGlass.material.emissiveIntensity=(.5+fireLevel*2.6)*fl; stoveDoor.userData.glass.material.emissiveIntensity=(.6+fireLevel*2.4)*fl;
+  if(stoveFlames)stoveFlames.forEach((f,i)=>{const a=fireLevel*(typeof cold7==='number'?1-cold7:1),v=a*(.75+.25*Math.sin(time*(9+i*1.7)+i*2.1))*fl;f.visible=a>.06;f.scale.set(.55+.5*a,Math.max(.05,v*1.25),.55+.5*a);f.rotation.y=time*(1.5+i*.4);});
   const potTop=potOnStove.visible||soupPot.visible; const sk=seq?steamK:(potTop?.5:0);
   steam.forEach((s,i)=>{s.userData.k=(s.userData.k+dt*.35)%1;const k=s.userData.k;s.position.set(-2.15+Math.sin(k*9+i)*.05,1.05+k*.9,5.82+Math.cos(k*7+i)*.04);s.scale.setScalar(.6+k*1.6);s.material.opacity=potTop?(1-k)*.22*sk:0;});
   if(!seq) steamK=0;
@@ -3290,7 +3291,40 @@ async function loadHero(){
     c.model=mesh;
   }catch(e){ console.warn('주인공 모델을 불러오지 못해 기존 모습으로 진행합니다.',e); }
 }
-snowInit(); loadHero(); applyVisuals(); updateHUD(); placeCart(); applyTOD(0); camera.position.set(9,3.5,27); camLook.set(0,1.5,9);
+/* ---- 난로 모델(로딘으로 만든 것, model/stove.*) ----
+   받으면 코드로 만든 난로 몸통·다리·방 안 연통을 가리고 대신 보여 준다. 철문·불빛·굴뚝 갓은 게임 것을 그대로 쓴다. 못 받으면 기존 난로 그대로 진행.
+   모델은 t/stove.mjs가 게임 난로 크기(윗면 높이 0.89, 너비 0.68)에 맞추고 연통을 지붕 위(4.0)까지 늘려 저장한 것이다. */
+async function loadStove(){
+  try{
+    const get=async(u,t)=>{const r=await fetch(u);if(!r.ok)throw new Error(u+' '+r.status);return r[t]();};
+    const [meta,buf]=await Promise.all([get('model/stove.json','json'),get('model/stove.bin','arrayBuffer')]);
+    const nmap=await new THREE.TextureLoader().loadAsync('model/stove_normal.jpg'); nmap.flipY=false;
+    const nv=meta.nv,o=meta.off,P=new Uint16Array(buf,o[0],nv*3),N=new Int8Array(buf,o[1],nv*4),U=new Uint16Array(buf,o[2],nv*2),I=new Uint16Array(buf,o[3],meta.ni);
+    const pos=new Float32Array(nv*3),nor=new Float32Array(nv*3),uv=new Float32Array(nv*2);
+    for(let i=0;i<nv;i++){for(let k=0;k<3;k++){pos[i*3+k]=meta.min[k]+P[i*3+k]/65535*meta.size[k];nor[i*3+k]=N[i*4+k]/127;}uv[i*2]=U[i*2]/65535;uv[i*2+1]=U[i*2+1]/65535;}
+    const geo=new THREE.BufferGeometry(); geo.setAttribute('position',new THREE.BufferAttribute(pos,3)); geo.setAttribute('normal',new THREE.BufferAttribute(nor,3)); geo.setAttribute('uv',new THREE.BufferAttribute(uv,2));
+    // 로딘이 입힌 색은 흰색에 가까워 쓰지 않는다. 몸통(윗면 0.9 아래)은 녹슨 쇠, 연통은 은색 함석으로 나눠 칠한다(요철 그림은 로딘 것)
+    const body=[],flue=[]; const inFlue=v=>pos[v*3+1]>.885&&Math.hypot(pos[v*3]+.105,pos[v*3+2]+.18)<.13; for(let t=0;t<I.length;t+=3)(inFlue(I[t])&&inFlue(I[t+1])&&inFlue(I[t+2])?flue:body).push(I[t],I[t+1],I[t+2]);
+    geo.setIndex(body.concat(flue)); geo.addGroup(0,body.length,0); geo.addGroup(body.length,flue.length,1);
+    const rt=T.rust.clone(); rt.repeat.set(3,3); rt.needsUpdate=true;
+    const mats=[std({map:rt,color:0x6b625c,roughness:.8,metalness:.45,normalMap:nmap,envMap:envTex,envMapIntensity:.25,side:THREE.DoubleSide}),std({color:0xb4babd,roughness:.4,metalness:.9,normalMap:nmap,envMap:envTex,envMapIntensity:.75})];
+    mats.forEach(m=>{noSnow(m);m.normalScale.set(1,-1);});
+    const st=stoveParts.st, mesh=shadow(new THREE.Mesh(geo,mats)); st.add(mesh);
+    stoveParts.old.forEach(m=>m.visible=false);
+    // 철문은 화구 크기에 맞게 키우고, 불빛 판은 화구 안쪽 벽으로 옮긴다
+    stoveDoor.position.set(-.29,.56,.262); stoveDoor.scale.set(1.38,1.58,1);
+    fireGlass.position.set(0,.52,-.2); fireGlass.scale.set(1.45,1.55,1);
+    // 화구 안: 불씨 바닥, 타다 남은 장작, 불꽃
+    const bed=new THREE.Mesh(new THREE.PlaneGeometry(.46,.36),fireGlass.material); bed.rotation.x=-Math.PI/2; bed.position.set(0,.3,-.02); st.add(bed);
+    const char2=noSnow(std({color:0x17110d,roughness:1,emissive:0xa83208,emissiveIntensity:.55}));
+    for(const [x,z,r] of [[-.02,-.1,.12],[.03,.0,-.2],[-.05,.09,.3]]){const l=new THREE.Mesh(new THREE.CylinderGeometry(.034,.04,.4,7),char2);l.rotation.set(0,r,Math.PI/2);l.position.set(x,.335,z);st.add(l);}
+    const fg=new THREE.ConeGeometry(.07,.2,6); fg.translate(0,.1,0);
+    const fm=new THREE.MeshBasicMaterial({color:0xffa83c,transparent:true,opacity:.82,depthWrite:false});
+    stoveFlames=[[-.1,-.06],[.02,-.1],[.11,.0],[-.03,.06]].map(([x,z])=>{const f=new THREE.Mesh(fg,fm);f.position.set(x,.36,z);st.add(f);return f;});
+    stoveParts.model=mesh;
+  }catch(e){ console.warn('난로 모델을 불러오지 못해 기존 난로로 진행합니다.',e); }
+}
+snowInit(); loadHero(); loadStove(); applyVisuals(); updateHUD(); placeCart(); applyTOD(0); camera.position.set(9,3.5,27); camLook.set(0,1.5,9);
 function lobbyCam(){ const a=.55+time*.035, r=17+Math.sin(time*.05)*2.5; camera.position.set(1+Math.sin(a)*r,5.2+Math.sin(time*.07)*.9,10+Math.cos(a)*r); camLook.set(1.5,1.7,9.5); camera.lookAt(camLook); sky.position.copy(camera.position); tod.t=tod.target=.8+.06*Math.sin(time*.04); fireTarget=1; if(time>.4&&!lobbyCam.shown){lobbyCam.shown=true;$('fade').style.opacity='0';document.body.classList.remove('loading');} }
 renderer.setAnimationLoop(()=>{const dt=Math.min(.05,clock.getDelta());update(dt);if(!started)lobbyCam();renderer.render(scene,camera);});
 window.__game={SNOW,WX,scene,camera,THREE,voice:VOICE,player,cart,go,S,get stage(){return stage;},get seq(){return seq;},tp:(x,z)=>{player.pos.x=x;player.pos.z=z;player.y=groundH(x,z);player.pos.y=player.y;},acts,sticks,tied,acorns,stones,ash,char,
