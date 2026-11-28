@@ -352,7 +352,7 @@ const sky=new THREE.Mesh(new THREE.SphereGeometry(1000,32,16),new THREE.ShaderMa
   }`}));
 sky.renderOrder=-1; scene.add(sky);
 const hemi=new THREE.HemisphereLight(0xc9d2e0,0x5a4a38,.9); scene.add(hemi);
-const sun=new THREE.DirectionalLight(0xffd2a0,2.2); sun.castShadow=true; sun.shadow.mapSize.set(2048,2048);
+const sun=new THREE.DirectionalLight(0xffd2a0,2.2); sun.castShadow=true; sun.shadow.mapSize.set(isTouch?1024:2048,isTouch?1024:2048);
 Object.assign(sun.shadow.camera,{left:-42,right:42,top:42,bottom:-42,near:1,far:300}); sun.shadow.bias=-.0004; sun.shadow.normalBias=.04;
 scene.add(sun,sun.target);
 // t, top, horizon, sun/moon colour, sunI, hemiI, elevation(deg), azimuth
@@ -3067,9 +3067,9 @@ const lerpTo=(o,k,v,f)=>{o[k]+=(v-o[k])*f;};
 /* ---- 손이 옮기는 물건을 따라가게 하는 팔 IK ----
    fly()로 물건이 손↔제자리 사이를 움직이는 동안, 그 물건을 든 손(어깨·팔꿈치)을 물건 위치에 맞춰 굽힌다.
    handFK: 자세(FK)가 정한 손 위치. handIK[i].pos: 손이 가야 할 곳. 닿지 않으면 닿을 때까지 숙이거나 쪼그려 앉는다(armAssist). */
-const handFK=[new THREE.Vector3(),new THREE.Vector3()], handIK=[0,1].map(()=>({pos:new THREE.Vector3(),on:0,w:0,frame:-1}));
+const handFK=[new THREE.Vector3(),new THREE.Vector3()], handIK=[0,1].map(()=>({pos:new THREE.Vector3(),tgt:new THREE.Vector3(),t:-9,on:0,w:0,frame:-1})); // tgt: 손이 가야 할 곳, pos: 그곳을 부드럽게 따라가는 실제 목표, t: 마지막으로 지정된 시각
 let armAssist=0,armOver=-1,armAny=0,armLow=0,armLowK=0;
-const _ikd=new THREE.Vector3(),_ikn=new THREE.Vector3(),_ikb=new THREE.Vector3(),_ikx=new THREE.Vector3(),_ikg=new THREE.Vector3(),_ikm=new THREE.Matrix4(),_ikl=new THREE.Matrix4(),_ikq=new THREE.Quaternion(),_ikw=new THREE.Vector3();
+const _ikd=new THREE.Vector3(),_ikn=new THREE.Vector3(),_ikb=new THREE.Vector3(),_ikx=new THREE.Vector3(),_ikg=new THREE.Vector3(),_ikm=new THREE.Matrix4(),_ikl=new THREE.Matrix4(),_ikq=new THREE.Quaternion(),_ikq2=new THREE.Quaternion(),_ikw=new THREE.Vector3();
 function carry(o,a,b){
   if(o.parent!==scene)o.getWorldPosition(_ikw);else _ikw.copy(o.position);
   if(!/^(reach|reachLoop|crouch|hold|rub|stir|sitEat|sitEatHigh)$/.test(player.pose))return; // 손으로 다루는 자세일 때만(떨어지는 나뭇가지·삽질 중인 물건 등은 제외)
@@ -3077,16 +3077,17 @@ function carry(o,a,b){
   let hi=1,g=null,bd=.62; // 어느 손이 드는지: 출발점이나 도착점이 손 가까이에 있는 쪽. 그때의 손-물건 간격(g)을 그대로 유지한다
   for(let i=1;i>=0;i--){const h=handFK[i],da=h.distanceTo(a),db=h.distanceTo(b);if(da<bd){bd=da;hi=i;g=_ikg.subVectors(a,h);}if(db<bd){bd=db;hi=i;g=_ikg.subVectors(b,h);}}
   const K=handIK[hi]; if(K.frame===time)return; K.frame=time; // 한 프레임에 여러 개가 움직이면 먼저 움직이기 시작한 것을 든다
-  K.pos.copy(_ikw); if(g)K.pos.sub(g); else K.pos.y+=.06; K.on=2;
+  K.tgt.copy(_ikw); if(g)K.tgt.sub(g); else K.tgt.y+=.06; K.t=time;
 }
 /* 장면에서 손을 직접 물건에 댈 때(뚜껑·손잡이·문처럼 손이 잡고 움직여야 하는 것). 한 프레임만 유효하므로 up(k)에서 매번 부른다.
    handTo(월드 좌표), handOn(물건, 물건 기준 좌표). 손 번호(0 왼손, 1 오른손)를 주지 않으면 그 프레임에 비어 있는 손 중 가까운 쪽. */
 function handTo(p,i=-1){
-  if(i<0){const f0=handIK[0].frame===time,f1=handIK[1].frame===time; i=f1&&!f0?0:f0&&!f1?1:(handFK[0].distanceToSquared(p)<handFK[1].distanceToSquared(p)-.03?0:1);}
-  const K=handIK[i]; K.frame=time; K.pos.copy(p); K.on=2; return i;
+  if(i<0){const f0=handIK[0].frame===time,f1=handIK[1].frame===time,was=j=>time-handIK[j].t<.25&&handIK[j].frame!==time&&handIK[j].tgt.distanceToSquared(p)<.09; // 방금까지 그 근처를 잡고 있던 손이 계속 잡는다
+    i=was(1)?1:was(0)?0:f1&&!f0?0:f0&&!f1?1:(handFK[0].distanceToSquared(p)<handFK[1].distanceToSquared(p)-.03?0:1);}
+  const K=handIK[i]; K.frame=time; K.tgt.copy(p); K.t=time; return i;
 }
 function handOn(o,x=0,y=0,z=0,i=-1){o.updateWorldMatrix(true,false);return handTo(o.localToWorld(_ikw.set(x,y,z)),i);}
-function solveArm(i,w){
+function solveArm(i,w,dt=1/60){
   const c=char,K=handIK[i],ua=c.ua[i],fa=c.fa[i],L1=fa.position.length(),L2=c.hd[i].position.length()+.07;
   const d=c.chest.worldToLocal(_ikd.copy(K.pos)).sub(ua.position); let dist=d.length(); if(dist<1e-4)return;
   const reach=L1+L2,ov=(dist-reach*.96)*w; if(!armAny||ov>armOver){armOver=ov;armLow=K.pos.y-player.pos.y<.62?1:0;} armAny=1;
@@ -3096,7 +3097,9 @@ function solveArm(i,w){
   _ikb.set(i===0?.55:-.55,-.45,-1); _ikb.addScaledVector(_ikn,-_ikb.dot(_ikn)).normalize(); // 팔꿈치가 빠지는 쪽: 뒤·아래·바깥
   _ikx.crossVectors(_ikn,_ikb); _ikm.makeBasis(_ikx,_ikn,_ikb);
   _ikl.makeBasis(_ikx.set(1,0,0),_ikd.set(0,cy/cl,cz/cl),_ikg.set(0,-cz/cl,cy/cl)); _ikm.multiply(_ikl.transpose());
-  ua.quaternion.slerp(_ikq.setFromRotationMatrix(_ikm),w); fa.rotation.set(fa.rotation.x+(-th-fa.rotation.x)*w,0,0);
+  _ikq.setFromRotationMatrix(_ikm); _ikq2.copy(ua.quaternion).slerp(_ikq,w); const fx=fa.rotation.x+(-th-fa.rotation.x)*w;
+  if(!K.has){K.q=K.q||new THREE.Quaternion();K.q.copy(ua.quaternion);K.fx=fa.rotation.x;K.has=true;} // 따라가기를 시작할 때는 지금 자세에서 출발
+  K.q.rotateTowards(_ikq2,9*dt); K.fx+=clamp(fx-K.fx,-9*dt,9*dt); ua.quaternion.copy(K.q); fa.rotation.set(K.fx,0,0);
 }
 function animateChar(dt){
   const c=char,f=Math.min(1,dt*9);
@@ -3133,17 +3136,21 @@ function animateChar(dt){
   if(pz==='cough'){const c=Math.max(0,Math.sin(time*9))*Math.max(0,Math.sin(time*2.2));T.spine=.22+c*.3;T.ua[1]=-.9;T.uaZ[1]=.4;T.fa[1]=-2.05;T.neckX=.2+c*.25;}
   if(pz==='drag'){T.spine=.3;T.ua=[.5,.5];T.fa=[-.3,-.3];T.uaZ=[.12,-.12];}
   // 손이 물건에 닿지 않으면 닿을 때까지 조금씩 더: 낮은 곳은 쪼그려 앉고, 그 밖에는 상체를 숙인다
-  if(armAny){armAssist=clamp(armAssist+clamp(Math.abs(armOver)<.02?0:armOver*8,-1.5,2.6)*dt,0,2);armLowK+=(armLow-armLowK)*Math.min(1,dt*6);}else armAssist*=1-Math.min(1,dt*8);
+  if(armAny){armAssist=clamp(armAssist+clamp(Math.abs(armOver)<.02?0:armOver*8,-1.5,2.6)*dt,0,2);armLowK+=(armLow-armLowK)*Math.min(1,dt*6);}else armAssist*=1-Math.min(1,dt*3);
   armAny=0; armOver=-1;
   {const can=T.hipsY>.7, sq=can?clamp(armAssist,0,1)*armLowK:0, ln=can?armLowK*clamp(armAssist-1,0,1)*.45+(1-armLowK)*clamp(armAssist,0,1)*.6:clamp(armAssist,0,1.3)*.5;
    if(!can&&T.hipsY>.4)T.hipsY-=Math.min(.1,T.hipsY-.4)*clamp(armAssist,0,1)*armLowK;
    if(sq>0){T.hipsY+=(.48-T.hipsY)*sq;T.th[0]+=(-1.45-T.th[0])*sq;T.th[1]+=(-1.25-T.th[1])*sq;T.sh[0]+=(1.45-T.sh[0])*sq;T.sh[1]+=(1.6-T.sh[1])*sq;T.spine+=.4*sq;}
    T.spine+=ln;}
   lerpTo(c.hips.position,'y',T.hipsY,f); lerpTo(c.spine.rotation,'x',T.spine,f); lerpTo(c.neck.rotation,'x',T.neckX,f); lerpTo(c.neck.rotation,'z',T.neckZ,f);
-  for(let i=0;i<2;i++){lerpTo(c.th[i].rotation,'x',T.th[i],moving?1:f);lerpTo(c.sh[i].rotation,'x',T.sh[i],moving?1:f);lerpTo(c.ua[i].rotation,'x',T.ua[i],moving?Math.min(1,dt*14):f);lerpTo(c.ua[i].rotation,'z',T.uaZ[i],f);lerpTo(c.ua[i].rotation,'y',0,f);lerpTo(c.fa[i].rotation,'x',T.fa[i],f);}
+  for(let i=0;i<2;i++){lerpTo(c.th[i].rotation,'x',T.th[i],moving?1:f);lerpTo(c.sh[i].rotation,'x',T.sh[i],moving?1:f);
+    // 팔은 자세가 정한 각도(c.fk)를 따로 기억했다가 매 프레임 그 값에서 시작한다. 손 따라가기(IK)가 바꾼 각도에서 되돌아가면 팔이 한 바퀴 도는 것처럼 보이기 때문
+    const k=c.fk||(c.fk={ua:[0,0],uz:[c.armOut,-c.armOut],fa:[-.15,-.15]});lerpTo(k.ua,i,T.ua[i],moving?Math.min(1,dt*14):f);lerpTo(k.uz,i,T.uaZ[i],f);lerpTo(k.fa,i,T.fa[i],f);c.ua[i].rotation.set(k.ua[i],0,k.uz[i]);c.fa[i].rotation.set(k.fa[i],0,0);}
   // 자세가 정한 손 위치를 기억해 두고, 물건을 옮기는 중이면 그 손을 물건 쪽으로 뻗는다
   c.root.updateMatrixWorld(true); for(let i=0;i<2;i++)c.hd[i].getWorldPosition(handFK[i]);
-  for(let i=0;i<2;i++){const K=handIK[i];K.w+=((K.on>0?1:0)-K.w)*Math.min(1,dt*(K.on>0?12:7));if(K.on>0)K.on--;if(K.w>.004)solveArm(i,K.w);else K.w=0;}
+  for(let i=0;i<2;i++){const K=handIK[i],act=time-K.t<.3; // 마지막 지정 뒤 0.3초는 그 자리에 머문다(물건을 연달아 옮길 때 손이 매번 제자리로 튕겨 돌아가지 않게)
+    if(act){const d=K.pos.distanceTo(K.tgt);if(K.w<.02||d<1e-4)K.pos.copy(K.tgt);else K.pos.lerp(K.tgt,Math.min(1,Math.min(d*14*dt,2.4*dt)/d));} K.on=act?1:0;
+    K.w+=((act?1:0)-K.w)*Math.min(1,dt*(act?6:4)); if(K.w>.004)solveArm(i,K.w,dt);else{K.w=0;K.has=false;}}
 }
 function update(dt){
   time+=dt;
@@ -3342,8 +3349,21 @@ async function loadStove(){
 }
 snowInit(); loadHero(); loadStove(); applyVisuals(); updateHUD(); placeCart(); applyTOD(0); camera.position.set(9,3.5,27); camLook.set(0,1.5,9);
 function lobbyCam(){ const a=.55+time*.035, r=17+Math.sin(time*.05)*2.5; camera.position.set(1+Math.sin(a)*r,5.2+Math.sin(time*.07)*.9,10+Math.cos(a)*r); camLook.set(1.5,1.7,9.5); camera.lookAt(camLook); sky.position.copy(camera.position); tod.t=tod.target=.8+.06*Math.sin(time*.04); fireTarget=1; if(time>.4&&!lobbyCam.shown){lobbyCam.shown=true;$('fade').style.opacity='0';document.body.classList.remove('loading');} }
-renderer.setAnimationLoop(()=>{const dt=Math.min(.05,clock.getDelta());update(dt);if(!started)lobbyCam();renderer.render(scene,camera);});
-window.__game={SNOW,WX,scene,camera,THREE,voice:VOICE,player,cart,go,S,get stage(){return stage;},get seq(){return seq;},tp:(x,z)=>{player.pos.x=x;player.pos.z=z;player.y=groundH(x,z);player.pos.y=player.y;},acts,sticks,tied,acorns,stones,ash,char,
+/* 느린 기기 보호: 게임 중 2초 평균이 두 번 연속 27fps 아래면 그리는 해상도를 한 단계 낮춘다(처음의 절반 조금 넘게까지).
+   그래도 22fps 아래면 해 그림자를 끈다. 빠른 기기에서는 아무 일도 하지 않고, 한 번 낮춘 것은 다시 올리지 않는다(오르내리며 끊기지 않게). */
+const perf={pr:renderer.getPixelRatio(),min:Math.max(.7,renderer.getPixelRatio()*.55),t:performance.now(),n:0,acc:0,slow:0,since:0,level:0};
+function perfTick(){
+  const now=performance.now(),d=now-perf.t; perf.t=now;
+  if(!started||ended||d>250||document.hidden){perf.acc=0;perf.n=0;if(!started)perf.since=now;return;} // 멈췄다 돌아온 프레임·시작 전은 세지 않는다
+  if(now-perf.since<4000)return; // 시작 직후(셰이더 준비 등)는 세지 않는다
+  perf.acc+=d; perf.n++; if(perf.acc<2000)return;
+  const fps=perf.n*1000/perf.acc; perf.acc=0; perf.n=0; perf.fps=fps;
+  if(fps>=27)return;
+  if(perf.pr>perf.min+.01){perf.pr=Math.max(perf.min,perf.pr*.82);renderer.setPixelRatio(perf.pr);perf.level++;}
+  else if(fps<22&&sun.castShadow){sun.castShadow=false;perf.level++;}
+}
+renderer.setAnimationLoop(()=>{const dt=Math.min(.05,clock.getDelta());update(dt);if(!started)lobbyCam();renderer.render(scene,camera);perfTick();});
+window.__game={perf,renderer,SNOW,WX,scene,camera,THREE,voice:VOICE,player,cart,go,S,get stage(){return stage;},get seq(){return seq;},tp:(x,z)=>{player.pos.x=x;player.pos.z=z;player.y=groundH(x,z);player.pos.y=player.y;},acts,sticks,tied,acorns,stones,ash,char,
   setYaw:(y,p)=>{yaw=y;if(p!==undefined)pitch=p;},rend:()=>renderer.render(scene,camera),lobby:()=>{lobbyCam();renderer.render(scene,camera);},begin,step:(n=1,dt=1/30)=>{for(let i=0;i<n;i++)update(dt);renderer.render(scene,camera);},skip:()=>{let g=0;while(seq&&g++<50)skipStep();},interact};
 </script>
 </body>
