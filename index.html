@@ -93,6 +93,7 @@ body.lobby .hud,body.lobby #touch{opacity:0!important;pointer-events:none}
 .screen .links{margin-top:14px;display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
 .screen .links a,.screen .links button{font:inherit;font-size:14px;font-weight:700;padding:9px 18px;border-radius:999px;border:1px solid rgba(255,255,255,.22);background:rgba(0,0,0,.25);color:var(--fg);cursor:pointer;text-decoration:none}
 .screen .links a.yt{border-color:#e0453a;color:#ffd9d4}
+.screen .links a.yt.dev{border-color:#e0a23a;color:#ffe9c4}
 #credits{position:fixed;inset:0;z-index:20;display:none;background:#050506;overflow:hidden;cursor:pointer}
 #credits .roll{position:absolute;left:50%;width:min(560px,calc(100vw - 32px));transform:translateX(-50%);text-align:center;color:#e9e3d6;line-height:1.7;animation:roll 34s linear forwards}
 #credits h2{font-size:clamp(30px,7vw,48px);margin:0 0 6px;letter-spacing:.06em}
@@ -141,7 +142,7 @@ body:has(#caption.show) #prompt{bottom:calc(16% + 118px)}
     <div class="btns"><button class="pri" id="bCont" style="display:none">▶ 이어하기</button><button class="pri" id="bNew">▶ 처음부터 시작</button><span id="loading">불러오는 중…</span></div>
     <div class="eplabel">에피소드 골라서 시작</div>
     <div class="eps"><button class="ep" id="bEp1"><i>EP.1</i><b>「시작」</b><span>새벽, 침낭에서 눈을 뜨다</span></button><button class="ep" id="bEp2"><i>EP.2</i><b>「일상」</b><span>도토리와 냉이국, 쥐구멍 막기</span></button><button class="ep" id="bEp3"><i>EP.3</i><b>「낚시왕」</b><span>다리 위 낚싯줄과 농어 두 마리</span></button><button class="ep" id="bEp4"><i>EP.4</i><b>「첫 삽」</b><span>농사 도감을 찾아 보리를 심다</span></button><button class="ep" id="bEp5"><i>EP.5</i><b>「월동준비」</b><span>도토리묵과 장작 담벼락</span></button><button class="ep" id="bEp6"><i>EP.6</i><b>「과거의 오르골」</b><span>해안도로와 잠들어 있던 멜로디</span></button><button class="ep" id="bEp7"><i>EP.7<em>NEW</em></i><b>「사라진 밤」</b><span>폭설과 덫, 통째로 비어 버린 시간</span></button></div>
-    <div class="links"><button id="bCredits" type="button">크레딧 영상 보기</button><a class="yt" href="https://www.youtube.com/@civilization_bk" target="_blank" rel="noopener noreferrer">▶ 원작 「문명」 채널 가기</a></div>
+    <div class="links"><button id="bCredits" type="button">크레딧 영상 보기</button><a class="yt" href="https://www.youtube.com/@civilization_bk" target="_blank" rel="noopener noreferrer">▶ 원작 「문명」 채널 가기</a><a class="yt dev" id="bDev" href="https://www.youtube.com/@%EC%9B%90%EB%BB%94%EC%B9%980" target="_blank" rel="noopener noreferrer">▶ 6학년 게임 개발자 채널 가기</a></div>
     <div class="notice">유튜브 채널 「문명」 님의 이야기로, 원작자의 허락을 받아 만든 <b>비공식 팬 게임</b>입니다.<br>상업적인 목적이 없는 <b>순수한 팬 창작물</b>입니다. (무료 · 광고 없음 · 수익 없음)</div>
     <div class="keys" id="keys">WASD 이동 · Shift 달리기 · E 상호작용 · F 리어카 · Space 장면 넘기기 · M 나레이션<br>화면 클릭 후 마우스로 시점 회전</div>
     <div class="credit">나레이션 목소리: 타입캐스트(Typecast) AI 성우 「필재」 · 이야기와 설정의 모든 권리는 원작자께 있습니다.</div>
