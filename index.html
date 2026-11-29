@@ -2522,6 +2522,7 @@ function stepPrints(){ if(SNOW.value<.6||inShed(player.pos)||onPath7(player.pos.
   _q.setFromEuler(_e.set(0,th,0)); _s.setScalar(1); _p.set(x,groundH(x,z,player.y)+.035,z); _m4.compose(_p,_q,_s); fp7.im.setMatrixAt(fp7.i,_m4); fp7.i=(fp7.i+1)%220; fp7.n=Math.min(220,fp7.n+1); fp7.im.count=fp7.n; fp7.im.instanceMatrix.needsUpdate=true; }
 /* ---- EP.7 소품 ---- */
 let pathObjs=[],drift7,snowDeco7,fieldSnow7,tracks7,boar7,sled7,meatPile7,meatHeld7,bags7=[],tub7,tubLid7,storeMound7,storeLogs7=[],pan7,slices7=[],saltDish7,stewTop7,stewPot7,stewBits7=[],saltFish7=[],saltBoard7,saltGrains7,smoke7=[],rootBox7,roots7=[],soil7,greens7=[],dryLine7,pile7,green7,twigs7,tinder7,ember7,steel7,steelHeld7,shovelIn7,blanket7,ash7,sparks7=[],sparkLight7,pitLight7,snowClods7=[],pitSticks7=[],pitLeaves7=[],dirtClods7=[];
+const BOARPIT7=()=>V(PIT.x+.036,-1.104,PIT.z-.444), BOARPIT7R=[1.75,.26,.45]; /* 구덩이 속 멧돼지 자리·각도(바닥에 옆으로 누움, 벽을 뚫지 않게 계산한 값) */
 const pit7={g:null,inner:null,mask:null,rim:null,mound:null,cover:null,cave:null,caveSticks:[]};
 function makeBoar(){ const g=new THREE.Group(), fur=noSnow(std({color:0x5a4636,roughness:1})), furD=noSnow(std({color:0x3d2f25,roughness:1})), tusk=noSnow(std({color:0xe8e0cc,roughness:.5}));
   const body=shadow(new THREE.Mesh(new THREE.SphereGeometry(.34,18,14),fur)); body.scale.set(1.75,1,.95); body.position.y=.52; g.add(body);
@@ -2769,7 +2770,7 @@ function ep7Visuals(){
   boar7.visible = e7 && s>=st('e7_spark') && s<=st('e7_drag'); boar7.scale.setScalar(1);
   if(stage==='e7_drag'){ if(boar7.parent!==sled7) sled7.add(boar7); boar7.position.set(.52,.47,-.45); boar7.rotation.set(Math.PI/2-.3,0,Math.PI/2); /* 썰매 위에 옆으로 눕힘(머리는 끄는 사람 쪽) */
     if(d2D(sled7.position,player.pos)>4){ sled7.position.set(player.pos.x-Math.sin(player.theta)*1.7,0,player.pos.z-Math.cos(player.theta)*1.7); } }
-  else { if(boar7.parent!==scene) scene.add(boar7); boar7.position.set(PIT.x-.1,-1.3,PIT.z+.2); boar7.rotation.set(1.35,.6,0); }
+  else { if(boar7.parent!==scene) scene.add(boar7); boar7.position.copy(BOARPIT7()); boar7.rotation.set(...BOARPIT7R); }
   sled7.visible = e7 && s>=st('e7_drag'); if(s>st('e7_drag')&&!sled7.userData.placed){ sled7.position.set(BUTCH7.x-.7,BUTCH7.y+.02,BUTCH7.z+.3); sled7.rotation.y=2.2; }
   meatPile7.visible=false; meatHeld7.visible = stage==='e7_store'||stage==='e7_grill'; if(meatHeld7.visible) carryPose=true;
   bags7.forEach(b=>b.visible=false); tub7.visible=false;
@@ -2930,11 +2931,11 @@ Object.assign(S,{
   e7_trap(){ const E=V(PIT.x+.2,0,PIT.z+1.5); noSink=true; play([
     {cam:C([PIT.x+2.8,1.3,PIT.z+2.8],[PIT.x,0,PIT.z],[PIT.x+2.2,1.5,PIT.z+2.4],[PIT.x,-.1,PIT.z]),dur:5.6,say:'움푹 꺼진 채 눈이 수북이 덮인 덫은, 기이할 만큼 고요하다.',pose:'stand',fn(){put7(E.x,E.z,Math.PI);}},
     {dur:5.6,say:'별 기대 없이, 무너져 내린 눈과 나뭇가지를 걷어 낸다.',pose:'reachLoop',fn(){put7(E.x,E.z-.3,Math.PI);pit7.closed=false;setPit(1,0);},up(k){const e=ease(k);pit7.cave.scale.set(1+e*.25,Math.max(.001,1-e*1.3),1+e*.25);pit7.cave.visible=e<.75;pit7.caveSticks.forEach((s,i)=>{const a=i/6*6.28;s.position.set(Math.cos(a)*(.55+e*1.5),.1-e*.06,Math.sin(a)*(.55+e*1.5));});clodArc(snowClods7,V(PIT.x,.1,PIT.z+.3),V(PIT.x-1.6,.1,PIT.z+.6),seq.t,1,.6);},end(){snowClods7.forEach(c=>c.visible=false);pit7.cave.visible=false;}},
-    {cam:C([PIT.x+1.1,2.3,PIT.z+1.5],[PIT.x,-1.1,PIT.z],[PIT.x+.8,2.0,PIT.z+1.1],[PIT.x,-1.2,PIT.z]),cut:true,dur:6.2,say:'그 아래, 멧돼지 한 마리가 구덩이에 빠진 채 그대로 얼어 죽어 있다.',pose:'crouch',fn(){put7(PIT.x-1.3,PIT.z+.3,Math.PI/2);pitLight7.intensity=4.5;}},
+    {cam:C([PIT.x+1.1,2.3,PIT.z+1.5],[PIT.x,-1.1,PIT.z],[PIT.x+.8,2.0,PIT.z+1.1],[PIT.x,-1.2,PIT.z]),cut:true,dur:6.2,say:'그 아래, 멧돼지 한 마리가 구덩이에 빠진 채 그대로 얼어 죽어 있다.',pose:'crouch',fn(){put7(PIT.x-1.3,PIT.z+.3,Math.PI/2);pitLight7.intensity=boar7.userData.model?2.2:4.5;/* 로딘 멧돼지는 털 그림이 있어 푸른 조명이 세면 하얗게 날아간다 */}},
     {cam:()=>faceCam({d:1.5,h:1.5,ly:1.3}),cut:true,dur:3.8,say:'순간, 등줄기가 서늘해진다.',pose:'stand'},
     {cam:C([PIT.x+.2,1.2,PIT.z+.7],[PIT.x,-1.25,PIT.z],[PIT.x+.1,.6,PIT.z+.5],[PIT.x,-1.25,PIT.z]),cut:true,dur:6.8,say:'이만한 짐승이 속살까지 돌처럼 얼어붙으려면, 하룻밤으로는 불가능하다.'},
     {cam:()=>faceCam({d:2.4,h:1.7,a:.3}),cut:true,dur:8.2,say:'꺼져 가던 감각, 식어 버린 난로, 다시 쌓인 눈. 모든 정황이 한 가지 사실을 가리키고 있다.',pose:'stand',fn(){pitLight7.intensity=0;}},
-    {cam:C([PIT.x+3.6,1.8,PIT.z+3.4],[PIT.x+.8,.3,PIT.z+.6]),cut:true,dur:6.8,say:'복잡한 생각은 잠시 접어 두고, 나뭇가지를 받쳐 썰매처럼 녀석을 끌어낸다.',pose:'reachLoop',fn(){sled7.visible=true;sled7.position.set(PIT.x+1.3,.02,PIT.z+1.1);sled7.rotation.y=.9;put7(PIT.x+.5,PIT.z+1.6,Math.PI*1.1);},up(k){const e=ease(segK(k,.1,.85));boar7.position.lerpVectors(V(PIT.x-.1,-1.3,PIT.z+.2),V(sled7.position.x,.36,sled7.position.z),e);boar7.position.y+=Math.sin(e*Math.PI)*.5;{const b=boar7.position;if(k>.08&&k<.88&&b.y>-.45&&Math.hypot(b.x-player.pos.x,b.z-player.pos.z)<1.0){handTo(V(b.x+.15,b.y+.25,b.z+.1),0);handTo(V(b.x-.15,b.y+.25,b.z-.1),1);}}},end(){noSink=false;go('e7_drag');}},
+    {cam:C([PIT.x+3.6,1.8,PIT.z+3.4],[PIT.x+.8,.3,PIT.z+.6]),cut:true,dur:6.8,say:'복잡한 생각은 잠시 접어 두고, 나뭇가지를 받쳐 썰매처럼 녀석을 끌어낸다.',pose:'reachLoop',fn(){sled7.visible=true;sled7.position.set(PIT.x+1.3,.02,PIT.z+1.1);sled7.rotation.y=.9;put7(PIT.x+.5,PIT.z+1.6,Math.PI*1.1);},up(k){const e=ease(segK(k,.1,.85));boar7.position.lerpVectors(BOARPIT7(),V(sled7.position.x,.36,sled7.position.z),e);boar7.position.y+=Math.sin(e*Math.PI)*.5;{const b=boar7.position;if(k>.08&&k<.88&&b.y>-.45&&Math.hypot(b.x-player.pos.x,b.z-player.pos.z)<1.0){handTo(V(b.x+.15,b.y+.25,b.z+.1),0);handTo(V(b.x-.15,b.y+.25,b.z-.1),1);}}},end(){noSink=false;go('e7_drag');}},
   ],()=>hint('멧돼지를 냇가까지 끌고 가자.',3.5)); },
   e7_butcher(){ play([
     {cam:()=>{const s=sled7.position;return [V(s.x+2.6,s.y+1.5,s.z+2.2),V(s.x,s.y+.3,s.z),V(s.x+2.2,s.y+1.3,s.z+1.8),V(s.x,s.y+.3,s.z)];},dur:8,bar:'손질하는 중…',say:'통째로 얼어붙은 탓에, 손질하는 데만 몇 시간이 훌쩍 지나간다.',pose:'rub',
@@ -4627,7 +4628,7 @@ async function texModel(u){ for(let i=0;;i++){ const blob=await fetchModel(u,'bl
 async function fetchModelPair(name,need){ for(let i=0;;i++){ const [meta,buf]=await Promise.all([fetchModel('model/'+name+'.json','json'),fetchModel('model/'+name+'.bin','arrayBuffer')]);
     let ok=false; try{ ok=buf.byteLength>=need(meta); }catch(e){} if(ok) return [meta,buf];
     console.warn(name+'.bin 크기가 맞지 않아 다시 받습니다.'); MODELS.got[name+'.bin']=0; MODELS.lastFail=performance.now(); await waitMs(1500); } }
-function modelReady(k){ MODELS.ready[k]=true; modelUI(); lobbyReady(); }
+function modelReady(k){ MODELS.ready[k]=true; modelUI(); lobbyReady(); if(MODELS.ready.hero&&MODELS.ready.stove) loadBoar(); }
 function lobbyReady(){ if(lobbyCam.shown&&MODELS.ready.hero&&MODELS.ready.stove) document.body.classList.remove('loading'); }
 async function loadHero(){
   if(char.model||loadHero.busy) return; loadHero.busy=true;
@@ -4705,6 +4706,28 @@ async function loadStove(){
     };
     stoveParts.model=mesh; loadStove.done=true; loadStove.busy=false; modelReady('stove');
   }catch(e){ loadStove.busy=false; console.warn('난로 모델을 다시 불러옵니다.',e); setTimeout(loadStove,2000); }
+}
+/* ---- 멧돼지 모델(로딘으로 만든 것, model/boar.*) ----
+   EP.7 후반(덫에 걸린 멧돼지 ~ 손질)에만 나오므로 시작 화면 로딩에는 넣지 않고, 주인공·난로가 다 붙은 뒤 뒤에서 받는다(받아질 때까지 다시).
+   받기 전에는 코드로 만든 멧돼지(makeBoar)가 나오고, 받으면 그 조각들을 가리고 모델을 보인다.
+   모델은 t/boar.mjs가 머리를 +x로 돌리고 길이 약 1.7m·발 y=0으로 맞춰 저장한 것이다(삼각형 4,716개, 털 그림 1024·요철 그림 512). */
+async function loadBoar(){
+  if(loadBoar.done||loadBoar.busy) return; loadBoar.busy=true;
+  try{
+    const [meta,buf]=await fetchModelPair('boar',m=>m.off[3]+m.ni*2);
+    const [map,nmap]=await Promise.all([texModel('model/boar_color.jpg'),texModel('model/boar_normal.jpg')]);
+    map.flipY=nmap.flipY=false; map.colorSpace=THREE.SRGBColorSpace; map.anisotropy=4;
+    const nv=meta.nv,o=meta.off,P=new Uint16Array(buf,o[0],nv*3),N=new Int8Array(buf,o[1],nv*4),U=new Uint16Array(buf,o[2],nv*2),I=new Uint16Array(buf,o[3],meta.ni);
+    const pos=new Float32Array(nv*3),nor=new Float32Array(nv*3),uv=new Float32Array(nv*2);
+    for(let i=0;i<nv;i++){for(let k=0;k<3;k++){pos[i*3+k]=meta.min[k]+P[i*3+k]/65535*meta.size[k];nor[i*3+k]=N[i*4+k]/127;}uv[i*2]=U[i*2]/65535;uv[i*2+1]=U[i*2+1]/65535;}
+    const geo=new THREE.BufferGeometry(); geo.setAttribute('position',new THREE.BufferAttribute(pos,3)); geo.setAttribute('normal',new THREE.BufferAttribute(nor,3)); geo.setAttribute('uv',new THREE.BufferAttribute(uv,2));
+    geo.setIndex(new THREE.BufferAttribute(I,1));
+    const mat=noSnow(new THREE.MeshStandardMaterial({map,normalMap:nmap,roughness:.95,metalness:0,side:THREE.DoubleSide})); mat.normalScale.set(1,-1);
+    if(!boar7) throw new Error('멧돼지가 아직 만들어지지 않음');
+    const mesh=shadow(new THREE.Mesh(geo,mat)); mesh.renderOrder=-2.5; /* 구덩이 그리기 순서는 예전 멧돼지와 같게 */
+    boar7.children.forEach(c=>c.visible=false); boar7.add(mesh); boar7.userData.model=mesh;
+    loadBoar.done=true; loadBoar.busy=false;
+  }catch(e){ loadBoar.busy=false; console.warn('멧돼지 모델을 다시 불러옵니다.',e); setTimeout(loadBoar,3000); }
 }
 /* 방문 수 세기: 공개 사이트에 접속하면 외부 집계 서비스(abacus)에 "1 올림" 신호만 보낸다.
    이름·주소 같은 정보는 보내지 않고, 실패해도 게임에는 영향이 없다. visit=접속 횟수, people=이 브라우저로 처음 온 사람, start=게임을 시작한 횟수, d날짜=그날 접속 횟수, dev=개발자 채널 버튼을 누른 횟수 */
