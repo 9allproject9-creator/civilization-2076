@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>문명: 2076</title>
-<meta name="description" content="문명: 멸망 후 50년 뒤 2076년 (비공식 팬 게임 · 비상업적 팬 창작물) — 3D 생존 어드벤처 EP.1 「시작」 · EP.2 「일상」 · EP.3 「낚시왕」 · EP.4 「첫 삽」 · EP.5 「월동준비」 · EP.6 「과거의 오르골」 · EP.7 「사라진 밤」 · EP.8 「석빙고」 · EP.15 「목욕재계」 · EP.16 「낯선 인연」">
+<meta name="description" content="문명: 멸망 후 50년 뒤 2076년 (비공식 팬 게임 · 비상업적 팬 창작물) — 3D 생존 어드벤처 EP.1 「시작」 · EP.2 「일상」 · EP.3 「낚시왕」 · EP.4 「첫 삽」 · EP.5 「월동준비」 · EP.6 「과거의 오르골」 · EP.7 「사라진 밤」 · EP.8 「석빙고」 · EP.15 「목욕재계」 · EP.16 「낯선 인연」 · EP.17 「따뜻한 밥」">
 <style>
 :root{--fg:#f3efe6;--dim:#bdb6a8;--panel:rgba(12,12,14,.55);--accent:#eaa55c;--line:rgba(255,255,255,.12)}
 *{box-sizing:border-box}
@@ -45,6 +45,23 @@ body.cine #quest,body.cine #compass,body.cine #prompt,body.cine #touch{opacity:0
 #help{left:14px;bottom:14px;font-size:12px;color:var(--dim);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:7px 10px;line-height:1.6}
 body.cine #help{opacity:0}
 #note16{position:fixed;z-index:6;right:18px;top:calc(9vh + 14px);height:min(50vh,460px);aspect-ratio:512/656;opacity:0;transform:rotate(1.2deg) translateY(-10px);transition:opacity .45s,transform .45s;pointer-events:none;border-radius:5px;overflow:hidden;background:#d6c6a0;box-shadow:0 10px 30px rgba(0,0,0,.6),0 0 0 1px rgba(60,40,20,.35)}#note16.show{opacity:1;transform:rotate(1.2deg)}#note16 canvas{display:block;width:100%;height:100%}@media (max-width:640px){#note16{right:auto;left:50%;height:min(36vh,330px);transform:translateX(-50%) rotate(1deg) translateY(-10px)}#note16.show{transform:translateX(-50%) rotate(1deg)}}@media (max-height:520px){#note16{top:calc(9vh + 8px);height:min(56vh,300px)}}
+#dirt17{position:fixed;z-index:6;left:50%;top:calc(9vh + 14px);width:min(46vw,520px);aspect-ratio:1024/384;opacity:0;transform:translateX(-50%) translateY(-10px);transition:opacity .45s,transform .45s;pointer-events:none;border-radius:8px;overflow:hidden;background:#5a4230;box-shadow:0 10px 30px rgba(0,0,0,.6),0 0 0 1px rgba(40,26,16,.5)}#dirt17.show{opacity:1;transform:translateX(-50%)}#dirt17 canvas{display:block;width:100%;height:100%}@media (max-width:640px){#dirt17{width:86vw}}
+#dexTs{position:fixed;left:14px;bottom:72px;z-index:7;display:flex;flex-direction:column-reverse;gap:6px;pointer-events:none;transition:bottom .4s}
+body.cine #dexTs{bottom:max(4px,calc(4.5vh - 21px))} body.lobby #dexTs{bottom:14px}
+.dexT{display:flex;align-items:center;gap:9px;max-width:250px;height:42px;padding:5px 12px 5px 6px;border-radius:21px;background:rgba(10,10,12,.78);border:1px solid rgba(234,165,92,.55);color:#f3efe6;opacity:0;transform:translateX(-14px);transition:opacity .4s,transform .4s;box-shadow:0 4px 14px rgba(0,0,0,.4)}
+.dexT.in{opacity:1;transform:none} .dexT div{display:flex;flex-direction:column;line-height:1.15;min-width:0} .dexT small{font-size:10px;color:#eaa55c;letter-spacing:.04em} .dexT b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .dexT i{font-style:normal;font-size:11px;color:#bdb6a8;margin-left:2px}
+#dexBtn{position:fixed;z-index:6;right:14px;top:14px;font:600 13px inherit;padding:7px 12px;border-radius:999px;background:rgba(12,12,14,.6);border:1px solid rgba(255,255,255,.18);color:#f3efe6;cursor:pointer;transition:opacity .4s} #dexBtn em{font-style:normal;color:#eaa55c;margin-left:4px} body.cine #dexBtn,body.lobby #dexBtn{opacity:0;pointer-events:none} #toast{top:54px}
+#dex{position:fixed;inset:0;z-index:15;display:none;align-items:center;justify-content:center;background:rgba(4,4,6,.72);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+.dexIn{width:min(920px,94vw);max-height:90vh;display:flex;flex-direction:column;background:#17181b;border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:16px 18px;color:#f3efe6;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.dexHd{display:flex;justify-content:space-between;align-items:flex-start;gap:12px} .dexHd h2{margin:0;font-size:22px;letter-spacing:.02em} .dexP{display:flex;align-items:center;gap:10px;margin-top:6px;font-size:13px;color:#bdb6a8} .dexP .bar{width:180px;height:6px;border-radius:3px;background:rgba(255,255,255,.1);overflow:hidden} .dexP .bar i{display:block;height:100%;background:#eaa55c}
+#dexX{font:600 13px inherit;padding:7px 12px;border-radius:8px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);color:#f3efe6;cursor:pointer} #dexX small{opacity:.6;margin-left:4px}
+#dexTabs{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 10px} #dexTabs button{font:600 13px inherit;padding:6px 11px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);color:#d8d2c4;cursor:pointer} #dexTabs button.on{background:rgba(234,165,92,.2);border-color:#eaa55c;color:#fff} #dexTabs em{font-style:normal;opacity:.65;font-size:11px;margin-left:3px}
+.dexBody{display:flex;gap:14px;min-height:0;flex:1} #dexGrid{flex:1;display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:8px;overflow:auto;padding:2px;align-content:start;max-height:62vh}
+.dexC{display:flex;flex-direction:column;align-items:center;gap:5px;padding:10px 6px 8px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);color:#f3efe6;cursor:pointer;font:inherit} .dexC b{font-size:13px} .dexC em{font-style:normal;font-size:10px;color:#9a948a} .dexC.sel{border-color:#eaa55c;background:rgba(234,165,92,.12)} .dexC.lock{opacity:.55} .dexC .q,#dexDet .q{display:flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:50%;border:1.5px dashed #6a665e;color:#8a857a;font-weight:800}
+#dexDet{width:260px;display:flex;gap:12px;align-items:flex-start;padding:12px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);align-self:flex-start} #dexDet div{display:flex;flex-direction:column;gap:3px} #dexDet small{font-size:11px;color:#eaa55c} #dexDet b{font-size:17px} #dexDet p{margin:4px 0 0;font-size:13px;line-height:1.55;color:#d8d2c4;word-break:keep-all} #dexDet .hint{color:#8a857a}
+@media (max-width:640px){.dexBody{flex-direction:column} #dexDet{width:auto;align-self:stretch;order:-1} #dexGrid{grid-template-columns:repeat(auto-fill,minmax(92px,1fr));max-height:46vh} .dexIn{padding:12px} #dexBtn{top:auto;bottom:auto;top:112px;right:22px}}
+@media (max-height:520px){#dexGrid{max-height:44vh} .dexIn{max-height:96vh} .dexT{height:30px;padding:3px 10px 3px 4px;gap:7px} .dexT svg{width:22px;height:22px} .dexT small{font-size:9px} .dexT b{font-size:12px} body.cine #dexTs{bottom:3px}}
+@media (pointer:coarse){#dexTs{bottom:158px} body.cine #dexTs{bottom:max(4px,calc(4.5vh - 21px))} #dexBtn{top:112px;right:22px}}
 #fade{position:fixed;inset:0;background:#000;z-index:8;pointer-events:none;opacity:1;transition:opacity 1.2s}
 .screen{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px 16px;background:radial-gradient(ellipse at 50% 40%,rgba(40,34,28,.55),rgba(5,5,6,.92))}
 .screen h1{margin:0;font-size:clamp(46px,11vw,96px);font-weight:800;letter-spacing:.06em}
@@ -138,7 +155,7 @@ body:has(#caption.show) #prompt{bottom:calc(16% + 118px)}
 <div id="prompt" class="hud"></div>
 <div id="bar" class="hud"><div id="barL">…</div><div class="t"><div class="f" id="barF"></div></div></div>
 <div id="caption" class="hud"></div>
-<div id="help" class="hud">WASD 이동 · Shift 달리기 · E 상호작용 · F 리어카 잡기/놓기 · Space 장면 넘기기 · M 나레이션 끄기/켜기<br>마우스 클릭 후 움직여 시점 회전(Esc 해제) · 휠 줌</div>
+<div id="help" class="hud">WASD 이동 · Shift 달리기 · E 상호작용 · F 리어카 잡기/놓기 · Space 장면 넘기기 · M 나레이션 끄기/켜기 · B 도감<br>마우스 클릭 후 움직여 시점 회전(Esc 해제) · 휠 줌</div>
 <div id="fade"></div>
 
 <div id="touch"><div id="joy"><i id="joyK"></i></div><div class="tbtn" id="bE">E</div><div class="tbtn" id="bRun">달리기</div><div class="tbtn" id="bVoice">음성</div></div>
@@ -150,7 +167,7 @@ body:has(#caption.show) #prompt{bottom:calc(16% + 118px)}
     <div class="sub">세상이 멸망한 지 50년. 다시, 하루가 시작된다.</div>
     <div class="btns"><button class="pri" id="bCont" style="display:none">▶ 이어하기</button><button class="pri" id="bNew">▶ 처음부터 시작</button><span id="loading">불러오는 중…</span><span id="loadbar"><i></i></span></div>
     <div class="eplabel">에피소드 골라서 시작</div>
-    <div class="eps"><button class="ep" id="bEp1"><i>EP.1</i><b>「시작」</b><span>새벽, 침낭에서 눈을 뜨다</span></button><button class="ep" id="bEp2"><i>EP.2</i><b>「일상」</b><span>도토리와 냉이국, 쥐구멍 막기</span></button><button class="ep" id="bEp3"><i>EP.3</i><b>「낚시왕」</b><span>다리 위 낚싯줄과 농어 두 마리</span></button><button class="ep" id="bEp4"><i>EP.4</i><b>「첫 삽」</b><span>농사 도감을 찾아 보리를 심다</span></button><button class="ep" id="bEp5"><i>EP.5</i><b>「월동준비」</b><span>도토리묵과 장작 담벼락</span></button><button class="ep" id="bEp6"><i>EP.6</i><b>「과거의 오르골」</b><span>해안도로와 잠들어 있던 멜로디</span></button><button class="ep" id="bEp7"><i>EP.7</i><b>「사라진 밤」</b><span>폭설과 덫, 통째로 비어 버린 시간</span></button><button class="ep" id="bEp8"><i>EP.8</i><b>「석빙고」</b><span>얼음 창고를 꿈꾸며 언 비탈을 파다 · 음성 없이 자막으로 진행</span></button><button class="ep" id="bEp15"><i>EP.15</i><b>「목욕재계」</b><span>어둠을 걷어 내고, 냇가 노천탕에서 다시 일어서다</span></button><button class="ep feat" id="bEp16"><i>EP.16<em>NEW</em></i><b>「낯선 인연」</b><span>사라져 가는 시간 속에 맡겨 둔 종자, 그리고 달빛 아래 낯선 흰 기둥</span></button></div>
+    <div class="eps"><button class="ep" id="bEp1"><i>EP.1</i><b>「시작」</b><span>새벽, 침낭에서 눈을 뜨다</span></button><button class="ep" id="bEp2"><i>EP.2</i><b>「일상」</b><span>도토리와 냉이국, 쥐구멍 막기</span></button><button class="ep" id="bEp3"><i>EP.3</i><b>「낚시왕」</b><span>다리 위 낚싯줄과 농어 두 마리</span></button><button class="ep" id="bEp4"><i>EP.4</i><b>「첫 삽」</b><span>농사 도감을 찾아 보리를 심다</span></button><button class="ep" id="bEp5"><i>EP.5</i><b>「월동준비」</b><span>도토리묵과 장작 담벼락</span></button><button class="ep" id="bEp6"><i>EP.6</i><b>「과거의 오르골」</b><span>해안도로와 잠들어 있던 멜로디</span></button><button class="ep" id="bEp7"><i>EP.7</i><b>「사라진 밤」</b><span>폭설과 덫, 통째로 비어 버린 시간</span></button><button class="ep" id="bEp8"><i>EP.8</i><b>「석빙고」</b><span>얼음 창고를 꿈꾸며 언 비탈을 파다 · 음성 없이 자막으로 진행</span></button><button class="ep" id="bEp15"><i>EP.15</i><b>「목욕재계」</b><span>어둠을 걷어 내고, 냇가 노천탕에서 다시 일어서다</span></button><button class="ep" id="bEp16"><i>EP.16</i><b>「낯선 인연」</b><span>사라져 가는 시간 속에 맡겨 둔 종자, 그리고 달빛 아래 낯선 흰 기둥</span></button><button class="ep feat" id="bEp17"><i>EP.17<em>NEW</em></i><b>「따뜻한 밥」</b><span>흙바닥에 쓴 첫 대화, 그리고 함께 먹는 보리밥과 배추 재첩국</span></button></div>
     <div class="links"><button id="bCredits" type="button">크레딧 영상 보기</button><a class="yt" href="https://www.youtube.com/@civilization_bk" target="_blank" rel="noopener noreferrer">▶ 원작 「문명」 채널 가기</a><a class="yt dev" id="bDev" href="https://www.youtube.com/@%EC%9B%90%EB%BB%94%EC%B9%980" target="_blank" rel="noopener noreferrer">▶ 6학년 게임 개발자 채널 가기</a></div>
     <div class="notice">유튜브 채널 「문명」 님의 이야기로, 원작자의 허락을 받아 만든 <b>비공식 팬 게임</b>입니다.<br>상업적인 목적이 없는 <b>순수한 팬 창작물</b>입니다. (무료 · 광고 없음 · 수익 없음)</div>
     <div class="keys" id="keys">WASD 이동 · Shift 달리기 · E 상호작용 · F 리어카 · Space 장면 넘기기 · M 나레이션<br>화면 클릭 후 마우스로 시점 회전</div>
@@ -159,7 +176,7 @@ body:has(#caption.show) #prompt{bottom:calc(16% + 118px)}
 </div>
 <div id="credits" role="dialog" aria-label="크레딧"><div class="x">닫기 ✕ (화면 클릭 · Esc)</div><div class="roll" id="roll">
   <h2>문명</h2><p>멸망 후 50년 뒤 · 2076년</p><p style="color:#a49c8e">(비공식 팬 게임)</p>
-  <h3>원작</h3><p>유튜브 채널 「문명」</p><p>「문명2」 EP.1 「시작」 · EP.2 「일상」 · EP.3 「낚시왕」</p><p>EP.4 「첫 삽」 · EP.5 「월동준비」 · EP.6 「과거의 오르골」</p><p>EP.7 「사라진 밤」 · EP.8 「석빙고」 · EP.15 「목욕재계」</p><p>EP.16 「낯선 인연」</p>
+  <h3>원작</h3><p>유튜브 채널 「문명」</p><p>「문명2」 EP.1 「시작」 · EP.2 「일상」 · EP.3 「낚시왕」</p><p>EP.4 「첫 삽」 · EP.5 「월동준비」 · EP.6 「과거의 오르골」</p><p>EP.7 「사라진 밤」 · EP.8 「석빙고」 · EP.15 「목욕재계」</p><p>EP.16 「낯선 인연」 · EP.17 「따뜻한 밥」</p>
   <h3>기획 · 장면 구성</h3><p>9allproject9</p>
   <h3>제작 도움</h3><p>AI Claude (Anthropic) — 코드 · 3D 모델 · 연출</p>
   <h3>나레이션 목소리</h3><p>타입캐스트(Typecast) AI 성우 「필재」</p>
@@ -1207,7 +1224,8 @@ const ORDER=['wake','wood','stove','pot','boil','drink','exit','tarp','kitchen',
   'e7_fish','e7_roots','e7_wood','e7_stackin','e7_door','e7_stove','e7_push','e7_shovel','e7_field','e7_tracks','e7_pit','e7_bridge','e7_lines','e7_return','e7_bed','e7_spark','e7_out','e7_trap','e7_drag','e7_store','e7_grill','e7_eat','e7_stew','end7',
   'e8_door','e8_check','e8_city','e8_fridge','e8_lib','e8_books','e8_way','e8_pink','e8_home','e8_slope','e8_pick','e8_lever','e8_side','e8_dig','end8',
   'e15_bucket','e15_door','e15_creek','e15_field','e15_tidy','e15_desk','e15_water','e15_lib','e15_alley','e15_tub','e15_store','e15_rocks','e15_kitchen','e15_creekset','e15_bath','e15_cook','e15_eat','end15',
-  'e16_seal','e16_carry','e16_home','e16_out','e16_fish','e16_field','e16_stove','e16_write','e16_wake','e16_check','e16_moon','end16'];
+  'e16_seal','e16_carry','e16_home','e16_out','e16_fish','e16_field','e16_stove','e16_write','e16_wake','e16_check','e16_moon','end16',
+  'e17_fire','e17_wake','e17_ice','e17_garage','e17_field','e17_yard','e17_thresh','e17_winnow','e17_pound','e17_soak','e17_cabbage','e17_fish','e17_clam','e17_cook','e17_meal','end17'];
 const SI=n=>ORDER.indexOf(n);
 const OBJ={wake:'침낭에서 일어나기',wood:'리어카에서 마른 장작 꺼내기',stove:'난로 철문을 열고 불씨 위에 장작 얹기',pot:'작은 스텐 냄비에 물 담기',boil:'달궈진 난로 위에서 물 끓이기',drink:'벽 나무 지지대의 굴 껍데기 잔으로 따뜻한 물 마시기',exit:'채비를 마치고 밖으로 나서기',tarp:'리어카 방수포 들춰 보기',kitchen:'섬진강 휴게소 본관 — 식당 주방 다시 수색하기',seeds:'숙소로 돌아가 종자와 설명서를 스텐 용기에 옮겨 담기',food:'남은 식량(부들 뿌리·마른 냉이·말린 미역) 따로 저장하기',pull:'빈 리어카를 끌고 밖으로 나서기',village:'창고 아래 길을 따라 낡은 마을로 가기',shop:'빛바랜 간판의 낚시가게 뒤지기',roots:'돌아가는 길에 숙소 근처 수풀과 둑 살피기',branches:'숙소 근처 마른 나무에서 긴 나뭇가지 자르기',sticks:'뿌리식물 자리마다 나뭇가지 꽂기',larvae:'쓰러진 고목에서 하늘소 유충 얻기',bridge:'섬진강 휴게소를 지나 섬진강교로 가기',lines:'다리 난간에 낚싯줄 내려 묶기',home:'집으로 돌아가기',end1:'EP.1 완료',
   e2_check:'구석의 스텐 밀폐 용기들 열어 확인하기',e2_forest:'숙소 인근 참나무숲으로 가기',e2_leaves:'수북한 마른 낙엽 들춰 보기',e2_acorns:'도토리 주워 담기',e2_stones:'구멍을 막을 돌멩이 줍기',e2_mud:'끈적한 진흙 퍼 담기',e2_return:'숙소로 돌아가기',e2_plug:'벽 틈새에 돌 쑤셔 넣고 진흙 바르기',e2_bucket:'큰 들통 챙기기',e2_water:'냇가에서 들통에 물 받기',e2_soak:'들통 내려놓고 도토리 쏟아 불리기',e2_potato:'작은 스텐 냄비에 돼지감자 채우기',e2_roast:'난로 철문 열고 냄비를 안쪽 구석에 밀어 넣기',e2_soup:'난로 상판에서 냉이국 끓이기',e2_eat:'난롯가에 앉아 식사하기',e2_dishes:'설거지 거리와 페트병 통발 챙기기',e2_wash:'냇가에서 그릇 씻기',e2_trap:'물가에 페트병 통발 설치하기',e2_home:'집으로 돌아가기',end2:'EP.2 완료',
@@ -4458,11 +4476,756 @@ const _target16=target; target=function(){ switch(stage){
   case 'e16_home': case 'e16_write': return CHAIRW16; case 'e16_out': return P.door; case 'e16_fish': return player.pos.x<127?V(131,5,-45):lineSpots[0];
   case 'e16_field': return FLDV16; case 'e16_stove': return P.stove; case 'e16_moon': return V(R16.x0-1,0,FCZ+2.2); case 'end16': return P.bag;
   } return _target16(); };
+/* ================= EP.17 「따뜻한 밥」 — 모닥불 앞 첫 대화 · 흙바닥 글씨 · 잠든 흰 기둥 · 리어카 되찾기 · 보리 베기 · 털기·키질·절구질 · 배추 절이기 · 빈 바늘 · 재첩 · 보리밥과 배추 재첩국 ================= */
+/* 원작: 치지직 「문명BK」 [시즌2 EP.17 따뜻한 밥]. 흰 기둥은 백신 부작용 끝에 기둥으로 변한 사람이다. 말을 못 해 흙바닥에 글을 쓴다. */
+const E17={PIL:V(BF.x-1.05,0,BF.z+.12), HERO:V(BF.x+1.02,0,BF.z+.22), DIRT:V(BF.x,0,BF.z+.95), SLAB:V(BF.x+.55,0,BF.z-.8), SEATH:V(BF.x+1.4,0,BF.z-.45), PILM:V(BF.x-.25,0,BF.z-1.15), SEAT2:V(BF.x-1.05,0,BF.z-.7),
+  TOOLS:V(1.65,0,13.38), CARTG:V(118.3,0,-70.6), HV:V(12.0,0,1.95), CABB:[V(22.7,0,1.7),V(23.5,0,1.72),V(24.3,0,1.68)], TARP:V(-1.25,0,15.95), MORTY:V(-.05,0,15.95),
+  SHEAF:[V(3.75,0,13.45),V(4.3,0,13.5),V(4.85,0,13.45),V(5.4,0,13.5)], CARTY:V(5.7,0,16.7), SAND:{x0:143.5,x1:152.5,z0:-124,z1:-109}, CLAM:[V(149.6,0,-114.2),V(150.4,0,-116.4),V(149.9,0,-118.6)]};
+E17.SAND.y=WATER_Y+.07;
+let potStones17,wp17,wpBody17,wpArm17=[],wpS17,dirt17,dirtCv17,dirtTex17,dirtView17=null,dirtViewCv17=null,dirtHold17=0,stick17=[],broom17,leaves17,leafHome17=[],tools17,tarpCover17,tarpFold17,tarpGround17,dust17=[],
+  hvBarley17,hvStub17,hvList17=[],crops17,cabbPick17=[],cartBarley17,cartCabb17,earGrain17,bundle17,sheaves17=[],mortar17,grainPile17,strawPile17,basin17=[],basinFill17=[],seedCan17,grainFx17,chaffFx17,
+  washPot17,washFill17,board17,knife17,cabbHead17,cabbCut17,saltBowl17,book17,bookTex17,sand17,holes17=[],clamBasin17,clamFill17,shovel17,stovePot17,soupPot17,soupFill17,soupClam17,soupCab17,bubbles17=[],steam17=[],
+  slab17,seats17=[],bowlsP17=[],bowlsH17=[],spoon17,stars17,fb17={},fbRoot17,tv17,tvCv17,tvTex17,wheatCol17=null,fieldVegHide17=null;
+Object.assign(OBJ,{e17_fire:'나뭇가지를 주워 흙바닥에 글씨 쓰기',e17_wake:'나무 침대에서 일어나기',e17_ice:'석빙고로 달려가 문 열어 보기',e17_garage:'휴게소 안쪽 창고에 숨겨 둔 리어카 찾기',
+  e17_field:'리어카를 끌고 밭으로 가기',e17_yard:'보리를 싣고 집 마당으로 가기',e17_thresh:'보릿단을 돌절구에 내리쳐 털기',e17_winnow:'바람에 맞춰 키질하기',e17_pound:'돌절구에 살살 찧어 껍질 벗기기',
+  e17_soak:'스텐 냄비에 보리 씻어 불리기',e17_cabbage:'냇가에서 봄배추 씻기',e17_fish:'섬진강교에 가서 낚싯줄 확인하기',e17_clam:'섬진강 하류 모래톱에서 재첩 캐기',e17_cook:'집 안 난로에 보리밥 안치기',
+  e17_meal:'모닥불 곁에 따뜻한 한 상 차리기',end17:'EP.17 완료 — 「EP.18」에서 계속'});
+Object.assign(TOD,{e17_fire:1.15,e17_wake:.05,e17_ice:.08,e17_garage:.2,e17_field:.3,e17_yard:.4,e17_thresh:.45,e17_winnow:.5,e17_pound:.55,e17_soak:.58,e17_cabbage:.62,e17_fish:.7,e17_clam:.78,e17_cook:.93,e17_meal:1.12,end17:1.12});
+{
+  const _r=rand; rand=mulberry32(17017);
+  const steel=std({color:0xd6dadd,roughness:.28,metalness:.75,envMap:envTex,envMapIntensity:1.15,side:THREE.DoubleSide});
+  const glowT=canvasTex(64,64,(g,w,h)=>{const gr=g.createRadialGradient(w/2,h/2,0,w/2,h/2,w/2);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(0,0,w,h);});
+  const puffM=c=>new THREE.MeshBasicMaterial({map:glowT,color:c,transparent:true,opacity:0,depthWrite:false});
+  /* ---- 흰 기둥: 모서리가 둥근 네모 기둥(위로 갈수록 살짝 좁음), 크림빛 흰색. 양옆에서 짧고 둥근 팔이 쏙 나온다 ---- */
+  const pg=new RoundedBoxGeometry(.42,1.55,.36,4,.045); { const p=pg.attributes.position; for(let i=0;i<p.count;i++){ const t=(p.getY(i)+.775)/1.55, s=1-.15*t; p.setX(i,p.getX(i)*s); p.setZ(i,p.getZ(i)*s); } pg.translate(0,.775,0); pg.computeVertexNormals(); }
+  const pm=std({color:0xf0ede4,roughness:.62,metalness:0,emissive:0x2c2f38,emissiveIntensity:.16});
+  wp17=new THREE.Group(); wp17.rotation.order='YXZ'; scene.add(wp17); wpS17=new THREE.Group(); wp17.add(wpS17);
+  wpBody17=shadow(new THREE.Mesh(pg,pm)); wpBody17.renderOrder=-2.5; wpS17.add(wpBody17);
+  const ag=new THREE.CapsuleGeometry(.04,.38,4,10); ag.translate(0,-.23,0);
+  for(const s of [-1,1]){ const piv=new THREE.Group(); piv.position.set(s*.185,.98,.02); wpS17.add(piv); const a=shadow(new THREE.Mesh(ag,pm)); a.renderOrder=-2.5; a.scale.set(1,.01,1); a.visible=false; piv.add(a); piv.userData={arm:a,ext:0,s}; wpArm17.push(piv); }
+  wp17.visible=false; wp17.userData={base:V(0,0,0),ry:0,hop:0,squash:0,shake:0,sleep:0,eat:0,lean:0};
+  pillar16.geometry=pg; pillar16.material=pm; pillar16.position.y=terrainH(PILLAR16.x,PILLAR16.z); /* EP.16 마지막 장면의 기둥도 같은 모양 */
+  /* ---- 흙바닥 글씨 판: 모닥불 앞 흙바닥(왼쪽 절반은 흰 녀석, 오른쪽 절반은 주인공) ---- */
+  dirtCv17=document.createElement('canvas'); dirtCv17.width=1024; dirtCv17.height=384; dirtTex17=new THREE.CanvasTexture(dirtCv17); dirtTex17.colorSpace=THREE.SRGBColorSpace; dirtTex17.anisotropy=8;
+  dirt17=new THREE.Mesh(new THREE.PlaneGeometry(1.6,.6),new THREE.MeshStandardMaterial({map:dirtTex17,transparent:true,roughness:1,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4}));
+  dirt17.rotation.x=-Math.PI/2; dirt17.position.set(E17.DIRT.x,Math.max(terrainH(E17.DIRT.x,E17.DIRT.z),.04)+.025,E17.DIRT.z); dirt17.renderOrder=2; dirt17.receiveShadow=true; dirt17.visible=false; scene.add(dirt17);
+  for(let i=0;i<2;i++){ const st=shadow(new THREE.Mesh(new THREE.CylinderGeometry(.007,.01,.62,6),M.bark)); const tw=new THREE.Mesh(new THREE.CylinderGeometry(.004,.005,.14,5),M.bark); tw.position.set(.03,.18,0); tw.rotation.z=-.6; st.add(tw); st.visible=false; scene.add(st); stick17.push(st); }
+  /* ---- 석빙고 안 바닥의 낙엽·억새 부스러기 (빗자루로 문밖으로 쓸어 낸다) ---- */
+  { const lg=new THREE.PlaneGeometry(.075,.05); lg.rotateX(-Math.PI/2); const N=150; leaves17=new THREE.InstancedMesh(lg,std({color:0xffffff,roughness:1,side:THREE.DoubleSide}),N); const lc=[0x7a5634,0x8a6238,0x6a4a2c,0x9a7040,0x5a4028].map(h=>new THREE.Color(h));
+    for(let i=0;i<N;i++){ const x=R(ICE16.x0+.15,ICE16.x1-.15), z=R(ICE16.zf+1.0,ICE16.zb-.25), f=(z-ICE16.zf)/(ICE16.zb-ICE16.zf); leafHome17.push({x,z,r:rand()*6,s:R(.7,1.4),spot:f>.66?0:f>.4?1:2}); leaves17.setColorAt(i,lc[(rand()*lc.length)|0]); }
+    leaves17.visible=false; leaves17.renderOrder=-2.5; scene.add(leaves17);
+    broom17=new THREE.Group(); box(.025,1.15,.025,M.wood,0,0,0,{parent:broom17}); const br=shadow(new THREE.Mesh(new THREE.ConeGeometry(.13,.36,10,1,true),std({color:0xa88648,roughness:1,side:THREE.DoubleSide}))); br.position.y=-.12; br.scale.z=.35; broom17.add(br);
+    const tie=new THREE.Mesh(new THREE.TorusGeometry(.03,.008,5,10),std({color:0x5a4028,roughness:1})); tie.rotation.x=Math.PI/2; tie.position.y=.06; broom17.add(tie); broom17.visible=false; broom17.renderOrder=-2.5; scene.add(broom17); }
+  /* ---- 집 옆 벽에 기대 둔 흰 녀석의 농기구(괭이·쇠스랑·삽·낫) ---- */
+  { tools17=new THREE.Group(); tools17.position.copy(E17.TOOLS); scene.add(tools17); const rust=std({color:0x5a4a3e,roughness:.7,metalness:.5});
+    const pole=(x,len,top)=>{ const g=new THREE.Group(); g.position.set(x,0,0); g.rotation.x=-.2; tools17.add(g); box(.032,len,.032,M.wood,0,0,0,{parent:g}); top(g,len); return g; };
+    pole(-.45,1.35,(g,l)=>box(.2,.02,.12,rust,0,l-.02,-.06,{parent:g})); pole(-.15,1.4,(g,l)=>{for(let i=0;i<4;i++)box(.012,.2,.012,rust,-.06+i*.04,l-.12,-.03,{parent:g});box(.16,.02,.02,rust,0,l-.02,-.03,{parent:g});});
+    pole(.15,1.3,(g,l)=>box(.2,.26,.02,M.steel,0,-.05,0,{parent:g})); const sk=toolSickle(); sk.position.set(.42,.55,0); sk.rotation.set(-1.4,0,.3); tools17.add(sk); tools17.visible=false; }
+  /* ---- 검은 방수포: 창고 안 리어카를 덮은 모양 → 걷어 접은 것 → 마당에 넓게 펼친 것 ---- */
+  { const tt=canvasTex(256,256,(g,w,h)=>{speckle(g,w,h,'#26282a',14);for(let i=0;i<26;i++){g.strokeStyle=`rgba(${rand()<.5?80:10},${rand()<.5?82:12},${rand()<.5?86:14},.35)`;g.lineWidth=R(1,3);g.beginPath();const x=rand()*w,y=rand()*h;g.moveTo(x,y);g.quadraticCurveTo(x+R(-60,60),y+R(-60,60),x+R(-90,90),y+R(-90,90));g.stroke();}blotch(g,w,h,10,'140,130,110',10,40,.12);},[2,2]);
+    const tm=std({map:tt,color:0xc4c4c4,roughness:.5,metalness:.05,side:THREE.DoubleSide});
+    const cg=new THREE.PlaneGeometry(2.3,2.9,26,32); cg.rotateX(-Math.PI/2); { const p=cg.attributes.position; for(let i=0;i<p.count;i++){ const x=p.getX(i), z=p.getZ(i)+.35, dx=Math.max(0,Math.abs(x)-.56), dz=Math.max(0,Math.abs(z-.15)-.84), d=Math.hypot(dx,dz);
+        p.setY(i,Math.max(.02,(d<=0?.93+.03*Math.sin(x*9)*Math.cos(z*7):.93-d*2.7)+R(-.012,.012))); } cg.computeVertexNormals(); }
+    tarpCover17=shadow(new THREE.Mesh(cg,tm)); tarpCover17.visible=false; scene.add(tarpCover17);
+    tarpFold17=shadow(new THREE.Mesh(new RoundedBoxGeometry(.6,.12,.45,3,.04),tm)); tarpFold17.visible=false; scene.add(tarpFold17);
+    const gg=new THREE.PlaneGeometry(3.5,2.5,20,14); gg.rotateX(-Math.PI/2); { const p=gg.attributes.position; for(let i=0;i<p.count;i++) p.setY(i,R(0,.012)+.025*Math.max(0,Math.sin(p.getX(i)*2.3+p.getZ(i)*3.1))); gg.computeVertexNormals(); }
+    tarpGround17=new THREE.Group(); tarpGround17.position.set(E17.TARP.x,terrainH(E17.TARP.x,E17.TARP.z)+.01,E17.TARP.z); scene.add(tarpGround17); const tg=new THREE.Mesh(gg,tm); tg.receiveShadow=true; tarpGround17.add(tg);
+    for(const [x,z] of [[-1.7,-1.2],[1.7,-1.2],[-1.7,1.2],[1.7,1.2],[0,-1.2],[0,1.2]]){ const r=new THREE.Mesh(new THREE.TorusGeometry(.025,.006,5,12),M.alu); r.rotation.x=Math.PI/2; r.position.set(x,.03,z); tarpGround17.add(r); }
+    tarpGround17.visible=false;
+    for(let i=0;i<26;i++){ const d=new THREE.Mesh(new THREE.PlaneGeometry(1,1),puffM(0xb8ac98)); d.visible=false; scene.add(d); dust17.push(d); } }
+  /* ---- 밭: 벨 수 있는 보리 한 자락, 그루터기, 배추·무·어린 고추 모종·콩 ---- */
+  { const bp=[]; for(let k=0;k<7;k++){ const h=R(.82,1.05), b=new THREE.PlaneGeometry(.016,h,1,3); b.translate(0,h/2,0); const p=b.attributes.position, lx=R(-.11,.11), lz=R(-.11,.11); for(let j=0;j<p.count;j++){const t=p.getY(j)/h;p.setX(j,p.getX(j)+lx*t*t);p.setZ(j,lz*t*t);} b.rotateY(rand()*Math.PI); bp.push(b);
+      const hd=new THREE.CylinderGeometry(.013,.006,.12,5); hd.rotateZ(R(-.6,.6)); hd.translate(lx*.9,h+.02,lz*.9); bp.push(hd); }
+    const bg=mergeGeometries(bp.map(g=>g.index?g.toNonIndexed():g)), L=[];
+    for(let x=E17.HV.x-1.5;x<=E17.HV.x+1.55;x+=.3) for(let z=1.48;z<=2.75;z+=.3) L.push([x+R(-.06,.06),z+R(-.06,.06)]);
+    L.sort((a,b)=>a[0]-b[0]); hvList17=L;
+    hvBarley17=new THREE.InstancedMesh(bg,std({color:0xffffff,roughness:.9,side:THREE.DoubleSide}),L.length); const bc=[0xc8a454,0xd8b866,0xb89448,0xe0c47a].map(h=>new THREE.Color(h));
+    const sg=mergeGeometries(Array.from({length:8},(_,j)=>{ const h=R(.1,.17), c=new THREE.CylinderGeometry(.006,.008,h,4); const a=j/8*6.28, r=R(.01,.045); c.translate(Math.cos(a)*r,h/2,Math.sin(a)*r); return c.toNonIndexed(); })); hvStub17=new THREE.InstancedMesh(sg,std({color:0xc2a060,roughness:1,side:THREE.DoubleSide}),L.length);
+    L.forEach(([x,z],i)=>{ hvBarley17.setColorAt(i,bc[(rand()*bc.length)|0]); }); hvBarley17.userData.ry=L.map(()=>rand()*6); hvBarley17.userData.sy=L.map(()=>R(.88,1.12));
+    hvBarley17.visible=hvStub17.visible=false; scene.add(hvBarley17); scene.add(hvStub17);
+    /* 배추(속이 찬 길쭉한 포기)·무(흰 뿌리와 푸른 잎)·어린 고추 모종·콩잎 */
+    crops17=new THREE.Group(); scene.add(crops17);
+    const cabG=(()=>{ const P=[]; const core=new THREE.SphereGeometry(.12,12,10); core.scale(1,1.55,1); core.translate(0,.17,0); P.push(core); for(let k=0;k<6;k++){ const l=new THREE.SphereGeometry(.1,10,8,0,Math.PI); l.scale(1,1.7,.5); l.rotateY(k/6*Math.PI*2); l.translate(Math.sin(k/6*6.28)*.06,.16,Math.cos(k/6*6.28)*.06); P.push(l); } return mergeGeometries(P.map(g=>g.index?g.toNonIndexed():g)); })();
+    const cabM=std({color:0x9cc46a,roughness:.75,side:THREE.DoubleSide});
+    const rowIM=(geo,mat,pts,sc)=>{ const im=new THREE.InstancedMesh(geo,mat,pts.length); pts.forEach(([x,z],i)=>{_q.setFromEuler(_e.set(0,rand()*6,0));_s.setScalar(R(sc*.85,sc*1.15));_p.set(x,terrainH(x,z)+.02,z);_m4.compose(_p,_q,_s);im.setMatrixAt(i,_m4);}); shadow(im); crops17.add(im); return im; };
+    const cabP=[],radP=[],chiP=[],beanP=[];
+    for(let x=22.2;x<30.5;x+=.45){ for(const z of [1.7,2.35,3.0]) cabP.push([x+R(-.05,.05),z+R(-.05,.05)]); for(const z of [3.65,4.3]) radP.push([x+R(-.05,.05),z+R(-.05,.05)]); for(const z of [-.5,-1.15]) chiP.push([x+R(-.05,.05),z+R(-.05,.05)]); for(const z of [-1.8,-2.45,-3.1]) beanP.push([x+R(-.06,.06),z+R(-.06,.06)]); }
+    const cabFilt=cabP.filter(([x,z])=>!E17.CABB.some(c=>Math.hypot(c.x-x,c.z-z)<.3));
+    rowIM(cabG,cabM,cabFilt,1);
+    const radG=(()=>{ const P=[]; const r=new THREE.CylinderGeometry(.045,.03,.16,8); r.translate(0,.06,0); P.push(r); for(let k=0;k<5;k++){ const l=new THREE.PlaneGeometry(.07,.26); l.translate(0,.13,0); l.rotateX(-.45); l.rotateY(k/5*6.28); l.translate(0,.13,0); P.push(l); } return mergeGeometries(P.map(g=>g.index?g.toNonIndexed():g)); })();
+    { const im=rowIM(radG,std({color:0xffffff,roughness:.8,side:THREE.DoubleSide,vertexColors:false}),radP,1); im.material.color.setHex(0x5f8a3e); }
+    const chiG=(()=>{ const P=[]; const st=new THREE.CylinderGeometry(.006,.008,.22,4); st.translate(0,.11,0); P.push(st); for(let k=0;k<6;k++){ const l=new THREE.CircleGeometry(.035,6); l.scale(1,1.8,1); l.rotateX(-1.1); l.rotateY(k*1.3); l.translate(0,.08+k*.025,0); P.push(l); } return mergeGeometries(P.map(g=>g.index?g.toNonIndexed():g)); })();
+    rowIM(chiG,std({color:0x3e6e2c,roughness:.8,side:THREE.DoubleSide}),chiP,1);
+    const bnG=(()=>{ const P=[]; for(let k=0;k<8;k++){ const l=new THREE.CircleGeometry(.06,7); l.scale(1,1.3,1); l.rotateX(-R(.6,1.2)); l.rotateY(k/8*6.28); l.translate(0,R(.12,.34),0); P.push(l); } const st=new THREE.CylinderGeometry(.007,.009,.36,4); st.translate(0,.18,0); P.push(st); return mergeGeometries(P.map(g=>g.index?g.toNonIndexed():g)); })();
+    rowIM(bnG,std({color:0x4a7a34,roughness:.8,side:THREE.DoubleSide}),beanP,1);
+    crops17.visible=false;
+    for(const c of E17.CABB){ const m=shadow(new THREE.Mesh(cabG,cabM)); m.position.set(c.x,terrainH(c.x,c.z)+.02,c.z); m.rotation.y=rand()*6; m.visible=false; scene.add(m); cabbPick17.push(m); }
+    /* 리어카에 실은 보리 더미와 배추 */
+    cartBarley17=new THREE.Group(); cartObj.g.add(cartBarley17); { const sm=std({color:0xd2ae5e,roughness:1,side:THREE.DoubleSide}); for(let i=0;i<9;i++){ const b=shadow(new THREE.Mesh(new THREE.CylinderGeometry(.07,.11,1.0,8,1,true),sm)); b.rotation.set(Math.PI/2+R(-.15,.15),R(-.25,.25),0); b.position.set(R(-.3,.3),.55+R(0,.32),.1+R(-.15,.15)); cartBarley17.add(b);
+      const hd=shadow(new THREE.Mesh(new THREE.SphereGeometry(.1,8,6),std({color:0xe0bc6a,roughness:1}))); hd.scale.set(1,.8,1.8); hd.position.copy(b.position).add(V(0,.02,.55)); cartBarley17.add(hd); } cartBarley17.visible=false; }
+    cartCabb17=new THREE.Group(); cartObj.g.add(cartCabb17); [[-.22,.5,-.32],[0,.52,-.36],[.22,.5,-.3]].forEach(([x,y,z])=>{ const m=shadow(new THREE.Mesh(cabG,cabM)); m.rotation.z=Math.PI/2; m.position.set(x,y+.1,z); cartCabb17.add(m); }); cartCabb17.visible=false;
+    earGrain17=new THREE.Mesh(new THREE.SphereGeometry(.009,8,6),std({color:0xd8b468,roughness:.8})); earGrain17.scale.set(1,.7,1.9); earGrain17.visible=false; scene.add(earGrain17);
+    bundle17=new THREE.Group(); { const sm=std({color:0xd2ae5e,roughness:1,side:THREE.DoubleSide}); const b=shadow(new THREE.Mesh(new THREE.CylinderGeometry(.06,.1,.9,9,1,true),sm)); bundle17.add(b); const hd=shadow(new THREE.Mesh(new THREE.SphereGeometry(.11,8,6),std({color:0xe0bc6a,roughness:1}))); hd.scale.set(1.1,1.5,1); hd.position.y=.5; bundle17.add(hd); const tie=new THREE.Mesh(new THREE.TorusGeometry(.075,.01,5,12),std({color:0x8a6a3a,roughness:1})); tie.rotation.x=Math.PI/2; tie.position.y=-.1; bundle17.add(tie); } bundle17.visible=false; scene.add(bundle17); }
+  /* ---- 마당: 세워 말리는 보릿단, 돌절구, 낟알 더미, 보릿짚, 스텐 대야 둘, 종자 용기 ---- */
+  { const strawT=canvasTex(128,256,(g,w,h)=>{speckle(g,w,h,'#b8903e',18);for(let i=0;i<140;i++){g.strokeStyle=rand()<.5?'rgba(240,210,130,.8)':'rgba(120,88,40,.7)';g.lineWidth=R(1,2.2);const x=rand()*w;g.beginPath();g.moveTo(x,0);g.lineTo(x+R(-6,6),h);g.stroke();}},[3,1]);
+    const earT=canvasTex(128,128,(g,w,h)=>{speckle(g,w,h,'#c89a48',30);for(let i=0;i<220;i++){g.fillStyle=rand()<.5?'rgba(236,200,120,.9)':'rgba(140,100,48,.8)';g.beginPath();g.ellipse(rand()*w,rand()*h,R(2,5),R(1,2),R(0,3),0,6.28);g.fill();}},[3,2]);
+    const sm=std({map:strawT,color:0xe8d0a0,roughness:1,side:THREE.DoubleSide}), hm=std({map:earT,color:0xf0dcb0,roughness:1}), rope=std({color:0x8a6a3a,roughness:1});
+    E17.SHEAF.forEach(p=>{ const g=new THREE.Group(); g.position.set(p.x,terrainH(p.x,p.z),p.z); scene.add(g); const b=shadow(new THREE.Mesh(new THREE.CylinderGeometry(.09,.2,.95,12,1,true),sm)); b.position.y=.48; g.add(b);
+      const h=shadow(new THREE.Mesh(new THREE.ConeGeometry(.24,.42,12,1,true),hm)); h.position.y=1.12; h.rotation.x=Math.PI; g.add(h); for(let k=0;k<9;k++){ const e=shadow(new THREE.Mesh(new THREE.ConeGeometry(.05,.24,5),hm)); const a=k/9*6.28; e.position.set(Math.cos(a)*.14,1.36,Math.sin(a)*.14); e.rotation.set(Math.sin(a)*.5,0,-Math.cos(a)*.5); g.add(e); } const t=new THREE.Mesh(new THREE.TorusGeometry(.11,.012,5,14),rope); t.rotation.x=Math.PI/2; t.position.y=.62; g.add(t); g.visible=false; sheaves17.push(g); });
+    mortar17=new THREE.Group(); mortar17.add(shadow(new THREE.Mesh(mortar.children[0].geometry,mortar.children[0].material))); mortar17.visible=false; scene.add(mortar17);
+    const grainT=canvasTex(128,128,(g,w,h)=>{speckle(g,w,h,'#b8904a',30);for(let i=0;i<700;i++){const v=R(.75,1.2);g.fillStyle=`rgba(${215*v|0},${170*v|0},${90*v|0},.95)`;g.beginPath();g.ellipse(rand()*w,rand()*h,R(1.5,3),R(.8,1.5),rand()*3,0,6.28);g.fill();}},[2,2]);
+    const grainM=std({map:grainT,roughness:.9}); grainM.userData.grain=true;
+    grainPile17=shadow(new THREE.Mesh(new THREE.SphereGeometry(.5,18,8,0,Math.PI*2,0,Math.PI/2),grainM)); grainPile17.scale.set(1,.0,1); grainPile17.visible=false; scene.add(grainPile17);
+    strawPile17=new THREE.Group(); { const sg=mergeGeometries(Array.from({length:60},()=>{ const c=new THREE.CylinderGeometry(.006,.008,R(.6,.9),4); c.rotateX(Math.PI/2); c.rotateY(R(-.7,.7)); c.translate(R(-.25,.25),R(.01,.12),R(-.18,.18)); return c.toNonIndexed(); })); strawPile17.add(shadow(new THREE.Mesh(sg,sm))); } strawPile17.visible=false; scene.add(strawPile17);
+    const bG=lathe([[0,0],[.2,0],[.22,.01],[.3,.11],[.31,.12],[.3,.125]],32);
+    for(let i=0;i<2;i++){ const b=new THREE.Group(); b.add(shadow(new THREE.Mesh(bG,steel))); const f=new THREE.Mesh(new THREE.CircleGeometry(1,24),grainM); f.rotation.x=-Math.PI/2; f.visible=false; b.add(f); b.visible=false; scene.add(b); basin17.push(b); basinFill17.push(f); }
+    seedCan17=makePot(.07,.1,true); seedCan17.visible=false; scene.add(seedCan17);
+    const gi=new THREE.SphereGeometry(.008,6,4); gi.scale(1,.7,1.9); grainFx17=new THREE.InstancedMesh(gi,std({color:0xd8b468,roughness:.8}),220); grainFx17.count=0; grainFx17.frustumCulled=false; scene.add(grainFx17);
+    const ci=new THREE.PlaneGeometry(.05,.012); chaffFx17=new THREE.InstancedMesh(ci,std({color:0xcfb47c,roughness:1,side:THREE.DoubleSide}),120); chaffFx17.count=0; chaffFx17.frustumCulled=false; scene.add(chaffFx17);
+    washPot17=makePot(.19,.2,false); washPot17.visible=false; scene.add(washPot17); washFill17=new THREE.Mesh(new THREE.CircleGeometry(.18,24),std({color:0xd8c8a0,roughness:.3,transparent:true,opacity:.95})); washFill17.rotation.x=-Math.PI/2; washFill17.position.y=.12; washPot17.add(washFill17); }
+  /* ---- 배추 절이기: 도마·부엌칼·배추·절임 볼, 부들과 돼지감자가 그려진 일지 ---- */
+  { const wd=std({map:T.wood,color:0xa07a50,roughness:.8}); board17=shadow(new THREE.Mesh(new RoundedBoxGeometry(.42,.03,.28,2,.01),wd)); board17.visible=false; scene.add(board17);
+    knife17=new THREE.Group(); box(.012,.02,.11,std({color:0x2a2220,roughness:.7}),0,0,-.055,{parent:knife17}); box(.003,.045,.2,M.steel,0,-.01,.1,{parent:knife17}); knife17.visible=false; scene.add(knife17);
+    cabbHead17=new THREE.Group(); { const cabM=std({color:0xa8cc76,roughness:.7,side:THREE.DoubleSide}); const c=shadow(new THREE.Mesh(new THREE.SphereGeometry(.1,12,10),cabM)); c.scale.set(1,1,1.9); cabbHead17.add(c); const w=new THREE.Mesh(new THREE.SphereGeometry(.085,10,8),std({color:0xeef2d8,roughness:.7})); w.scale.set(1,1,1.95); w.position.y=-.012; cabbHead17.add(w); } cabbHead17.visible=false; scene.add(cabbHead17);
+    const pg2=new THREE.PlaneGeometry(.06,.05); cabbCut17=new THREE.InstancedMesh(pg2,std({color:0xc8e09a,roughness:.7,side:THREE.DoubleSide}),40); cabbCut17.count=0; cabbCut17.frustumCulled=false; scene.add(cabbCut17);
+    saltBowl17=new THREE.Group(); saltBowl17.add(shadow(new THREE.Mesh(lathe([[0,0],[.1,0],[.14,.07],[.15,.075]],24),steel))); const sf=new THREE.Mesh(new THREE.CircleGeometry(.12,16),std({color:0xc4dc94,roughness:.7})); sf.rotation.x=-Math.PI/2; sf.position.y=.05; saltBowl17.add(sf); saltBowl17.visible=false; scene.add(saltBowl17);
+    const bc=document.createElement('canvas'); bc.width=1024; bc.height=640; const g=bc.getContext('2d'); speckle(g,1024,640,'#d4c49c',22); blotch(g,1024,640,30,'150,120,80',20,90,.2);
+    const gr=g.createLinearGradient(472,0,552,0); gr.addColorStop(0,'rgba(60,40,20,0)'); gr.addColorStop(.5,'rgba(60,40,20,.4)'); gr.addColorStop(1,'rgba(60,40,20,0)'); g.fillStyle=gr; g.fillRect(472,0,80,640);
+    g.fillStyle='rgba(50,40,30,.9)'; g.font='600 40px "Nanum Pen Script","Gaegu","Malgun Gothic",sans-serif'; g.fillText('부들',60,70); g.fillText('돼지감자',580,70);
+    g.font='500 22px "Nanum Pen Script","Gaegu","Malgun Gothic",sans-serif'; ['물가에 무리 지어 자람.','뿌리줄기를 캐서 껍질을 벗기고','구워 먹는다. 녹말이 많다.','이삭은 불쏘시개로.'].forEach((t,i)=>g.fillText(t,60,140+i*36)); ['울퉁불퉁한 덩이줄기.','겨울에도 캘 수 있다.','생으로도, 구워서도 먹는다.','잎은 해바라기를 닮았다.'].forEach((t,i)=>g.fillText(t,580,140+i*36));
+    g.strokeStyle='rgba(60,48,34,.85)'; g.lineWidth=2.2; for(let k=0;k<5;k++){ g.beginPath(); g.moveTo(330+k*18,600); g.quadraticCurveTo(325+k*22,420,340+k*14,260); g.stroke(); } g.fillStyle='rgba(90,60,36,.85)'; for(let k=0;k<3;k++){ g.beginPath(); g.ellipse(345+k*20,300+k*10,9,40,0,0,6.28); g.fill(); }
+    for(let k=0;k<4;k++){ g.beginPath(); g.ellipse(700+k*58,520+(k%2)*20,34,26,k,0,6.28); g.stroke(); for(let j=0;j<5;j++){ g.beginPath(); g.arc(700+k*58+R(-20,20),520+(k%2)*20+R(-14,14),3,0,6.28); g.stroke(); } }
+    g.beginPath(); g.moveTo(860,480); g.lineTo(860,330); g.stroke(); for(let k=0;k<3;k++){ g.beginPath(); g.ellipse(840+k*30,330-k*30,24,14,-.6+k*.5,0,6.28); g.stroke(); }
+    bookTex17=new THREE.CanvasTexture(bc); bookTex17.colorSpace=THREE.SRGBColorSpace; bookTex17.anisotropy=8;
+    book17=new THREE.Group(); const cov=shadow(new THREE.Mesh(new THREE.BoxGeometry(.5,.012,.32),std({color:0x4a3424,roughness:.8}))); book17.add(cov); const pgm=new THREE.Mesh(new THREE.PlaneGeometry(.48,.3),std({map:bookTex17,roughness:.95})); pgm.rotation.x=-Math.PI/2; pgm.position.y=.0075; book17.add(pgm); book17.visible=false; scene.add(book17); }
+  /* ---- 섬진강 하류 모래톱: 물이 빠진 젖은 모래, 얕은 물웅덩이, 조개껍데기, 삽으로 판 구덩이 ---- */
+  { const S=E17.SAND, w=S.x1-S.x0, d=S.z1-S.z0;
+    const st=canvasTex(512,512,(g,W,H)=>{speckle(g,W,H,'#8a7a62',26);for(let i=0;i<90;i++){g.strokeStyle='rgba(60,50,40,.25)';g.lineWidth=R(1,2.5);g.beginPath();const y=rand()*H;g.moveTo(0,y);for(let x=0;x<=W;x+=32)g.lineTo(x,y+Math.sin(x*.05+i)*4);g.stroke();}
+      for(let i=0;i<14;i++){const x=rand()*W,y=rand()*H,r=R(14,40);const gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,'rgba(70,80,84,.75)');gr.addColorStop(1,'rgba(70,80,84,0)');g.fillStyle=gr;g.fillRect(x-r,y-r,r*2,r*2);}
+      for(let i=0;i<160;i++){g.fillStyle=rand()<.5?'rgba(230,224,210,.8)':'rgba(40,34,28,.8)';g.beginPath();g.ellipse(rand()*W,rand()*H,R(1.5,3.5),R(1,2.2),rand()*3,0,6.28);g.fill();}},[3,4]);
+    const sg=new THREE.PlaneGeometry(w,d,24,30); sg.rotateX(-Math.PI/2); { const p=sg.attributes.position; for(let i=0;i<p.count;i++){ const x=p.getX(i), z=p.getZ(i), ex=Math.min(x+w/2,w/2-x), ez=Math.min(z+d/2,d/2-z), n=.9*Math.sin(z*.9+1.3)+.6*Math.sin(z*2.1)+.5*Math.sin(x*1.7), e=Math.min(ex*1.3,ez*.8)+n*.55; p.setY(i,S.y+(e<1.4?-.22*(1.4-e):0)+.02*Math.sin(x*1.7+z*.9)); } sg.computeVertexNormals(); }
+    sand17=new THREE.Mesh(sg,std({map:st,color:0x9c968a,roughness:.4,metalness:.05,envMap:envTex,envMapIntensity:.4})); sand17.position.set((S.x0+S.x1)/2,0,(S.z0+S.z1)/2); sand17.receiveShadow=true; sand17.visible=false; scene.add(sand17);
+    for(let i=0;i<3;i++){ const h=new THREE.Group(); const pit=new THREE.Mesh(new THREE.CircleGeometry(.2,16),std({color:0x4e4436,roughness:.25,metalness:.1,polygonOffset:true,polygonOffsetFactor:-3})); pit.rotation.x=-Math.PI/2; h.add(pit); const md=shadow(new THREE.Mesh(new THREE.SphereGeometry(.2,12,6,0,Math.PI*2,0,Math.PI/2),std({color:0xa89a80,roughness:.95}))); md.scale.set(.8,.2,.6); md.position.set(-.05,0,.38); h.add(md); h.scale.setScalar(.01); h.visible=false; scene.add(h); holes17.push(h); }
+    clamBasin17=new THREE.Group(); clamBasin17.add(shadow(new THREE.Mesh(lathe([[0,0],[.13,0],[.15,.01],[.2,.09],[.205,.1]],28),steel))); scene.add(clamBasin17); clamBasin17.visible=false;
+    const cg=new THREE.SphereGeometry(.018,8,6,0,Math.PI*2,0,Math.PI/2); cg.scale(1.15,.55,1); clamFill17=new THREE.InstancedMesh(cg,std({color:0x2e2a22,roughness:.25,metalness:.2,envMap:envTex,envMapIntensity:.6}),70);
+    for(let i=0;i<70;i++){ const a=rand()*6.28, r=Math.sqrt(rand())*.15; _p.set(Math.cos(a)*r,.012+R(0,.03)+(1-r/.15)*.02,Math.sin(a)*r); _q.setFromEuler(_e.set(R(-.4,.4),rand()*6,R(-.4,.4))); _s.setScalar(R(.8,1.2)); _m4.compose(_p,_q,_s); clamFill17.setMatrixAt(i,_m4); }
+    clamFill17.count=0; clamFill17.frustumCulled=false; clamBasin17.add(clamFill17);
+    shovel17=new THREE.Group(); box(.03,1.0,.03,M.wood,0,0,0,{parent:shovel17}); box(.2,.26,.02,M.steel,0,-.22,0,{parent:shovel17}); shovel17.visible=false; scene.add(shovel17); }
+  /* ---- 저녁상: 난로 위 보리밥 냄비, 모닥불 위 배추 재첩국, 평평한 돌 밥상과 앉을 돌, 그릇 셋씩 두 벌, 숟가락 ---- */
+  { stovePot17=makePot(.16,.15,true); stovePot17.visible=false; scene.add(stovePot17);
+    soupPot17=makePot(.2,.2,false); soupPot17.visible=false; scene.add(soupPot17);
+    soupFill17=new THREE.Mesh(new THREE.CircleGeometry(.19,24),std({color:0xeae6d6,roughness:.25,transparent:true,opacity:.92})); soupFill17.rotation.x=-Math.PI/2; soupFill17.position.y=.15; soupPot17.add(soupFill17);
+    const cg=new THREE.SphereGeometry(.02,8,6,0,Math.PI*2,0,Math.PI/2); cg.scale(1.2,.5,1); soupClam17=new THREE.InstancedMesh(cg,std({color:0x4a4234,roughness:.3,metalness:.2}),18);
+    for(let i=0;i<18;i++){ const a=rand()*6.28, r=Math.sqrt(rand())*.15; _p.set(Math.cos(a)*r,.155,Math.sin(a)*r); _q.setFromEuler(_e.set(R(-1,1),rand()*6,R(-1,1))); _s.setScalar(1); _m4.compose(_p,_q,_s); soupClam17.setMatrixAt(i,_m4); } soupClam17.count=0; soupClam17.frustumCulled=false; soupPot17.add(soupClam17);
+    soupCab17=new THREE.InstancedMesh(new THREE.PlaneGeometry(.06,.045),std({color:0xb8d48a,roughness:.6,side:THREE.DoubleSide}),20);
+    for(let i=0;i<20;i++){ const a=rand()*6.28, r=Math.sqrt(rand())*.15; _p.set(Math.cos(a)*r,.158,Math.sin(a)*r); _q.setFromEuler(_e.set(-Math.PI/2+R(-.3,.3),rand()*6,0)); _s.setScalar(1); _m4.compose(_p,_q,_s); soupCab17.setMatrixAt(i,_m4); } soupCab17.count=0; soupCab17.frustumCulled=false; soupPot17.add(soupCab17);
+    potStones17=new THREE.Group(); for(let i=0;i<3;i++){ const r=shadow(new THREE.Mesh(rockGeo(1790+i),M.stone)); const a=i/3*6.28+.4; r.scale.set(.09,.17,.09); r.position.set(Math.cos(a)*.17,.12,Math.sin(a)*.17); potStones17.add(r); } potStones17.position.copy(BF); potStones17.position.y=terrainH(BF.x,BF.z); potStones17.visible=false; scene.add(potStones17);
+    for(let i=0;i<10;i++){ const b=new THREE.Mesh(new THREE.SphereGeometry(.012,6,4),std({color:0xffffff,roughness:.1,transparent:true,opacity:.7})); b.visible=false; soupPot17.add(b); bubbles17.push(b); }
+    for(let i=0;i<14;i++){ const s=new THREE.Mesh(new THREE.PlaneGeometry(1,1),puffM(0xf4f2ee)); s.visible=false; scene.add(s); steam17.push(s); }
+    slab17=shadow(new THREE.Mesh(new THREE.CylinderGeometry(.42,.48,.3,9),std({color:0x7c766c,roughness:.95}))); slab17.scale.set(1.25,1,.85); slab17.position.set(E17.SLAB.x,terrainH(E17.SLAB.x,E17.SLAB.z)+.15,E17.SLAB.z); slab17.visible=false; scene.add(slab17);
+    for(const p of [E17.SEATH,E17.SEAT2]){ const st=shadow(new THREE.Mesh(new THREE.CylinderGeometry(.2,.24,.44,9),std({color:0x9a9284,roughness:.95}))); st.position.set(p.x,terrainH(p.x,p.z)+.22,p.z); st.visible=false; scene.add(st); seats17.push(st); }
+    const bowlG=lathe([[0,0],[.045,0],[.05,.008],[.085,.05],[.088,.055]],24);
+    const riceT=canvasTex(64,64,(g,w,h)=>{speckle(g,w,h,'#d8c08a',24);for(let i=0;i<160;i++){g.fillStyle=`rgba(${240-rand()*30|0},${222-rand()*30|0},${170-rand()*40|0},.95)`;g.beginPath();g.ellipse(rand()*w,rand()*h,2.4,1.6,rand()*3,0,6.28);g.fill();}});
+    const mk=()=>{ const set=[]; for(let k=0;k<3;k++){ const b=new THREE.Group(); b.add(shadow(new THREE.Mesh(bowlG,steel)));
+        if(k===0){ const r=new THREE.Mesh(new THREE.SphereGeometry(.078,16,8,0,Math.PI*2,0,Math.PI/2),std({map:riceT,roughness:.85})); r.scale.y=.45; r.position.y=.03; b.add(r); b.userData.food=r; }
+        if(k===1){ const f=new THREE.Group(); const lm=[std({color:0xd8e8a8,roughness:.6,side:THREE.DoubleSide}),std({color:0xa8c878,roughness:.6,side:THREE.DoubleSide})]; for(let j=0;j<16;j++){ const l=new THREE.Mesh(new THREE.PlaneGeometry(.032,.022),lm[j%2]); l.rotation.set(-Math.PI/2+R(-.25,.25),rand()*6,R(-.2,.2)); const a=rand()*6.28, r=Math.sqrt(rand())*.055; l.position.set(Math.cos(a)*r,.026+(1-r/.055)*.018+R(0,.006),Math.sin(a)*r); f.add(l); } b.add(f); b.userData.food=f; }
+        if(k===2){ const s=new THREE.Mesh(new THREE.CircleGeometry(.078,20),std({color:0xece6d4,roughness:.25,transparent:true,opacity:.92})); s.rotation.x=-Math.PI/2; s.position.y=.042; b.add(s); for(let j=0;j<5;j++){ const c=new THREE.Mesh(cg,soupClam17.material); c.scale.setScalar(.6); c.position.set(R(-.045,.045),.044,R(-.045,.045)); c.rotation.y=rand()*6; b.add(c); } b.userData.food=s; }
+        b.visible=false; scene.add(b); set.push(b); } return set; };
+    bowlsP17=mk(); bowlsH17=mk();
+    spoon17=new THREE.Group(); box(.008,.004,.14,M.steel,0,0,-.07,{parent:spoon17}); const sb=new THREE.Mesh(new THREE.SphereGeometry(.018,10,6,0,Math.PI*2,Math.PI/2,Math.PI/2),M.steel); sb.scale.set(1,.35,1.4); sb.position.z=.02; spoon17.add(sb); spoon17.visible=false; scene.add(spoon17); }
+  /* ---- 남쪽 하늘의 밝은 별(목동자리 아크투루스는 주황, 처녀자리 스피카는 흰빛) ---- */
+  { stars17=new THREE.Group(); scene.add(stars17); const add=(az,el,c,s)=>{ const m=new THREE.Sprite(new THREE.SpriteMaterial({map:glowT,color:c,transparent:true,depthWrite:false,fog:false})); const r=380; m.position.set(Math.sin(az)*Math.cos(el)*r,Math.sin(el)*r,Math.cos(az)*Math.cos(el)*r); m.scale.setScalar(s); stars17.add(m); };
+    add(-.35,.62,0xffb070,9); add(-.18,.58,0xfff0e0,4); add(-.5,.7,0xfff0e0,4); add(-.28,.74,0xfff4ea,3.6); add(-.42,.52,0xfff4ea,3.2); add(.32,.38,0xdde8ff,8); add(.2,.46,0xfff6f0,3.4); add(.46,.32,0xfff6f0,3); add(.12,.3,0xfff6f0,2.8); stars17.visible=false; }
+  rand=_r;
+}
+/* ---- EP.17 회상 세트 (EP.16 회상 세트 옆, 맵 밖 먼 곳. 사람은 게임 화풍대로 검은 인형) ---- */
+const FBO17={farm:[460,0],old:[520,0],forest:[580,0],sea:[640,0],embers:[700,0],eaves:[740,0]};
+const fbA17=(k,x,y,z)=>V(FB16.x+FBO17[k][0]+x,y,FB16.z+FBO17[k][1]+z);
+const fbC17=(k,p,l,p2,l2)=>{ const a=v=>v?fbA17(k,v[0],v[1],v[2]):null; return [a(p),a(l),a(p2),a(l2)]; };
+{
+  const _r=rand; rand=mulberry32(17171);
+  const at=(k)=>fbA17(k,0,0,0);
+  const sky=(g,w,h,top,bot,stars)=>{ const t=canvasTex(64,256,(c,W,H)=>{const gr=c.createLinearGradient(0,0,0,H);gr.addColorStop(0,top);gr.addColorStop(.62,bot);gr.addColorStop(1,bot);c.fillStyle=gr;c.fillRect(0,0,W,H);if(stars)for(let i=0;i<50;i++){c.fillStyle='rgba(255,255,255,'+R(.2,.8)+')';c.fillRect(rand()*W,rand()*H*.55,1,1);}});
+    const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,w),new THREE.MeshBasicMaterial({map:t,side:THREE.BackSide,fog:false})); m.position.y=h/2-2; g.add(m); };
+  const ground=(g,w,map,col)=>{ const f=new THREE.Mesh(new THREE.PlaneGeometry(w,w),std({map,color:col,roughness:1})); f.rotation.x=-Math.PI/2; f.receiveShadow=true; g.add(f); return f; };
+  const hills=(g,col,n,r)=>{ for(let i=0;i<n;i++){ const a=i/n*Math.PI*2+R(-.2,.2), h=R(6,14); const m=new THREE.Mesh(new THREE.ConeGeometry(R(10,18),h,7),std({color:col,roughness:1})); m.position.set(Math.cos(a)*r,h/2-1,Math.sin(a)*r); g.add(m); } };
+  const sun=(g,x,y,z,c,i)=>{ const L=new THREE.DirectionalLight(c,i); L.position.set(x,y,z); L.target.position.set(0,0,0); g.add(L); g.add(L.target); };
+  const set=(k)=>{ const g=new THREE.Group(); g.position.copy(at(k)); fbRoot16.add(g); fbSets16[k+'17']=g; g.visible=false; return g; };
+  const soilT=canvasTex(256,256,(g,w,h)=>{speckle(g,w,h,'#5a4430',30);for(let y=0;y<h;y+=22){g.fillStyle='rgba(30,20,12,.4)';g.fillRect(0,y,w,6);g.fillStyle='rgba(140,110,80,.15)';g.fillRect(0,y+10,w,4);}},[6,6]);
+  const dirtT=canvasTex(256,256,(g,w,h)=>{speckle(g,w,h,'#8a7258',30);blotch(g,w,h,20,'60,48,36',8,40,.25);},[6,6]);
+  /* A. 병실 티비: EP.16 병실 세트 뒤 벽에 티비. 화면은 캔버스로 매 프레임 그린다(깊은 바닷속 → 잠수정 불빛 → 바닥에 선 흰 기둥) */
+  { const g=fbSets16.ward; tvCv17=document.createElement('canvas'); tvCv17.width=512; tvCv17.height=288; tvTex17=new THREE.CanvasTexture(tvCv17); tvTex17.colorSpace=THREE.SRGBColorSpace;
+    const fr=new THREE.Group(); fr.position.set(-.2,1.75,-4.42); g.add(fr); box(1.72,1.0,.06,std({color:0x111214,roughness:.4}),0,-.5,-.02,{parent:fr});
+    tv17=new THREE.Mesh(new THREE.PlaneGeometry(1.6,.9),new THREE.MeshBasicMaterial({map:tvTex17,toneMapped:false})); tv17.position.z=.015; fr.add(tv17);
+    const arm=new THREE.Mesh(new THREE.BoxGeometry(.1,.1,.1),std({color:0x222,roughness:.5})); arm.position.set(0,0,-.06); fr.add(arm); }
+  /* B. 부모님의 밭: 모종을 심는 어른 둘과 거드는 아이 */
+  { const g=set('farm'); sky(g,90,40,'#6f9ccc','#e8eef0'); ground(g,60,soilT,0xb09878); hills(g,0x5a7a48,10,30); sun(g,8,12,6,0xfff2dc,2.6); g.add(new THREE.HemisphereLight(0xdfe8f0,0x6a5a40,1.0));
+    const sg=new THREE.Group(); g.add(sg); const lm=std({color:0x5e9a3c,roughness:.8,side:THREE.DoubleSide});
+    for(let x=-6;x<=6;x+=.4) for(const z of [-1.2,-.4,.4,1.2]){ if(rand()<.25) continue; const p=new THREE.Group(); p.position.set(x+R(-.05,.05),0,z); sg.add(p); for(let j=0;j<4;j++){ const l=new THREE.Mesh(new THREE.CircleGeometry(.05,6),lm); l.scale.y=1.6; l.rotation.set(-1,j*1.6,0); l.position.y=.06; p.add(l); } }
+    const a=fig16({pose:'lean'}); a.position.set(-.6,0,-.9); a.rotation.y=.4; g.add(a); const b=fig16({pose:'lean'}); b.position.set(1.0,0,-.5); b.rotation.y=-.3; g.add(b);
+    const c=fig16({pose:'lean'}); c.scale.setScalar(.68); c.position.set(.3,0,.4); c.rotation.y=-.9; g.add(c);
+    const can=makePot(.1,.18,false); can.position.set(1.6,0,-.2); g.add(can); }
+  /* C. 옛 초가집 마당: 통나무 탈곡대에 볏단을 내리치는 사람, 키로 까부르는 사람 */
+  { const g=set('old'); sky(g,90,40,'#a8b8c8','#f0e6d4'); ground(g,60,dirtT,0xc8b090); hills(g,0x6a7a52,9,32); sun(g,-6,10,8,0xffe8c8,2.4); g.add(new THREE.HemisphereLight(0xf0e8dc,0x6a5a48,1.05));
+    const wall=std({color:0xc8b08a,roughness:1}), wd=std({map:T.wood,color:0x8a6a48,roughness:.9}), thatch=std({color:0x9a8456,roughness:1});
+    const h=new THREE.Group(); h.position.set(0,0,-5); g.add(h); box(7,2.2,3.4,wall,0,0,0,{parent:h}); const rf=shadow(new THREE.Mesh(new THREE.ConeGeometry(5.2,2.0,4,1),thatch)); rf.rotation.y=Math.PI/4; rf.scale.set(1,1,.62); rf.position.y=3.15; h.add(rf);
+    for(const x of [-2,0,2]){ box(.9,1.5,.05,wd,x,.2,1.71,{parent:h}); } box(7.4,.12,.4,wd,0,2.2,1.9,{parent:h});
+    for(let i=0;i<9;i++){ const s=shadow(new THREE.Mesh(rockGeo(1700+i),M.stone)); s.scale.set(.5,.45,.4); s.position.set(-6+i*.9,.25,-1.2-Math.sin(i)*.2); g.add(s); }
+    const tr=new THREE.Group(); tr.position.set(-.8,0,.2); g.add(tr); const lg=shadow(new THREE.Mesh(new THREE.CylinderGeometry(.18,.2,2.0,10),wd)); lg.rotation.z=Math.PI/2; lg.position.y=.72; tr.add(lg);
+    for(const x of [-.75,.75]) for(const s of [-1,1]){ const l=box(.06,.9,.06,wd,0,0,0,{parent:tr}); l.position.set(x,.4,s*.18); l.rotation.x=s*.4; }
+    const straw=std({color:0xc8a458,roughness:1,side:THREE.DoubleSide});
+    for(let i=0;i<5;i++){ const p=shadow(new THREE.Mesh(new THREE.ConeGeometry(.5,.6,10),straw)); p.position.set(1.6+i*.5,.3,1.4+R(-.3,.3)); p.scale.set(1,R(.6,1),1); g.add(p); }
+    const f1=fig16({pose:'lean',col:0x2a2420}); f1.position.set(-.8,0,1.05); f1.rotation.y=Math.PI; g.add(f1); const sh=shadow(new THREE.Mesh(new THREE.CylinderGeometry(.08,.14,.8,8,1,true),straw)); sh.position.set(-.8,1.25,.62); sh.rotation.x=-1.1; g.add(sh); g.userData.sheaf=sh;
+    const f2=fig16({pose:'carry',col:0x2a2420}); f2.position.set(2.2,0,-.3); f2.rotation.y=-.6; g.add(f2); const ki=shadow(new THREE.Mesh(new THREE.SphereGeometry(.38,16,8,0,Math.PI*2,0,Math.PI/2.6),std({color:0xa88a58,roughness:1,side:THREE.DoubleSide}))); ki.scale.set(1,.35,1.2); ki.rotation.x=Math.PI; ki.position.set(2.0,1.12,.1); g.add(ki); g.userData.ki=ki; }
+  /* D. 숲속 모닥불: 흰 녀석이 끼니를 해 먹던 곳(돌 테두리 위 냄비, 연기) */
+  { const g=set('forest'); sky(g,90,40,'#8aa8b8','#c8d8c0'); ground(g,60,canvasTex(256,256,(c,w,h)=>{speckle(c,w,h,'#6a5440',30);for(let i=0;i<700;i++){const v=R(.7,1.2);c.fillStyle=`rgba(${120*v|0},${86*v|0},${52*v|0},.9)`;c.beginPath();c.ellipse(rand()*w,rand()*h,R(2,6),R(1,3),rand()*3,0,6.28);c.fill();}},[6,6]),0xb8a890);
+    sun(g,5,12,-4,0xfff0d0,2.2); g.add(new THREE.HemisphereLight(0xe0ecd8,0x5a4a34,1.0));
+    for(let i=0;i<26;i++){ const a=rand()*6.28, r=R(3.5,14); const t=shadow(new THREE.Mesh(new THREE.CylinderGeometry(.12,.18,6,7),M.bark)); t.position.set(Math.cos(a)*r,3,Math.sin(a)*r); g.add(t); const c=shadow(new THREE.Mesh(new THREE.ConeGeometry(R(1.2,2),R(3,4.5),7),std({color:rand()<.5?0x4a6a34:0x5a7a3e,roughness:1}))); c.position.set(t.position.x,R(5.5,7),t.position.z); g.add(c); }
+    const rk=shadow(new THREE.Mesh(rockGeo(1750),M.stone)); rk.scale.set(.9,.5,.7); rk.position.set(1.4,.25,-1.2); g.add(rk);
+    for(let i=0;i<10;i++){ const a=i/10*6.28, s=shadow(new THREE.Mesh(rockGeo(1760+i),M.stone)); s.scale.set(.16,.13,.15); s.position.set(Math.cos(a)*.42,.08,Math.sin(a)*.42); g.add(s); }
+    const pot=makePot(.17,.16,false); pot.position.set(0,.16,0); g.add(pot); const em=new THREE.Mesh(new THREE.CircleGeometry(.32,14),std({color:0x2a1408,emissive:0xff5010,emissiveIntensity:.9,roughness:1})); em.rotation.x=-Math.PI/2; em.position.y=.02; g.add(em);
+    const L=new THREE.PointLight(0xff8a40,2.2,4); L.position.set(0,.4,0); g.add(L); }
+  /* E. 물속: 다시 흔해진 섬진강 물고기 떼 */
+  { const g=set('sea'); const wt=canvasTex(64,256,(c,W,H)=>{const gr=c.createLinearGradient(0,0,0,H);gr.addColorStop(0,'#9adcd8');gr.addColorStop(.45,'#3a8a8a');gr.addColorStop(1,'#1a4a4e');c.fillStyle=gr;c.fillRect(0,0,W,H);});
+    const box2=new THREE.Mesh(new THREE.BoxGeometry(40,14,40),new THREE.MeshBasicMaterial({map:wt,side:THREE.BackSide,fog:false})); box2.position.y=5; g.add(box2);
+    ground(g,40,canvasTex(256,256,(c,w,h)=>{speckle(c,w,h,'#8a8a6a',30);for(let i=0;i<300;i++){c.fillStyle='rgba(60,70,50,.5)';c.beginPath();c.arc(rand()*w,rand()*h,R(2,7),0,6.28);c.fill();}},[5,5]),0x9ab8a0);
+    g.add(new THREE.HemisphereLight(0xbff0e8,0x2a4a3a,1.5)); sun(g,0,14,0,0xd8fff4,1.4);
+    const mo=std({color:0x4a7a3a,roughness:1}); for(let i=0;i<12;i++){ const r=shadow(new THREE.Mesh(rockGeo(1800+i),i%2?M.stone:mo)); r.scale.set(R(.5,1.4),R(.3,.8),R(.5,1.2)); r.position.set(R(-6,6),.2,R(-7,1)); g.add(r); }
+    const kelp=std({color:0x4e8a3a,roughness:.8,side:THREE.DoubleSide}); for(let i=0;i<40;i++){ const h=R(1,2.6), k=new THREE.Mesh(new THREE.PlaneGeometry(.12,h,1,4),kelp); k.position.set(R(-7,7),h/2,R(-8,2)); k.rotation.y=rand()*3; g.add(k); }
+    const rays=new THREE.MeshBasicMaterial({color:0xe8fff8,transparent:true,opacity:.09,depthWrite:false,side:THREE.DoubleSide,fog:false}); for(let i=0;i<7;i++){ const r=new THREE.Mesh(new THREE.PlaneGeometry(.8,12),rays); r.position.set(R(-5,5),6,R(-6,0)); r.rotation.set(0,R(-.5,.5),R(-.3,.3)); g.add(r); }
+    const school=new THREE.Group(); g.add(school); g.userData.school=school; for(let i=0;i<28;i++){ const f=makeFish(); f.scale.setScalar(R(.85,1.25)); f.position.set(R(-3.5,3.5),R(.6,2.6),R(-3,1.5)); f.rotation.y=R(-.25,.25); f.userData.ph=rand()*6; school.add(f); } }
+  /* F. 지난날의 끼니: 잉걸불 위에서 시커멓게 구운 돼지감자와 부들 뿌리 */
+  { const g=set('embers'); sky(g,30,16,'#0a0806','#1a100a'); const em=new THREE.Mesh(new THREE.CircleGeometry(1.2,24),std({map:canvasTex(256,256,(c,w,h)=>{speckle(c,w,h,'#1a0e08',20);for(let i=0;i<420;i++){const v=rand();c.fillStyle=v<.4?`rgba(255,${90+rand()*80|0},20,${R(.5,1)})`:`rgba(30,20,16,.9)`;c.beginPath();c.ellipse(rand()*w,rand()*h,R(3,10),R(2,6),rand()*3,0,6.28);c.fill();}}),emissive:0xff5a18,emissiveIntensity:.55,roughness:1})); em.rotation.x=-Math.PI/2; g.add(em);
+    const ch=std({color:0x2a1c12,roughness:.9}); for(let i=0;i<4;i++){ const p=shadow(new THREE.Mesh(rockGeo(1830+i,1),ch)); p.scale.set(.09,.07,.08); p.position.set(-.35+i*.2,.06,.1+R(-.1,.1)); g.add(p); }
+    for(let i=0;i<3;i++){ const r=shadow(new THREE.Mesh(new THREE.CylinderGeometry(.03,.035,.55,8),std({color:0x3a2a1c,roughness:.85}))); r.rotation.set(0,R(-.4,.4),Math.PI/2); r.position.set(.05,.05,-.25+i*.1); g.add(r); }
+    const L=new THREE.PointLight(0xff7030,3,3); L.position.set(0,.5,0); g.add(L); g.add(new THREE.AmbientLight(0x402010,.6)); }
+  /* G. 지난날의 밤: 무너진 건물 처마 밑, 모포를 두르고 홀로 웅크린 모습(주인공이 직접 들어간다) */
+  { const g=set('eaves'); sky(g,40,20,'#0a0e18','#1c2230',true); ground(g,30,T.asphalt,0x5a5a58);
+    box(6,3.2,.3,std({map:T.concrete,color:0x8a8478,roughness:1}),0,0,-1.2,{parent:g}); box(6.4,.12,1.6,std({map:T.concrete,color:0x7a746a,roughness:1}),0,3.0,-.5,{parent:g}); box(.25,3.0,.25,std({map:T.concrete,color:0x7a746a,roughness:1}),2.6,0,.25,{parent:g});
+    for(let i=0;i<10;i++) box(.04,1.2,.04,M.iron,-3+i*.6,0,2.4,{parent:g}); box(6,.04,.04,M.iron,0,1.1,2.4,{parent:g});
+    const em=new THREE.Mesh(new THREE.CircleGeometry(.22,12),std({color:0x2a1408,emissive:0xff5010,emissiveIntensity:.8})); em.rotation.x=-Math.PI/2; em.position.set(-.7,.02,.3); g.add(em);
+    const L=new THREE.PointLight(0xff8040,1.6,4); L.position.set(-.7,.35,.3); g.add(L); g.add(new THREE.AmbientLight(0x30384a,.9));
+    const bl=shadow(new THREE.Mesh(new THREE.SphereGeometry(.42,14,10,0,Math.PI*2,0,Math.PI*.62),std({color:0x5a4a3c,roughness:1,side:THREE.DoubleSide}))); bl.scale.set(1,1.15,.9); bl.visible=false; scene.add(bl); g.userData.blanket=bl; }
+  rand=_r;
+}
+function tvDraw17(k){ const g=tvCv17.getContext('2d'), w=512, h=288; const gr=g.createLinearGradient(0,0,0,h); gr.addColorStop(0,'#06243a'); gr.addColorStop(1,'#020a12'); g.fillStyle=gr; g.fillRect(0,0,w,h);
+  for(let i=0;i<60;i++){ const x=(i*97+k*120*((i%3)+1))%w, y=(i*53)%h; g.fillStyle='rgba(180,220,255,.35)'; g.fillRect(x,y,1.5,1.5); }
+  g.fillStyle='#0b1a22'; g.beginPath(); g.moveTo(0,h); for(let x=0;x<=w;x+=16) g.lineTo(x,h-40-Math.sin(x*.03)*10-Math.sin(x*.11)*5); g.lineTo(w,h); g.fill();
+  if(k<.55){ const t=k/.55, x=-80+t*(w+40), y=110+Math.sin(t*6)*6; const cone=g.createRadialGradient(x+80,y+10,4,x+200,y+40,180); cone.addColorStop(0,'rgba(220,240,255,.55)'); cone.addColorStop(1,'rgba(220,240,255,0)'); g.fillStyle=cone; g.beginPath(); g.moveTo(x+70,y); g.lineTo(x+330,y-60); g.lineTo(x+330,y+130); g.closePath(); g.fill();
+    g.fillStyle='#e8ecee'; g.beginPath(); g.ellipse(x,y,72,22,0,0,6.28); g.fill(); g.fillStyle='#c8ccd0'; g.fillRect(x-30,y-34,40,16); g.fillStyle='#ffd27a'; for(let i=0;i<3;i++){ g.beginPath(); g.arc(x+30-i*22,y-2,4,0,6.28); g.fill(); } g.fillStyle='#fff'; g.beginPath(); g.arc(x+72,y+4,6,0,6.28); g.fill(); }
+  else { const t=(k-.55)/.45; const beam=g.createLinearGradient(0,0,0,h); beam.addColorStop(0,'rgba(200,230,255,'+(.12+.25*t)+')'); beam.addColorStop(1,'rgba(200,230,255,0)'); g.fillStyle=beam; g.beginPath(); g.moveTo(w/2-30,0); g.lineTo(w/2+30,0); g.lineTo(w/2+70,h); g.lineTo(w/2-70,h); g.closePath(); g.fill();
+    g.fillStyle='#e9ecec'; g.fillRect(w/2-14,h-150,28,112); g.fillStyle='rgba(0,0,0,.25)'; g.fillRect(w/2+6,h-150,8,112); }
+  tvTex17.needsUpdate=true; }
+/* ---- EP.17 진행 상태(단계 안의 작은 순서) ---- */
+const f17={sub:'',cut:0,cab:0,beat:0,pour:0,clam:0,talked:0};
+const f17reset=()=>{ f17.sub=''; f17.cut=0; f17.cab=0; f17.beat=0; f17.pour=0; f17.clam=0; };
+/* ---- 흙바닥 글씨·그림: 한 획씩 파이고, 손바닥으로 쓸면 지워진다 ---- */
+let dirtBase17=null, dirtKey17='', dirtTip17={u:.75,v:.4};
+const DH17=[[.07,.3],[.11,.18],[.17,.12],[.19,.05],[.21,.12],[.27,.15],[.32,.24],[.31,.29],[.25,.28],[.21,.27],[.17,.33],[.13,.43],[.11,.52],[.12,.68],[.11,.86],[.14,.95],[.08,.95],[.06,.78],[.05,.6],[-.05,.62],[-.2,.63],[-.3,.62],[-.32,.72],[-.29,.84],[-.31,.95],[-.25,.96],[-.36,.95],[-.38,.82],[-.4,.7],[-.44,.6],[-.46,.48],[-.42,.37],[-.28,.35],[-.1,.36],[.03,.3],[.07,.3]].map(([x,y])=>[x+.5,y]);
+const DHm17=[[.19,.1],[.15,.13],[.17,.16],[.13,.19],[.15,.22],[.11,.25],[.12,.29],[.08,.31]].map(([x,y])=>[x+.5,y]);
+const DHt17=[[.05,.39],[-.02,.43],[-.04,.52],[-.09,.6],[-.07,.68],[-.13,.75]].map(([x,y])=>[x+.43,y]);
+const DHl17=[[.36,.55],[.38,.7],[.37,.88],[.4,.94],[.35,.95],[.33,.85],[.34,.7]].map(([x,y])=>[x+.25,y]);
+const DHe17=[[.25,.15],[.27,.15]].map(([x,y])=>[x+.5,y]);
+const STK17=[[[.25,.5],[.7,.5]],[[.3,.5],[.27,.82]],[[.38,.5],[.4,.82]],[[.6,.5],[.58,.82]],[[.68,.5],[.7,.82]],[[.7,.5],[.78,.33]],[[.85,.3],[.84,.25],[.8,.23],[.77,.26],[.77,.31],[.8,.34],[.84,.33],[.85,.3]],[[.25,.5],[.17,.64]]];
+function dirtBaseMake17(){ const c=document.createElement('canvas'); c.width=1024; c.height=384; const g=c.getContext('2d');
+  const d=document.createElement('canvas'); d.width=1024; d.height=384; const q=d.getContext('2d'); speckle(q,1024,384,'#5a4c40',26); blotch(q,1024,384,30,'34,28,22',10,50,.25); blotch(q,1024,384,24,'120,104,86',8,30,.16);
+  for(let i=0;i<140;i++){ q.fillStyle=rand()<.5?'rgba(150,130,110,.8)':'rgba(40,30,22,.8)'; q.beginPath(); q.ellipse(rand()*1024,rand()*384,R(1.5,5),R(1,3),rand()*3,0,6.28); q.fill(); }
+  g.save(); const gr=g.createRadialGradient(512,192,60,512,192,520); gr.addColorStop(0,'rgba(0,0,0,1)'); gr.addColorStop(.72,'rgba(0,0,0,.9)'); gr.addColorStop(1,'rgba(0,0,0,0)'); g.fillStyle=gr; g.fillRect(0,0,1024,384); g.globalCompositeOperation='source-in'; g.drawImage(d,0,0); g.restore(); return c; }
+function groove17(g,draw){ g.save(); g.translate(2.5,2.5); g.strokeStyle='rgba(176,146,110,.55)'; g.fillStyle='rgba(176,146,110,.55)'; draw(); g.restore(); g.strokeStyle='rgba(34,22,14,.88)'; g.fillStyle='rgba(34,22,14,.88)'; draw(); }
+function polyPart17(g,pts,x0,y0,w,h,frac){ let L=0; const seg=[]; for(let i=1;i<pts.length;i++){ const a=pts[i-1],b=pts[i],d=Math.hypot((b[0]-a[0])*w,(b[1]-a[1])*h); seg.push(d); L+=d; } let r=L*frac; g.beginPath(); g.moveTo(x0+pts[0][0]*w,y0+pts[0][1]*h); let tip=[x0+pts[0][0]*w,y0+pts[0][1]*h];
+  for(let i=1;i<pts.length&&r>0;i++){ const a=pts[i-1],b=pts[i],u=Math.min(1,r/seg[i-1]); tip=[x0+(a[0]+(b[0]-a[0])*u)*w,y0+(a[1]+(b[1]-a[1])*u)*h]; g.lineTo(tip[0],tip[1]); r-=seg[i-1]; } g.stroke(); return tip; }
+/* items: [{side:0|1, kind:'text'|'scrib'|'horseP'|'horseH', text, n(글자 수 또는 0~1), line}], erase:[왼쪽,오른쪽] 0~1 */
+function dirtDraw17(items,erase=[0,0]){ const key=JSON.stringify([items,erase]); if(key===dirtKey17) return; dirtKey17=key; if(!dirtBase17) dirtBase17=dirtBaseMake17();
+  const g=dirtCv17.getContext('2d'), W=1024, H=384; g.clearRect(0,0,W,H); g.drawImage(dirtBase17,0,0); g.lineCap='round'; g.lineJoin='round';
+  for(const it of items){ const x0=it.side?548:60;
+    if(it.kind==='text'){ g.font=it.side?'600 62px "Nanum Pen Script","Gaegu","Malgun Gothic",sans-serif':'500 58px "Malgun Gothic","Apple SD Gothic Neo",sans-serif'; g.textBaseline='alphabetic'; let x=x0; const y=(it.side?236:112)+(it.line||0)*80; let left=it.n;
+      for(const ch of it.text){ if(left<=0) break; const r=noteHash16(x*.37+(it.line||0)*31); groove17(g,()=>{ g.save(); g.translate(x,y+(r-.5)*6); g.rotate((r-.5)*.1); g.fillText(ch,0,0); g.restore(); }); x+=g.measureText(ch).width*(.98+r*.06); left--; dirtTip17={u:x/W,v:(y-18)/H}; } }
+    else if(it.kind==='scrib'){ g.lineWidth=5; const y=(it.side?236:112)+(it.line||0)*80, wdt=380*Math.min(1,it.n); groove17(g,()=>{ g.beginPath(); for(let x=0;x<=wdt;x+=4){ const yy=y+Math.sin(x*.21)*12+Math.sin(x*.057)*7; if(x===0) g.moveTo(x0+x,yy); else g.lineTo(x0+x,yy); } g.stroke(); }); dirtTip17={u:(x0+wdt)/W,v:y/H}; }
+    else if(it.kind==='horseP'){ g.lineWidth=4.5; const w=430,h=330,X=x0-10,Y=24; const parts=[DH17,DHm17,DHt17,DHl17,DHe17], tot=parts.length; let tip=null; groove17(g,()=>{ parts.forEach((p,i)=>{ const f=clamp(it.n*tot-i,0,1); if(f>0) tip=polyPart17(g,p,X,Y,w,h,f); }); }); if(tip) dirtTip17={u:tip[0]/W,v:tip[1]/H}; }
+    else if(it.kind==='horseH'){ g.lineWidth=5.5; const w=360,h=300,X=x0+20,Y=40; let tip=null; groove17(g,()=>{ STK17.forEach((p,i)=>{ const f=clamp(it.n*STK17.length-i,0,1); if(f>0) tip=polyPart17(g,p,X,Y,w,h,f); }); }); if(tip) dirtTip17={u:tip[0]/W,v:tip[1]/H}; } }
+  for(let s=0;s<2;s++){ const e=erase[s]; if(e<=0) continue; const xa=s?512:0, ww=512*e; g.save(); g.beginPath(); g.rect(xa,0,ww,H); g.clip(); g.clearRect(xa,0,ww,H); g.drawImage(dirtBase17,0,0);
+    g.strokeStyle='rgba(150,124,96,.35)'; g.lineWidth=18; for(let i=0;i<6;i++){ g.beginPath(); g.arc(xa+ww*(i+.5)/6,H/2,60+i*6,-.8,.8); g.stroke(); } g.restore(); }
+  dirtTex17.needsUpdate=true; }
+const dirtPt17=(u,v,y=.004)=>{ dirt17.updateMatrixWorld(true); return dirt17.localToWorld(V(-.8+1.6*u,.3-.6*v,y)); };
+/* 휴대폰에서도 흙바닥 글씨가 잘 보이게, 화면 위쪽 가운데에 따로 크게(EP.16 노트 카드와 같은 방식) */
+function dirtShow17(){ if(!dirtView17){ dirtView17=document.createElement('div'); dirtView17.id='dirt17'; dirtViewCv17=document.createElement('canvas'); dirtViewCv17.width=1024; dirtViewCv17.height=384; dirtView17.appendChild(dirtViewCv17); document.body.appendChild(dirtView17); }
+  const g=dirtViewCv17.getContext('2d'); g.fillStyle='#5a4230'; g.fillRect(0,0,1024,384); g.drawImage(dirtCv17,0,0); dirtHold17=1.6; dirtView17.classList.add('show'); }
+function dirtTick17(dt){ if(!dirtView17) return; dirtHold17-=dt; if(dirtHold17<=0||!seq){ dirtHold17=0; dirtView17.classList.remove('show'); } }
+/* ---- 흰 기둥 다루기 ---- */
+function wpAt17(p,ry=0){ const u=wp17.userData; u.base.set(p.x,0,p.z); u.base.y=p.y!==undefined&&p.y!==0?p.y:_groundH16(p.x,p.z); u.ry=ry; wp17.visible=true; }
+function wpArmTo17(i,w){ const piv=wpArm17[i]; wp17.updateMatrixWorld(true); const l=wpS17.worldToLocal(w.clone()).sub(piv.position); piv.userData.want={dir:l.clone().normalize(),len:l.length(),t:time}; }
+const _wpQ17=new THREE.Quaternion(), _wpDn17=V(0,-1,0);
+function pillarStep17(dt){ if(!wp17.visible) return; const u=wp17.userData;
+  const sh=u.shake?V((Math.random()-.5)*u.shake,0,(Math.random()-.5)*u.shake):V(0,0,0), eat=u.eat?V(Math.sin(time*41)*.004*u.eat,Math.abs(Math.sin(time*23))*.014*u.eat,0):V(0,0,0);
+  wp17.position.set(u.base.x+sh.x+eat.x,u.base.y+u.hop+eat.y,u.base.z+sh.z); wp17.rotation.set(0,u.ry,u.lean||0);
+  const br=u.sleep?1+.006*Math.sin(time*1.6):1, sq=u.squash||0; wpS17.scale.set(1+sq*.35,(1-sq)*br,1+sq*.35);
+  for(const piv of wpArm17){ const d=piv.userData, w=d.want, on=w&&time-w.t<.08; const tgt=on?clamp(w.len/.42,.05,1.65):0; d.ext+=(tgt-d.ext)*Math.min(1,dt*6); if(on){ _wpQ17.setFromUnitVectors(_wpDn17,w.dir); piv.quaternion.slerp(_wpQ17,Math.min(1,dt*10)); }
+    d.arm.scale.y=Math.max(.01,d.ext); d.arm.visible=d.ext>.04; } }
+/* ---- 먼지·낟알·까락·김 ---- */
+const fx17={dust:[],grain:[],chaff:[]};
+function dustBurst17(c,n=18,sp=.6){ for(let i=0;i<n;i++){ const m=dust17.find(d=>!d.visible); if(!m) break; m.visible=true; m.position.set(c.x+R(-.5,.5),c.y+R(0,.3),c.z+R(-.4,.4)); m.userData={v:V(R(-sp,sp),R(.15,.55),R(-sp,sp)),life:R(2.2,3.8),age:0,s:R(.3,.6)}; fx17.dust.push(m); } }
+function grainBurst17(c,n,floorY,spread=1){ for(let i=0;i<n;i++) fx17.grain.push({p:c.clone().add(V(R(-.1,.1),R(0,.06),R(-.1,.1))),v:V(R(-1.2,1.2)*spread,R(.4,1.6),R(-1.2,1.2)*spread),f:floorY,age:0}); }
+function grainPour17(a,b,n,wind){ for(let i=0;i<n;i++){ fx17.grain.push({p:a.clone().add(V(R(-.05,.05),0,R(-.05,.05))),v:V(R(-.05,.05),-.2,R(-.05,.05)),f:b.y,age:0,stop:b}); if(wind&&rand()<.6) fx17.chaff.push({p:a.clone(),v:V(wind*R(.8,1.6),R(-.1,.3),R(-.3,.3)),age:0,r:rand()*6}); } }
+function fxStep17(dt){ const cam=camera.quaternion;
+  fx17.dust=fx17.dust.filter(m=>{ const d=m.userData; d.age+=dt; if(d.age>d.life){ m.visible=false; return false; } m.position.addScaledVector(d.v,dt); d.v.multiplyScalar(1-dt*.6); const k=d.age/d.life; m.scale.setScalar(d.s*(1+k*2.2)); m.material.opacity=.55*Math.sin(Math.PI*Math.min(1,k*1.4))*(1-k); m.quaternion.copy(cam); return true; });
+  let n=0; fx17.grain=fx17.grain.filter(q=>{ q.age+=dt; q.v.y-=9.8*dt; q.p.addScaledVector(q.v,dt); if(q.p.y<q.f){ q.p.y=q.f; q.v.set(0,0,0); } if(q.age>(q.stop?1.2:1.6)) return false; if(n<220){ _p.copy(q.p); _q.setFromEuler(_e.set(q.age*9,q.age*7,0)); _s.setScalar(1); _m4.compose(_p,_q,_s); grainFx17.setMatrixAt(n++,_m4); } return true; });
+  grainFx17.count=n; grainFx17.instanceMatrix.needsUpdate=true;
+  let m=0; fx17.chaff=fx17.chaff.filter(q=>{ q.age+=dt; q.p.addScaledVector(q.v,dt); q.v.y-=.4*dt; if(q.age>2.4) return false; if(m<120){ _p.copy(q.p); _q.setFromEuler(_e.set(q.age*6+q.r,q.age*4,q.r)); _s.setScalar(1); _m4.compose(_p,_q,_s); chaffFx17.setMatrixAt(m++,_m4); } return true; });
+  chaffFx17.count=m; chaffFx17.instanceMatrix.needsUpdate=true; }
+function steamAt17(pts,k){ steam17.forEach((s,i)=>{ const P=pts[i%Math.max(1,pts.length)]; if(!P||k<=0){ s.visible=false; return; } const p=((time*.35)+i/steam17.length)%1; s.visible=true; s.position.set(P.x+Math.sin(p*6+i)*.05,P.y+p*.55,P.z+Math.cos(p*5+i)*.05); s.scale.setScalar(.08+p*.32); s.material.opacity=k*.32*Math.sin(Math.PI*p); s.quaternion.copy(camera.quaternion); }); }
+/* ---- 밭 준비: 베는 자리의 보리와 배추 자리의 원래 작물은 EP.17 동안 숨기고, 아래쪽 보리는 푸른 밀로 ---- */
+function fieldPrep17(on){ const bim=field16.userData.barley; if(!bim) return;
+  if(!fieldVegHide17){ const L=[]; field16.children.forEach(o=>{ if(!o.isInstancedMesh) return; for(let i=0;i<o.count;i++){ o.getMatrixAt(i,_m4); _p.setFromMatrixPosition(_m4);
+      if((_p.x>E17.HV.x-1.75&&_p.x<E17.HV.x+1.8&&_p.z>1.3&&_p.z<2.95)||(_p.x>21.9&&_p.x<30.8&&_p.z>-3.5&&_p.z<4.6)) L.push([o,i,_m4.clone()]); } });
+    const C=[]; const c=new THREE.Color(); for(let i=0;i<bim.count;i++){ bim.getColorAt(i,c); C.push(c.getHex()); } fieldVegHide17={L,C,on:false}; }
+  const F=fieldVegHide17; if(F.on===on) return; F.on=on; const zero=new THREE.Matrix4().makeScale(0,0,0), touched=new Set(); F.L.forEach(([o,i,m])=>{ o.setMatrixAt(i,on?zero:m); touched.add(o); }); touched.forEach(o=>o.instanceMatrix.needsUpdate=true);
+  const wc=[0x7a9a48,0x8aaa58,0x6a8a40,0x92b060].map(h=>new THREE.Color(h)), c=new THREE.Color(); for(let i=0;i<bim.count;i++){ bim.getMatrixAt(i,_m4); _p.setFromMatrixPosition(_m4); if(on&&_p.z<-4.2) bim.setColorAt(i,wc[i%4]); else bim.setColorAt(i,c.setHex(F.C[i])); } bim.instanceColor.needsUpdate=true; }
+/* 마당(방수포·냄비·절구 자리)의 풀 인스턴스를 숨기고 되돌린다 */
+let yardHide17=null;
+function yardGrass17(on){ if(!on&&!yardHide17) return; if(!yardHide17){ const L=[], R0={x0:-3.4,x1:1.0,z0:14.2,z1:17.6}; scene.traverse(o=>{ if(!o.isInstancedMesh||o.parent!==scene||o.count<200) return; for(let i=0;i<o.count;i++){ o.getMatrixAt(i,_m4); _p.setFromMatrixPosition(_m4); if(_p.y<1.2&&_p.x>R0.x0&&_p.x<R0.x1&&_p.z>R0.z0&&_p.z<R0.z1) L.push([o,i,_m4.clone()]); } }); yardHide17={L,on:false}; }
+  const F=yardHide17; if(F.on===on) return; F.on=on; const zero=new THREE.Matrix4().makeScale(0,0,0), t=new Set(); F.L.forEach(([o,i,m])=>{ o.setMatrixAt(i,on?zero:m); t.add(o); }); t.forEach(o=>o.instanceMatrix.needsUpdate=true); }
+/* 벤 만큼 보리를 감추고 그루터기를 보인다 */
+function hvApply17(cutK){ const L=hvList17, n=Math.round(L.length*clamp(cutK,0,1)); L.forEach(([x,z],i)=>{ const y=terrainH(x,z)+.02, cut=i<n; _q.setFromEuler(_e.set(0,hvBarley17.userData.ry[i],0)); _p.set(x,y,z);
+    _s.set(cut?0:1,cut?0:hvBarley17.userData.sy[i],cut?0:1); _m4.compose(_p,_q,_s); hvBarley17.setMatrixAt(i,_m4); _s.setScalar(cut?1:0); _m4.compose(_p,_q,_s); hvStub17.setMatrixAt(i,_m4); }); hvBarley17.instanceMatrix.needsUpdate=true; hvStub17.instanceMatrix.needsUpdate=true; }
+/* ---- 모래톱 위를 걸을 수 있게 ---- */
+const _groundH17=groundH; groundH=function(x,z,cy){ const h=_groundH17(x,z,cy), S=E17.SAND; if(sand17&&sand17.visible&&x>S.x0+.6&&x<S.x1-.6&&z>S.z0+.6&&z<S.z1-.6) return Math.max(h,S.y+.02); return h; };
+const tarpAt17=(o)=>{ const p=V(E17.CARTG.x,0,E17.CARTG.z+.65); o.position.set(p.x,_groundH16(p.x,p.z),p.z); o.rotation.set(0,0,0); o.scale.set(1,1,1); };
+/* ---- EP.17 단계별 소품 ---- */
+function ep17Visuals(){
+  const s=SI(stage), st=SI, e17=s>=st('e17_fire');
+  if(!e17){ [wp17,dirt17,broom17,leaves17,tools17,tarpCover17,tarpFold17,tarpGround17,hvBarley17,hvStub17,crops17,cartBarley17,cartCabb17,earGrain17,bundle17,mortar17,grainPile17,strawPile17,seedCan17,washPot17,board17,knife17,cabbHead17,saltBowl17,book17,sand17,clamBasin17,shovel17,stovePot17,soupPot17,slab17,spoon17,stars17,...stick17,...sheaves17,...basin17,...cabbPick17,...holes17,...seats17,...bowlsP17,...bowlsH17].forEach(o=>{ if(o) o.visible=false; });
+    fieldPrep17(false); yardGrass17(false); f17reset(); cartObj.tarpPivot.visible=true; potStones17.visible=false; return; }
+  $('epl').textContent='EP.17 「따뜻한 밥」 · 2079년 초여름';
+  const night=stage==='e17_fire'||s>=st('e17_meal'), dawn=stage==='e17_wake'||stage==='e17_ice';
+  WX.tg = dawn ? .45 : 0; WX.tb = dawn ? .3 : .75; SPRING.value=1; snowT=0;
+  /* 밭: 넓은 밭(EP.16 마지막)과 그 위의 EP.17 작물 */
+  field16.visible=true; clearField16(true); barley15.visible=false; fieldPrep17(true); pillar16.visible=false; crops17.visible=true;
+  hvBarley17.visible=hvStub17.visible=true; hvApply17(s>st('e17_field')?1:stage==='e17_field'?f17.cut/5:0);
+  cabbPick17.forEach((m,i)=>m.visible = s<st('e17_field')||(stage==='e17_field'&&i>=f17.cab));
+  /* 흰 기둥: 밤에는 모닥불 곁, 낮에는 석빙고 구석에서 잠든다(장면에서만 보인다) */
+  wp17.visible = stage==='e17_fire'||s>=st('e17_meal'); if(wp17.visible){ if(stage==='e17_fire') wpAt17(E17.PIL,Math.PI/2); else wpAt17(E17.PILM,Math.PI*1.5); wp17.userData.sleep=0; }
+  /* 모닥불: 첫날 밤과 저녁상 */
+  fireGroup.visible = night||stage==='e17_cook'; bfTarget = night ? 1 : stage==='e17_cook'&&f17.sub==='soup' ? 1 : 0; if(bfTarget===0&&!fireGroup.visible) bfLevel=0;
+  dirt17.visible = night; if(night) dirtDraw17(stage==='e17_fire'?[]:[{side:0,kind:'horseP',n:1},{side:1,kind:'horseH',n:1}]);
+  stick17.forEach(o=>o.visible=false); if(stage==='e17_fire'){ stick17[0].visible=true; stick17[0].position.set(E17.HERO.x-.2,_groundH16(E17.HERO.x,E17.HERO.z)+.01,E17.HERO.z+.45); stick17[0].rotation.set(Math.PI/2,0,.6); }
+  slab17.visible = s>=st('e17_cook'); seats17.forEach(o=>o.visible=s>=st('e17_cook')); stars17.visible=false;
+  /* 집: 3년 뒤의 방, 철문은 아침에 손으로 연다 */
+  door7.t = stage==='e17_wake'||stage==='e17_fire' ? 0 : -1.75; doorCol.y1 = Math.abs(door7.a)<.3 ? 2.1 : -99;
+  fireTarget = night||s>=st('e17_cook') ? 1 : .25; tools17.visible = s>=st('e17_ice');
+  /* 리어카: 처음엔 휴게소 창고 안에서 방수포를 덮고 있다 */
+  mortarCart.visible=false; cartObj.tarpPivot.visible=false; cartBarley17.visible = stage==='e17_yard'&&f17.sub===''; cartCabb17.visible = (stage==='e17_field'&&f17.cab>0)||stage==='e17_yard';
+  tarpCover17.visible = s<=st('e17_garage'); if(tarpCover17.visible) tarpAt17(tarpCover17);
+  if(s<=st('e17_garage')){ if(cart.attached) detachCart(); cart.x=E17.CARTG.x; cart.z=E17.CARTG.z+.35; cart.yaw=0; cart.y=_groundH16(cart.x,cart.z); cart.pitch=0; placeCart(); }
+  tarpFold17.visible = (s>st('e17_garage')&&s<st('e17_yard'))||(stage==='e17_yard'&&f17.sub==='');
+  if(tarpFold17.visible){ if(tarpFold17.parent!==cartObj.g) cartObj.g.add(tarpFold17); tarpFold17.position.set(0,.53,-.3); tarpFold17.rotation.set(0,0,0); }
+  else if(s>=st('e17_cook')){ if(tarpFold17.parent!==scene) scene.add(tarpFold17); tarpFold17.visible=true; tarpFold17.position.set(E17.TARP.x+1.6,_groundH16(E17.TARP.x+1.6,E17.TARP.z-1.6)+.06,E17.TARP.z-1.6); tarpFold17.rotation.set(0,.3,0); }
+  /* 마당 */
+  const yardOn = s>st('e17_yard')||(stage==='e17_yard'&&f17.sub!==''); sheaves17.forEach(g=>g.visible=yardOn);
+  yardGrass17(s>=st('e17_yard'));
+  tarpGround17.visible = s>st('e17_yard')&&s<st('e17_cook') || (stage==='e17_yard'&&(f17.sub==='mort'));
+  mortar17.visible = s>=st('e17_yard'); { const on=s>st('e17_yard')||(stage==='e17_yard'&&f17.sub==='done'), p=on?E17.MORTY:V(-2.2,0,13.8); mortar17.position.set(p.x,_groundH16(p.x,p.z),p.z); }
+  const GP=V(E17.MORTY.x-.35,0,E17.MORTY.z+.55); grainPile17.position.set(GP.x,_groundH16(GP.x,GP.z)+.02,GP.z);
+  grainPile17.visible = stage==='e17_thresh'&&f17.beat>0 || stage==='e17_winnow'&&f17.sub===''; grainPile17.scale.set(.9,stage==='e17_winnow'?.16:.04*f17.beat,.9);
+  strawPile17.visible = s>st('e17_thresh')&&s<=st('e17_soak'); strawPile17.position.set(E17.TARP.x-1.0,_groundH16(E17.TARP.x,E17.TARP.z)+.02,E17.TARP.z-.55);
+  basin17.forEach(b=>b.visible=false); basinFill17.forEach(f=>f.visible=false); seedCan17.visible = s>=st('e17_winnow')&&s<st('e17_cook')&&(s>st('e17_winnow')||f17.pour>=2); if(seedCan17.visible) seedCan17.position.set(E17.MORTY.x+.45,_groundH16(E17.MORTY.x,E17.MORTY.z),E17.MORTY.z+.55);
+  if(stage==='e17_winnow'||stage==='e17_pound'){ const a=V(E17.MORTY.x-.5,0,E17.MORTY.z+.95), b=V(E17.MORTY.x-1.3,0,E17.MORTY.z+.95); basin17[0].visible=basin17[1].visible=true; basin17[0].position.set(a.x,_groundH16(a.x,a.z),a.z); basin17[1].position.set(b.x,_groundH16(b.x,b.z),b.z); basin17[0].rotation.set(0,0,0);
+    const f0=stage==='e17_pound'||f17.sub!=='' ? (f17.pour>=1&&stage==='e17_winnow'?0:.6) : 0, f1=stage==='e17_pound'?.0:f17.pour>=1?.7:0; basinFill17[0].visible=f0>0; basinFill17[0].position.y=.04+.06*f0; basinFill17[0].scale.setScalar(.22+.07*f0); basinFill17[1].visible=f1>0; basinFill17[1].position.y=.04+.06*f1; basinFill17[1].scale.setScalar(.22+.07*f1); }
+  washPot17.visible = stage==='e17_soak'||(s>st('e17_soak')&&s<st('e17_cook')); if(washPot17.visible){ const p=V(E17.MORTY.x-.9,0,E17.MORTY.z-.65); washPot17.position.set(p.x,_groundH16(p.x,p.z),p.z); washPot17.rotation.set(0,0,0); washFill17.visible=s>st('e17_soak'); washFill17.material.color.setHex(0xd8c8a0); }
+  board17.visible = stage==='e17_cabbage'&&f17.sub==='cut'; knife17.visible=false; cabbHead17.visible=false; cabbCut17.count=0; saltBowl17.visible = s>st('e17_cabbage')&&s<st('e17_meal') || (stage==='e17_cabbage'&&f17.sub==='done');
+  if(saltBowl17.visible) saltBowl17.position.set(DESKN16.x+.04,DESKN16.y,DESKN16.z-.36);
+  if(board17.visible) board17.position.set(DESKN16.x+.04,DESKN16.y+.015,DESKN16.z+.12);
+  book17.visible=false;
+  sand17.visible = s>=st('e17_clam'); holes17.forEach((h,i)=>{ h.visible=stage==='e17_clam'&&i<f17.clam; if(h.visible){ const c=E17.CLAM[i]; h.position.set(c.x+.4,E17.SAND.y+.02,c.z); h.rotation.y=Math.PI; h.scale.setScalar(1); } });
+  clamBasin17.visible = stage==='e17_clam'; if(clamBasin17.visible){ const c=E17.CLAM[Math.min(2,f17.clam)]; if(clamBasin17.parent!==scene) scene.add(clamBasin17); clamBasin17.position.set(c.x+.15,E17.SAND.y+.02,c.z+.45); clamFill17.count=Math.round(70*f17.clam/3); }
+  shovel17.visible=false;
+  stovePot17.visible = s>=st('e17_cook')&&(f17.sub!==''||s>st('e17_cook')); if(stovePot17.visible){ stovePot17.position.copy(TG.stoveTop); stovePot17.position.y-=.02; }
+  soupPot17.visible = s>=st('e17_meal')||(stage==='e17_cook'&&f17.sub==='done'); if(soupPot17.visible){ soupPot17.position.set(BF.x,_groundH16(BF.x,BF.z)+.3,BF.z); soupClam17.count=18; soupCab17.count=20; bfTarget=Math.min(bfTarget,.6); } potStones17.visible=soupPot17.visible||(stage==='e17_cook'&&f17.sub==='soup');
+  bowlsP17.forEach(b=>b.visible=false); bowlsH17.forEach(b=>b.visible=false); spoon17.visible=false;
+  if(s>=st('end17')){ const T0=slab17.position; bowlsH17.forEach((b,i)=>{ b.visible=true; b.position.set(T0.x+.25+i*.12,T0.y+.15,T0.z+.12-i*.1); }); bowlsP17.forEach((b,i)=>{ b.visible=true; b.position.set(T0.x-.3+i*.1,T0.y+.15,T0.z+.15); }); }
+  leaves17.visible=false; broom17.visible=false; earGrain17.visible=false; bundle17.visible=false; book17.visible=false;
+}
+const _applyVisuals17=applyVisuals; applyVisuals=function(){_applyVisuals17();ep17Visuals();};
+const _invList17=invList; invList=function(){ const L=_invList17(), s=SI(stage), st=SI; if(s<st('e17_fire')) return L;
+  if(stage==='e17_field'&&f17.sub==='cut'||stage==='e17_field'&&f17.sub==='cab') L.push('낫'); if(stage==='e17_yard') L.push('베어 낸 보릿단 (리어카)');
+  if(stage==='e17_cabbage') L.push('봄배추 세 포기'); if(stage==='e17_clam') L.push('삽과 큰 스텐 대야'); if(stage==='e17_cook') L.push('재첩 한 대야','절인 배추','잘 불린 보리'); return L; };
+/* 목표 문구: 단계 안의 작은 순서와 개수 */
+const _updateHUD17=updateHUD; updateHUD=function(){ _updateHUD17(); if(SI(stage)<SI('e17_fire')) return; let o=OBJ[stage];
+  if(stage==='e17_field'){ o = f17.sub==='ear'?'잘 여문 보리 이삭 눌러 보기':f17.sub==='cut'?`낫으로 보리 베기 (${f17.cut}/5)`:f17.sub==='cab'?`함께 먹을 봄배추 따기 (${f17.cab}/3)`:o; }
+  if(stage==='e17_yard'){ o = f17.sub==='tarp'?'방수포를 마당에 넓게 펼치기':f17.sub==='mort'?'화강암 돌절구를 방수포 끝에 옮기기':'마당 한쪽에 보릿단 세워 말리기'; }
+  if(stage==='e17_thresh') o+=` (${f17.beat}/4)`;
+  if(stage==='e17_winnow'){ o = f17.sub===''?'낟알을 큰 스텐 대야에 쓸어 담기':`바람에 맞춰 위에서 아래로 쏟아붓기 (${f17.pour}/2)`; }
+  if(stage==='e17_cabbage'&&f17.sub==='cut') o='책상에서 배추 썰어 소금에 절이기';
+  if(stage==='e17_clam') o+=` (${f17.clam}/3)`;
+  if(stage==='e17_cook'&&f17.sub==='soup') o='마당 모닥불에 냄비 얹고 재첩국 끓이기';
+  $('obj').textContent=o; };
+/* ---- EP.17 매 프레임 ---- */
+function updateEP17(dt){
+  dirtTick17(dt); fxStep17(dt); pillarStep17(dt);
+  if(SI(stage)<SI('e17_fire')) return;
+  if(!seq){ steamAt17([],0); }
+  if(stage==='e17_meal'||(stage==='e17_cook'&&f17.sub==='done')){ if(!seq) steamAt17([soupPot17.position.clone().add(V(0,.2,0))],.8); }
+  if(started&&!seq&&!ended&&!warping){
+    if(stage==='e17_field'&&f17.sub===''&&d2D(player.pos,E17.HV)<7.5) S.e17_crops();
+    else if(stage==='e17_yard'&&f17.sub===''&&d2D(player.pos,E17.SHEAF[1])<5.5&&!updateEP17.y){ updateEP17.y=1; hint('마당 한쪽에 보릿단을 세워 말리자.',3); }
+  }
+}
+const _updateEP3_17=updateEP3; updateEP3=function(dt){ _updateEP3_17(dt); updateEP17(dt); };
+/* ---------- EP.17 「따뜻한 밥」 장면 ---------- */
+let thr17=0; hold(spoon17,1.45,{y:-.05,z:.05});
+const hugBundle17=()=>{ const m=handsMid16(), t=player.theta, f=V(Math.sin(t),0,Math.cos(t)), r=V(Math.cos(t),0,-Math.sin(t)); const ax=r.clone().multiplyScalar(-1).add(V(0,.35,0)).normalize(); bundle17.visible=true; bundle17.scale.setScalar(.75); bundle17.quaternion.setFromUnitVectors(V(0,1,0),ax); bundle17.position.copy(m).addScaledVector(f,.1).add(V(0,.04,0)); };
+const IZF=ICE16.zf, IZB=ICE16.zb, IX=ICE16.x, IFL=ICE16.fl, IT0=ICE16.top;
+const WRH17=V(2.6,0,17.72), WRP17=V(1.32,0,16.68), wpPivW17=i=>{ wp17.updateMatrixWorld(true); return wpArm17[i].getWorldPosition(new THREE.Vector3()); };
+/* 흙바닥에 막대기로 쓰기: 주인공(오른손) / 흰 녀석(오른쪽 팔) */
+function heroWrite17(){ const tip=dirtPt17(dirtTip17.u,dirtTip17.v,.004); tip.y+=.003*Math.sin((seq?seq.t:time)*30); const h=V(player.pos.x,0,player.pos.z), d=h.sub(V(tip.x,0,tip.z)).normalize(); const grip=tip.clone().add(V(d.x*.2,.4,d.z*.2));
+  const s=stick17[0], dir=grip.clone().sub(tip).normalize(); s.visible=true; s.quaternion.setFromUnitVectors(V(0,1,0),dir); s.position.copy(tip).addScaledVector(dir,.31); handTo(grip,1); if(Math.random()<.1) burst(2600+Math.random()*1500,'bandpass',.03,.04); dirtShow17(); }
+function wpWrite17(i=1){ const tip=dirtPt17(dirtTip17.u,dirtTip17.v,.004), pv=wpPivW17(i), dir=pv.clone().sub(tip).normalize(), grip=tip.clone().addScaledVector(dir,.48);
+  const s=stick17[1]; s.visible=true; s.quaternion.setFromUnitVectors(V(0,1,0),dir); s.position.copy(tip).addScaledVector(dir,.31); wpArmTo17(i,grip); if(Math.random()<.08) burst(2400+Math.random()*1500,'bandpass',.025,.04); dirtShow17(); }
+const wpGlide17=(a,b,k,ry)=>{ const e=ease(clamp(k,0,1)); wpAt17(V(a.x+(b.x-a.x)*e,0,a.z+(b.z-a.z)*e),ry); wp17.userData.hop=k>0&&k<1?.035*Math.abs(Math.sin(k*Math.PI*7)):0; };
+function leafStep17(sw){ leaves17.visible=true; leafHome17.forEach((L,i)=>{ const k=clamp((sw[L.spot]||0)*1.35-(i%7)*.05,0,1), z=L.z+((IZF-.9)-L.z)*ease(k), vis=k<.97;
+  _p.set(L.x+Math.sin(i*1.7)*.12*k,IFL+.012+.04*Math.sin(k*Math.PI),z); _q.setFromEuler(_e.set(0,L.r+k*4,0)); _s.setScalar(vis?L.s:0); _m4.compose(_p,_q,_s); leaves17.setMatrixAt(i,_m4); }); leaves17.instanceMatrix.needsUpdate=true; }
+/* 빗자루: 빗자루 끝은 바닥, 자루는 가슴 앞. 두 손이 자루를 잡는다 */
+function broomStep17(sx,fwd=.55){ const t=player.theta, f=V(Math.sin(t),0,Math.cos(t)), r=V(Math.cos(t),0,-Math.sin(t)), p=player.pos;
+  const B=V(p.x+f.x*fwd+r.x*sx,player.y+.02,p.z+f.z*fwd+r.z*sx), Tp=V(p.x+f.x*.22-r.x*.05,player.y+1.08,p.z+f.z*.22-r.z*.05), d=Tp.clone().sub(B).normalize();
+  broom17.visible=true; broom17.quaternion.setFromUnitVectors(V(0,1,0),d); broom17.position.copy(B).addScaledVector(d,.3); broom17.updateMatrixWorld(true); handTo(broom17.localToWorld(V(0,.62,0)),1); handTo(broom17.localToWorld(V(0,1.02,0)),0); }
+/* 보릿단을 두 손으로 쥐고 내리친다(thr17: 0=머리 위, 1=절구 턱) */
+function beatStep17(v){ thr17=v; const m=handsMid16(), t=player.theta, f=V(Math.sin(t),0,Math.cos(t)); const up=V(0,1,0).lerp(f,clamp(v*1.05,0,1)).normalize(); bundle17.visible=true; bundle17.position.copy(m).addScaledVector(up,.38); bundle17.quaternion.setFromUnitVectors(V(0,1,0),up); }
+function introEP17(){
+  bigText('EP.17<small>「따뜻한 밥」</small>'); setTimeout(()=>{ if(stage==='e17_fire') bigText('2079년<small>멸망 후 53년</small>',2800); },3600);
+  f17reset(); tod.t=tod.target=TOD.e17_fire; fireGroup.visible=true; bfLevel=bfTarget=1; put7(E17.HERO.x,E17.HERO.z,-Math.PI/2); wpAt17(E17.PIL,Math.PI/2); char.root.visible=true; sleepHead.visible=false; dirtDraw17([]);
+  const PZ=PILLAR16.z;
+  play([
+    {cam:C([BF.x+3,9,BF.z+12],[BF.x-.5,4,BF.z-4],[BF.x+2.4,1.6,BF.z+5.2],[BF.x-.4,.9,BF.z-1.2]),cut:true,dur:6.4,say:"짙은 어둠이 내려앉은 거처 앞마당, 타닥타닥 타오르는 모닥불 하나가 고요한 밤공기를 데우고 있다.",pose:'hug',fn(){put7(E17.HERO.x,E17.HERO.z,-Math.PI/2);}},
+    {cam:C([E17.HERO.x+1.05,1.12,E17.HERO.z+.7],[E17.PIL.x,.75,E17.PIL.z],[E17.HERO.x+.9,1.05,E17.HERO.z+.6],[E17.PIL.x,.8,E17.PIL.z]),cut:true,dur:7.0,say:"붉게 일렁이는 불꽃을 사이에 두고, 나와 낯선 흰 기둥이 조금 떨어져 서로를 마주하고 있다.",pose:'hug'},
+    {cam:()=>faceCam({d:1.5,h:.75,ly:.62,a:.9}),cut:true,dur:5.6,say:"조금 전 밭에서 벌어진 일이 머릿속을 스치고 지나간다.",pose:'hug'},
+    {cam:fbC16('ward',[-1.75,1.12,3.55],[-.2,1.75,-4.4],[-1.65,1.15,3.2],[-.2,1.75,-4.4]),cut:true,dur:7.0,say:"세상이 무너지기 전, 병실 티비 화면 너머로 스치듯 보았던 장면이 있다.",fn(){fbShow16('ward');pastOn16(true);tod.t=tod.target=.5;},up(k){tvDraw17(.05+k*.48);}},
+    {cam:fbC16('ward',[-.8,1.6,-2.4],[-.2,1.72,-4.4],[-.55,1.68,-3.0],[-.2,1.72,-4.4]),cut:true,dur:7.6,say:"피부가 하얗게 바래 가던 부작용의 끝에서, 끝내 기이한 흰 기둥으로 변해 버린 사람들.",up(k){tvDraw17(.56+k*.44);}},
+    {cam:C([PILLAR16.x+5.6,1.1,PZ+1.6],[PILLAR16.x,1.0,PZ],[PILLAR16.x+3.2,1.15,PZ+.9],[PILLAR16.x,1.0,PZ]),cut:true,dur:7.6,say:"비록 꼼짝도 하지 않지만, 눈앞의 저 기둥도 분명 그런 사람일 거라고 몇 번이고 스스로를 다독인다.",pose:'stand',fn(){fbShow16(null);pastOn16(false);tod.t=tod.target=TOD.e16_moon;wpAt17(PILLAR16,0);put7(PILLAR16.x+2.2,PZ+.15,-Math.PI/2);}},
+    {cam:C([PILLAR16.x+14,3.2,PZ+9],[PILLAR16.x,.6,PZ],[PILLAR16.x+13,3.0,PZ+8.4],[PILLAR16.x,.6,PZ]),cut:true,dur:7.0,say:"영원히 혼자일 거라 믿었던 세상의 끝에서, 마침내 또 다른 누군가를 만났다.",pose:'stand'},
+    {cam:C([PILLAR16.x+3.4,.9,PZ+2.6],[PILLAR16.x+1.4,.6,PZ],[PILLAR16.x+3.1,.85,PZ+2.3],[PILLAR16.x+1.4,.55,PZ]),cut:true,dur:7.4,say:"너무나 반가운 마음에 북받치는 감정을 누를 길이 없어, 그 자리에 털썩 주저앉고 말았다.",pose:'stand',fn(){put7(PILLAR16.x+1.5,PZ+.1,-Math.PI/2);},up(k){if(k>.32)player.pose='sob';}},
+    {cam:C([PILLAR16.x+2.45,.72,PZ+.95],[PILLAR16.x+1.5,.55,PZ+.1],[PILLAR16.x+2.3,.7,PZ+.85],[PILLAR16.x+1.5,.55,PZ+.1]),cut:true,dur:6.4,say:"그리고 어깨를 들썩이며, 한참을 소리 내어 울었다.",pose:'sob',fn(){put7(PILLAR16.x+1.5,PZ+.1,-Math.PI/2);}},
+    {cam:()=>faceCam({d:1.45,h:.85,ly:.6,a:-.7}),cut:true,dur:6.4,say:"돌이켜 보니 첫 만남부터 너무 못난 꼴을 보인 것만 같아, 얼굴이 후끈 달아오른다.",pose:'shy',fn(){tod.t=tod.target=TOD.e17_fire;wpAt17(E17.PIL,Math.PI/2);put7(E17.HERO.x,E17.HERO.z,-Math.PI/2);}},
+  ],()=>{ player.pose='stand'; hint('발치의 나뭇가지를 주워, 흙바닥에 글씨를 써 보자.',3.5); });
+}
+Object.assign(S,{
+  e17_talk(){ const F=$('fade'), PZ=PILLAR16.z; let L1='아까 밭에서...'; play([
+    {cam:C([WRH17.x+.55,1.05,WRH17.z+.55],[2.55,.02,17.22],[WRH17.x+.42,.98,WRH17.z+.45],[2.55,.02,17.22]),cut:true,dur:7.4,say:"나뭇가지 하나를 쥐고 흙바닥에 한 글자씩 적어 가며, 조심스레 말을 건네 본다.",pose:'crouch',fn(){put7(WRH17.x,WRH17.z,Math.PI);dirtDraw17([]);stick17[0].visible=false;},
+      up(k){ const n=Math.floor(segK(k,.2,.95)*(L1.length+1)); dirtDraw17([{side:1,kind:'text',text:L1,n}]); if(k>.15) heroWrite17(); else handTo(V(WRH17.x-.15,.05,WRH17.z-.3),1); }},
+    {cam:C([1.35,1.25,17.95],[1.75,.05,17.05],[1.4,1.2,17.85],[1.75,.05,17.05]),cut:true,dur:6.0,say:"그런데 돌아온 대답은 전혀 뜻밖이었다.",pose:'crouch',fn(){wpAt17(E17.PIL,0);},
+      up(k){ if(k<.35){ wpGlide17(E17.PIL,WRP17,k/.35,0); return; } wpAt17(WRP17,0); const n=k>.42?1:0; dirtDraw17([{side:1,kind:'text',text:L1,n:99},{side:0,kind:'text',text:'?',n,line:0}]); if(k>.38) wpWrite17(1); }},
+    {cam:C([1.15,1.0,17.6],[1.7,.02,17.05],[1.18,.95,17.5],[1.7,.02,17.05]),cut:true,dur:4.4,
+      up(k){ const T='놀라서 기절했어', n=Math.floor(segK(k,.05,.95)*(T.length+1)); dirtDraw17([{side:1,kind:'text',text:L1,n:99},{side:0,kind:'text',text:'?',n:1,line:0},{side:0,kind:'text',text:T,n,line:1}]); wpWrite17(1); }},
+    {cam:C([PILLAR16.x+.35,1.42,PZ+.05],[PILLAR16.x+9,1.0,PZ],[PILLAR16.x+.32,1.42,PZ+.05],[PILLAR16.x+3,.9,PZ]),cut:true,dur:6.6,say:"아까 캄캄한 밭 한복판으로 웬 시커멓고 동그란 머리가 다짜고짜 달려드는 바람에,",pose:'stand',fn(){tod.t=tod.target=TOD.e16_moon;wpAt17(PILLAR16,Math.PI/2);put7(PILLAR16.x+9.5,PZ,-Math.PI/2);},
+      up(k){ walk16([V(PILLAR16.x+9.5,0,PZ),V(PILLAR16.x+1.3,0,PZ)],k,.05,.95,5.4); }},
+    {cam:C([PILLAR16.x+3.2,1.3,PZ+2.8],[PILLAR16.x,1.0,PZ],[PILLAR16.x+3.0,1.25,PZ+2.6],[PILLAR16.x,1.0,PZ]),cut:true,dur:6.2,say:"너무 놀라 선 채로 기절해 버려서, 아무것도 기억나지 않는다는 것이다.",shake:.006,pose:'stand',fn(){cineWalk=0;put7(PILLAR16.x+1.25,PZ,-Math.PI/2);wp17.userData.hop=.05;wp17.userData.squash=.12;burst(380,'lowpass',.25,.2);},
+      up(k){ const u=wp17.userData; u.hop=Math.max(0,.05*(1-k*6)); u.squash=Math.max(0,.12*(1-k*5)); u.shake=k<.35?.012*(1-k/.35):0; canvas.style.filter=k>.12&&k<.3?`brightness(${1+1.6*Math.sin((k-.12)/.18*Math.PI)})`:''; },end(){canvas.style.filter='';wp17.userData.shake=0;}},
+    {cam:()=>faceCam({d:1.5,h:.85,ly:.62,a:.8}),cut:true,dur:6.2,say:"창피한 모습을 들키지 않았다는 사실에, 속으로 깊은 안도의 한숨을 삼킨다.",pose:'sigh',fn(){tod.t=tod.target=TOD.e17_fire;wpAt17(WRP17,0);put7(E17.HERO.x,E17.HERO.z,-Math.PI/2);stick17[0].visible=false;stick17[1].visible=false;}},
+    {cam:C([2.2,1.6,18.45],[2.2,.05,17.1],[2.2,1.5,18.3],[2.2,.05,17.1]),cut:true,dur:8.0,say:"그렇게 모닥불 아래에서, 흙바닥에 글자를 쓰고 지우기를 몇 번이고 되풀이한다.",pose:'crouch',fn(){put7(WRH17.x,WRH17.z,Math.PI);},
+      up(k){ const items=[{side:1,kind:'text',text:L1,n:99},{side:0,kind:'text',text:'?',n:1},{side:0,kind:'text',text:'놀라서 기절했어',n:99,line:1}], er=[0,0];
+        if(k<.25){ er[1]=segK(k,0,.22); handTo(dirtPt17(.55+.4*er[1],.62,.05),1); } else if(k<.55){ items.length=0; items.push({side:1,kind:'scrib',n:segK(k,.27,.53),line:0},{side:0,kind:'text',text:'?',n:1},{side:0,kind:'text',text:'놀라서 기절했어',n:99,line:1}); heroWrite17(); }
+        else if(k<.8){ items.length=0; items.push({side:1,kind:'scrib',n:1,line:0},{side:0,kind:'scrib',n:segK(k,.57,.78),line:0}); er[0]=0; wpWrite17(1); }
+        else { items.length=0; items.push({side:1,kind:'scrib',n:1,line:0},{side:0,kind:'scrib',n:1,line:0},{side:1,kind:'scrib',n:segK(k,.82,1),line:1}); heroWrite17(); }
+        dirtDraw17(items,er); }},
+    {cam:C([BF.x+.5,2.4,BF.z+6.2],[BF.x,.6,BF.z],[BF.x+.8,3.2,BF.z+8.0],[BF.x,.6,BF.z]),cut:true,dur:7.6,say:"길고 시렸던 세월 끝에, 처음으로 외롭지 않은 밤이 깊어 간다.",pose:'hug',fn(){put7(E17.HERO.x,E17.HERO.z,-Math.PI/2);wpAt17(E17.PIL,Math.PI/2);stick17.forEach(s=>s.visible=false);},up(k){ bfTarget=1-.75*k; if(k>.7){F.style.transition='opacity 1.6s';F.style.opacity='1';} }},
+  ],()=>{ f17.talked=1; go('e17_wake'); S.e17_wake(); }); },
+  e17_wake(){ const F=$('fade'); play([
+    {cam:C([.85,2.05,8.5],[2.2,.5,6.8],[.95,2.0,8.3],[2.2,.5,6.75]),cut:true,dur:7.0,say:"푸르스름한 새벽빛 속에서, 포근한 나무 침대 위에 누운 채 눈을 뜬다.",pose:'stand',fn(){tod.t=tod.target=TOD.e17_wake;wp17.visible=false;dirt17.visible=false;fireGroup.visible=false;F.style.transition='opacity 2.2s';F.style.opacity='0';char.root.visible=true;put7(2.2,7.52,0);door7.t=door7.a=0;},
+      up(k){ char.root.position.set(2.2,.6,7.52); char.root.rotation.x=-Math.PI/2*(1-segK(k,.7,1)); },end(){char.root.rotation.x=0;}},
+    {cam:C([-1.15,1.55,11.6],[.3,1.0,9.6],[-1.2,1.5,11.7],[-.3,1.0,12.0]),cut:true,dur:7.4,say:"한결 개운해진 몸을 일으켜 문밖으로 나서자, 아직 서늘한 새벽 공기가 얼굴을 훑고 지나간다.",pose:'sitHigh',fn(){put7(1.68,6.85,-Math.PI/2);},
+      up(k,dt){ if(k<.2) return; const p=doorStand(0); if(k<.62){ player.pose='stand'; walk16([V(1.68,0,6.85),V(1.2,0,8.6),V(.3,0,10.6),V(p.x,0,p.z)],k,.2,.62,1.3); } else { cineWalk=0; if(!this._p){ this._p=1; put7(p.x,p.z,p.th); } doorDo(segK(k,.62,1),dt,{from:0,to:-1.75,r0:.25,r1:.9,rel:-.85}); if(!this._c&&k>.7){ this._c=1; clack(); } } },end(){cineWalk=0;}},
+    {cam:()=>faceCam({d:1.55,h:1.5,ly:1.38,a:.6}),cut:true,dur:6.4,say:"그 순간, 어젯밤 일이 모두 꿈이었을지도 모른다는 불안이 온몸에 소름처럼 번진다.",pose:'stand',fn(){put7(-.4,14.2,Math.PI*.9);},
+      up(k){ camera.position.lerp(V(player.pos.x+Math.sin(player.theta+.6)*1.0,player.y+1.48,player.pos.z+Math.cos(player.theta+.6)*1.0),k>.35&&k<.6?.08:0); canvas.style.filter=k>.35&&k<.6?`brightness(${(1-.25*Math.sin((k-.35)/.25*Math.PI)).toFixed(2)}) contrast(1.15)`:''; if(k>.62){ player.pose='stand'; walk16([V(-.4,0,14.2),V(2.5,0,13.6),V(4.8,0,11.5)],k,.62,1,5.0); } },end(){canvas.style.filter='';cineWalk=0;}},
+  ],()=>{ cineWalk=0; put7(4.8,11.5,Math.PI*.95); go('e17_ice'); hint('석빙고로 달려가자!',3); }); },
+  e17_ice(){ const out=V(IX+.35,0,IZF-.85), TP=V(5.98,IFL,-66.7); const sw=[0,0,0]; const lightOn=on=>{ iceIn16.visible=on; ice16On=on; iceCol16.y1=on?-99:8; if(on){ basinsLight15.position.set(IX,IFL+1.7,IZF+2.2); basinsLight15.color.setHex(0xdfe6f0); basinsLight15.intensity=2.4; } else { basinsLight15.intensity=0; basinsLight15.position.copy(lightHome16); basinsLight15.color.setHex(0xfff0dc); } };
+    play([
+    {cam:C([IX+2.3,IT0+1.4,IZF-4.2],[IX+.1,IT0+.95,IZF-.4],[IX+2.0,IT0+1.35,IZF-3.6],[IX+.1,IT0+.95,IZF-.4]),cut:true,dur:6.4,say:"떨리는 마음을 안고 석빙고로 달려가, 나무 문을 살며시 열어 본다.",pose:'stand',fn(){put7(IX+1.5,IZF-6.5,0);lightOn(false);iceIn16.visible=true;ice16On=true;iceCol16.y1=-99;basinsLight15.position.set(IX,IFL+1.7,IZF+2.2);basinsLight15.color.setHex(0xdfe6f0);basinsLight15.intensity=0;leafStep17(sw);wpAt17(V(TP.x,0,TP.z),0);wp17.userData.base.y=IFL;wp17.userData.sleep=1;},
+      up(k){ if(k<.45){ walk16([V(IX+1.5,0,IZF-6.5),out],k,0,.45,2.0); return; } cineWalk=0; if(!this._p){ this._p=1; put7(out.x,out.z,0); } player.pose='reach'; const d=ease(segK(k,.55,.98)); iceDoor16.rotation.y=1.9*d; if(k<.8) handOn(iceDoor16,.74,.92,-.08,1); basinsLight15.intensity=2.4*d; if(!this._c&&k>.55){ this._c=1; burst(260,'bandpass',.18,.7); } }},
+    {cam:C([IX+.05,IT0+1.15,IZF+.3],[IX+.3,IFL+.5,IZB],[IX+.05,IT0+1.1,IZF+.65],[IX+.3,IFL+.5,IZB]),cut:true,dur:5.6,say:"가슴속에 뭉쳐 있던 불안이 그제야 사르르 녹아내린다.",pose:'stand',fn(){iceDoor16.rotation.y=1.9;put7(IX,IZF+.15,0);}},
+    {cam:C([IX-.25,IFL+1.05,TP.z-1.75],[TP.x,IFL+.85,TP.z],[IX-.18,IFL+1.0,TP.z-1.5],[TP.x,IFL+.85,TP.z]),cut:true,dur:6.4,say:"서늘한 냉기가 감도는 돌벽 한구석에, 흰 기둥 하나가 미동도 없이 우뚝 서 있다.",pose:'stand',fn(){put7(IX-.1,IZF+1.3,0);}},
+    {cam:C([IX-.55,IFL+1.25,IZF+.9],[IX+.2,IFL+.3,IZB-1.3],[IX-.5,IFL+1.2,IZF+1.1],[IX+.2,IFL+.3,IZB-1.4]),cut:true,dur:8.6,say:"곤히 잠든 녀석이 깨지 않게 조심하며, 바닥에 뒹구는 낙엽과 억새 부스러기를 살살 문밖으로 쓸어 낸다.",pose:'sweep',fn(){put7(IX-.05,IZB-1.6,Math.PI);},
+      up(k){ const s=Math.sin(seq.t*2.4); broomStep17(s*.32); sw[0]=segK(k,.05,.55); sw[1]=segK(k,.4,.95)*.4; leafStep17(sw); if(Math.random()<.05) rustle();
+        const u=wp17.userData; if(k>.38&&k<.44){ u.shake=.006; if(!this._w){ this._w=1; player.pose='stand'; } } else { u.shake=0; if(this._w&&k>.5) player.pose='sweep'; }
+        if(k>.5) player.pos.z=IZB-1.6-(k-.5)*2.2; }},
+    {cam:C([IX+.55,IFL+1.3,IZF+2.8],[IX-.1,IFL+.25,IZF-.6],[IX+.5,IFL+1.25,IZF+2.5],[IX-.1,IFL+.25,IZF-.6]),cut:true,dur:7.4,say:"비질을 하는 동안, 어젯밤 나누었던 이야기들을 하나씩 천천히 되짚어 본다.",pose:'sweep',fn(){put7(IX,IZF+2.2,Math.PI);},
+      up(k){ broomStep17(Math.sin(seq.t*2.6)*.3); sw[0]=1; sw[1]=.4+.6*segK(k,0,.5); sw[2]=segK(k,.35,.95); leafStep17(sw); player.pos.z=IZF+2.2-k*1.6; if(Math.random()<.05) rustle(); },end(){broom17.visible=false;handIK[0].on=handIK[1].on=false;}},
+    {cam:()=>faceCam({d:1.4,h:.7,ly:1.0,a:.9}),cut:true,dur:6.8,say:"시계도 달력도 소용없어진 멸망한 세상, 고개를 들어 불빛 하나 없는 밤하늘을 올려다본다.",pose:'hug',fn(){lightOn(false);leaves17.visible=false;tod.t=tod.target=TOD.e17_fire;fireGroup.visible=true;bfLevel=bfTarget=1;dirt17.visible=true;dirtDraw17([]);put7(E17.HERO.x,E17.HERO.z,-Math.PI/2);wpAt17(E17.PIL,Math.PI/2);wp17.userData.sleep=0;pastOn16(true);},up(k){ if(k>.4) player.pose='stand'; }},
+    {cam:C([BF.x+3.5,.7,BF.z+5.5],[BF.x-25,70,BF.z+130],[BF.x+3.5,.7,BF.z+5.5],[BF.x-20,85,BF.z+130]),cut:true,dur:6.4,say:"남쪽 하늘에는 목동자리와 처녀자리가 또렷하게 떠 있다.",fn(){stars17.visible=true;stars17.position.set(BF.x+3.5,0,BF.z+5.5);}},
+    {cam:C([BF.x+.4,1.1,BF.z+3.6],[BF.x-.3,.7,BF.z],[BF.x+.3,1.05,BF.z+3.2],[BF.x-.3,.7,BF.z]),cut:true,dur:8.4,say:"별자리의 위치와 살갗에 닿는 포근한 공기로 미루어 보면, 지금은 5월에서 6월 사이쯤인 듯하다.",pose:'hug',fn(){stars17.visible=false;put7(E17.HERO.x,E17.HERO.z,-Math.PI/2);}},
+    {cam:C([IX+3.0,IT0+1.2,IZF-5.6],[IX+.6,IT0+.9,IZF-.6],[IX+2.6,IT0+1.15,IZF-5.0],[IX+.6,IT0+.9,IZF-.6]),cut:true,dur:6.6,say:"흰 녀석은 작년 가을 무렵 이곳까지 흘러들어왔다고 흙바닥에 적었다.",filter:'sepia',fn(){fireGroup.visible=false;dirt17.visible=false;wpAt17(V(IX+1.1,0,IZF-1.2),Math.PI);char.root.visible=false;tod.t=tod.target=.62;iceDoor16.rotation.y=0;}},
+    {cam:C([IX+.05,IT0+1.15,IZF+.3],[IX+.4,IFL+.35,IZB],[IX+.05,IT0+1.1,IZF+.7],[IX+.4,IFL+.35,IZB]),cut:true,dur:6.2,say:"그때 이미 석빙고 안의 얼음은 흔적도 없이 녹아 있었다고 한다.",fn(){lightOn(true);iceDoor16.rotation.y=1.9;tubIce16.visible=true;iceDebris16.visible=true;wp17.visible=false;},end(){tubIce16.visible=false;lightOn(false);iceDoor16.rotation.y=0;}},
+    {cam:C([1.55,.95,17.6],[1.8,.02,17.05],[1.58,.9,17.5],[1.8,.02,17.05]),cut:true,dur:7.4,say:"그렇다면 내가 정신을 잃고 잠들어 있던 시간은, 적어도 1년이 훌쩍 넘는다는 뜻이다.",filter:'',fn(){tod.t=tod.target=TOD.e17_fire;fireGroup.visible=true;dirt17.visible=true;dirtDraw17([]);wpAt17(WRP17,0);char.root.visible=true;put7(E17.HERO.x,E17.HERO.z,-Math.PI/2);},
+      up(k){ const T='얼음은 없었어.', n=Math.floor(segK(k,.05,.8)*(T.length+1)); dirtDraw17([{side:0,kind:'text',text:T,n,line:0}]); if(k<.85) wpWrite17(1); else stick17[1].visible=false; }},
+    {cam:C([-.55,1.45,6.15],[-2.1,.85,7.7],[-.6,1.4,6.25],[-2.1,.85,7.7]),cut:true,dur:6.8,say:"다행히 흰 녀석은 책상 위에 남겨 두었던 내 일지를 읽고,",filter:'sepia',fn(){stick17[1].visible=false;fireGroup.visible=false;dirt17.visible=false;char.root.visible=false;tod.t=tod.target=.55;woodBed16.visible=false;towers16.visible=false;floor16.visible=false;oldBed16.forEach(o=>o.visible=true);if(leafIM15)leafIM15.visible=true;wpAt17(V(-1.55,0,7.9),-Math.PI/2);notebook16.visible=true;},
+      end(){woodBed16.visible=true;towers16.visible=true;floor16.visible=true;oldBed16.forEach(o=>o.visible=false);if(leafIM15)leafIM15.visible=false;}},
+    {cam:C([TP.x+.35,IFL+1.25,TP.z-1.45],[TP.x-.1,IFL+.35,TP.z],[TP.x+.3,IFL+1.2,TP.z-1.35],[TP.x-.1,IFL+.35,TP.z]),cut:true,dur:7.2,say:"석빙고 깊숙한 곳의 종자들을 꺼내 넓은 밭을 일구어 두었다고 한다.",fn(){lightOn(true);iceDoor16.rotation.y=1.9;tubIce16.visible=true;tubIce16.userData.lid.position.set(.35,-.3,.2);tubIce16.userData.lid.rotation.z=.2;sealPacks16.forEach((p,i)=>{p.visible=true;p.position.set(TP.x-.05+(i%3)*.05,IFL+.1+i*.018,TP.z-.04+Math.floor(i/3)*.05);p.rotation.set(0,(i%3)*.5,0);});wpAt17(V(TP.x-.62,0,TP.z-.2),Math.PI/2);wp17.userData.base.y=IFL;},
+      up(k){ const p=sealPacks16[Math.min(6,Math.floor(k*7))]; wpArmTo17(1,V(TP.x,IFL+.38,TP.z)); if(k>.5){ sealPacks16[6].position.lerp(V(TP.x-.25,IFL+.75,TP.z-.1),.08); } },
+      end(){lightOn(false);tubIce16.visible=false;tubIce16.userData.lid.position.set(0,.41,0);tubIce16.userData.lid.rotation.z=0;sealPacks16.forEach(p=>p.visible=false);iceDoor16.rotation.y=0;}},
+    {cam:C([14,2.2,-8],[21.5,.6,-1],[15.5,2.0,-7],[21.5,.6,-1]),cut:true,dur:4.2,fn(){tod.t=tod.target=.45;crops17.visible=false;hvBarley17.visible=hvStub17.visible=false;field16.children.forEach(o=>{if(o.isInstancedMesh)o.visible=false;});wpAt17(V(21.5,0,-1),.6);},
+      end(){crops17.visible=true;hvBarley17.visible=hvStub17.visible=true;field16.children.forEach(o=>{if(o.isInstancedMesh)o.visible=true;});}},
+    {cam:fbC17('farm',[3.2,1.0,3.6],[0,.5,-.6],[2.8,.95,3.2],[0,.5,-.6]),cut:true,dur:8.6,say:"세상이 무너지기 전, 농사를 짓던 부모님 곁에서 일손을 거들며 어깨너머로 익힌 기억이 남아 있었다고 했다.",fn(){wp17.visible=false;fbShow16('farm17');tod.t=tod.target=.4;}},
+    {cam:C([.55,1.35,15.7],[1.7,.6,13.35],[.75,1.3,15.5],[1.7,.6,13.35]),cut:true,dur:7.0,say:"석빙고를 나와 거처 쪽으로 향하자, 흰 녀석이 쓰던 농기구들이 한쪽에 가지런히 세워져 있다.",filter:'',pose:'stand',fn(){fbShow16(null);pastOn16(false);tod.t=tod.target=TOD.e17_ice+.04;tools17.visible=true;char.root.visible=true;put7(3.05,14.45,-Math.PI*.7);}},
+  ],()=>{ go('e17_garage'); hint('휴게소 안쪽 창고로 가서, 숨겨 둔 리어카를 찾자.',3.5); }); },
+  e17_tarp(){ const CG=E17.CARTG, front=V(CG.x,0,CG.z+2.35); basinsLight15.position.set(CG.x-.9,2.6,CG.z+2.2); basinsLight15.color.setHex(0xffe8c8); basinsLight15.intensity=2.8; play([
+    {cam:C([116.8,1.65,-66.1],[117.8,.9,-70.2],[117.0,1.6,-66.6],[118.2,.9,-70.6]),cut:true,dur:6.4,say:"이어서, 정신을 잃기 전 만일을 대비해 휴게소 안쪽 깊숙이 숨겨 두었던 리어카를 찾아간다.",pose:'stand',fn(){put7(116.2,-66.0,Math.PI*.85);},up(k){walk16([V(116.2,0,-66.0),V(117.6,0,-68.0),front],k,.05,.85,1.3);},end(){cineWalk=0;}},
+    {cam:C([CG.x-1.7,1.35,CG.z+2.4],[CG.x,.75,CG.z+.2],[CG.x-1.55,1.3,CG.z+2.2],[CG.x,.75,CG.z+.2]),cut:true,dur:7.0,say:"위를 덮어 둔 낡은 검은 방수포를 걷어 내자, 켜켜이 쌓여 있던 먼지가 뿌옇게 피어오르며,",pose:'reach',fn(){put7(front.x,front.z,Math.PI);tarpAt17(tarpCover17);tarpCover17.visible=true;},
+      up(k){ const e=ease(segK(k,.22,.7)); tarpCover17.position.z=CG.z+.65+e*1.6; tarpCover17.position.y=_groundH16(CG.x,CG.z)-e*.75; tarpCover17.scale.set(1,1-e*.9,1-e*.25);
+        const g=V(CG.x,.9-e*.6,CG.z+1.25+e*.9); handTo(g.clone().add(V(-.3,0,0)),0); handTo(g.clone().add(V(.3,0,0)),1); if(k>.25&&k<.72){ player.pos.z=front.z+e*.55; player.pose='push'; } if(!this._d&&k>.32){ this._d=1; dustBurst17(V(CG.x,.9,CG.z),26,.7); burst(240,'lowpass',.3,.8); rustle(); } }},
+    {cam:C([CG.x-1.6,1.15,CG.z+1.9],[CG.x,.55,CG.z],[CG.x-1.45,1.1,CG.z+1.7],[CG.x,.55,CG.z]),cut:true,dur:6.0,say:"멀쩡한 리어카가 온전한 모습을 드러낸다.",pose:'crouch',fn(){tarpCover17.visible=false;tarpFold17.visible=true;if(tarpFold17.parent!==scene)scene.add(tarpFold17);put7(CG.x+.7,CG.z+2.15,Math.PI*.92);},
+      up(k){ const a=V(CG.x+.62,.08,CG.z+1.72), b=cartObj.g.localToWorld(V(0,.53,-.3)); if(k<.3){ tarpFold17.position.copy(a); } else { const e=segK(k,.3,.85); if(e>.1) player.pose='stand'; fly(tarpFold17,a,b,e,.25); } if(Math.random()<.03) dustBurst17(V(CG.x,.6,CG.z),2,.3); }},
+    {cam:()=>faceCam({d:1.7,h:1.45,ly:1.3,a:.7}),cut:true,dur:6.0,say:"이걸 찾았더라면 흰 녀석도 한결 편했을 텐데, 혼잣말을 작게 중얼거리며 리어카를 끈다.",pose:'stand',fn(){cartObj.g.add(tarpFold17);tarpFold17.position.set(0,.53,-.3);tarpFold17.rotation.set(0,0,0);put7(CG.x+.1,CG.z+2.3,Math.PI*.1);},up(k){ if(k>.3&&k<.7) char.neck.rotation.y=Math.sin((k-.3)/.4*Math.PI*3)*.25; },end(){char.neck.rotation.y=0;}},
+  ],()=>{ basinsLight15.intensity=0; basinsLight15.position.copy(lightHome16); basinsLight15.color.setHex(0xfff0dc); const h=cartHandle(); put7(h.x,h.z+.35,Math.PI); attachCart(); go('e17_field'); hint('리어카를 끌고, 밭으로 가자.',3.5); }); },
+  e17_crops(){ f17.sub='arrive'; const HV=E17.HV; if(cart.attached) detachCart(); cart.x=HV.x+2.6; cart.z=-.75; cart.yaw=Math.PI/2; cart.y=_groundH16(cart.x,cart.z); cart.pitch=0; placeCart(); play([
+    {cam:C([HV.x-4,3.2,-3.6],[HV.x+6,.5,4],[HV.x-2,2.6,-3.2],[HV.x+10,.5,4]),cut:true,dur:7.0,say:"환한 아침 햇살 아래 드러난 넓은 밭에는, 셀 수 없이 많은 작물이 자라고 있다.",pose:'stand',fn(){put7(HV.x+1.4,.75,-Math.PI/2);}},
+    {cam:C([22.3,.42,.5],[26,.25,2.6],[25.5,.38,.4],[29,.25,2.6]),cut:true,dur:8.0,say:"속이 꽉 찬 배추와 무, 아직 어린 고추 모종과 푸른 콩잎, 그리고 바람결에 일렁이는 밀까지."},
+    {cam:C([HV.x+1.7,1.15,.25],[HV.x,.85,2.0],[HV.x+1.55,1.1,.3],[HV.x,.85,2.0]),cut:true,dur:6.6,say:"그 가운데 오늘 거두어들일 것은, 계절을 견디고 가장 먼저 익은 보리다.",pose:'stand',fn(){put7(HV.x,.95,0);}},
+  ],()=>{ f17.sub='ear'; updateHUD(); hint('잘 여문 보리 이삭을 손끝으로 눌러 보자.',3); }); },
+  e17_ear(){ const HV=E17.HV, ear=V(HV.x+.05,.98,1.58); play([
+    {cam:C([HV.x+1.1,1.25,.15],[HV.x,1.0,1.4],[HV.x+.95,1.2,.25],[HV.x,1.0,1.4]),cut:true,dur:7.0,say:"황금빛으로 물든 보리밭 앞에 멈춰 서서, 잘 여문 이삭에서 낟알 하나를 떼어 낸다.",pose:'reach',fn(){put7(HV.x,1.02,0);},up(k){ handTo(ear.clone().add(V(0,.02*Math.sin(seq.t*2),0)),1); if(k>.6){ earGrain17.visible=true; earGrain17.position.copy(handW(1)).add(V(0,.03,.04)); } }},
+    {cam:C([HV.x+.62,1.22,1.36],[HV.x+.05,1.08,1.12],[HV.x+.58,1.2,1.34],[HV.x+.05,1.08,1.12]),cut:true,dur:7.6,say:"손끝으로 꾹 눌러 보니, 물기 하나 없이 단단하게 여문 감촉이 전해진다. 거둘 때가 되었다.",pose:'hold',up(k){ earGrain17.visible=true; const h=char.hd[1].getWorldPosition(new THREE.Vector3()); earGrain17.position.copy(h).add(V(0,.035,0)); handTo(h.clone().add(V(-.04,.03,.01)),0); earGrain17.scale.set(1,.7-.15*Math.max(0,Math.sin(seq.t*3)),1.9); },end(){earGrain17.visible=false;}},
+  ],()=>{ f17.sub='cut'; updateHUD(); hint('낫을 고쳐 쥐고, 보리를 베자.',3); }); },
+  e17_cut(){ const i=f17.cut, HV=E17.HV, x=HV.x-1.35+i*.68, P=V(x,0,1.05), steps=[];
+    const base={pose:'mow',fn(){sickleHeld.visible=true;put7(P.x,P.z,0);},up(k){ const kk=segK(k,.15,.85); hvApply17((i+kk)/5); handTo(V(x+.05,.42,1.5),0); if(Math.random()<.06) burst(3000,'highpass',.05,.06); }};
+    steps.push(Object.assign({},base,{cam:C([x+1.6,1.0,.3],[x,.45,1.5],[x+1.4,.95,.4],[x,.45,1.5]),cut:true,dur:i===0?8.0:4.0,say:i===0?"날이 잘 선 낫을 고쳐 쥐고, 땅에서 한 뼘쯤 남겨 둔 채 억센 보리 줄기를 베어 나간다.":''}));
+    if(i===2){ steps.push({cam:C([19.3,1.7,-12.0],[19.5,.9,-6],[19.4,1.65,-11.6],[19.5,.9,-6]),cut:true,dur:7.4,say:"문득, 흰 녀석이 이곳을 처음 찾았을 때 들풀 사이로 보리가 저절로 자라고 있었다던 이야기가 떠오른다.",filter:'sepia',fn(){sickleHeld.visible=false;wpAt17(V(19.5,0,-6),.4);char.root.visible=false;}},
+      {cam:C([x+.35,.28,1.75],[x,.02,2.1],[x+.3,.25,1.8],[x,.02,2.1]),cut:true,dur:6.4,say:"얼마나 흘렀는지 모를 시간 너머, 내가 손수 땅에 묻었던 첫 씨앗들이,",fn(){wp17.visible=false;char.root.visible=true;grainBurst17(V(x,.25,2.1),24,_groundH16(x,2.1)+.03,.25);}},
+      {cam:C([x+2.4,1.3,-.6],[x,.7,1.6],[x+2.2,1.25,-.5],[x,.7,1.6]),cut:true,dur:6.4,say:"끝내 스스로 대를 이어 가며 이 자리를 꿋꿋이 지켜 온 것이다.",filter:'',pose:'mow',fn(){sickleHeld.visible=true;put7(P.x,P.z,0);},up(k){ handTo(V(x+.05,.42,1.5),0); }}); }
+    if(i===4){ steps.push({cam:C([x-.9,1.25,2.35],[x,1.05,1.05],[x-.82,1.22,2.25],[x,1.05,1.05]),cut:true,dur:6.4,say:"끝까지 버텨 주어 고맙다고, 말없이 인사를 건넨다.",pose:'embrace',fn(){sickleHeld.visible=false;bundle17.visible=true;},up(){ hugBundle17(); }},
+      {cam:C([x+.4,1.15,-.9],[x,1.0,1.05],[x+.3,1.1,-.75],[x,1.0,1.05]),cut:true,dur:7.6,say:"벅차오르는 가슴을 꾹 누르며, 한 단 한 단 정성스레 보리를 베어 품에 안는다.",pose:'embrace',up(){ hugBundle17(); },end(){bundle17.visible=false;bundle17.scale.setScalar(1);}}); }
+    play(steps,()=>{ sickleHeld.visible=false; f17.cut++; if(f17.cut>=5){ f17.sub='cab'; hint('함께 먹을 봄배추도 몇 포기 따 두자.',3); } updateHUD(); }); },
+  e17_pick(){ const i=f17.cab, c=E17.CABB[i], m=cabbPick17[i]; play([
+    {cam:C([c.x+1.3,1.0,c.z-1.6],[c.x,.3,c.z],[c.x+1.2,.95,c.z-1.45],[c.x,.3,c.z]),cut:true,dur:3.8,pose:'crouch',fn(){put7(c.x,c.z-.6,0);m.visible=true;},
+      up(k){ const e=segK(k,.25,.75); m.position.y=terrainH(c.x,c.z)+.02+e*.35; handTo(m.position.clone().add(V(-.1,.15,0)),0); handTo(m.position.clone().add(V(.1,.15,0)),1); if(k>.25&&!this._r){ this._r=1; rustle(); } if(k>.8){ m.visible=false; } }},
+  ],()=>{ f17.cab++; cartCabb17.visible=true; cartCabb17.children.forEach((o,j)=>o.visible=j<f17.cab); toast('+ 봄배추 ('+f17.cab+'/3)'); updateHUD(); if(f17.cab>=3) S.e17_load(); }); },
+  e17_load(){ play([
+    {cam:C([E17.HV.x+5.2,1.6,-1.6],[E17.HV.x+2.6,.7,.6],[E17.HV.x+4.8,1.5,-1.3],[E17.HV.x+2.6,.7,.6]),cut:true,dur:7.0,say:"베어 낸 보릿단을 리어카에 산더미처럼 쌓아 마당으로 실어 나른다.",pose:'hold',fn(){put7(E17.HV.x+1.4,.8,Math.PI/2);cartBarley17.visible=true;cartBarley17.scale.setScalar(.01);bundle17.visible=true;},
+      up(k){ cartBarley17.scale.setScalar(Math.max(.01,ease(segK(k,.2,.9)))); const ph=(k*4)%1; bundle17.position.lerpVectors(V(E17.HV.x+.8,.9,1.2),cartObj.g.localToWorld(V(0,.9,.1)),ease(ph)); bundle17.position.y+=Math.sin(ph*Math.PI)*.3; },end(){bundle17.visible=false;cartBarley17.scale.setScalar(1);}},
+  ],()=>{ const h=cartHandle(); put7(h.x+Math.sin(cart.yaw)*.35,h.z+Math.cos(cart.yaw)*.35,cart.yaw+Math.PI); attachCart(); f17reset(); go('e17_yard'); hint('보리를 싣고, 집 마당으로 가자.',3.5); }); },
+  e17_sheaf(){ f17.sub=''; if(cart.attached) detachCart(); cart.x=E17.CARTY.x; cart.z=E17.CARTY.z; cart.yaw=Math.PI*.5; cart.y=_groundH16(cart.x,cart.z); cart.pitch=0; placeCart(); cartBarley17.visible=true; play([
+    {cam:C([3.0,1.65,16.7],[4.6,.7,13.5],[3.1,1.6,16.5],[4.6,.7,13.5]),cut:true,dur:8.4,say:"남은 물기가 마르도록, 마당 한쪽에 보릿단을 나란히 세워 말린다.",pose:'hold',fn(){put7(4.6,14.6,0);sheaves17.forEach(g=>g.visible=false);bundle17.visible=true;},
+      up(k){ const n=Math.floor(k*4.2); sheaves17.forEach((g,j)=>g.visible=j<n); const ph=(k*4.2)%1, j=Math.min(3,n), tgt=E17.SHEAF[j]; if(n<4){ bundle17.position.lerpVectors(cartObj.g.localToWorld(V(0,.9,.1)),V(tgt.x,.75,tgt.z),ease(ph)); bundle17.position.y+=Math.sin(ph*Math.PI)*.25; bundle17.rotation.set(0,0,(1-ph)*1.2); player.pos.x=tgt.x+.05; } else bundle17.visible=false; cartBarley17.scale.setScalar(Math.max(.01,1-k)); },
+      end(){bundle17.visible=false;sheaves17.forEach(g=>g.visible=true);cartBarley17.visible=false;cartBarley17.scale.setScalar(1);}},
+  ],()=>{ f17.sub='tarp'; updateHUD(); hint('리어카를 덮었던 방수포를, 마당에 넓게 펼치자.',3); }); },
+  e17_tarpSpread(){ const T=E17.TARP; play([
+    {cam:C([T.x+.6,2.6,T.z+4.4],[T.x,.1,T.z],[T.x+.4,2.4,T.z+4.0],[T.x,.1,T.z]),cut:true,dur:8.0,say:"이어서 리어카를 덮어 두었던 크고 낡은 검은 방수포를 마당 바닥에 넓게 펼친다.",pose:'reach',fn(){put7(T.x+1.8,T.z,-Math.PI/2);tarpFold17.visible=true;if(tarpFold17.parent!==scene)scene.add(tarpFold17);tarpGround17.visible=true;tarpGround17.scale.set(.05,1,.2);},
+      up(k){ const e=ease(segK(k,.25,.85)); tarpFold17.position.set(T.x+1.6-e*.1,.15,T.z); tarpFold17.visible=k<.3; tarpGround17.scale.set(Math.max(.05,e),1,Math.max(.2,e)); if(k>.25&&k<.88){ player.pos.x=T.x+1.8-e*3.6; player.pose='push'; handTo(V(player.pos.x+.3,.55,T.z-.35),0); handTo(V(player.pos.x+.3,.55,T.z+.35),1); } if(!this._s&&k>.28){ this._s=1; rustle(); burst(300,'lowpass',.2,.5); } }},
+    {cam:C([T.x-2.6,1.4,T.z+2.2],[T.x+.4,.2,T.z],[T.x-2.3,1.35,T.z+2.0],[T.x+.4,.2,T.z]),cut:true,dur:7.0,say:"한꺼번에 모두 갈무리하기는 벅차니, 우선 며칠 먹을 만큼만 먼저 털어 내기로 한다.",pose:'stand',fn(){tarpGround17.scale.set(1,1,1);tarpFold17.visible=false;put7(T.x-1.95,T.z+.4,Math.PI*.4);}},
+  ],()=>{ f17.sub='mort'; updateHUD(); hint('집 앞의 화강암 돌절구를 방수포 한쪽 끝으로 옮기자.',3); }); },
+  e17_mort(){ const A0=V(-2.2,0,13.8), B0=E17.MORTY; play([
+    {cam:C([B0.x+1.8,1.5,B0.z+2.6],[-1.2,.4,14.6],[B0.x+1.6,1.45,B0.z+2.3],[-1.0,.4,14.8]),cut:true,dur:8.2,say:"펼친 방수포 한쪽 끝에, 화강암 돌절구를 옮겨 놓는다.",pose:'crouch',fn(){put7(A0.x+.45,A0.z+.55,Math.PI*1.25);mortar17.visible=true;mortar17.position.set(A0.x,_groundH16(A0.x,A0.z),A0.z);},
+      up(k){ const e=segK(k,.18,.88); if(e>0&&e<1){ player.pose='stand'; carryPose=true; const p=V(A0.x+(B0.x-A0.x)*ease(e),0,A0.z+(B0.z-A0.z)*ease(e)); mortar17.position.set(p.x,_groundH16(p.x,p.z)+.42,p.z); player.pos.x=p.x+.32*Math.sin(Math.atan2(B0.x-A0.x,B0.z-A0.z)+Math.PI); player.pos.z=p.z+.32*Math.cos(Math.atan2(B0.x-A0.x,B0.z-A0.z)+Math.PI); player.theta=Math.atan2(B0.x-A0.x,B0.z-A0.z); cineWalk=1.1; handOn(mortar17,-.3,.22,0,0); handOn(mortar17,.3,.22,0,1); }
+        else if(e>=1){ cineWalk=0; carryPose=false; player.pose='crouch'; mortar17.position.set(B0.x,_groundH16(B0.x,B0.z),B0.z); if(!this._c){ this._c=1; burst(160,'lowpass',.35,.3); } } },end(){cineWalk=0;carryPose=false;}},
+  ],()=>{ f17.sub='done'; go('e17_thresh'); hint('마른 보릿단을 두 손으로 쥐고, 절구 턱에 내리치자.',3.5); }); },
+  e17_beat(){ const i=f17.beat, M0=E17.MORTY, P=V(M0.x-.62,0,M0.z), say=["마른 보릿단을 두 손으로 꽉 움켜쥐고, 절구 턱 위에 힘껏 내리친다.","둔탁한 소리와 함께, 황금빛 낟알이 소나기처럼 방수포 위로 우수수 쏟아진다.",'',"낟알을 다 털어 낸 보릿짚은 나중에 쓸 수 있도록 한쪽에 따로 모아 둔다."][i]; const floorY=_groundH16(M0.x,M0.z)+.03; play([
+    {cam:i%2?C([M0.x-.2,.9,M0.z+1.7],[M0.x-.15,.5,M0.z],[M0.x-.25,.85,M0.z+1.5],[M0.x-.15,.5,M0.z]):C([M0.x-2.2,1.5,M0.z+2.1],[M0.x-.3,.7,M0.z],[M0.x-2.0,1.45,M0.z+1.9],[M0.x-.3,.7,M0.z]),cut:true,dur:say?7.2:4.6,say,pose:'thresh',fn(){put7(P.x,P.z,Math.PI/2);grainPile17.visible=true;},
+      up(k){ const t=seq.t*1.15, ph=t%1, v=ph<.55?ph/.55*.15:ph<.72?.15+(ph-.55)/.17*.85:1-(ph-.72)/.28; beatStep17(v); if(ph>.7&&!this['h'+Math.floor(t)]){ this['h'+Math.floor(t)]=1; burst(140,'lowpass',.4,.18); grainBurst17(V(M0.x-.12,.62,M0.z),26,floorY,1); }
+        grainPile17.scale.set(.9,.04*(i+segK(k,0,1)),.9); }},
+  ].concat(i===3?[{cam:C([E17.TARP.x-1.8,1.2,E17.TARP.z+1.2],[E17.TARP.x-1.0,.2,E17.TARP.z-.55],[E17.TARP.x-1.6,1.15,E17.TARP.z+1.0],[E17.TARP.x-1.0,.2,E17.TARP.z-.55]),cut:true,dur:4.0,pose:'crouch',fn(){bundle17.visible=false;thr17=0;strawPile17.visible=true;put7(E17.TARP.x-.6,E17.TARP.z-.3,-Math.PI*.7);}}]:[]),()=>{ bundle17.visible=false; thr17=0; f17.beat++; updateHUD(); if(f17.beat>=4){ f17reset(); go('e17_winnow'); hint('낟알을 큰 스텐 대야에 쓸어 담자.',3); } }); },
+  e17_scoop(){ const M0=E17.MORTY, GP=grainPile17.position, B=basin17[0]; play([
+    {cam:C([GP.x+1.3,1.0,GP.z+1.4],[GP.x,.15,GP.z],[GP.x+1.15,.95,GP.z+1.25],[GP.x,.15,GP.z]),cut:true,dur:7.6,say:"방수포 위에 수북이 쌓인 낟알과 까락, 마른 껍질을 낡은 큰 스텐 대야에 쓸어 담는다.",pose:'crouch',fn(){put7(GP.x+.15,GP.z+.62,Math.PI*1.05);B.visible=true;B.position.set(GP.x+.42,_groundH16(GP.x,GP.z),GP.z+.15);basinFill17[0].visible=true;},
+      up(k){ const s=Math.sin(seq.t*3); handTo(V(GP.x-.05+s*.12,GP.y+.05,GP.z+.05),0); handTo(V(GP.x+.12+s*.1,GP.y+.05,GP.z+.12),1); grainPile17.scale.set(.9,.16*(1-k),.9); basinFill17[0].position.y=.04+.06*k; basinFill17[0].scale.setScalar(.22+.07*k); if(Math.random()<.06) rustle(); },end(){grainPile17.visible=false;}},
+  ],()=>{ f17.sub='pour'; updateHUD(); hint('바람이 불어올 때, 대야를 높이 들어 천천히 쏟아붓자.',3.5); }); },
+  e17_pour(){ const i=f17.pour, M0=E17.MORTY, A=V(M0.x-.5,0,M0.z+.95), Bt=V(M0.x-1.3,0,M0.z+.95), B0=basin17[0], B1=basin17[1], P=V(Bt.x+.05,0,Bt.z-.5), wind=1.4, steps=[];
+    const lowY=_groundH16(Bt.x,Bt.z);
+    steps.push({cam:C([Bt.x+2.0,1.25,Bt.z+1.6],[Bt.x,.75,Bt.z],[Bt.x+1.85,1.2,Bt.z+1.45],[Bt.x,.75,Bt.z]),cut:true,dur:i===0?9.4:6.0,say:i===0?"바닥에 같은 크기의 스텐 대야를 하나 내려놓고, 바람이 불어오는 순간에 맞춰 낟알을 높이서 천천히 쏟아 붓는다.":'',pose:'pourHigh',fn(){put7(P.x,P.z,0);B0.visible=B1.visible=true;B1.position.set(Bt.x,lowY,Bt.z);basinFill17[1].visible=i>0;},
+      up(k){ const t=player.theta, f=V(Math.sin(t),0,Math.cos(t)); const c=V(player.pos.x+f.x*.32,player.y+1.18,player.pos.z+f.z*.32); B0.position.copy(c).add(V(0,-.08,0)); const tilt=ease(segK(k,.15,.4))*1.05; B0.rotation.set(tilt,0,0); B0.updateMatrixWorld(true);
+        handTo(B0.localToWorld(V(-.29,.11,0)),0); handTo(B0.localToWorld(V(.29,.11,0)),1); if(k>.35&&k<.92){ const lip=B0.localToWorld(V(0,.12,.3)); grainPour17(lip,V(Bt.x,lowY+.06,Bt.z),3,wind); if(Math.random()<.2) burst(3800,'highpass',.04,.06); }
+        const f0=.6*(1-segK(k,.35,.92)); basinFill17[0].visible=f0>.02; basinFill17[0].position.y=.04+.06*f0; basinFill17[0].scale.setScalar(.22+.07*f0); const f1=(i>0?.35:0)+.35*segK(k,.35,.92); basinFill17[1].visible=f1>0; basinFill17[1].position.y=.04+.06*f1; basinFill17[1].scale.setScalar(.22+.07*f1); },end(){B0.rotation.set(0,0,0);}});
+    if(i===0){ steps.push({cam:C([Bt.x-.75,1.1,Bt.z+.9],[Bt.x+.4,.95,Bt.z],[Bt.x-.7,1.05,Bt.z+.85],[Bt.x+.6,.95,Bt.z]),cut:true,dur:6.0,say:"가벼운 쭉정이와 거친 까락은 바람에 실려 허공으로 흩날리고,",pose:'pourHigh',up(k){ const lip=B0.localToWorld(V(0,.12,.3)); grainPour17(lip,V(Bt.x,lowY+.06,Bt.z),3,wind); handTo(B0.localToWorld(V(-.29,.11,0)),0); handTo(B0.localToWorld(V(.29,.11,0)),1); B0.rotation.set(1.05,0,0); }},
+      {cam:C([Bt.x+.55,.45,Bt.z+.55],[Bt.x,.1,Bt.z],[Bt.x+.5,.42,Bt.z+.5],[Bt.x,.1,Bt.z]),cut:true,dur:6.0,say:"묵직하게 여문 알곡만 아래쪽 대야 안으로 차곡차곡 떨어진다.",pose:'pourHigh',up(k){ const lip=B0.localToWorld(V(0,.12,.3)); grainPour17(lip,V(Bt.x,lowY+.06,Bt.z),3,0); handTo(B0.localToWorld(V(-.29,.11,0)),0); handTo(B0.localToWorld(V(.29,.11,0)),1); B0.rotation.set(1.05,0,0); },end(){B0.rotation.set(0,0,0);}}); }
+    if(i===1){ steps.push({cam:C([Bt.x-.45,.95,Bt.z+.8],[Bt.x+.3,.15,Bt.z+.3],[Bt.x-.4,.9,Bt.z+.75],[Bt.x+.3,.15,Bt.z+.3]),cut:true,dur:7.4,say:"걸러 낸 보리 가운데서도 유난히 알이 굵고 실한 것들은, 다음 파종을 위한 종자로 따로 골라 낸다.",pose:'crouch',fn(){B0.position.set(A.x,_groundH16(A.x,A.z),A.z);B0.rotation.set(0,0,0);put7(Bt.x+.55,Bt.z+.1,-Math.PI/2);seedCan17.visible=true;seedCan17.position.set(Bt.x+.45,lowY,Bt.z+.5);},
+        up(k){ const ph=(seq.t*.9)%1; handTo(ph<.5?V(Bt.x+.05,lowY+.12,Bt.z):seedCan17.position.clone().add(V(0,.14,0)),1); }},
+      {cam:C([Bt.x+.05,.6,Bt.z+1.15],[Bt.x+.45,.12,Bt.z+.5],[Bt.x+.08,.58,Bt.z+1.1],[Bt.x+.45,.12,Bt.z+.5]),cut:true,dur:5.6,say:"그리고 작은 스텐 용기에 소중히 담아 보관한다.",pose:'crouch',up(k){ handOn(seedCan17,0,.12,0,1); }}); }
+    play(steps,()=>{ f17.pour++; updateHUD(); if(f17.pour>=2){ f17reset(); go('e17_pound'); hint('남은 보리를 돌절구에 나누어 담고, 살살 찧자.',3.5); } }); },
+  e17_pound(){ const M0=E17.MORTY, P=V(M0.x-.55,0,M0.z+.05), Bt=V(M0.x-1.3,0,M0.z+.95); play([
+    {at:[V(M0.x,.45,M0.z),{from:[-1,0],d:.8},{dist:2.0,h:1.45}],dur:9.6,say:"남은 보리는 돌절구에 조금씩 나누어 담고, 알곡이 부서지지 않게 살살 찧어 거친 겉껍질을 벗겨 낸다.",pose:'pound',fn(){pestleHeld.visible=true;},up(k){ if(Math.abs(Math.sin(seq.t*3.6))<.08&&!this._t){ this._t=1; burst(170,'lowpass',.3,.12); } if(Math.abs(Math.sin(seq.t*3.6))>.3) this._t=0; },end(){pestleHeld.visible=false;}},
+    {cam:C([Bt.x+2.0,1.25,Bt.z+1.6],[Bt.x,.75,Bt.z],[Bt.x+1.85,1.2,Bt.z+1.45],[Bt.x,.75,Bt.z]),cut:true,dur:6.4,say:"그리고 다시 큰 스텐 대야에 담아, 바람에 날리는 키질을 끈기 있게 되풀이한다.",pose:'pourHigh',fn(){put7(Bt.x+.05,Bt.z-.5,0);basin17[0].visible=basin17[1].visible=true;},
+      up(k){ const B0=basin17[0], t=player.theta, f=V(Math.sin(t),0,Math.cos(t)); B0.position.set(player.pos.x+f.x*.32,player.y+1.1,player.pos.z+f.z*.32); B0.rotation.set(ease(segK(k,.1,.3))*1.0,0,0); B0.updateMatrixWorld(true); handTo(B0.localToWorld(V(-.29,.11,0)),0); handTo(B0.localToWorld(V(.29,.11,0)),1); if(k>.3&&k<.9) grainPour17(B0.localToWorld(V(0,.12,.3)),V(Bt.x,_groundH16(Bt.x,Bt.z)+.06,Bt.z),2,1.6); },end(){basin17[0].rotation.set(0,0,0);}},
+  ],()=>{ go('e17_soak'); hint('껍질을 벗긴 보리를 스텐 냄비에 담아 씻자.',3); }); },
+  e17_soak(){ const W=V(E17.MORTY.x-.9,0,E17.MORTY.z-.65), Wy=_groundH16(W.x,W.z); play([
+    {cam:C([W.x+.55,.95,W.z-.65],[W.x,.1,W.z],[W.x+.5,.9,W.z-.6],[W.x,.1,W.z]),cut:true,dur:6.4,say:"마침내 겉껍질을 벗겨 낸 보리를 스텐 냄비에 담고,",pose:'crouch',fn(){put7(W.x+.05,W.z+.6,Math.PI);washPot17.visible=true;washPot17.position.set(W.x,Wy,W.z);washFill17.visible=true;washFill17.material.color.setHex(0xd8c8a0);washFill17.position.y=.06;},up(k){ washFill17.position.y=.06+.06*k; grainPour17(V(W.x+.12,Wy+.42,W.z+.05),V(W.x,Wy+.1,W.z),k<.8?2:0,0); handTo(V(W.x+.16,Wy+.4,W.z+.08),1); }},
+    {cam:C([W.x-.5,.7,W.z-.45],[W.x,.1,W.z],[W.x-.46,.68,W.z-.42],[W.x,.1,W.z]),cut:true,dur:8.0,say:"깨끗한 물로 여러 번 치대어 씻으며 남은 겨와 티끌을 말끔히 걸러 낸다.",pose:'rub',fn(){washFill17.material.color.setHex(0xb8a888);},up(k){ const s=Math.sin(seq.t*4); handTo(V(W.x-.06+s*.05,Wy+.12,W.z+.02),0); handTo(V(W.x+.06-s*.05,Wy+.12,W.z-.02),1); if(Math.random()<.08) burst(1800,'bandpass',.05,.08); }},
+    {cam:C([W.x-.8,.75,W.z-.15],[W.x,.1,W.z],[W.x-.75,.72,W.z-.12],[W.x,.1,W.z]),cut:true,dur:7.4,say:"마지막으로 맑은 물을 넉넉히 부어, 두세 시간쯤 충분히 불려 둔다.",pose:'crouch',up(k){ const tilt=k<.45?Math.sin(k/.45*Math.PI)*.7:0; washPot17.rotation.set(0,0,tilt); handOn(washPot17,-.19,.18,0,0); handOn(washPot17,.19,.18,0,1); if(k>.1&&k<.4&&Math.random()<.3) splash(); washFill17.material.color.lerp(new THREE.Color(0xe6d8b4),k>.5?.05:0); },end(){washPot17.rotation.set(0,0,0);washFill17.material.color.setHex(0xe6d8b4);}},
+    {cam:fbC17('old',[3.4,1.5,4.6],[-.6,1.0,.3],[3.0,1.45,4.2],[-.6,1.0,.3]),cut:true,dur:7.4,say:"밥 한 그릇을 입에 넣기까지 이토록 손이 많이 가는 고된 일을 해냈을 옛 선조들.",filter:'sepia',fn(){fbShow16('old17');char.root.visible=false;},up(k){ const g=fbSets16.old17, a=Math.sin(seq.t*4); g.userData.sheaf.rotation.x=-1.1+a*.6; g.userData.ki.position.y=1.12+Math.max(0,Math.sin(seq.t*5))*.1; }},
+    {cam:fbC17('old',[1.4,1.1,2.4],[2.0,1.0,0],[1.3,1.08,2.2],[2.0,1.0,0]),cut:true,dur:6.4,say:"그 수고 앞에, 새삼 깊은 감탄과 존경이 밀려온다.",up(k){ const g=fbSets16.old17; g.userData.ki.rotation.z=Math.sin(seq.t*6)*.12; },end(){fbShow16(null);char.root.visible=true;}},
+  ],()=>{ setFilter(''); go('e17_cabbage'); hint('보리가 붇는 동안, 냇가에서 봄배추를 씻자.',3.5); }); },
+  e17_wash(){ const T=V(WASH.x,WASH.y,WASH.z); play([
+    {cam:C([WASH.x+3.2,1.3,WASH.z-1.6],[WASH.x,WASH.y,WASH.z+1.2],[WASH.x+2.9,1.25,WASH.z-1.4],[WASH.x,WASH.y,WASH.z+1.2]),cut:true,dur:6.4,say:"보리가 불기를 기다리는 동안, 함께 곁들일 반찬을 준비한다.",pose:'stand',fn(){put7(WASH.x,WASH.z-1.1,0);}},
+    {at:[V(WASH.x,WASH.y+.1,WASH.z),{from:[0,-1],d:.7},{dist:1.5,h:.9}],dur:8.6,say:"아까 보리를 베어 오는 길에 몇 포기 따 두었던 싱싱한 봄배추를 깨끗한 물에 씻는다.",pose:'crouch',fn(){cabbHead17.visible=true;},
+      up(k){ const dip=Math.max(0,Math.sin(seq.t*2.2)), w=V(WASH.x+.02,WASH.y+.04,WASH.z+.05), m=handsMid16(); const p=m.clone().lerp(w,.15+.55*dip); cabbHead17.position.copy(p); cabbHead17.rotation.set(0,player.theta,.2); const t=player.theta, r=V(Math.cos(t),0,-Math.sin(t)); handTo(p.clone().addScaledVector(r,.1).add(V(0,.05,0)),0); handTo(p.clone().addScaledVector(r,-.1).add(V(0,.05,0)),1); if(dip>.95&&Math.random()<.3) splash(); },end(){cabbHead17.visible=false;}},
+  ],()=>{ f17.sub='cut'; applyVisuals(); updateHUD(); hint('집 안 책상에서, 배추를 썰어 소금에 절이자.',3.5); }); },
+  e17_chop(){ const Bd=V(DESKN16.x+.04,DESKN16.y+.03,DESKN16.z+.12); play([
+    {cam:C([-2.0,1.45,8.0],[-2.32,.78,7.62],[-2.02,1.43,7.98],[-2.32,.78,7.62]),cut:true,dur:8.4,say:"먹기 좋은 크기로 숭덩숭덩 썬 뒤, 소금을 골고루 뿌려 숨이 죽도록 절여 둔다.",pose:'sitHigh',fn(){chairRoom15.position.copy(CHAIRW16);put7(CHAIRW16.x,CHAIRW16.z,-Math.PI/2);notebook16.visible=false;board17.visible=true;board17.position.set(Bd.x,DESKN16.y+.015,Bd.z);cabbHead17.visible=true;cabbHead17.position.copy(Bd).add(V(0,.06,-.05));cabbHead17.rotation.set(0,0,0);knife17.visible=true;cabbCut17.count=0;},
+      up(k){ const ch=Math.abs(Math.sin(seq.t*6)), n=Math.floor(segK(k,.05,.6)*24); cabbHead17.scale.set(1,1,Math.max(.1,1-n/26)); const kp=Bd.clone().add(V(.02,.06+.07*ch,.06-n*.004)); knife17.position.copy(kp); knife17.rotation.set(0,Math.PI/2,0); handTo(kp.clone().add(V(0,.02,-.06)),1); handTo(Bd.clone().add(V(0,.08,-.12)),0);
+        cabbCut17.count=n; for(let j=0;j<n;j++){ _p.set(Bd.x+R(-.08,.08)*0+((j*37)%9-4)*.018,Bd.y+.012+(j%3)*.006,Bd.z+.08+((j*53)%7-3)*.018); _q.setFromEuler(_e.set(-Math.PI/2+(j%2)*.3,j,0)); _s.setScalar(1); _m4.compose(_p,_q,_s); cabbCut17.setMatrixAt(j,_m4); } cabbCut17.instanceMatrix.needsUpdate=true; if(ch>.97&&Math.random()<.5) burst(1200,'bandpass',.08,.04);
+        if(k>.62){ knife17.visible=false; saltBowl17.visible=true; saltBowl17.position.set(Bd.x,DESKN16.y,Bd.z-.48); cabbCut17.count=0; handTo(saltBowl17.position.clone().add(V(0,.2+.03*Math.sin(seq.t*8),0)),1); } },end(){cabbHead17.visible=false;cabbHead17.scale.set(1,1,1);board17.visible=false;knife17.visible=false;cabbCut17.count=0;notebook16.visible=true;}},
+    {cam:C([-2.36,1.05,8.0],[-2.36,.75,7.5],[-2.36,1.0,7.95],[-2.36,.75,7.5]),cut:true,dur:7.0,say:"그러고 보니, 흰 녀석은 일지에 적힌 돼지감자와 부들 뿌리를 캐 먹기도 했지만,",fn(){char.root.visible=false;book17.visible=true;book17.position.set(DESKN16.x,DESKN16.y+.02,DESKN16.z);book17.rotation.set(0,0,0);notebook16.visible=false;},end(){book17.visible=false;notebook16.visible=true;char.root.visible=true;}},
+    {cam:fbC17('forest',[2.2,1.15,2.0],[-.2,.55,0],[1.9,1.1,1.8],[-.2,.55,0]),cut:true,dur:8.4,say:"요리에는 영 재주가 없어, 끼니 대부분을 강에서 잡은 물고기에 소금만 뿌려 구워 먹었다고 했다.",filter:'sepia',fn(){fbShow16('forest17');char.root.visible=false;const p=fbA17('forest',-.75,0,.15);wpAt17(p,Math.PI/2);wp17.userData.base.y=0;},up(k){ smokeStep(fbA17('forest',0,.3,0),true,2.4,.35,1); wpArmTo17(1,fbA17('forest',-.25,.45,.05)); },end(){smokeStep(V(0,0,0),false);wp17.visible=false;}},
+    {cam:fbC17('sea',[0,1.3,4.2],[0,1.4,-1],[.4,1.4,3.6],[0,1.5,-1]),cut:true,dur:7.0,say:"내가 깊은 잠에 빠져 있던 사이, 섬진강의 생태계도 몰라보게 달라진 모양이다.",filter:'',fn(){fbShow16('sea17');},up(k){ fbSets16.sea17.userData.school.children.forEach((f,j)=>{ f.position.x+=Math.sin(seq.t*.8+f.userData.ph)*.004; f.position.y+=Math.sin(seq.t*1.3+j)*.002; f.rotation.y=Math.sin(seq.t+f.userData.ph)*.3; }); }},
+    {cam:fbC17('sea',[-1.2,.9,2.4],[.8,1.3,-.6],[-1.0,.95,2.2],[1.0,1.3,-.6]),cut:true,dur:5.4,say:"그토록 잡히지 않던 물고기가 그렇게 흔해졌다니.",up(k){ fbSets16.sea17.userData.school.children.forEach((f,j)=>{ f.position.x+=.01; f.rotation.y=-.1+Math.sin(seq.t*2+j)*.15; }); },end(){fbShow16(null);char.root.visible=true;}},
+  ],()=>{ f17.sub='done'; applyVisuals(); go('e17_fish'); hint('섬진강교로 가서, 낚싯줄을 당겨 보자.',3.5); }); },
+  e17_fish(){ const L0=lineSpots[0]; play([
+    {at:[rail(0),{from:[0,1],d:.7,y:5},{dist:1.8,h:1.3,ly:.4}],dur:7.0,say:"은근한 기대를 품고 섬진강 낚시터로 향해, 낚싯줄을 차례로 당겨 본다.",pose:'reach',fn(){emptyHook.visible=true;},up(k){reelLine(0,segK(k,.05,.95),emptyHook,{rate:.9});}},
+    {cam:C([L0.x+.62,WATER_Y+.28,-49.48],[L0.x+.1,WATER_Y+.05,-50.05],[L0.x+.62,WATER_Y+2.25,-49.48],[L0.x+.1,WATER_Y+2.0,-50.05]),cut:true,dur:6.4,say:"하지만 익숙한 그리움과 함께 물 위로 딸려 오는 것은, 야속할 만큼 가벼운 빈 바늘뿐이다.",up(k){reelLine(0,0,emptyHook,{y:WATER_Y-.12+k*2.1,noHands:true});emptyHook.rotation.y=Math.sin(seq.t*2.6)*.4;}},
+    {cam:()=>faceCam({d:1.6,h:1.5,ly:1.35,a:.6}),cut:true,dur:7.6,say:"그동안 흰 녀석이 물고기를 너무 많이 잡아먹은 탓일까. 피식 새어 나오는 헛웃음을 삼키며 발길을 돌린다.",pose:'chuckle',fn(){emptyHook.visible=false;reelEnd(0);},up(k){ if(k>.5) player.theta+=((player.theta+.6)-player.theta)*.02; }},
+  ],()=>{ go('e17_clam'); hint('물이 빠진 섬진강 하류의 모래톱으로 내려가자.',3.5); }); },
+  e17_clam(){ const i=f17.clam, c=E17.CLAM[i], Y=E17.SAND.y; const hole=holes17[i]; play([
+    {cam:C([c.x+1.3,Y+1.15,c.z-1.5],[c.x+.2,Y+.35,c.z],[c.x+1.2,Y+1.1,c.z-1.4],[c.x+.2,Y+.35,c.z]),cut:true,dur:i===0?7.6:4.6,say:i===0?"물이 빠진 섬진강 하류의 모래톱으로 내려가, 삽으로 젖은 모래땅을 깊숙이 파헤친다.":'',pose:'dig',fn(){put7(c.x-.2,c.z,Math.PI/2);shovelHeld.visible=true;hole.visible=true;hole.position.set(c.x+.4,Y+.02,c.z);hole.rotation.y=Math.PI;hole.scale.setScalar(.05);},
+      up(k){ hole.scale.setScalar(Math.max(.05,segK(k,.1,.8))); if(Math.random()<.05) burst(900,'lowpass',.12,.15); },end(){shovelHeld.visible=false;}},
+    {cam:C([c.x+1.5,Y+1.25,c.z-.6],[c.x+.25,Y+.1,c.z+.15],[c.x+1.42,Y+1.2,c.z-.55],[c.x+.25,Y+.1,c.z+.15]),cut:true,dur:i===2?7.2:4.4,say:i===2?"반들반들한 흑갈색 재첩을 넉넉히 거두어 돌아온다.":'',pose:'crouch',fn(){put7(c.x,c.z,Math.PI/2);clamBasin17.visible=true;if(clamBasin17.parent!==scene)scene.add(clamBasin17);clamBasin17.position.set(c.x+.15,Y+.02,c.z+.45);},
+      up(k){ const ph=(seq.t*1.1)%1; handTo(ph<.5?V(c.x+.38,Y+.03,c.z):clamBasin17.position.clone().add(V(0,.14,0)),1); clamFill17.count=Math.round(70*(i+segK(k,.1,.9))/3); if(ph>.48&&ph<.52) burst(2200,'bandpass',.05,.04); }},
+  ],()=>{ f17.clam++; updateHUD(); if(f17.clam>=3){ const F=$('fade'); F.style.transition='opacity .9s'; F.style.opacity='1'; setTimeout(()=>{ f17reset(); go('e17_cook'); clamBasin17.visible=false; put7(.9,14.7,Math.PI); tod.t=tod.target=TOD.e17_cook; F.style.opacity='0'; hint('해가 기운다. 집 안 난로에 보리밥을 안치자.',3.5); },950); } }); },
+  e17_stove(){ play([
+    {cam:C([4,6,30],[0,1.5,10],[4.5,5.5,28],[0,1.5,10]),cut:true,dur:7.6,say:"이른 새벽부터 쉴 틈 없이 움직였지만, 어느새 해는 산 너머로 기울고 저녁 어스름이 내려앉았다.",fn(){tod.t=tod.target=.95;}},
+    {at:[TG.stoveTop,{from:FROM.stove,d:.8},{dist:1.7,h:1.35}],dur:8.4,say:"집 안 화목 난로 위에 잘 불린 보리를 올려 밥을 안쳐 두고, 밖으로 나와 마당에 모닥불을 피운다.",pose:'reach',fn(){stovePot17.visible=true;fireTarget=1;},up(k){ const a=handW(1), b=TG.stoveTop.clone().add(V(0,-.02,0)); if(k<.5){ fly(stovePot17,V(-1.6,.95,6.4),b,segK(k,.05,.45),.12); handOn(stovePot17,.16,.12,0,1); } else stovePot17.position.copy(b); if(k>.75){ fireGroup.visible=true; bfTarget=1; } }},
+    {cam:C([BF.x-1.5,1.2,BF.z+1.7],[BF.x+.25,.4,BF.z+.25],[BF.x-1.4,1.15,BF.z+1.6],[BF.x+.25,.4,BF.z+.25]),cut:true,dur:6.4,say:"흰 녀석은 따뜻한 실내 공기가 답답해서 싫다고 했기 때문이다.",pose:'crouch',fn(){put7(BF.x+.75,BF.z+.5,-Math.PI*.75);fireGroup.visible=true;bfLevel=.3;bfTarget=1;}},
+  ],()=>{ f17.sub='soup'; applyVisuals(); updateHUD(); hint('마당 모닥불에 냄비를 얹고, 재첩국을 끓이자.',3.5); }); },
+  e17_soup(){ const Py=_groundH16(BF.x,BF.z)+.3; potStones17.visible=true; play([
+    {cam:C([BF.x-.95,1.05,BF.z+1.15],[BF.x,.4,BF.z],[BF.x-.88,1.0,BF.z+1.05],[BF.x,.4,BF.z]),cut:true,dur:9.4,say:"타오르는 모닥불 위에 냄비를 얹고, 해감을 마친 재첩과 절이지 않고 남겨 둔 생배추를 듬뿍 썰어 넣어 국을 끓인다.",pose:'crouch',fn(){put7(BF.x+.62,BF.z+.42,-Math.PI*.75);soupPot17.visible=true;soupPot17.position.set(BF.x,Py,BF.z);soupClam17.count=0;soupCab17.count=0;clamBasin17.visible=true;if(clamBasin17.parent!==scene)scene.add(clamBasin17);clamFill17.count=70;},
+      up(k){ const e=segK(k,.1,.4); clamBasin17.position.set(BF.x+.35,Py+.3,BF.z+.05); clamBasin17.rotation.set(0,0,e*1.2); clamBasin17.visible=k<.45; soupClam17.count=Math.round(18*e); if(k>.45) soupCab17.count=Math.round(20*segK(k,.45,.8)); handOn(clamBasin17,0,.1,.2,1);
+        bubbles17.forEach((b,j)=>{ const p=(seq.t*1.5+j/bubbles17.length)%1; b.visible=k>.6; b.position.set(Math.sin(j*2.3)*.12,.155+p*.01,Math.cos(j*1.7)*.12); b.scale.setScalar(Math.sin(p*Math.PI)); }); steamAt17([V(BF.x,Py+.2,BF.z)],segK(k,.5,1)); if(k>.6&&Math.random()<.08) burst(700,'lowpass',.05,.1); },end(){clamBasin17.visible=false;clamBasin17.rotation.set(0,0,0);}},
+    {cam:C([BF.x+.4,1.2,BF.z+2.6],[BF.x+3.5,.8,BF.z-5],[BF.x+.5,1.15,BF.z+2.4],[BF.x+3.5,.8,BF.z-5]),cut:true,dur:7.0,say:"사방이 완전히 어두워질 무렵, 석빙고 쪽 어둠 속에서 기척이 느껴지더니,",pose:'crouch',fn(){tod.t=tod.target=1.1;wpAt17(V(BF.x+4.6,0,BF.z-5.8),-Math.PI*.8);},up(k){ steamAt17([V(BF.x,Py+.2,BF.z)],1); wpGlide17(V(BF.x+4.6,0,BF.z-5.8),V(BF.x+2.6,0,BF.z-3.2),k,-Math.PI*.8); }},
+    {cam:C([E17.PILM.x-.4,1.1,E17.PILM.z+2.2],[E17.PILM.x,.85,E17.PILM.z],[E17.PILM.x-.3,1.05,E17.PILM.z+2.0],[E17.PILM.x,.85,E17.PILM.z]),cut:true,dur:7.0,say:"흰 녀석이 모닥불 곁으로 조용히 모습을 드러낸다.",fn(){},up(k){ steamAt17([V(BF.x,Py+.2,BF.z)],1); wpGlide17(V(BF.x+2.6,0,BF.z-3.2),E17.PILM,k,Math.PI*.5); }},
+  ],()=>{ f17.sub='done'; go('e17_meal'); hint('모닥불 곁의 넓은 돌에, 따뜻한 한 상을 차리자.',3.5); }); },
+  e17_meal(){ ended=true; const SL=slab17.position, top=SL.y+.15, F=$('fade'), PM=E17.PILM, HS=E17.SEATH, RYF=Math.atan2(-(HS.x-PM.x),-(HS.z-PM.z)), RYB=RYF+Math.PI;
+    const putSet=(set,base,dx)=>set.forEach((b,i)=>{ b.visible=true; b.position.set(base.x+i*dx,top,base.z+(i===1?-.08:0)); b.rotation.set(0,0,0); });
+    const pBase=V(SL.x-.42,0,SL.z+.05), hBase=V(SL.x+.18,0,SL.z+.12);
+    play([
+    {cam:C([SL.x+.45,top+.38,SL.z+.55],[SL.x-.2,top+.03,SL.z+.05],[SL.x+.4,top+.35,SL.z+.5],[SL.x-.2,top+.03,SL.z+.05]),cut:true,dur:9.6,say:"뜸까지 잘 든 황금빛 보리밥과 아삭하게 절여진 배추절임, 그리고 뽀얗게 우러난 배추 재첩국까지.",fn(){wpAt17(PM,RYF);putSet(bowlsP17,pBase,.14);putSet(bowlsH17,hBase,.14);put7(SL.x+.75,SL.z+.75,-Math.PI*.8);player.pose='crouch';},up(k){ steamAt17([bowlsP17[0].position.clone().add(V(0,.05,0)),bowlsP17[2].position.clone().add(V(0,.05,0)),V(BF.x,_groundH16(BF.x,BF.z)+.55,BF.z)],1); }},
+    {cam:C([SL.x+1.35,1.0,SL.z+.95],[SL.x-.3,.45,SL.z],[SL.x+1.25,.98,SL.z+.9],[SL.x-.3,.45,SL.z]),cut:true,dur:6.4,say:"정성껏 차린 따뜻한 한 상을, 녀석 앞에 내어 준다.",pose:'crouch',fn(){put7(SL.x+.05,SL.z+.62,Math.PI*1.1);},up(k){ const e=segK(k,.15,.75); putSet(bowlsP17,V(pBase.x+.18*(1-e),0,pBase.z),.14); handOn(bowlsP17[2],0,.06,0,1); steamAt17([bowlsP17[0].position,bowlsP17[2].position],1); }},
+    {cam:C([PM.x+1.25,1.25,PM.z+1.35],[PM.x,.85,PM.z],[PM.x+1.15,1.2,PM.z+1.25],[PM.x,.85,PM.z]),cut:true,dur:7.6,say:"먹는 모습을 보이기가 부끄러운지, 녀석은 슬쩍 몸을 돌려 등을 진 채 그릇을 가져간다.",fn(){put7(HS.x,HS.z,-Math.PI*.6);player.pose='sitHigh';},
+      up(k){ const r=RYF+Math.PI*ease(segK(k,.05,.45)); wpAt17(PM,r); wp17.userData.hop=k>.05&&k<.45?.025*Math.abs(Math.sin(k*30)):0; if(k>.5){ const b=bowlsP17[0]; const tgt=wp17.localToWorld(V(0,.88,-.32)); b.position.lerp(tgt,.08); wpArmTo17(0,b.position.clone().add(V(-.08,.04,0))); wpArmTo17(1,b.position.clone().add(V(.08,.04,0))); } steamAt17([bowlsP17[0].position],.8); }},
+    {cam:C([PM.x+1.0,1.3,PM.z+1.25],[PM.x,1.0,PM.z],[PM.x+.92,1.28,PM.z+1.15],[PM.x,1.0,PM.z]),cut:true,dur:6.4,say:"그리고 첫 입을 먹자마자, 몸체가 흠칫 놀란 듯 가늘게 떨리더니,",fn(){wpAt17(PM,RYB);},up(k){ const u=wp17.userData; if(k<.12){ u.hop=.04*Math.sin(k/.12*Math.PI); u.squash=.1*Math.sin(k/.12*Math.PI); } else { u.hop=0; u.squash=0; u.shake=k>.2?.004:0; } const b=bowlsP17[0], tgt=wp17.localToWorld(V(0,.88,-.32)); b.position.copy(tgt); wpArmTo17(0,tgt.clone().add(V(-.08,.04,0))); wpArmTo17(1,tgt.clone().add(V(.08,.04,0))); steamAt17([tgt.clone().add(V(0,.08,0))],1); },end(){wp17.userData.shake=0;}},
+    {cam:C([PM.x+.75,1.45,PM.z+1.2],[PM.x,1.0,PM.z],[PM.x+.7,1.4,PM.z+1.1],[PM.x,1.0,PM.z]),cut:true,dur:6.0,say:"이내 무서운 속도로 그릇을 비워 내는 뒷모습이 보인다.",up(k){ const u=wp17.userData; u.eat=k<.85?1:0; const b=bowlsP17[Math.min(2,Math.floor(k*3))]; const tgt=wp17.localToWorld(V(0,.88,-.32)); b.position.lerp(tgt,.2); if(b.userData.food) b.userData.food.visible=k*3-Math.floor(k*3)<.7; wpArmTo17(0,b.position.clone().add(V(-.08,.04,0))); wpArmTo17(1,b.position.clone().add(V(.08,.04,0))); if(Math.random()<.25) burst(2600+Math.random()*1200,'bandpass',.05,.03); steamAt17([tgt.clone().add(V(0,.1,0))],.9); },
+      end(){ const u=wp17.userData; u.eat=0; bowlsP17.forEach((b,i)=>{ if(b.userData.food) b.userData.food.visible=false; b.position.set(pBase.x+i*.14,top,pBase.z); }); wpAt17(PM,RYF); }},
+    {cam:C([HS.x-.35,1.15,HS.z+.85],[SL.x+.35,top+.05,SL.z+.15],[HS.x-.32,1.12,HS.z+.8],[SL.x+.35,top+.05,SL.z+.15]),cut:true,dur:6.4,say:"그 모습을 바라보던 손이, 재촉하듯 숟가락으로 향한다.",pose:'sitHigh',fn(){put7(HS.x,HS.z,-Math.PI*.6);},up(k){ if(k>.35){ handOn(bowlsH17[2],0,.08,0,1); spoon17.visible=true; } steamAt17([bowlsH17[0].position,bowlsH17[2].position],1); }},
+    {cam:()=>{ const t=player.theta, f=V(Math.sin(t),0,Math.cos(t)), r=V(Math.cos(t),0,-Math.sin(t)); const c=player.pos.clone().addScaledVector(f,.95).addScaledVector(r,.6); c.y=player.y+1.12; return [c,V(player.pos.x+f.x*.15,player.y+.98,player.pos.z+f.z*.15),null,null]; },cut:true,dur:8.6,say:"뜨거운 재첩국을 한 숟갈 떠먹자, 재첩의 시원한 감칠맛 뒤로 배추 특유의 깊고 달큰한 맛이 따라온다.",pose:'sitEatHigh',fn(){spoon17.visible=true;},up(k){ steamAt17([bowlsH17[2].position],1); }},
+    {cam:()=>{ const t=player.theta, f=V(Math.sin(t),0,Math.cos(t)), r=V(Math.cos(t),0,-Math.sin(t)); const c=player.pos.clone().addScaledVector(f,.85).addScaledVector(r,-.7); c.y=player.y+1.08; return [c,V(player.pos.x+f.x*.15,player.y+.98,player.pos.z+f.z*.15),null,null]; },cut:true,dur:6.4,say:"멸망 이후 한 번도 느껴 보지 못한 맛이, 온몸을 꿰뚫고 지나간다.",pose:'sitHigh',fn(){},up(k){ canvas.style.filter=k>.1&&k<.6?`sepia(${(.45*Math.sin((k-.1)/.5*Math.PI)).toFixed(2)}) saturate(1.3) brightness(${(1+.12*Math.sin((k-.1)/.5*Math.PI)).toFixed(2)})`:''; },end(){canvas.style.filter='';}},
+    {cam:()=>C([bowlsH17[0].position.x+.18,top+.2,bowlsH17[0].position.z+.2],[bowlsH17[0].position.x,top+.04,bowlsH17[0].position.z],[bowlsH17[0].position.x+.16,top+.18,bowlsH17[0].position.z+.18],[bowlsH17[0].position.x,top+.04,bowlsH17[0].position.z]),cut:true,dur:7.0,say:"그 감동이 가시기 전에, 모락모락 김이 오르는 보리밥을 얼른 한 숟갈 떠 넣는다.",pose:'sitEatHigh',up(k){ steamAt17([bowlsH17[0].position.clone().add(V(0,.04,0))],1); }},
+    {cam:()=>{ const t=player.theta, f=V(Math.sin(t),0,Math.cos(t)), r=V(Math.cos(t),0,-Math.sin(t)); const c=player.pos.clone().addScaledVector(f,.95).addScaledVector(r,.6); c.y=player.y+1.12; return [c,V(player.pos.x+f.x*.15,player.y+.98,player.pos.z+f.z*.15),null,null]; },cut:true,dur:6.4,say:"알알이 톡톡 터지면서도, 입안 가득 구수한 곡물의 단맛이 번져 나간다.",pose:'sitEatHigh'},
+    {cam:fbC17('embers',[.55,.55,.55],[0,.04,0],[.5,.5,.5],[0,.04,0]),cut:true,dur:4.0,say:"그동안 살아남으려고 씹어 삼켰던 돼지감자와 부들 뿌리가 얼마나 보잘것없었는지, 이제야 깨닫는다.",filter:'sepia',fn(){fbShow16('embers17');}},
+    {cam:fbC17('eaves',[1.6,1.1,2.0],[-.2,.6,-.4],[1.5,1.05,1.85],[-.2,.6,-.4]),cut:true,dur:4.6,fn(){fbShow16('eaves17');const p=fbA17('eaves',-.2,0,-.5);put7(p.x,p.z,.3);player.y=player.pos.y=0;player.pose='hug';const bl=fbSets16.eaves17.userData.blanket;bl.visible=true;bl.position.set(p.x,.12,p.z);},up(){const p=fbA17('eaves',-.2,0,-.5);player.y=player.pos.y=0;char.root.position.y=0;},end(){fbSets16.eaves17.userData.blanket.visible=false;fbShow16(null);}},
+    {cam:()=>C([bowlsH17[1].position.x+.2,top+.25,bowlsH17[1].position.z+.15],[bowlsH17[1].position.x,top+.05,bowlsH17[1].position.z],[bowlsH17[1].position.x+.18,top+.22,bowlsH17[1].position.z+.14],[bowlsH17[1].position.x,top+.05,bowlsH17[1].position.z]),cut:true,dur:8.0,say:"구수한 밥알에 목이 살짝 메어 올 즈음, 짭조름하고 아삭한 배추절임 한 점을 얹어 먹는다.",filter:'',pose:'sitEatHigh',fn(){put7(HS.x,HS.z,-Math.PI*.6);}},
+    {cam:()=>{ const t=player.theta, f=V(Math.sin(t),0,Math.cos(t)), r=V(Math.cos(t),0,-Math.sin(t)); const c=player.pos.clone().addScaledVector(f,.85).addScaledVector(r,-.7); c.y=player.y+1.08; return [c,V(player.pos.x+f.x*.15,player.y+.98,player.pos.z+f.z*.15),null,null]; },cut:true,dur:7.6,say:"더할 나위 없는 한 상 앞에서, 지금 내가 이곳에 살아 숨 쉬고 있음을 온몸으로 느낀다.",pose:'sitEatHigh',up(k){ steamAt17([V(BF.x,_groundH16(BF.x,BF.z)+.55,BF.z)],.8); },end(){spoon17.visible=false;}},
+    {cam:C([3.6,2.1,18.2],[2.2,0,17.1],[3.55,2.05,18.1],[2.2,0,17.1]),cut:true,dur:10.4,say:"식사를 마친 뒤, 타닥거리는 모닥불 곁에 다시 마주 앉아 흙바닥에 그림을 그려 가며 도란도란 이야기를 나눈다.",pose:'crouch',fn(){spoon17.visible=false;put7(WRH17.x,WRH17.z,Math.PI);wpAt17(WRP17,0);dirt17.visible=true;dirtDraw17([]);},
+      up(k){ const pk=segK(k,.05,.7), hk=segK(k,.35,.95); dirtDraw17([{side:0,kind:'horseP',n:pk},{side:1,kind:'horseH',n:hk}]); if(k<.38){ wpWrite17(1); } else { stick17[1].visible=pk<1; if(pk<1) wpWrite17(1); heroWrite17(); } if(k>.96&&!this._t){ this._t=1; char.neck.rotation.z=.3; } }},
+    {cam:C([BF.x-1.6,2.0,BF.z+7.2],[BF.x+.2,1.4,BF.z-2.2],[BF.x-1.4,2.2,BF.z+7.8],[BF.x+.2,1.4,BF.z-2.2]),cut:true,dur:6.6,say:"세상이 멸망한 지 53년.",fn(){char.neck.rotation.z=0;stick17.forEach(s=>s.visible=false);}},
+    {cam:C([BF.x+40,46,BF.z+30],[BF.x,0,BF.z],[BF.x+62,70,BF.z+46],[BF.x,0,BF.z]),cut:true,dur:9.2,say:"길고 시렸던 고독의 계절을 지나, 따뜻한 밥 한 끼를 함께 나눌 누군가가 생겼다.",up(k){ bfTarget=1; if(k>.82){ F.style.transition='opacity 1.6s'; F.style.opacity='1'; } }},
+  ],()=>{ go('end17'); F.style.opacity='0'; showEnd(17); }); },
+});
+A({p:()=>P.bag,r:1.8,when:at('end16'),label:'EP.17 「따뜻한 밥」 시작하기',run(){go('e17_fire');introEP17();}});
+A({p:()=>E17.DIRT,r:2.2,when:at('e17_fire'),label:'나뭇가지를 주워 흙바닥에 글씨 쓰기',run:S.e17_talk});
+A({p:()=>ICE16.door,r:2.6,when:()=>stage==='e17_ice'||stage==='e17_wake',label:'석빙고 문 살며시 열어 보기',run:S.e17_ice});
+A({p:()=>V(E17.CARTG.x,0,E17.CARTG.z+1.8),r:2.4,when:at('e17_garage'),label:'리어카를 덮은 방수포 걷어 내기',run:S.e17_tarp});
+A({p:()=>V(E17.HV.x,0,1.0),r:2.2,when:()=>stage==='e17_field'&&f17.sub==='ear',label:'보리 이삭 눌러 보기',run:S.e17_ear});
+A({p:()=>V(E17.HV.x-1.35+f17.cut*.68,0,1.05),r:2.0,when:()=>stage==='e17_field'&&f17.sub==='cut'&&f17.cut<5,label:'낫으로 보리 베기',run:S.e17_cut});
+A({p:()=>E17.CABB[Math.min(2,f17.cab)],r:1.9,when:()=>stage==='e17_field'&&f17.sub==='cab'&&f17.cab<3,label:'봄배추 한 포기 따기',run:S.e17_pick});
+A({p:()=>E17.SHEAF[1],r:3.2,when:()=>stage==='e17_yard'&&f17.sub==='',label:'보릿단 세워 말리기',run:S.e17_sheaf});
+A({p:()=>E17.TARP,r:3.0,when:()=>stage==='e17_yard'&&f17.sub==='tarp',label:'방수포 넓게 펼치기',run:S.e17_tarpSpread});
+A({p:()=>V(-2.2,0,13.8),r:2.0,when:()=>stage==='e17_yard'&&f17.sub==='mort',label:'화강암 돌절구 옮겨 놓기',run:S.e17_mort});
+A({p:()=>V(E17.MORTY.x-.62,0,E17.MORTY.z),r:1.9,when:()=>stage==='e17_thresh'&&f17.beat<4,label:'보릿단을 절구 턱에 내리치기',run:S.e17_beat});
+A({p:()=>V(E17.MORTY.x-.62,0,E17.MORTY.z+.45),r:1.9,when:()=>stage==='e17_winnow'&&f17.sub==='',label:'낟알을 대야에 쓸어 담기',run:S.e17_scoop});
+A({p:()=>V(E17.MORTY.x-1.25,0,E17.MORTY.z+.45),r:1.9,when:()=>stage==='e17_winnow'&&f17.sub==='pour'&&f17.pour<2,label:'바람에 맞춰 쏟아붓기',run:S.e17_pour});
+A({p:()=>V(E17.MORTY.x-.55,0,E17.MORTY.z+.05),r:1.9,when:at('e17_pound'),label:'돌절구에 살살 찧기',run:S.e17_pound});
+A({p:()=>V(E17.MORTY.x-.9,0,E17.MORTY.z-.1),r:1.9,when:at('e17_soak'),label:'스텐 냄비에 담아 씻어 불리기',run:S.e17_soak});
+A({p:()=>V(WASH.x,0,WASH.z-.8),r:2.4,when:()=>stage==='e17_cabbage'&&f17.sub==='',label:'냇물에 봄배추 씻기',run:S.e17_wash});
+A({p:()=>V(-1.6,0,8.05),r:1.6,when:()=>stage==='e17_cabbage'&&f17.sub==='cut',label:'배추 썰어 소금에 절이기',run:S.e17_chop});
+A({p:()=>lineSpots[0],r:2.4,when:at('e17_fish'),label:'낚싯줄 당겨 보기',run:S.e17_fish});
+A({p:()=>E17.CLAM[Math.min(2,f17.clam)],r:2.2,when:()=>stage==='e17_clam'&&f17.clam<3,label:'젖은 모래 파서 재첩 줍기',run:S.e17_clam});
+A({p:()=>P.stove,r:1.5,when:()=>stage==='e17_cook'&&f17.sub==='',label:'난로 위에 보리밥 안치기',run:S.e17_stove});
+A({p:()=>V(BF.x+.6,0,BF.z+.5),r:1.9,when:()=>stage==='e17_cook'&&f17.sub==='soup',label:'모닥불에 냄비 얹고 재첩국 끓이기',run:S.e17_soup});
+A({p:()=>V(E17.SLAB.x+.6,0,E17.SLAB.z+.6),r:2.0,when:at('e17_meal'),label:'따뜻한 한 상 차려 내기',run:S.e17_meal});
+const _target17=target; target=function(){ switch(stage){
+  case 'end16': return P.bag; case 'e17_fire': return E17.DIRT; case 'e17_wake': case 'e17_ice': return ICE16.door; case 'e17_garage': return V(E17.CARTG.x,0,E17.CARTG.z+1.8);
+  case 'e17_field': return f17.sub===''||f17.sub==='arrive'?V(E17.HV.x+1.4,0,.7):f17.sub==='ear'?V(E17.HV.x,0,1.0):f17.sub==='cut'?V(E17.HV.x-1.35+f17.cut*.68,0,1.05):E17.CABB[Math.min(2,f17.cab)];
+  case 'e17_yard': return f17.sub===''?E17.SHEAF[1]:f17.sub==='tarp'?E17.TARP:V(-2.2,0,13.8);
+  case 'e17_thresh': return V(E17.MORTY.x-.62,0,E17.MORTY.z); case 'e17_winnow': return f17.sub===''?V(E17.MORTY.x-.62,0,E17.MORTY.z+.45):V(E17.MORTY.x-1.25,0,E17.MORTY.z+.45);
+  case 'e17_pound': return V(E17.MORTY.x-.55,0,E17.MORTY.z+.05); case 'e17_soak': return V(E17.MORTY.x-.9,0,E17.MORTY.z-.1);
+  case 'e17_cabbage': return f17.sub===''?V(WASH.x,0,WASH.z-.8):V(-1.6,0,8.05);
+  case 'e17_fish': return player.pos.x<127?V(131,5,-45):lineSpots[0]; case 'e17_clam': return E17.CLAM[Math.min(2,f17.clam)];
+  case 'e17_cook': return f17.sub===''?P.stove:V(BF.x+.6,0,BF.z+.5); case 'e17_meal': return V(E17.SLAB.x+.6,0,E17.SLAB.z+.6); case 'end17': return P.bag;
+  } return _target17(); };
+/* ================= 생존 도감 — 이야기 속에서 만난 먹거리·생물·도구·장소·기록을 모은다 ================= */
+/* 해당 단계로 넘어가는 순간(그 일을 실제로 해낸 뒤) 하나씩 등록된다. 등록되면 왼쪽 아래에 작게 알림(장면 중에는 아래 검은 띠 안). 기록은 브라우저에 따로 남아 처음부터 다시 해도 지워지지 않는다. */
+const DEX_KEY='civ2076_dex_v1';
+const DEXCAT={food:{n:'먹거리',c:'#8fbf5a'},life:{n:'생물',c:'#5aa8c8'},tool:{n:'도구·물건',c:'#d0a060'},place:{n:'장소',c:'#c88a6a'},story:{n:'기록',c:'#d8d2c0'}};
+const DEX=[
+  {id:'cattail',c:'food',n:'부들',ep:1,at:'branches',t:'물가에 무리 지어 자라는 풀. 뿌리줄기를 캐서 껍질을 벗기고 구우면 녹말이 많은 든든한 끼니가 된다.'},
+  {id:'jerusalem',c:'food',n:'돼지감자',ep:1,at:'branches',t:'울퉁불퉁한 덩이줄기. 땅이 얼어도 캘 수 있어, 먹을 것이 귀한 겨울에 큰 힘이 된다.'},
+  {id:'naengi',c:'food',n:'냉이',ep:1,at:'branches',t:'둑과 들에서 자라는 나물. 말려 두었다가 국을 끓이면 향긋한 냄새가 방 안에 퍼진다.'},
+  {id:'larva',c:'life',n:'하늘소 유충',ep:1,at:'bridge',t:'쓰러진 고목 속에서 찾아낸 하얀 애벌레. 낚싯바늘에 꿰어 미끼로 쓴다.'},
+  {id:'stove',c:'tool',n:'화목 난로',ep:1,at:'pot',t:'집 안을 데우고 밥을 짓는 녹슨 쇠 난로. 그을린 큰 유리문 너머로 불길이 일렁인다.'},
+  {id:'shellcup',c:'tool',n:'굴 껍데기 잔',ep:1,at:'exit',t:'벽에 걸어 둔 커다란 굴 껍데기. 끓인 물을 따라 마시는 소중한 잔이다.'},
+  {id:'cart',c:'tool',n:'리어카',ep:1,at:'kitchen',t:'짐을 싣고 먼 길을 오가는 손수레. 장작도, 돌절구도, 보릿단도 이 리어카로 날랐다.'},
+  {id:'reststop',c:'place',n:'섬진강 휴게소',ep:1,at:'seeds',t:'강가의 오래된 휴게소. 무너진 식당 주방과 차량 관리 창고에서 쓸 만한 것을 찾곤 한다.'},
+  {id:'bridge',c:'place',n:'섬진강교',ep:1,at:'lines',t:'섬진강을 가로지르는 긴 다리. 난간에 낚싯줄 여덟 개를 묶어 두고 날마다 확인한다.'},
+  {id:'rat',c:'life',n:'쥐',ep:1,at:'end1',t:'밤마다 벽 틈으로 숨어드는 불청객. 돌과 진흙으로 틈을 막고, 집 둘레에 재를 뿌려 쫓았다.'},
+  {id:'acorn',c:'food',n:'도토리',ep:2,at:'e2_stones',t:'참나무숲 낙엽 밑에서 주운 열매. 물에 오래 불려 떫은맛을 빼야 먹을 수 있다.'},
+  {id:'naengisoup',c:'food',n:'냉이국',ep:2,at:'e2_eat',t:'난로 상판에서 끓인 맑은 국. 마른 냉이가 우러나 몸을 속까지 데워 준다.'},
+  {id:'shrimp',c:'life',n:'민물새우',ep:3,at:'e3_cart',t:'냇가의 페트병 통발에 걸려든 작은 새우. 농어를 낚는 미끼가 된다.'},
+  {id:'mortar',c:'tool',n:'화강암 돌절구',ep:3,at:'e3_home',t:'옛 농가에서 리어카에 실어 온 무거운 돌절구. 도토리도 껍데기도 보리도 이 절구에 찧었다.'},
+  {id:'perch',c:'life',n:'농어',ep:3,at:'e3_fire',t:'다리 위 낚싯줄에 걸려 올라온 물고기. 소금구이로도, 훈제로도 맛있다.'},
+  {id:'grilledperch',c:'food',n:'농어 소금구이',ep:3,at:'end3',t:'모닥불 위 석쇠에서 소금만 뿌려 구운 농어. 껍질은 바삭하고 살은 촉촉하다.'},
+  {id:'library',c:'place',n:'도서관',ep:4,at:'e4_read',t:'시내의 무너진 도서관. 쓰러진 서가 사이에서 농사 책을 찾아냈다.'},
+  {id:'farmbook',c:'tool',n:'농사 도감',ep:4,at:'e4_center',t:'땅을 일구고 씨앗을 심는 법이 적힌 책. 빛이 드는 책상에서 돋보기로 읽었다.'},
+  {id:'sickle',c:'tool',n:'낫',ep:4,at:'e4_cut',t:'숫돌에 날을 세운 낫. 억새와 가시덤불을 밑동부터 베어 밭 자리를 만들었다.'},
+  {id:'barley',c:'food',n:'보리',ep:4,at:'e4_fire',t:'처음으로 땅에 심은 곡식. 두둑에 골을 파고 한 알 한 알 정성껏 묻었다.'},
+  {id:'muk',c:'food',n:'도토리묵',ep:5,at:'e5_eat',t:'도토리 가루를 물에 가라앉혀 쑨 묵. 탱글탱글하고 고소하다.'},
+  {id:'coast',c:'place',n:'해안도로',ep:6,at:'e6_mill',t:'바다를 따라 동쪽으로 길게 이어진 길. 녹슨 가드레일 너머로 파도 소리가 들린다.'},
+  {id:'mussel',c:'life',n:'홍합',ep:6,at:'e6_home',t:'하구 방파제 아래 바위에 다닥다닥 붙어 있는 조개. 끓이면 진한 국물이 우러난다.'},
+  {id:'musselsoup',c:'food',n:'홍합탕',ep:6,at:'e6_eat',t:'화목 난로에 끓인 홍합탕. 바다 냄새가 나는 뜨끈한 국물이다.'},
+  {id:'musicbox',c:'tool',n:'오르골',ep:6,at:'end6',t:'기념품 가게에서 주워 온 작은 상자. 태엽을 감으면 잠들어 있던 멜로디가 흘러나온다.'},
+  {id:'boar',c:'life',n:'멧돼지',ep:7,at:'e7_drag',t:'눈 덮인 길목에 파 둔 구덩이 덫에 빠진 멧돼지. 썰매에 받쳐 끌고 와 고기를 갈무리했다.'},
+  {id:'boarmeat',c:'food',n:'멧돼지 고기',ep:7,at:'e7_eat',t:'달군 프라이팬에 구운 고기. 남은 고기는 눈 속에 묻어 두고 아껴 먹었다.'},
+  {id:'icehouse',c:'place',n:'석빙고',ep:8,at:'end8',t:'해가 들지 않는 뒷산 북쪽 비탈을 파 들어가 만든 얼음 창고 자리. 선조들의 지혜를 되살렸다.'},
+  {id:'oyster',c:'life',n:'굴',ep:15,at:'e15_kitchen',t:'방파제 너머 젖은 갯바위에서 딴 굴. 껍데기는 단단하고 속살은 바다 맛이 난다.'},
+  {id:'apartment',c:'place',n:'행복맨션',ep:15,at:'e15_tub',t:'원룸 골목의 낡은 복도식 아파트. 도어락을 부수고 들어간 집에 창문 없는 욕실이 있었다.'},
+  {id:'bath',c:'place',n:'냇가 노천탕',ep:15,at:'e15_cook',t:'집 앞 냇가에 경계석으로 아궁이를 쌓고 욕조를 놓은 노천탕. 오랜만에 몸을 씻었다.'},
+  {id:'oysterdish',c:'food',n:'굴찜',ep:15,at:'end15',t:'난로 위에서 쪄 낸 굴. 유자 소스를 곁들여 책상에 앉아 먹었다.'},
+  {id:'seedtub',c:'tool',n:'종자 통',ep:16,at:'e16_carry',t:'은빛 팩에 나눈 종자를 겹겹의 스텐 통에 넣어 밀봉한 것. 석빙고 가장 깊은 곳에 맡겨 두었다.'},
+  {id:'diary',c:'tool',n:'일지',ep:16,at:'e16_out',t:'도서관에서 챙겨 온 빈 노트. 몽당연필로 하루하루를 한 글자씩 적어 내려갔다.'},
+  {id:'crd',c:'story',n:'백신 CRD',ep:16,at:'e16_wake',t:'저체온증을 이기려고 만든 알약 백신. 세상을 구했지만, 피부가 하얗게 변하는 부작용이 있었다.'},
+  {id:'pillar',c:'story',n:'흰 기둥',ep:16,at:'end16',t:'달빛 아래 넓은 밭 한가운데 우뚝 서 있던 낯선 흰 기둥.'},
+  {id:'whiteone',c:'story',n:'흰 녀석',ep:17,at:'e17_wake',t:'말 대신 흙바닥에 글을 쓰는 흰 기둥. 놀라면 선 채로 기절하고, 밥은 부끄러운지 등을 돌리고 먹는다.'},
+  {id:'tarp',c:'tool',n:'검은 방수포',ep:17,at:'e17_field',t:'리어카를 덮어 휴게소 창고에 숨겨 두었던 낡은 방수포. 마당에 펼치면 보리 터는 자리가 된다.'},
+  {id:'cabbage',c:'food',n:'봄배추',ep:17,at:'e17_yard',t:'넓은 밭에서 속이 꽉 차게 자란 배추. 소금에 절이면 아삭하고 짭조름한 반찬이 된다.'},
+  {id:'clam',c:'life',n:'재첩',ep:17,at:'e17_cook',t:'물이 빠진 섬진강 하류 모래톱에서 캐는 작은 흑갈색 조개. 국을 끓이면 시원한 맛이 난다.'},
+  {id:'barleyrice',c:'food',n:'보리밥',ep:17,at:'end17',t:'베고, 털고, 까부르고, 찧고, 씻어 불려 지은 밥. 알알이 톡톡 터지며 구수한 단맛이 번진다.'},
+  {id:'clamsoup',c:'food',n:'배추 재첩국',ep:17,at:'end17',t:'모닥불 위에서 재첩과 생배추를 넣어 끓인 국. 따뜻한 밥 한 끼를 처음으로 누군가와 함께 나눴다.'},
+];
+let dexGot=new Set(); try{ dexGot=new Set(JSON.parse(localStorage.getItem(DEX_KEY)||'[]')); }catch(e){}
+const dexSave=()=>{ try{ localStorage.setItem(DEX_KEY,JSON.stringify([...dexGot])); }catch(e){} };
+const dexIcon=(c,size=34)=>{ const col=DEXCAT[c].c, p={food:'M17 5c6 3 9 9 7 17-8 1-14-4-14-11 0-2 1-4 2-6 1 4 3 7 6 9-1-3-1-6-1-9z',life:'M5 17c4-6 11-8 18-3l5-4v14l-5-4c-7 5-14 3-18-3zm16-2a1.4 1.4 0 1 0 .01 0z',tool:'M8 26l10-10m2-8l6 6-4 4-6-6zm-12 18l-3-3 2-2 3 3z',place:'M17 4c5 0 9 4 9 9 0 6-9 15-9 15S8 19 8 13c0-5 4-9 9-9zm0 6a3 3 0 1 0 .01 0z',story:'M17 4l3.6 8.2 8.9.8-6.7 5.9 2 8.7L17 23l-7.8 4.6 2-8.7-6.7-5.9 8.9-.8z'}[c];
+  return `<svg viewBox="0 0 34 34" width="${size}" height="${size}"><circle cx="17" cy="17" r="16" fill="${col}22" stroke="${col}" stroke-width="1.5"/><path d="${p}" fill="${c==='tool'?'none':col}" stroke="${col}" stroke-width="${c==='tool'?2.4:0}" stroke-linecap="round"/></svg>`; };
+/* 등록 알림: 왼쪽 아래. 장면 중에는 아래 검은 띠 안, 직접 움직일 때는 도움말·조이스틱 위 */
+const dexQ=[]; let dexBusy=false;
+function dexToast(e){ dexQ.push(e); if(!dexBusy) dexNext(); }
+function dexNext(){ const e=dexQ.shift(); if(!e){ dexBusy=false; return; } dexBusy=true; const d=document.createElement('div'); d.className='dexT'; d.innerHTML=dexIcon(e.c,30)+`<div><small>도감 등록 · ${DEXCAT[e.c].n}</small><b>${e.n}</b></div><i>${dexGot.size}/${DEX.length}</i>`; $('dexTs').appendChild(d);
+  setTimeout(()=>d.classList.add('in'),30); burst(1800,'bandpass',.06,.12); setTimeout(()=>burst(2600,'bandpass',.05,.1),110);
+  setTimeout(()=>{ d.classList.remove('in'); setTimeout(()=>{ d.remove(); dexNext(); },450); },3400); }
+function dexUnlock(id){ const e=DEX.find(x=>x.id===id); if(!e||dexGot.has(id)) return; dexGot.add(id); dexSave(); dexToast(e); dexBtnUpd(); }
+const _goDex=go; go=function(n){ const was=stage; _goDex(n); if(n!==was) DEX.forEach(e=>{ if(e.at===n) dexUnlock(e.id); }); };
+/* 도감 화면 */
+let dexCat='all', dexSel=null;
+function dexRender(){ const L=DEX.filter(e=>dexCat==='all'||e.c===dexCat), got=dexGot.size;
+  $('dexN').textContent=`${got} / ${DEX.length}`; $('dexBar').style.width=(got/DEX.length*100)+'%';
+  $('dexTabs').innerHTML=[['all','전체'],...Object.entries(DEXCAT).map(([k,v])=>[k,v.n])].map(([k,n])=>{ const c=k==='all'?DEX.length:DEX.filter(e=>e.c===k).length, g=k==='all'?got:DEX.filter(e=>e.c===k&&dexGot.has(e.id)).length; return `<button data-c="${k}" class="${dexCat===k?'on':''}">${n} <em>${g}/${c}</em></button>`; }).join('');
+  $('dexGrid').innerHTML=L.map(e=>{ const h=dexGot.has(e.id); return `<button class="dexC${h?'':' lock'}${dexSel===e.id?' sel':''}" data-id="${e.id}">${h?dexIcon(e.c,38):'<span class="q">?</span>'}<b>${h?e.n:'???'}</b><em>EP.${e.ep}</em></button>`; }).join('');
+  const s=DEX.find(e=>e.id===dexSel); $('dexDet').innerHTML = s ? (dexGot.has(s.id) ? `${dexIcon(s.c,46)}<div><small>${DEXCAT[s.c].n} · EP.${s.ep}</small><b>${s.n}</b><p>${s.t}</p></div>` : `<span class="q">?</span><div><small>아직 만나지 못했다</small><b>???</b><p>EP.${s.ep} 이야기 속에서 만날 수 있다.</p></div>`) : '<p class="hint">칸을 눌러 자세히 보기</p>';
+  $('dexTabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{ dexCat=b.dataset.c; dexRender(); });
+  $('dexGrid').querySelectorAll('button').forEach(b=>b.onclick=()=>{ dexSel=b.dataset.id; dexRender(); }); }
+function dexOpen(on){ const d=$('dex'); if(on===undefined) on=d.style.display!=='flex'; d.style.display=on?'flex':'none'; if(on){ document.exitPointerLock?.(); for(const k in keys) keys[k]=false; dexRender(); } }
+function dexBtnUpd(){ const b=$('dexBtn'); if(b) b.innerHTML=`도감 <em>${dexGot.size}/${DEX.length}</em>`; }
+{ const ui=document.createElement('div'); ui.innerHTML=`<div id="dexTs"></div><button id="dexBtn" type="button"></button>
+  <div id="dex"><div class="dexIn"><div class="dexHd"><div><h2>생존 도감</h2><div class="dexP"><span id="dexN"></span><div class="bar"><i id="dexBar"></i></div></div></div><button id="dexX" type="button">닫기 <small>B</small></button></div>
+  <div id="dexTabs"></div><div class="dexBody"><div id="dexGrid"></div><div id="dexDet"></div></div></div></div>`;
+  while(ui.firstChild) document.body.appendChild(ui.firstChild);
+  $('dexBtn').onclick=()=>dexOpen(true); $('dexX').onclick=()=>dexOpen(false); $('dex').onclick=e=>{ if(e.target.id==='dex') dexOpen(false); }; dexBtnUpd();
+  addEventListener('keydown',e=>{ const open=$('dex').style.display==='flex'; if(e.code==='KeyB'&&!e.repeat){ e.stopImmediatePropagation(); dexOpen(); return; } if(open){ if(e.code==='Escape') dexOpen(false); e.stopImmediatePropagation(); keys[e.code]=false; } },true);
+  const lb=document.querySelector('#start .links'); if(lb){ const b=document.createElement('button'); b.type='button'; b.id='bDex'; b.textContent='생존 도감 보기'; b.onclick=()=>dexOpen(true); lb.insertBefore(b,lb.firstChild.nextSibling); } }
 /* ================= end / start screens ================= */
 function showEnd(ep){
   document.exitPointerLock?.();
-  $('endT').textContent = ep===1?'EP.1 「시작」':ep===2?'EP.2 「일상」':ep===3?'EP.3 「낚시왕」':ep===4?'EP.4 「첫 삽」':ep===5?'EP.5 「월동준비」':ep===6?'EP.6 「과거의 오르골」':ep===7?'EP.7 「사라진 밤」':ep===8?'EP.8 「석빙고」':ep===15?'EP.15 「목욕재계」':'EP.16 「낯선 인연」';
-  $('endS').textContent = ep===1?'불청객들의 침입이 시작되었다.':ep===2?'세상이 멸망한 지 50년.':ep===3?'치킨이 조금도 부럽지 않은 맛.':ep===4?'달빛이 내려앉은 검은 밭.':ep===5?'하얀 입김이 훅 피어오른다.':ep===6?'잠들어 있던 멜로디가 울려 퍼진다.':ep===7?'눈에 묻힌 씨앗이 봄을 기다리듯.':ep===8?'선조들의 지혜를 되살리는 일.':ep===15?'다시 살아갈 내일을 다짐하며.':'텅 빈 줄 알았던 세상 끝에서 — 「EP.17」에서 계속';
+  $('endT').textContent = ep===1?'EP.1 「시작」':ep===2?'EP.2 「일상」':ep===3?'EP.3 「낚시왕」':ep===4?'EP.4 「첫 삽」':ep===5?'EP.5 「월동준비」':ep===6?'EP.6 「과거의 오르골」':ep===7?'EP.7 「사라진 밤」':ep===8?'EP.8 「석빙고」':ep===15?'EP.15 「목욕재계」':ep===16?'EP.16 「낯선 인연」':'EP.17 「따뜻한 밥」';
+  $('endS').textContent = ep===1?'불청객들의 침입이 시작되었다.':ep===2?'세상이 멸망한 지 50년.':ep===3?'치킨이 조금도 부럽지 않은 맛.':ep===4?'달빛이 내려앉은 검은 밭.':ep===5?'하얀 입김이 훅 피어오른다.':ep===6?'잠들어 있던 멜로디가 울려 퍼진다.':ep===7?'눈에 묻힌 씨앗이 봄을 기다리듯.':ep===8?'선조들의 지혜를 되살리는 일.':ep===15?'다시 살아갈 내일을 다짐하며.':ep===16?'텅 빈 줄 알았던 세상 끝에서 — 「EP.17」에서 계속':'따뜻한 밥 한 끼를 함께 나눌 누군가 — 「EP.18」에서 계속';
   const B=$('endB'); B.innerHTML='';
   const mk=(t,pri,fn)=>{const b=document.createElement('button');b.textContent=t;if(pri)b.className='pri';b.onclick=fn;B.appendChild(b);};
   const roam=()=>{$('end').style.display='none';ended=false;};
@@ -4475,10 +5238,11 @@ function showEnd(ep){
   else if(ep===7){ mk('다음 화 ▶ EP.8 「석빙고」',true,()=>{roam();go('e8_door');introEP8();}); mk('계속 둘러보기',false,roam); }
   else if(ep===8){ mk('다음 화 ▶ EP.15 「목욕재계」',true,()=>{roam();go('e15_bucket');introEP15();}); mk('계속 둘러보기',false,roam); }
   else if(ep===15){ mk('다음 화 ▶ EP.16 「낯선 인연」',true,()=>{roam();go('e16_seal');introEP16();}); mk('계속 둘러보기',false,roam); }
+  else if(ep===16){ mk('다음 화 ▶ EP.17 「따뜻한 밥」',true,()=>{roam();go('e17_fire');introEP17();}); mk('계속 둘러보기',false,roam); }
   else { mk('계속 둘러보기',true,roam); mk('처음부터 다시',false,()=>{clearSave();location.reload();}); }
   $('end').style.display='flex';
 }
-const sv=loadSave(); if(sv&&sv.stage&&sv.stage!=='wake'){ $('bCont').style.display=''; $('bNew').classList.remove('pri'); $('bNew').textContent='처음부터 시작'; const m=/^e(\d+)_|^end(\d+)/.exec(sv.stage), n=m?Math.min(16,m[1]?+m[1]:(+m[2]===8?15:+m[2]+1)):1; $('bCont').textContent='▶ 이어하기 · EP.'+n; }
+const sv=loadSave(); if(sv&&sv.stage&&sv.stage!=='wake'){ $('bCont').style.display=''; $('bNew').classList.remove('pri'); $('bNew').textContent='처음부터 시작'; const m=/^e(\d+)_|^end(\d+)/.exec(sv.stage), n=m?Math.min(17,m[1]?+m[1]:(+m[2]===8?15:+m[2]+1)):1; $('bCont').textContent='▶ 이어하기 · EP.'+n; }
 function begin(mode){
   if(!begin.counted){begin.counted=true;countHit('start');}
   initAudio(); unlockVoice(); $('start').style.display='none'; document.body.classList.remove('lobby'); started=true; ended=false;
@@ -4487,7 +5251,7 @@ function begin(mode){
     stage=ORDER.includes(sv.stage)?sv.stage:'wake'; sticks=sv.sticks||sticks; tied=sv.tied||tied; acorns=sv.acorns||acorns; stones=sv.stones||stones; ash=sv.ash||ash; cut=sv.cut||cut; pick=sv.pick||pick; spread=sv.spread||spread; snags=sv.snags||snags;
     if(sv.p) player.pos.set(sv.p[0],sv.p[1],sv.p[2]); player.y=player.pos.y;
     if(sv.c&&SI(stage)>=SI('pull')){cart.x=sv.c[0];cart.z=sv.c[1];cart.yaw=sv.c[2];cart.y=groundH(cart.x,cart.z,player.pos.y);}
-    if(stage==='end1') stage='e2_check'; if(stage==='end2') stage='e3_trap'; if(stage==='end3') stage='e4_search'; if(stage==='end4') stage='e5_open'; if(stage==='end5') stage='e6_intro'; if(stage==='end6') stage='e7_fish'; if(stage==='end7') stage='e8_door'; if(stage==='end8') stage='e15_bucket'; if(stage==='end15') stage='e16_seal'; if(stage==='e16_wake') stage='e16_check';
+    if(stage==='end1') stage='e2_check'; if(stage==='end2') stage='e3_trap'; if(stage==='end3') stage='e4_search'; if(stage==='end4') stage='e5_open'; if(stage==='end5') stage='e6_intro'; if(stage==='end6') stage='e7_fish'; if(stage==='end7') stage='e8_door'; if(stage==='end8') stage='e15_bucket'; if(stage==='end15') stage='e16_seal'; if(stage==='e16_wake') stage='e16_check'; if(stage==='end16') stage='e17_fire'; if(stage==='e17_wake') stage='e17_ice';
   } else if(mode==='ep2'){ stage='e2_check'; all(); acorns=[0,0,0,0,0,0]; stones=[0,0,0,0]; /* 도토리·돌멩이는 EP.2에서 줍는다 */ }
   else if(mode==='ep3'){ stage='e3_trap'; all(); }
   else if(mode==='ep4'){ stage='e4_search'; all(); ash=[1,1,1,1]; }
@@ -4497,6 +5261,7 @@ function begin(mode){
   else if(mode==='ep8'){ stage='e8_door'; all(); ash=[1,1,1,1]; cut=[1,1,1,1]; pick=[1,1,1]; spread=[1,1,1]; snags=[1,1,1]; }
   else if(mode==='ep15'){ stage='e15_bucket'; all(); ash=[1,1,1,1]; cut=[1,1,1,1]; pick=[1,1,1]; spread=[1,1,1]; snags=[1,1,1]; }
   else if(mode==='ep16'){ stage='e16_seal'; all(); ash=[1,1,1,1]; cut=[1,1,1,1]; pick=[1,1,1]; spread=[1,1,1]; snags=[1,1,1]; }
+  else if(mode==='ep17'){ stage='e17_fire'; all(); ash=[1,1,1,1]; cut=[1,1,1,1]; pick=[1,1,1]; spread=[1,1,1]; snags=[1,1,1]; }
   tod.t=TOD[stage]; applyVisuals(); updateHUD(); placeCart();
   $('fade').style.opacity='0';
   if(stage==='wake') introEP1();
@@ -4509,6 +5274,7 @@ function begin(mode){
   else if(mode==='ep8'||(mode==='cont'&&stage==='e8_door')) introEP8();
   else if(mode==='ep15'||(mode==='cont'&&stage==='e15_bucket')) introEP15();
   else if(mode==='ep16'||(mode==='cont'&&stage==='e16_seal')) introEP16();
+  else if(mode==='ep17'||(mode==='cont'&&stage==='e17_fire')) introEP17();
   else hint('— 이어서 —',2);
   canvas.focus();
 }
@@ -4523,6 +5289,7 @@ $('bEp7').onclick=()=>{clearSave();begin('ep7');};
 $('bEp8').onclick=()=>{clearSave();begin('ep8');};
 $('bEp15').onclick=()=>{clearSave();begin('ep15');};
 $('bEp16').onclick=()=>{clearSave();begin('ep16');};
+$('bEp17').onclick=()=>{clearSave();begin('ep17');};
 $('bCont').onclick=()=>begin('cont');
 const openCredits=()=>{const c=$('credits'),r=$('roll');r.style.animation='none';void r.offsetWidth;r.style.animation='';c.style.display='block';};
 const closeCredits=()=>{$('credits').style.display='none';};
@@ -4655,6 +5422,15 @@ function animateChar(dt){
   if(pz==='kneel'){const j=Math.sin(time*29)*.012;T.hipsY=.5;T.th=[-.12,-.08];T.sh=[1.6,1.6];T.spine=1.35+j;T.neckX=-.75;T.ua=[-1.45,-1.45];T.fa=[-.1,-.1];T.uaZ=[-.12,.12];}
   if(pz==='grope'){const a=Math.sin(time*1.5),b=Math.sin(time*1.5+2.1);T.hipsY=.5;T.th=[-.12,-.08];T.sh=[1.6,1.6];T.spine=1.3;T.neckX=-.7;T.ua=[-1.4+a*.16,-1.4+b*.16];T.fa=[-.12-Math.max(0,a)*.2,-.12-Math.max(0,b)*.2];T.uaZ=[-.12+a*.14,.12+b*.14];}
   if(pz==='slump'){T.hipsY=.55;T.th=[-1.5,-1.5];T.sh=[1.5,1.5];T.spine=1.0;T.neckX=.35;T.neckZ=.35;T.ua=[-1.15,-1.35];T.fa=[-.95,-.55];T.uaZ=[-.25,.35];}
+  /* EP.17: 무릎 꿇고 어깨를 들썩이며 울기 · 두 손으로 얼굴 감싸고 흔들기 · 앉아서 한숨 · 빗질 · 다발 안기 · 보릿단 내리치기(thr17) · 대야 높이 들기 · 어깨 웃음 */
+  if(pz==='sob'){const h=Math.max(0,Math.sin(time*4.4));T.hipsY=.5;T.th=[-.12,-.08];T.sh=[1.6,1.6];T.spine=.62+h*.07;T.neckX=.5+h*.05;T.ua=[-.72+h*.05,-.72+h*.05];T.fa=[-1.95,-1.95];T.uaZ=[-.32,.32];}
+  if(pz==='shy'){const q=Math.sin(time*2.2);T.hipsY=.17;T.th=[-2.35,-2.35];T.sh=[2.55,2.55];T.spine=.38+q*.06;T.neckX=.42;T.neckZ=q*.18;T.ua=[-1.05,-1.05];T.fa=[-2.25,-2.25];T.uaZ=[-.42,.42];}
+  if(pz==='sigh'){const q=.5+.5*Math.sin(time*1.6);T.hipsY=.17;T.th=[-2.35,-2.35];T.sh=[2.55,2.55];T.spine=.3+.22*(1-q);T.neckX=.15+.3*(1-q);T.ua=[-.95+q*.12,-.95+q*.12];T.fa=[-1.5,-1.5];T.uaZ=[-.4,.4];}
+  if(pz==='sweep'){T.hipsY=.86;T.th=[-.25,.1];T.sh=[.35,.15];T.spine=.32;T.neckX=.22;T.ua=[-.7,-.9];T.fa=[-.5,-.35];T.uaZ=[-.1,.1];}
+  if(pz==='embrace'){T.ua=[-.85,-.85];T.fa=[-1.75,-1.75];T.uaZ=[-.38,.38];T.spine=.1;T.neckX=.32;}
+  if(pz==='thresh'){const v=thr17;T.hipsY=.86-.06*v;T.th=[-.35,.15];T.sh=[.45,.2];T.spine=.08+.5*v;T.neckX=.1+.15*v;T.ua=[-2.6+1.9*v,-2.6+1.9*v];T.fa=[-.4,-.4];T.uaZ=[-.12,.12];}
+  if(pz==='pourHigh'){T.ua=[-1.25,-1.25];T.fa=[-1.0,-1.0];T.uaZ=[-.12,.12];T.spine=.04;T.neckX=.12;}
+  if(pz==='chuckle'){const c=Math.abs(Math.sin(time*15))*Math.max(0,Math.sin(time*1.9));T.spine=.12+c*.08;T.neckX=.15+c*.08;}
   // 손이 물건에 닿지 않으면 닿을 때까지 조금씩 더: 낮은 곳은 쪼그려 앉고, 그 밖에는 상체를 숙인다
   if(armAny){armAssist=clamp(armAssist+clamp(Math.abs(armOver)<.02?0:armOver*8,-1.5,2.6)*dt,0,2);armLowK+=(armLow-armLowK)*Math.min(1,dt*6);}else armAssist*=1-Math.min(1,dt*3);
   armAny=0; armOver=-1;
@@ -4662,8 +5438,8 @@ function animateChar(dt){
    if(!can&&T.hipsY>.4)T.hipsY-=Math.min(.1,T.hipsY-.4)*clamp(armAssist,0,1)*armLowK;
    if(sq>0){T.hipsY+=(.48-T.hipsY)*sq;T.th[0]+=(-1.45-T.th[0])*sq;T.th[1]+=(-1.25-T.th[1])*sq;T.sh[0]+=(1.45-T.sh[0])*sq;T.sh[1]+=(1.6-T.sh[1])*sq;T.spine+=.4*sq;}
    T.spine+=ln; if(pz==='sitHigh'&&(handIK[0].on||handIK[1].on)) T.neckX=Math.max(T.neckX,.28); /* 책상에서 손을 쓰면 손을 내려다본다 */
-   const low=/^(crouch|rub)$/.test(pz)||sq>.3, cap=/^(saw|mow|dig|swing)$/.test(pz)?.72:low?.66:/^(sit|sitEat|sitHold|sitHigh|sitEatHigh)$/.test(pz)?.36:pz==='doze'?.4:.46;
-   if(!/^(kneel|grope|slump|hug)$/.test(pz)){T.spine=Math.min(T.spine,cap); T.neckX=Math.min(T.neckX,pz==='doze'?.6:pz==='sitHold'?.36:low?.22:.28);}}
+   const low=/^(crouch|rub)$/.test(pz)||sq>.3, cap=/^(saw|mow|dig|swing|thresh)$/.test(pz)?.72:low?.66:/^(sit|sitEat|sitHold|sitHigh|sitEatHigh)$/.test(pz)?.36:pz==='doze'?.4:.46;
+   if(!/^(kneel|grope|slump|hug|sob|shy|sigh)$/.test(pz)){T.spine=Math.min(T.spine,cap); T.neckX=Math.min(T.neckX,pz==='doze'?.6:pz==='sitHold'?.36:low?.22:.28);}}
   lerpTo(c.hips.position,'y',T.hipsY,f); lerpTo(c.spine.rotation,'x',T.spine,f); lerpTo(c.neck.rotation,'x',T.neckX,f); lerpTo(c.neck.rotation,'z',T.neckZ,f);
   for(let i=0;i<2;i++){lerpTo(c.th[i].rotation,'x',T.th[i],moving?1:f);lerpTo(c.sh[i].rotation,'x',T.sh[i],moving?1:f);
     // 팔은 자세가 정한 각도(c.fk)를 따로 기억했다가 매 프레임 그 값에서 시작한다. 손 따라가기(IK)가 바꾼 각도에서 되돌아가면 팔이 한 바퀴 도는 것처럼 보이기 때문
@@ -4696,7 +5472,7 @@ function charAdjust(c,pz,dt){
   {const k=Math.min(1,dt*4); S.x+=(ax-S.x)*k; S.z+=(az-S.z)*k;} /* 목표 위치로 부드럽게(되먹임 없음) */ const sl=Math.hypot(S.x,S.z); if(sl>.32)S.multiplyScalar(.32/sl);
   if(time-(c.hitT||-9)>.5) Pu.multiplyScalar(1-Math.min(1,dt*.25)); /* 물체에 닿은 뒤 0.5초는 밀려난 자리 그대로, 그 뒤 아주 천천히 */
   const fin=()=>{w.set(S.x+Pu.x,0,S.z+Pu.z); const L=Math.hypot(w.x,w.z); if(L>.6){w.x*=.6/L;w.z*=.6/L;}};
-  if(/^(sit|sitEat|sitHold|sitHigh|sitEatHigh|doze|kneel|grope|slump|hug)$/.test(pz)||!c.root.visible){fin();return;}
+  if(/^(sit|sitEat|sitHold|sitHigh|sitEatHigh|doze|kneel|grope|slump|hug|sob|shy|sigh)$/.test(pz)||!c.root.visible){fin();return;}
   let px=0,pz2=0; const parts=[[c.head,.11],[c.chest,.15],[c.hips,.14],[c.sh[0],.07],[c.sh[1],.07],[c.ft[0],.06],[c.ft[1],.06]];
   for(const [b,rad] of parts){ b.getWorldPosition(_caV);
     for(const k of colliders){ if(k.y1<=k.y0||_caV.y<k.y0-rad||_caV.y>k.y1+rad) continue;
@@ -4717,7 +5493,7 @@ function update(dt){
     const run=(keys.ShiftLeft||keys.ShiftRight||runToggle)&&moveMul16>=1, sp=(cart.attached?(run?4.6:2.6):(run?6.6:3.2))*l*moveMul16; /* moveMul16: EP.16에서 몸이 굳어 느리게 걸을 때 */
     const ox=player.pos.x,oz=player.pos.z; player.pos.x+=mx*sp*dt; player.pos.z+=mz*sp*dt; collide(player.pos,.3,player.y);
     const onBridge=player.pos.x>BR.x0&&player.pos.x<BR.x1&&player.pos.z>BR.z0&&player.pos.z<BR.z1&&player.y>1;
-    if(!onBridge&&terrainH(player.pos.x,player.pos.z)<-2.45){player.pos.x=ox;player.pos.z=oz;}
+    if(!onBridge&&groundH(player.pos.x,player.pos.z,player.y)<-2.45){player.pos.x=ox;player.pos.z=oz;} /* EP.17 모래톱처럼 물 위에 디딜 곳이 있으면 걷는다 */
     if(Math.abs(player.pos.x)>360||Math.abs(player.pos.z)>360){player.pos.x=ox;player.pos.z=oz;}
     let dA=Math.atan2(mx,mz)-player.theta;while(dA>Math.PI)dA-=Math.PI*2;while(dA<-Math.PI)dA+=Math.PI*2;player.theta+=dA*Math.min(1,dt*12);
     player.speed=Math.hypot(player.pos.x-ox,player.pos.z-oz)/dt;
