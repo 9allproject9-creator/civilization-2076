@@ -4431,8 +4431,8 @@ Object.assign(S,{
       fn(){ fbShow16(null); pastOn16(false); go('e16_wake'); tod.t=tod.target=TOD.e16_wake; fireLevel=1; char.root.visible=false; put7(2.2,7.5,0); F.style.transition='opacity 2.4s'; F.style.opacity='0'; canvas.style.filter='blur(3px) brightness(.8)'; },
       up(k){ const b=3*(1-segK(k,.1,.85)); canvas.style.filter=b>.05?`blur(${b.toFixed(2)}px) brightness(${(.8+.2*k).toFixed(2)})`:''; }},
     {cam:C([2.2,.72,6.1],[2.85,1.45,8.9],[2.2,.72,6.1],[-2.2,.55,5.95]),cut:true,dur:7.6,say:'창밖에는 어둑한 저녁빛이 깔려 있고, 난로에서는 누군가 피워 둔 듯 따뜻한 불길이 일렁인다.',fn(){canvas.style.filter='';}},
-    {cam:C([.85,2.05,8.5],[2.2,.5,6.8],[.95,2.1,8.3],[2.2,.5,6.75]),cut:true,dur:7.8,say:'분명 책상 앞에서 정신을 잃었는데, 몸은 처음 보는 나무 침대 위에 반듯하게 누워 있다.',pose:'stand',fn(){char.root.visible=true;put7(2.2,7.52,0);},up(){char.root.position.set(2.2,.6,7.52);char.root.rotation.x=-Math.PI/2;},end(){char.root.rotation.x=0;}},
-    {cam:C([2.55,1.5,8.35],[-2.2,.8,7.2],[2.5,1.48,8.2],[-2.2,.8,7.25]),cut:true,dur:7.8,say:'천천히 고개를 돌리자, 책상 주변에 본 적도 없는 책들이 탑처럼 높이 쌓인 방 안이 눈에 들어온다.',pose:'sitHigh',fn(){char.root.rotation.x=0;put7(1.68,6.85,-Math.PI/2);}},
+    {cam:C([.85,2.05,8.5],[2.2,.5,6.8],[.95,2.1,8.3],[2.2,.5,6.75]),cut:true,noPack:true,dur:7.8,say:'분명 책상 앞에서 정신을 잃었는데, 몸은 처음 보는 나무 침대 위에 반듯하게 누워 있다.',pose:'stand',fn(){char.root.visible=true;put7(2.2,7.52,0);},up(){char.root.position.set(2.2,.6,7.52);char.root.rotation.x=-Math.PI/2;},end(){char.root.rotation.x=0;}},
+    {cam:C([2.55,1.5,8.35],[-2.2,.8,7.2],[2.5,1.48,8.2],[-2.2,.8,7.25]),cut:true,noPack:true,dur:7.8,say:'천천히 고개를 돌리자, 책상 주변에 본 적도 없는 책들이 탑처럼 높이 쌓인 방 안이 눈에 들어온다.',pose:'sitHigh',fn(){char.root.rotation.x=0;put7(1.68,6.85,-Math.PI/2);}},
     {cam:C([-1.35,1.6,12.1],[1.0,1.0,8.2],[-1.25,1.6,12.0],[-.2,1.0,10.5]),cut:true,dur:6.8,say:'낯선 위화감도 잠시, 번뜩 스치는 불안감에 침상을 박차고 밖으로 뛰쳐나간다.',pose:'stand',fn(){put7(1.28,7.1,Math.PI);},
       up(k,dt){ walk16([V(1.28,0,7.1),V(1.0,0,8.6),V(.1,0,10.6),V(-.2,0,12.35),V(-.45,0,13.0),V(-.5,0,13.6)],k,.12,.95,5.2); if(k>.738) doorDo(segK(k,.738,.95),dt,{from:0,to:-1.75,r0:.175,rel:-.35,walk:false}); if(!this._c&&k>.775){this._c=1;clack();} }},
   ],()=>{ cineWalk=0; put7(-.5,14.3,Math.PI); go('e16_check'); hint('석빙고로 달려가자!',3); }); },
@@ -4748,6 +4748,30 @@ function dirtDraw17(items,erase=[0,0]){ const key=JSON.stringify([items,erase]);
   dirtTex17.needsUpdate=true; }
 const dirtPt17=(u,v,y=.004)=>{ dirt17.updateMatrixWorld(true); return dirt17.localToWorld(V(-.8+1.6*u,.3-.6*v,y)); };
 /* 휴대폰에서도 흙바닥 글씨가 잘 보이게, 화면 위쪽 가운데에 따로 크게(EP.16 노트 카드와 같은 방식) */
+/* EP.17 아침: 나무 침대에서 일어나기. 몸 전체를 판자처럼 세우지 않는다.
+   누움 → 엉덩이를 축으로 상체만 일으키고(다리는 침대 위에 그대로) → 다리를 침대 밖으로 돌려 걸터앉고
+   → 기지개 → 발을 바닥에 둔 채 엉덩이를 앞으로 옮기며 일어선다(정강이는 세운 채, 발이 미끄러지지 않게).
+   다리 길이(모델 단위: 허벅지 .3985, 정강이 .367, 발목~발바닥 .115, 크기 0.9배)로 발바닥이 바닥에 닿는 엉덩이 높이를 계산한다 */
+const WK17={H0:V(2.2,.6,6.71),SX:1.8,Z:6.85,A:1.291,LT:.3985,LS:.367};
+WK17.FX=WK17.SX-.9*WK17.LT*Math.sin(WK17.A);
+const mix17=(a,b,t)=>a+(b-a)*t;
+const key17=(K,u)=>{ let i=0; while(i<K.length-2&&u>K[i+1][0]) i++; const A=K[i],B=K[i+1],t=clamp((u-A[0])/(B[0]-A[0]),0,1); return A.slice(1).map((v,j)=>mix17(v,B[j+1],t)); };
+function bedPose17(o){ const c=char, h=o.h, b=o.beta, t=o.th, s=c.root.scale.x, cy=h*Math.cos(b), cz=-h*Math.sin(b);
+  c.root.visible=true; c.root.rotation.order='YXZ'; c.root.rotation.set(-b,t,0);
+  c.root.position.set(o.H.x-s*cz*Math.sin(t), o.H.y-s*cy, o.H.z-s*cz*Math.cos(t)); /* 엉덩이(o.H)가 그 자리에 오도록 */
+  c.hips.position.y=h; c.spine.rotation.x=o.spine; c.neck.rotation.set(o.neckX,o.neckY||0,0);
+  for(let i=0;i<2;i++){ c.th[i].rotation.x=-o.a; c.sh[i].rotation.x=o.k; const f=c.fk; f.ua[i]=o.ua; f.uz[i]=(i?-1:1)*o.uz; f.fa[i]=o.fa; c.ua[i].rotation.set(f.ua[i],0,f.uz[i]); c.fa[i].rotation.set(f.fa[i],0,0); } }
+function wakeRise17(k){ const gy=groundH(WK17.SX,WK17.Z,0), H1=V(WK17.SX,gy+.55,WK17.Z), u1=ease(segK(k,.5,.76)), r=segK(k,.78,1), u2=ease(r), br=Math.sin(time*1.7);
+  if(r<=0){ /* 누운 채 눈을 뜨고 창 쪽을 한 번 보고 → 두 손으로 침대를 짚으며 상체를 일으킨다 */
+    const beta=Math.PI/2*(1-u1), look=Math.sin(Math.PI*segK(k,.16,.46)), arm=key17([[0,-.05,-.25,.12],[.5,.55,-.3,.26],[1,-.55,-.55,.12]],u1);
+    bedPose17({H:WK17.H0,h:.611,beta,th:0,a:Math.PI/2-beta+.15*u1,k:.3*u1,spine:.012*br*(1-u1)+.32*Math.sin(Math.PI*u1)+.1*u1,neckX:.32+.06*Math.sin(Math.PI*u1)-.27*u1,neckY:.5*look,ua:arm[0],fa:arm[1],uz:arm[2]}); }
+  else { /* 침대를 짚고 몸을 돌리며 다리를 침대 밖으로: 무릎이 침대 끝을 지나면 정강이를 내려 발을 바닥에 */
+    const w=smooth(.6,1,r), arm=key17([[0,-.55,-.55,.12],[.5,.2,-.2,.42],[1,-.45,-.75,.1]],r);
+    bedPose17({H:WK17.H0.clone().lerp(H1,u2),h:.611,beta:0,th:-Math.PI/2*u2,a:mix17(Math.PI/2+.15,WK17.A,w)+.12*Math.sin(Math.PI*r),k:mix17(.3,WK17.A,w),spine:.1+.06*Math.sin(Math.PI*r),neckX:.05+.08*Math.sin(Math.PI*r),ua:arm[0],fa:arm[1],uz:arm[2]}); } }
+function wakeStand17(k){ const gy=groundH(WK17.SX,WK17.Z,0), s=Math.sin(Math.PI*segK(k,.02,.17)), u=ease(segK(k,.17,.33)), a=WK17.A*(1-u), h=.5015+WK17.LT*Math.cos(a), x=WK17.FX+.9*WK17.LT*Math.sin(a);
+  const arm=key17([[0,-.45,-.75,.1],[.5,-.8,-.45,.08],[1,-.02,-.15,char.armOut]],u);
+  bedPose17({H:V(x,gy+.9*h,WK17.Z),h,beta:0,th:-Math.PI/2,a,k:a,spine:.1*(1-u)-.12*s+.42*Math.sin(Math.PI*u),neckX:.05*(1-u)-.3*s+.1*Math.sin(Math.PI*u),ua:mix17(arm[0],-2.8,s),fa:mix17(arm[1],-.12,s),uz:mix17(arm[2],.28,s)}); }
+function wakeEnd17(){ const c=char; c.neck.rotation.y=0; c.root.rotation.x=0; c.root.rotation.z=0; }
 function dirtShow17(){ if(!dirtView17){ dirtView17=document.createElement('div'); dirtView17.id='dirt17'; dirtViewCv17=document.createElement('canvas'); dirtViewCv17.width=1024; dirtViewCv17.height=384; dirtView17.appendChild(dirtViewCv17); document.body.appendChild(dirtView17); }
   const g=dirtViewCv17.getContext('2d'); g.fillStyle='#5a4230'; g.fillRect(0,0,1024,384); g.drawImage(dirtCv17,0,0); dirtHold17=1.6; dirtView17.classList.add('show'); }
 function dirtTick17(dt){ if(!dirtView17) return; dirtHold17-=dt; if(dirtHold17<=0||!seq){ dirtHold17=0; dirtView17.classList.remove('show'); } }
@@ -4928,10 +4952,10 @@ Object.assign(S,{
     {cam:C([BF.x+.5,2.4,BF.z+6.2],[BF.x,.6,BF.z],[BF.x+.8,3.2,BF.z+8.0],[BF.x,.6,BF.z]),cut:true,dur:7.6,say:"길고 시렸던 세월 끝에, 처음으로 외롭지 않은 밤이 깊어 간다.",pose:'hug',fn(){put7(E17.HERO.x,E17.HERO.z,-Math.PI/2);wpAt17(E17.PIL,Math.PI/2);stick17.forEach(s=>s.visible=false);},up(k){ bfTarget=1-.75*k; if(k>.7){F.style.transition='opacity 1.6s';F.style.opacity='1';} }},
   ],()=>{ f17.talked=1; go('e17_wake'); S.e17_wake(); }); },
   e17_wake(){ const F=$('fade'); play([
-    {cam:C([.85,2.05,8.5],[2.2,.5,6.8],[.95,2.0,8.3],[2.2,.5,6.75]),cut:true,dur:7.0,say:"푸르스름한 새벽빛 속에서, 포근한 나무 침대 위에 누운 채 눈을 뜬다.",pose:'stand',fn(){tod.t=tod.target=TOD.e17_wake;wp17.visible=false;dirt17.visible=false;fireGroup.visible=false;F.style.transition='opacity 2.2s';F.style.opacity='0';char.root.visible=true;put7(2.2,7.52,0);door7.t=door7.a=0;},
-      up(k){ char.root.position.set(2.2,.6,7.52); char.root.rotation.x=-Math.PI/2*(1-segK(k,.7,1)); },end(){char.root.rotation.x=0;}},
-    {cam:C([-1.15,1.55,11.6],[.3,1.0,9.6],[-1.2,1.5,11.7],[-.3,1.0,12.0]),cut:true,dur:7.4,say:"한결 개운해진 몸을 일으켜 문밖으로 나서자, 아직 서늘한 새벽 공기가 얼굴을 훑고 지나간다.",pose:'sitHigh',fn(){put7(1.68,6.85,-Math.PI/2);},
-      up(k,dt){ if(k<.2) return; const p=doorStand(0); if(k<.62){ player.pose='stand'; walk16([V(1.68,0,6.85),V(1.2,0,8.6),V(.3,0,10.6),V(p.x,0,p.z)],k,.2,.62,1.3); } else { cineWalk=0; if(!this._p){ this._p=1; put7(p.x,p.z,p.th); } doorDo(segK(k,.62,1),dt,{from:0,to:-1.75,r0:.25,r1:.9,rel:-.85}); if(!this._c&&k>.7){ this._c=1; clack(); } } },end(){cineWalk=0;}},
+    {cam:C([.85,2.05,8.5],[2.2,.5,6.8],[.95,2.0,8.3],[2.2,.5,6.75]),cut:true,noPack:true,dur:7.0,say:"푸르스름한 새벽빛 속에서, 포근한 나무 침대 위에 누운 채 눈을 뜬다.",pose:'stand',fn(){tod.t=tod.target=TOD.e17_wake;wp17.visible=false;dirt17.visible=false;fireGroup.visible=false;F.style.transition='opacity 2.2s';F.style.opacity='0';char.root.visible=true;put7(2.2,7.52,0);door7.t=door7.a=0;},
+      up(k){ wakeRise17(k); },end(){ wakeEnd17(); }},
+    {cam:C([-1.15,1.55,11.6],[.3,1.0,9.6],[-1.2,1.5,11.7],[-.3,1.0,12.0]),cut:true,noPack:true,dur:8.4,say:"한결 개운해진 몸을 일으켜 문밖으로 나서자, 아직 서늘한 새벽 공기가 얼굴을 훑고 지나간다.",pose:'sitHigh',fn(){put7(WK17.SX,WK17.Z,-Math.PI/2);this._p=this._s=this._c=0;},
+      up(k,dt){ if(k<.33){ wakeStand17(k); return; } if(!this._s){ this._s=1; wakeEnd17(); put7(WK17.FX,WK17.Z,-Math.PI/2); player.pose='stand'; } const p=doorStand(0); if(k<.66){ const P=[V(WK17.FX,0,WK17.Z),V(1.2,0,8.6),V(.3,0,10.6),V(p.x,0,p.z)]; let L=0; for(let i=1;i<P.length;i++) L+=d2D(P[i-1],P[i]); walk16(P,k,.33,.66,L/((.66-.33)*8.4)); } else { cineWalk=0; if(!this._p){ this._p=1; put7(p.x,p.z,p.th); } doorDo(segK(k,.66,1),dt,{from:0,to:-1.75,r0:.25,r1:.9,rel:-.85}); if(!this._c&&k>.73){ this._c=1; clack(); } } },end(){cineWalk=0;wakeEnd17();}},
     {cam:()=>faceCam({d:1.55,h:1.5,ly:1.38,a:.6}),cut:true,dur:6.4,say:"그 순간, 어젯밤 일이 모두 꿈이었을지도 모른다는 불안이 온몸에 소름처럼 번진다.",pose:'stand',fn(){put7(-.4,14.2,Math.PI*.9);},
       up(k){ camera.position.lerp(V(player.pos.x+Math.sin(player.theta+.6)*1.0,player.y+1.48,player.pos.z+Math.cos(player.theta+.6)*1.0),k>.35&&k<.6?.08:0); canvas.style.filter=k>.35&&k<.6?`brightness(${(1-.25*Math.sin((k-.35)/.25*Math.PI)).toFixed(2)}) contrast(1.15)`:''; if(k>.62){ player.pose='stand'; walk16([V(-.4,0,14.2),V(2.5,0,13.6),V(4.8,0,11.5)],k,.62,1,5.0); } },end(){canvas.style.filter='';cineWalk=0;}},
   ],()=>{ cineWalk=0; put7(4.8,11.5,Math.PI*.95); go('e17_ice'); hint('석빙고로 달려가자!',3); }); },
@@ -5564,7 +5588,7 @@ function update(dt){
     _va.lerpVectors(camOv.p1,camOv.p2,k); _vb.lerpVectors(camOv.l1,camOv.l2,k);
     const b=camOv.cut?1:ease(clamp(seq.t/.9,0,1));
     camera.position.lerpVectors(camOv.p0,_va,b); camLook.lerpVectors(camOv.l0,_vb,b); if(s.shake){camera.position.x+=(Math.random()-.5)*s.shake;camera.position.y+=(Math.random()-.5)*s.shake;}
-    char.mesh.visible=char.headMesh.visible=true; { const po=(stage==='e15_bath'&&seq.i>=3)||lieNow; char.pack.visible=!po; PACKOFF.value=po?1:0; if(lieNow) char.root.visible=true; /* 누운 장면이 몸을 숨겨도 진짜 몸을 보인다 */ } /* 노천탕 욕조에 들어가 있는 동안은 가방을 벗어 둔다 */
+    char.mesh.visible=char.headMesh.visible=true; { const po=(stage==='e15_bath'&&seq.i>=3)||lieNow||!!(seq.steps[seq.i]&&seq.steps[seq.i].noPack); char.pack.visible=!po; PACKOFF.value=po?1:0; if(lieNow) char.root.visible=true; /* 누운 장면이 몸을 숨겨도 진짜 몸을 보인다 */ } /* 노천탕 욕조에 들어가 있는 동안은 가방을 벗어 둔다 */
   } else {
     const indoor=indoorShed||(player.pos.x>82&&player.pos.x<108&&player.pos.z>-78&&player.pos.z<-62)||(player.pos.x>-81.5&&player.pos.x<-74.5&&player.pos.z>-32&&player.pos.z<-26)||(player.pos.x>293&&player.pos.x<307&&player.pos.z>-65&&player.pos.z<-55)||(player.pos.x>45&&player.pos.x<55&&player.pos.z>-37&&player.pos.z<-29);
     const want=indoor?Math.min(camDist,3.0):camDist;
