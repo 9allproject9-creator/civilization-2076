@@ -44,6 +44,7 @@ body.cine #quest,body.cine #compass,body.cine #prompt,body.cine #touch{opacity:0
 @keyframes tin{from{opacity:0;transform:translateX(16px)}to{opacity:1;transform:none}}
 #help{left:14px;bottom:14px;font-size:12px;color:var(--dim);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:7px 10px;line-height:1.6}
 body.cine #help{opacity:0}
+#note16{position:fixed;z-index:6;right:18px;top:calc(9vh + 14px);height:min(50vh,460px);aspect-ratio:512/656;opacity:0;transform:rotate(1.2deg) translateY(-10px);transition:opacity .45s,transform .45s;pointer-events:none;border-radius:5px;overflow:hidden;background:#d6c6a0;box-shadow:0 10px 30px rgba(0,0,0,.6),0 0 0 1px rgba(60,40,20,.35)}#note16.show{opacity:1;transform:rotate(1.2deg)}#note16 canvas{display:block;width:100%;height:100%}@media (max-width:640px){#note16{right:auto;left:50%;height:min(36vh,330px);transform:translateX(-50%) rotate(1deg) translateY(-10px)}#note16.show{transform:translateX(-50%) rotate(1deg)}}@media (max-height:520px){#note16{top:calc(9vh + 8px);height:min(56vh,300px)}}
 #fade{position:fixed;inset:0;background:#000;z-index:8;pointer-events:none;opacity:1;transition:opacity 1.2s}
 .screen{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px 16px;background:radial-gradient(ellipse at 50% 40%,rgba(40,34,28,.55),rgba(5,5,6,.92))}
 .screen h1{margin:0;font-size:clamp(46px,11vw,96px);font-weight:800;letter-spacing:.06em}
@@ -3845,7 +3846,7 @@ const SEAL16=V(-.48,0,6.38), DESKN16=V(-2.36,.745,7.5), CHAIRW16=V(-1.93,0,7.5),
 const FB16={x:1700,z:600};
 let sealTub16,sealLid16,sealLatch16=[],sealPots16=[],sealPacks16=[],tubHeld16,tubIce16,iceIn16,iceOut16,iceBlocks16,iceStraw16,iceDebris16,iceDoor16,iceMound16,iceMoundM16,iceGrass16,iceWeeds16,iceLight16,
   notebook16,noteTex16,noteCv16,pencil16,knife16,shave16=[],woodBed16,floor16,towers16,doorBrace16,bedCol16,oldBed16=[],field16,fieldClear16=null,pillar16,mono16,fbRoot16,fbSets16={},fbLight16,
-  notePage16='',noteN16=-1,noteShake16=0,pencilRoll16=0;
+  notePage16='',noteN16=-1,noteShake16=0,pencilRoll16=0,noteView16=null,noteViewCv16=null,noteViewHold16=0;
 const SPRING={value:0};
 Object.assign(OBJ,{e16_seal:'구석의 스텐 용기에서 종자를 꺼내 큰 통에 밀봉하기',e16_carry:'종자 통을 안고 뒷산 북쪽 비탈의 석빙고로 가기',e16_home:'집으로 돌아가 책상 앞에 앉기',
   e16_out:'철문을 열고 봄볕 드는 마당으로 나가기',e16_fish:'섬진강교에 가서 낚싯줄 확인하기',e16_field:'돌아오는 길에 보리밭 들르기',e16_stove:'집으로 돌아가 난로에 불 키우기',e16_write:'굳어 가는 몸을 이끌고 책상까지 가기',
@@ -3952,6 +3953,7 @@ Object.assign(TOD,{e16_seal:.08,e16_carry:.12,e16_home:.22,e16_out:.3,e16_fish:.
   iceIn16.visible=false;
   /* ---- 책상: 낡은 노트(글씨가 한 글자씩 써진다), 연필, 커터 칼, 연필 밥 ---- */
   noteCv16=document.createElement('canvas'); noteCv16.width=1024; noteCv16.height=656; noteTex16=new THREE.CanvasTexture(noteCv16); noteTex16.colorSpace=THREE.SRGBColorSpace; noteTex16.anisotropy=8;
+  noteView16=document.createElement('div'); noteView16.id='note16'; noteViewCv16=document.createElement('canvas'); noteViewCv16.width=512; noteViewCv16.height=656; noteView16.appendChild(noteViewCv16); document.body.appendChild(noteView16);
   notebook16=new THREE.Group(); notebook16.position.copy(DESKN16); notebook16.rotation.y=Math.PI/2; scene.add(notebook16);
   { const cover=shadow(new THREE.Mesh(new THREE.BoxGeometry(.52,.012,.34),noSnow(std({color:0x4a3626,roughness:.85})))); cover.position.y=-.004; notebook16.add(cover);
     const pg=new THREE.PlaneGeometry(.5,.32,10,1); { const p=pg.attributes.position; for(let i=0;i<p.count;i++){ const x=p.getX(i); p.setZ(i,.008*Math.min(1,Math.abs(x)/.03)*(1-Math.abs(x)/.25)+.001); } } pg.rotateX(-Math.PI/2); pg.computeVertexNormals();
@@ -4157,19 +4159,26 @@ const NOTE16={journal:{side:0,lines:['세상은 끝나 버렸다..','아무도 �
   last:{side:1,lines:['봄이 와 모든 게 따뜻해졌는데,','내 몸만 자꾸 차가워진다.','너무 가혹하다..','','석빙고 안의 종자를 부탁한다.','다 먹어 버리지 말고','꼭 땅에 심어 다오.']}};
 const noteHash16=i=>{ const x=Math.sin(i*127.1+311.7)*43758.5453; return x-Math.floor(x); };
 let notePaper16=null, noteTip16={u:.2,v:.2};
+function noteWrap16(P,g,maxW){ const out=[]; for(const ln of P.lines){ if(!ln){ out.push(''); continue; } const parts=ln.split(' '); let cur=''; parts.forEach((p,i)=>{ const wd=i<parts.length-1?p+' ':p; if(cur&&g.measureText((cur+wd).trimEnd()).width*1.05>maxW){ out.push(cur); cur=wd; } else cur+=wd; }); out.push(cur); } return out; }
 function noteDraw16(pages){ /* pages: [{id,n,shake}] — 앞서 다 쓴 쪽은 n=Infinity */
   const key=JSON.stringify(pages); if(key===notePage16) return; notePage16=key;
   const c=noteCv16, g=c.getContext('2d'), w=c.width, h=c.height;
   if(!notePaper16){ notePaper16=document.createElement('canvas'); notePaper16.width=w; notePaper16.height=h; const p=notePaper16.getContext('2d'); speckle(p,w,h,'#d6c6a0',22); blotch(p,w,h,26,'150,120,80',20,90,.18); blotch(p,w,h,10,'90,70,40',6,30,.12);
     const gr=p.createLinearGradient(w/2-40,0,w/2+40,0); gr.addColorStop(0,'rgba(60,40,20,0)'); gr.addColorStop(.5,'rgba(60,40,20,.35)'); gr.addColorStop(1,'rgba(60,40,20,0)'); p.fillStyle=gr; p.fillRect(w/2-40,0,80,h);
-    p.strokeStyle='rgba(90,70,50,.12)'; p.lineWidth=1.5; for(let y=90;y<h-30;y+=62){ p.beginPath(); p.moveTo(30,y); p.lineTo(w/2-30,y); p.moveTo(w/2+30,y); p.lineTo(w-30,y); p.stroke(); } }
+    p.strokeStyle='rgba(90,70,50,.12)'; p.lineWidth=1.5; for(let y=90;y<h-30;y+=54){ p.beginPath(); p.moveTo(30,y); p.lineTo(w/2-30,y); p.moveTo(w/2+30,y); p.lineTo(w-30,y); p.stroke(); } }
   g.drawImage(notePaper16,0,0);
-  g.fillStyle='rgba(40,34,30,.9)'; g.textBaseline='alphabetic'; g.font='600 38px "Nanum Pen Script","Gaegu","Malgun Gothic","Apple SD Gothic Neo",sans-serif';
+  g.fillStyle='rgba(40,34,30,.9)'; g.textBaseline='alphabetic'; g.font='600 34px "Nanum Pen Script","Gaegu","Malgun Gothic","Apple SD Gothic Neo",sans-serif';
   for(const pg of pages){ const P=NOTE16[pg.id]; let left=pg.n, idx=0; const x0=P.side?w/2+44:44;
-    P.lines.forEach((ln,li)=>{ let x=x0; const y=82+li*62; for(const ch of ln){ if(left<=0) break; const r=noteHash16(idx+(P.side?500:0)), sh=pg.shake||0;
+    noteWrap16(P,g,w/2-44-34).forEach((ln,li)=>{ let x=x0; const y=82+li*54; for(const ch of ln){ if(left<=0) break; const r=noteHash16(idx+(P.side?500:0)), sh=pg.shake||0;
         g.save(); g.translate(x,y+(r-.5)*4+(sh?(noteHash16(idx*3.1)-.5)*9*sh:0)); g.rotate((r-.5)*.08+(sh?(noteHash16(idx*7.7)-.5)*.25*sh:0)); g.fillText(ch,0,0); g.restore();
         const cw=g.measureText(ch).width; x+=cw*(.96+r*.08); left--; idx++; noteTip16={u:x/w,v:(y-8)/h}; } if(left>0&&ln.length===0) noteTip16={u:x0/w,v:(y-8)/h}; }); }
   noteTex16.needsUpdate=true; }
+/* 쓰는 쪽(side 0=왼쪽 일기, 1=오른쪽 마지막 기록)을 화면 카드에 크게. 3D 장면의 카메라는 건드리지 않는다. */
+function noteShow16(side){ if(!noteView16) return; const g=noteViewCv16.getContext('2d'), W=noteViewCv16.width, H=noteViewCv16.height, ox=side?noteCv16.width/2:0;
+  g.drawImage(noteCv16,ox,0,noteCv16.width/2,noteCv16.height,0,0,W,H);
+  const tx=noteTip16.u*noteCv16.width-ox, ty=noteTip16.v*noteCv16.height+6; if(tx>-10&&tx<W+10){ g.save(); g.translate(tx,ty); g.rotate(-.62); g.fillStyle='#3a3633'; g.beginPath(); g.moveTo(0,0); g.lineTo(5,-12); g.lineTo(-5,-12); g.closePath(); g.fill(); g.fillStyle='#c9a878'; g.beginPath(); g.moveTo(5,-12); g.lineTo(9,-30); g.lineTo(-9,-30); g.lineTo(-5,-12); g.closePath(); g.fill(); g.fillStyle='#6f5a3c'; g.fillRect(-9,-150,18,120); g.fillStyle='rgba(255,255,255,.18)'; g.fillRect(-9,-150,5,120); g.restore(); }
+  noteViewHold16=1.6; noteView16.classList.add('show'); }
+function noteTick16(dt){ if(!noteView16) return; noteViewHold16-=dt; if(noteViewHold16<=0||!seq){ noteViewHold16=0; noteView16.classList.remove('show'); } }
 const noteLen16=id=>NOTE16[id].lines.join('').length;
 const notePt16=(u,v,y=.012)=>notebook16.localToWorld(V(-.25+.5*u,y,-.16+.32*v));
 /* 연필을 펜 끝(tip)이 종이에 닿게, 손 쪽으로 기울여 둔다 */
@@ -4246,6 +4255,7 @@ const _invList16=invList; invList=function(){ const L=_invList16(), s=SI(stage),
   if(stage==='e16_carry') L.push('종자를 밀봉한 스텐 통'); if(s>=st('e16_home')&&s<=st('e16_write')) L.push('낡은 노트와 몽당연필'); return L; };
 /* ---- EP.16 매 프레임 ---- */
 function updateEP16(dt){
+  noteTick16(dt);
   if(SI(stage)<SI('e16_seal')) return;
   const after=SI(stage)>=SI('e16_wake');
   if(after){ P.bedIdle.visible=false; P.bedSleep.visible=false; P.sleeper.visible=false; }
@@ -4329,7 +4339,7 @@ Object.assign(S,{
       const kp=tipS.clone().add(V(.012,.012,.03+.03*c)); knife16.position.copy(kp); knife16.rotation.set(-.3,0,1.25); knife16.visible=true; handTo(kp.clone().add(V(.02,.02,.04)),1);
       shave16.forEach((s,i)=>{ const p=((seq.t*1.3)+i/shave16.length)%1; s.visible=amp>0; s.position.set(tipS.x+.01+Math.sin(i*2.1)*.03*p,tipS.y-.13*p*p,tipS.z+.02+Math.cos(i*1.7)*.03*p); s.rotation.set(p*8+i,p*5,i); if(s.position.y<.752){ s.position.y=.752; s.rotation.set(-Math.PI/2,0,i); } });
       if(Math.random()<.18*amp) burst(4200+Math.random()*1800,'highpass',.035,.04); };
-    const write=(n)=>{ noteDraw16([{id:'journal',n}]); const tip=notePt16(noteTip16.u,noteTip16.v,.012); tip.y+=.002*Math.sin(seq.t*40); const grip=tip.clone().add(V(.05,.085,-.025)); pencilAt16(tip,grip); handTo(grip.clone().add(V(.015,.01,0)),1); handTo(notePt16(.28,.8,.03),0); if(Math.random()<.12) burst(5200+Math.random()*1500,'highpass',.02,.03); };
+    const write=(n)=>{ noteDraw16([{id:'journal',n}]); noteShow16(0); const tip=notePt16(noteTip16.u,noteTip16.v,.012); tip.y+=.002*Math.sin(seq.t*40); const grip=tip.clone().add(V(.05,.085,-.025)); pencilAt16(tip,grip); handTo(grip.clone().add(V(.015,.01,0)),1); handTo(notePt16(.28,.8,.03),0); if(Math.random()<.12) burst(5200+Math.random()*1500,'highpass',.02,.03); };
     play([
     {cam:C([-1.1,1.55,8.55],[-2.3,.85,7.4],[-1.25,1.5,8.35],[-2.3,.85,7.4]),cut:true,dur:5.4,say:'무거운 걸음으로 집에 돌아와, 책상 앞에 앉는다.',pose:'sitHigh',fn(){chairRoom15.position.copy(CHAIRW16);put7(CHAIRW16.x,CHAIRW16.z,-Math.PI/2);N.visible=false;fireTarget=.15;door7.t=door7.a=0;}},
     {cam:C([-2.0,1.18,6.98],[-2.21,.86,7.54],[-2.02,1.16,7.02],[-2.21,.86,7.54]),cut:true,dur:6.6,say:'수십 년 전에는 새것이었을 뭉툭한 연필을 칼날로 천천히 깎아 낸다.',pose:'sitHigh',up(){sharpen();}},
@@ -4372,7 +4382,7 @@ Object.assign(S,{
     {cam:C([.8,1.35,9.2],[-1.4,.45,7.0]),cut:true,dur:4.8,say:'결국 올 것이 왔다는 걸 직감한다.',pose:'kneel',fn(){put7(-1.3,7.05,Math.atan2(-.6,.45));}},
   ],()=>{ go('e16_write'); hint('굳어 가는 몸을 이끌고, 책상까지 가자.',4); }); },
   e16_write(){ const F=$('fade'), LL=noteLen16('last'); let rollZ=0;
-    const write=(n,sh)=>{ noteDraw16([{id:'journal',n:1e9},{id:'last',n,shake:sh}]); const tip=notePt16(noteTip16.u,noteTip16.v,.012); tip.x+=(Math.random()-.5)*.004*sh; tip.y+=.002*Math.sin(seq.t*40); const grip=tip.clone().add(V(.05,.085,-.025)); pencilAt16(tip,grip); handTo(grip.clone().add(V(.015,.01,0)),1); handTo(notePt16(.72,.85,.03),0); if(Math.random()<.1) burst(5200+Math.random()*1500,'highpass',.02,.03); };
+    const write=(n,sh)=>{ noteDraw16([{id:'journal',n:1e9},{id:'last',n,shake:sh}]); noteShow16(1); const tip=notePt16(noteTip16.u,noteTip16.v,.012); tip.x+=(Math.random()-.5)*.004*sh; tip.y+=.002*Math.sin(seq.t*40); const grip=tip.clone().add(V(.05,.085,-.025)); pencilAt16(tip,grip); handTo(grip.clone().add(V(.015,.01,0)),1); handTo(notePt16(.72,.85,.03),0); if(Math.random()<.1) burst(5200+Math.random()*1500,'highpass',.02,.03); };
     play([
     {cam:C([-1.35,1.5,6.65],[-2.3,.85,7.48],[-1.42,1.48,6.7],[-2.3,.85,7.48]),cut:true,dur:7.0,say:'책상에 겨우 몸을 기대고 앉아, 떨리는 손으로 마지막 기록을 이어 가려 애써 본다.',pose:'sitHigh',fn(){coldOn16(true);chairRoom15.position.copy(CHAIRW16);put7(CHAIRW16.x,CHAIRW16.z,-Math.PI/2);notebook16.visible=true;notebook16.scale.set(1,1,1);},up(k){write(Math.floor(segK(k,.35,1)*6),1);}},
     {cam:C([-2.1,1.08,6.92],[-2.36,.79,7.46],[-2.12,1.07,6.95],[-2.36,.79,7.46]),cut:true,dur:12.5,shake:.002,pose:'sitHigh',up(k){write(6+Math.floor(segK(k,0,.92)*(LL-6+1)),1+k);}},
