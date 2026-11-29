@@ -434,16 +434,17 @@ let stoveParts=null,stoveFlames=null,fireLight,fireGlass,stoveDoor,smallPot,potO
     const pw=shadow(new THREE.Mesh(pg,vinyl)); pw.position.set(BX,.262,5.9); pw.rotation.y=.06; scene.add(pw);
     const knit=canvasTex(128,128,(g,w,h)=>{speckle(g,w,h,'#72706c',38);g.lineWidth=1.4;for(let i=-h;i<w;i+=7){g.strokeStyle='rgba(28,28,30,.38)';g.beginPath();g.moveTo(i,0);g.lineTo(i+h,h);g.stroke();g.strokeStyle='rgba(210,205,196,.16)';g.beginPath();g.moveTo(i+h+3,0);g.lineTo(i+3,h);g.stroke();}},[6,8]);
     const bm=std({map:knit,color:0xb9b4ac,roughness:1,side:THREE.DoubleSide});
-    const mk=(z0,z1,hump,fold,edge=0)=>{ const g=new THREE.PlaneGeometry(1.26,z1-z0,18,22); g.rotateX(-Math.PI/2); const p=g.attributes.position, zc=(z0+z1)/2;
-      for(let i=0;i<p.count;i++){ const x=p.getX(i),z=p.getZ(i)+zc, e=smooth(.44,.63,Math.abs(x)), body=(edge+(1-edge)*smooth(z0,z0+.3,z))*(1-.5*smooth(6.9,7.6,z)), wide=.24+.1*edge*(1-smooth(z0+.2,z0+.9,z));
-        let y=.182+hump*Math.exp(-(x/wide)*(x/wide))*body+.012*Math.sin(x*17+z*13)+.01*Math.sin(z*23+x*5)-e*.155;
+    const mk=(z0,z1,hump,fold,edge=0,feet=.5,lift=0)=>{ const g=new THREE.PlaneGeometry(1.26,z1-z0,18,22); g.rotateX(-Math.PI/2); const p=g.attributes.position, zc=(z0+z1)/2;
+      for(let i=0;i<p.count;i++){ const x=p.getX(i),z=p.getZ(i)+zc, e=smooth(.44,.63,Math.abs(x)), body=(edge+(1-edge)*smooth(z0,z0+.3,z))*(1-feet*smooth(6.9,7.6,z)), wide=.24+.1*edge*(1-smooth(z0+.2,z0+.9,z));
+        let y=.182+lift+hump*Math.exp(-(x/wide)*(x/wide))*body+.012*Math.sin(x*17+z*13)+.01*Math.sin(z*23+x*5)-e*.155;
         y+=fold*.07*Math.exp(-Math.pow((z-z0-.09)/.08,2))*(1-e); p.setX(i,x*(1-e*.07)); p.setY(i,Math.max(.012,y)); }
       g.computeVertexNormals(); const m=shadow(new THREE.Mesh(g,bm)); m.position.set(BX,0,zc); scene.add(m); return m; };
     P.bedSleep=mk(6.34,7.68,.2,.25,.8); P.bedSleep.userData={z0:6.34,z1:7.68};
     { const sk=std({color:0x0b0b0c,roughness:.75}), g=new THREE.Group(); scene.add(g); P.sleeper=g; g.visible=false;
       const sh=shadow(new THREE.Mesh(new THREE.CapsuleGeometry(.125,.36,6,14),sk)); sh.rotation.z=Math.PI/2; sh.scale.set(1,1,.85); sh.position.set(BX,.335,6.27); g.add(sh);
       const nk=shadow(new THREE.Mesh(new THREE.CylinderGeometry(.07,.085,.14,12),sk)); nk.rotation.x=Math.PI/2; nk.position.set(BX,.36,6.17); g.add(nk);
-      P.sleepHands=[-1,1].map(d=>{ const h=new THREE.Group(); const fist=shadow(new THREE.Mesh(new THREE.SphereGeometry(.058,14,10),sk)); fist.scale.set(1.05,.8,1.15); h.add(fist); for(let k=0;k<4;k++){ const fg=shadow(new THREE.Mesh(new THREE.CapsuleGeometry(.014,.035,4,8),sk)); fg.rotation.x=Math.PI/2-.5; fg.position.set(-.036+k*.024,-.012,.055); h.add(fg); } const arm=shadow(new THREE.Mesh(new THREE.CapsuleGeometry(.04,.2,4,10),sk)); arm.rotation.x=Math.PI/2+.25; arm.rotation.z=d*.5; arm.position.set(d*.07,-.03,-.13); h.add(arm); h.userData.x=BX+d*.19; g.add(h); return h; }); } P.bedIdle=mk(6.42,7.68,.04,1); P.bedSleep.visible=false;
+      P.sleepHands=[-1,1].map(d=>{ const h=new THREE.Group(); const fist=shadow(new THREE.Mesh(new THREE.SphereGeometry(.058,14,10),sk)); fist.scale.set(1.05,.8,1.15); h.add(fist); for(let k=0;k<4;k++){ const fg=shadow(new THREE.Mesh(new THREE.CapsuleGeometry(.014,.035,4,8),sk)); fg.rotation.x=Math.PI/2-.5; fg.position.set(-.036+k*.024,-.012,.055); h.add(fg); } const arm=shadow(new THREE.Mesh(new THREE.CapsuleGeometry(.04,.2,4,10),sk)); arm.rotation.x=Math.PI/2+.25; arm.rotation.z=d*.5; arm.position.set(d*.07,-.03,-.13); h.add(arm); h.userData.x=BX+d*.19; g.add(h); return h; }); } P.bedIdle=mk(6.42,7.68,.04,1,0,.5,.035); P.bedSleep.visible=false;
+    P.bedSleepR=mk(6.34,7.68,.37,.25,.8,0,.04); P.bedSleepR.userData={z0:6.34,z1:7.68}; P.bedSleepR.visible=false; P.lieAt={x:BX,y:.26,z:7.47}; /* 진짜 주인공이 누울 때 쓰는 모포(몸이 들어갈 만큼 볼록), 누운 자리(발끝 기준) */
     const lc=[0x7a4a20,0x8e5a26,0x5a3a22]; for(const [x,y,z] of [[BX-.2,.305,5.84],[BX+.22,.3,5.98],[BX-.3,.18,6.35],[BX+.1,.18,6.5],[BX+.33,.18,6.2]]){ const l=new THREE.Mesh(new THREE.PlaneGeometry(.1,.07),std({color:lc[(rand()*3)|0],roughness:1,side:THREE.DoubleSide})); l.rotation.set(-Math.PI/2+R(-.25,.25),0,rand()*6); l.position.set(x,y,z); scene.add(l); } }
   // 침상 쪽 창문(한 칸짜리): 아래쪽 절반만 검은 비닐로 가려 고정
   { const g=new THREE.PlaneGeometry(1.42,.76,18,9), p=g.attributes.position;
@@ -610,8 +611,8 @@ function makeCharacter(){
   for(const s of [-1,1]){const c=new THREE.CatmullRomCurve3([V(s*.1,.2,-.14),V(s*.12,.3,-.03),V(s*.12,.26,.11),V(s*.11,.06,.148),V(s*.12,-.14,.118),V(s*.135,-.2,-.13)]);pack.add(shadow(new THREE.Mesh(new THREE.TubeGeometry(c,28,.019,6),strap)));}
   return {root,mesh,headMesh,hips,spine,chest,neck,head,ua,fa,hd,th,sh,ft,pack};
 }
-const char=makeCharacter(); scene.add(char.root); char.armOut=.07; // 가만히 있을 때 팔을 바깥으로 벌리는 정도(라디안)
-const PACKOFF={value:0}; /* 1이면 주인공 모델의 가방을 감춘다(노천탕) */
+const char=makeCharacter(); scene.add(char.root); char.hd.forEach(h=>h.userData.base=new Set(h.children)); char.armOut=.07; // 가만히 있을 때 팔을 바깥으로 벌리는 정도(라디안)
+const PACKOFF={value:0}; let lieNow=false; /* 침상에 누워 있는 중 */ /* 1이면 주인공 모델의 가방을 감춘다(노천탕) */
 const sleepHead=shadow(new THREE.Mesh(new THREE.SphereGeometry(.28,40,28),std({color:0x090909,roughness:.7}))); sleepHead.position.set(2.2,.55,5.93); scene.add(sleepHead);
 const player={pos:V(1.5,0,6.6),y:0,theta:Math.PI,speed:0,phase:0,pose:'stand'};
 
@@ -783,8 +784,9 @@ const HARB=V(250,0,-146), MILL=V(262,0,-292), MILLVIEW=V(300,0,-137), COAST=V(21
 blocks.push({x0:236,x1:264,z0:-142,z1:-128},{x0:264,x1:286,z0:-103,z1:-85},{x0:183,x1:198,z0:-151,z1:-140},{x0:110,x1:122,z0:-74,z1:-63},{x0:-3,x1:13,z0:-52.5,z1:-44.5},{x0:-5,x1:-3,z0:4.5,z1:13.5},{x0:292,x1:308,z0:-66,z1:-53.5},{x0:44,x1:56,z0:-38,z1:-28},{x0:5.2,x1:14.6,z0:2.6,z1:14.2});
 const meshTex=col=>{const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');g.strokeStyle=col;g.lineWidth=2.4;for(let i=0;i<=128;i+=10){g.beginPath();g.moveTo(i,0);g.lineTo(i,128);g.stroke();g.beginPath();g.moveTo(0,i);g.lineTo(128,i);g.stroke();}const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.colorSpace=THREE.SRGBColorSpace;return t;};
 const granite=canvasTex(128,128,(g,w,h)=>{speckle(g,w,h,'#9a9894',50);for(let i=0;i<500;i++){g.fillStyle=rand()<.5?'rgba(30,30,30,.8)':'rgba(240,238,232,.8)';g.fillRect(rand()*w,rand()*h,R(1,2.5),R(1,2.5));}});
+const FISH_ALL=[]; /* makeFish로 만든 물고기 전부(로딘 모델이 받아지면 한꺼번에 바꾼다) */
 function makeFish(){
-  const g=new THREE.Group(); const geo=new THREE.SphereGeometry(.1,24,14); geo.scale(2.3,.8,.42);
+  const g=new THREE.Group(); FISH_ALL.push(g); const geo=new THREE.SphereGeometry(.1,24,14); geo.scale(2.3,.8,.42);
   const p=geo.attributes.position,col=new Float32Array(p.count*3),top=new THREE.Color(0x3a464c),bel=new THREE.Color(0xe9edf0),c=new THREE.Color();
   for(let i=0;i<p.count;i++){c.copy(bel).lerp(top,smooth(-.02,.06,p.getY(i)));col[i*3]=c.r;col[i*3+1]=c.g;col[i*3+2]=c.b;}
   geo.setAttribute('color',new THREE.BufferAttribute(col,3));
@@ -793,6 +795,7 @@ function makeFish(){
   const tail=new THREE.Mesh(new THREE.ShapeGeometry(new THREE.Shape([new THREE.Vector2(0,0),new THREE.Vector2(-.13,.08),new THREE.Vector2(-.1,0),new THREE.Vector2(-.13,-.08)])),fin); tail.position.x=-.21; g.add(tail);
   const dor=new THREE.Mesh(new THREE.ShapeGeometry(new THREE.Shape([new THREE.Vector2(-.09,0),new THREE.Vector2(.07,0),new THREE.Vector2(-.03,.06)])),fin); dor.position.y=.065; g.add(dor);
   for(const s of [-1,1]){const e=new THREE.Mesh(new THREE.SphereGeometry(.012,8,6),M.dark);e.position.set(.18,.015,s*.035);g.add(e);}
+  g.userData.fishOld=[...g.children]; if(loadFish.geo) fishSwap(g);
   return g;
 }
 function ruin(x,z,w,d,h,face,o={}){
@@ -882,7 +885,7 @@ function updateEP3(dt){
   bfLevel+=(bfTarget-bfLevel)*Math.min(1,dt*1.5);
   if(fireGroup.visible){const fl=.85+.15*Math.sin(time*11)*Math.sin(time*6.1+2);bfLight.intensity=bfLevel*9*fl;bfFlames.forEach((f,i)=>{const s=Math.max(.01,bfLevel*(.8+.3*Math.sin(time*9+f.userData.ph+i)));f.scale.set(s,s*(1+.3*Math.sin(time*13+i)),s);f.position.y=.3*s;});
     if(AC){const d=player.pos.distanceTo(BF);if(Math.random()<dt*10*bfLevel*clamp(1-d/9,0,1))burst(1500+Math.random()*3000,'highpass',.04+Math.random()*.1,.03);}}
-  const gm=grillFish.userData.mat; gm.color.setRGB(1,1,1).lerp(_c1.setHex(0xc07a38),grillCook); gm.metalness=.5*(1-grillCook);
+  const gm=grillFish.userData.mat; gm.color.setRGB(1,1,1).lerp(_c1.setHex(0xc07a38),grillCook); if(!grillFish.userData.fishModel) gm.metalness=.5*(1-grillCook);
   if(shrimp.visible) shrimp.children.forEach((c,i)=>c.rotation.y=Math.sin(time*18+i*2)*.8);
 }
 
@@ -2478,6 +2481,7 @@ function snowPatch(m){ if(!m||!m.isMeshStandardMaterial||m.userData.noSnow||m.us
       if(vSnowW.x>-2.88&&vSnowW.x<2.88&&vSnowW.z>5.1&&vSnowW.z<12.88&&vSnowW.y<2.9) snK=0.;
       if(vSnowW.x>293.3&&vSnowW.x<306.7&&vSnowW.z>-61.8&&vSnowW.z<-55.2&&vSnowW.y<6.2) snK=0.;
       if(vSnowW.x>217.2&&vSnowW.x<226.8&&vSnowW.z>-62.8&&vSnowW.z<-55.3&&vSnowW.y<4.4) snK=0.;
+      if(vSnowW.x>236.2&&vSnowW.x<255.8&&vSnowW.z>-75.6&&vSnowW.z<-68.2&&vSnowW.y<11.1) snK=0.;
       float snS=.95+.05*fract(sin(dot(floor(vSnowW.xz*11.),vec2(41.3,289.1)))*9871.3);
       diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.78,.83,.92)*snS,snK); }`);
   }; m.customProgramCacheKey=()=>'snow7'; m.needsUpdate=true; }
@@ -2522,6 +2526,18 @@ function stepPrints(){ if(SNOW.value<.6||inShed(player.pos)||onPath7(player.pos.
   _q.setFromEuler(_e.set(0,th,0)); _s.setScalar(1); _p.set(x,groundH(x,z,player.y)+.035,z); _m4.compose(_p,_q,_s); fp7.im.setMatrixAt(fp7.i,_m4); fp7.i=(fp7.i+1)%220; fp7.n=Math.min(220,fp7.n+1); fp7.im.count=fp7.n; fp7.im.instanceMatrix.needsUpdate=true; }
 /* ---- EP.7 소품 ---- */
 let pathObjs=[],drift7,snowDeco7,fieldSnow7,tracks7,boar7,sled7,meatPile7,meatHeld7,bags7=[],tub7,tubLid7,storeMound7,storeLogs7=[],pan7,slices7=[],saltDish7,stewTop7,stewPot7,stewBits7=[],saltFish7=[],saltBoard7,saltGrains7,smoke7=[],rootBox7,roots7=[],soil7,greens7=[],dryLine7,pile7,green7,twigs7,tinder7,ember7,steel7,steelHeld7,shovelIn7,blanket7,ash7,sparks7=[],sparkLight7,pitLight7,snowClods7=[],pitSticks7=[],pitLeaves7=[],dirtClods7=[];
+let saltBowl7=null, grate7=null, saltFall7=[]; /* EP.7 소금 그릇, 훈연용 석쇠, 손에서 떨어지는 소금 알갱이 */
+const SALTB7=V(SALT7.x+.5,0,SALT7.z+.16), GRATE7Y=.17, grateSlot7=i=>V(BF.x,GRATE7Y+.035,BF.z-.15+i*.1); /* 소금 그릇 자리, 석쇠 높이, 석쇠 위 생선 자리 */
+/* 생선의 위를 향한 옆면(눕혔을 때 지역 -z 쪽) 위의 점. lx: 머리(+x)~꼬리(-x) 방향 위치 */
+function fishSideZ(f,lx,ly=0){ const m=f.userData.fishModel; if(m&&m.userData.sideZ) return m.userData.sideZ(lx,ly); const q=1-(lx/.23)**2-(ly/.08)**2; return q>0?-.042*Math.sqrt(q):0; }
+function fishTop7(f,lx,ly=0,out=.004){ f.updateWorldMatrix(true,false); return f.localToWorld(V(lx,ly,fishSideZ(f,lx,ly)-out)); }
+/* 생선 껍질에 붙는 굵은 소금 알갱이(InstancedMesh, 생선의 자식). 보이는 개수(count)로 뿌린 양을 나타낸다 */
+function saltOn7(f){ if(f.userData.salt) return f.userData.salt; const N=48, im=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(.0065,0),std({color:0xf3f2ec,roughness:.35}),N), m4=new THREE.Matrix4(), q=new THREE.Quaternion(), e=new THREE.Euler();
+  for(let i=0;i<N;i++){ let lx,ly,z; for(let t=0;t<30;t++){ lx=R(-.19,.19); ly=R(-.055,.055); z=fishSideZ(f,lx,ly); if(z<-.01) break; } e.set(rand()*6,rand()*6,rand()*6); q.setFromEuler(e); const sc=R(.7,1.35); m4.compose(V(lx,ly,z-.003),q,V(sc,sc*.8,sc)); im.setMatrixAt(i,m4); }
+  im.count=0; im.frustumCulled=false; f.add(im); f.userData.salt=im; return im; }
+function saltShow7(f,k){ const im=saltOn7(f); im.count=Math.round(clamp(k,0,1)*48); }
+function smoked7(f,k){ f.userData.smk=k; f.traverse(o=>{ if(!o.isMesh||o===f.userData.salt) return; if(!o.userData.own7){ o.material=o.material.clone(); o.userData.own7=true; o.userData.c0=o.material.color.clone(); } o.material.color.copy(o.userData.c0).lerp(new THREE.Color(0xa0703f),k*.75); }); if(f.userData.salt) f.userData.salt.material.color.setHex(0xf3f2ec).lerp(new THREE.Color(0xc9a978),k*.8); }
+const angTo7=(a,b,t)=>{ const d=((b-a)%(Math.PI*2)+Math.PI*3)%(Math.PI*2)-Math.PI; return a+d*t; };
 const BOARPIT7=()=>V(PIT.x+.036,-1.104,PIT.z-.444), BOARPIT7R=[1.75,.26,.45]; /* 구덩이 속 멧돼지 자리·각도(바닥에 옆으로 누움, 벽을 뚫지 않게 계산한 값) */
 const pit7={g:null,inner:null,mask:null,rim:null,mound:null,cover:null,cave:null,caveSticks:[]};
 function makeBoar(){ const g=new THREE.Group(), fur=noSnow(std({color:0x5a4636,roughness:1})), furD=noSnow(std({color:0x3d2f25,roughness:1})), tusk=noSnow(std({color:0xe8e0cc,roughness:.5}));
@@ -2600,6 +2616,14 @@ function makeBoar(){ const g=new THREE.Group(), fur=noSnow(std({color:0x5a4636,r
   /* 물고기 소금 절임과 훈제 */
   saltBoard7=box(.7,.04,.42,M.wood,SALT7.x,.02,SALT7.z,{}); saltBoard7.visible=false;
   for(let i=0;i<4;i++){ const f=makeFish(); f.scale.setScalar(.62); f.userData.lay=V(SALT7.x-.2+(i%2)*.4,.09,SALT7.z-.1+Math.floor(i/2)*.2); f.userData.hang=V(BF.x-.95,.9,BF.z-.33+i*.22); f.visible=false; scene.add(f); saltFish7.push(f); }
+  saltBowl7=new THREE.Group(); saltBowl7.position.copy(SALTB7); scene.add(saltBowl7); saltBowl7.visible=false;
+  { saltBowl7.add(shadow(new THREE.Mesh(lathe([[0,0],[.06,0],[.085,.02],[.095,.055],[.1,.058],[.09,.06],[.08,.024],[.055,.008],[0,.008]],18),M.steel)));
+    const mound=new THREE.Mesh(new THREE.SphereGeometry(.078,14,8,0,Math.PI*2,0,Math.PI/2),std({color:0xf1efe8,roughness:.6})); mound.scale.y=.32; mound.position.y=.04; saltBowl7.add(mound);
+    const gm=std({color:0xf6f5ef,roughness:.35}); for(let i=0;i<14;i++){ const g=new THREE.Mesh(new THREE.IcosahedronGeometry(.004,0),gm); const a=rand()*6.28,r=R(0,.06); g.position.set(Math.cos(a)*r,.05+R(0,.012),Math.sin(a)*r); saltBowl7.add(g); }
+    const gm2=std({color:0xf6f5ef,roughness:.35}); for(let i=0;i<10;i++){ const g=new THREE.Mesh(new THREE.IcosahedronGeometry(.0045,0),gm2); g.visible=false; scene.add(g); saltFall7.push(g); } }
+  grate7=new THREE.Group(); scene.add(grate7); grate7.visible=false;
+  { const fr=M.steel; for(const z of [-.22,.22]) box(.64,.012,.012,fr,0,0,z,{parent:grate7}); for(const x of [-.31,.31]) box(.012,.012,.45,fr,x,0,0,{parent:grate7});
+    for(let i=0;i<11;i++){ const r=new THREE.Mesh(new THREE.CylinderGeometry(.0035,.0035,.62,5),fr); r.rotation.z=Math.PI/2; r.position.set(0,.004,-.2+i*.04); grate7.add(r); } }
   saltGrains7=new THREE.Group(); { const sm=new THREE.MeshBasicMaterial({color:0xffffff}); for(let i=0;i<60;i++){ const s=new THREE.Mesh(new THREE.SphereGeometry(.006,4,3),sm); s.position.set(SALT7.x+R(-.3,.3),.125+R(0,.01),SALT7.z+R(-.16,.16)); saltGrains7.add(s); } } saltGrains7.visible=false; scene.add(saltGrains7);
   for(let i=0;i<9;i++){ const s=new THREE.Mesh(new THREE.SphereGeometry(.16,8,6),new THREE.MeshBasicMaterial({color:0xc9c5bd,transparent:true,opacity:0,depthWrite:false})); scene.add(s); smoke7.push(s); }
   /* 뿌리 채소 용기, 데친 냉이 */
@@ -2735,9 +2759,11 @@ function ep7Visuals(){
   cold7 = stage==='e7_spark' ? 1 : 0; if(stage==='e7_spark') fireTarget=0;
   door7.t = !e7 ? -2.95 : ['e7_stove','e7_push','e7_bed','e7_spark','e7_out'].includes(stage) ? 0 : -1.75;
   // 겨울 채비
-  if(e7){ fireGroup.visible = s<=st('e7_roots'); bfTarget=fireGroup.visible?1:0; rack.visible = s<=st('e7_door'); }
-  saltBoard7.visible = stage==='e7_fish'; saltGrains7.visible=false; smokeStep(BF,false);
-  saltFish7.forEach(f=>{ const done=s>st('e7_fish'); f.visible=e7&&s<=st('e7_door'); f.position.copy(done?f.userData.hang:f.userData.lay); f.rotation.set(done?0:Math.PI/2,done?Math.PI/2:0,done?Math.PI/2:0); });
+  if(e7){ fireGroup.visible = s<=st('e7_roots'); bfTarget=fireGroup.visible?.28:0; rack.visible = false; } /* EP.7 모닥불은 훈연용으로 불을 낮춘다. EP.3의 포 걸대는 쓰지 않는다 */
+  fireGroup.children.slice(9,13).forEach(l=>l.visible=!e7); /* EP.7은 장작이 다 타고 잉걸불만 남은 훈연 불(장작이 석쇠를 뚫지 않게) */
+  saltBoard7.visible = stage==='e7_fish'; saltGrains7.visible=false; smokeStep(BF,false); saltBowl7.visible = stage==='e7_fish';
+  { const on=e7&&s>=st('e7_fish')&&s<=st('e7_door'), done=s>st('e7_fish'); grate7.visible=on; if(done){ grate7.position.set(BF.x,GRATE7Y,BF.z); grate7.rotation.set(0,0,0); } else { grate7.position.set(BF.x+.98,.24,BF.z+.78); grate7.rotation.set(-1.25,0,0); } }
+  saltFish7.forEach((f,i)=>{ const done=s>st('e7_fish'); f.visible=e7&&s<=st('e7_door'); f.position.copy(done?grateSlot7(i):f.userData.lay); f.rotation.set(Math.PI/2,0,0); saltShow7(f,done?1:0); smoked7(f,done?1:0); });
   rootBox7.visible = e7; rootBox7.userData.lid.rotation.x = stage==='e7_fish'||stage==='e7_roots' ? -1.6 : 0;
   roots7.forEach((r,i)=>{ r.visible=stage==='e7_roots'; r.position.set(ROOT7.x-.85+(i%4)*.07,.035+(i>3?.04:0),ROOT7.z+.55+(i%2)*.09); });
   soil7.visible = e7 && s>st('e7_roots'); soil7.scale.set(1.05,7,1.05); soil7.position.y=.1;
@@ -2794,9 +2820,9 @@ function updateEP7(dt){
   SNOW.value+=(snowT-SNOW.value)*Math.min(1,dt*(seq?.4:2)); if(Math.abs(snowT-SNOW.value)<.004) SNOW.value=snowT;
   const f=Math.min(1,dt*.8); WX.gray+=(WX.tg-WX.gray)*f; WX.fall+=(WX.tf-WX.fall)*f; WX.blue+=(WX.tb-WX.blue)*f;
   stepFlakes(dt);
-  { const sl=sleepHead.visible, b=P.bedSleep, u=b.userData; if(sl&&!b.visible) u.t=0; b.visible=P.sleeper.visible=sl; P.bedIdle.visible=!sl;
-    if(sl){ u.t=Math.min(1,(u.t||0)+dt/2.2); const e=ease(u.t), L=u.z1-u.z0, sc=.62+.38*e, edge=u.z1-L*sc, tug=u.t<1?Math.sin(u.t*Math.PI*5)*.012:Math.sin(time*.9)*.003; b.scale.z=sc; b.position.z=u.z1-L*sc/2;
-      P.sleepHands.forEach((h,i)=>{ h.position.set(h.userData.x,.365+Math.sin(time*1.1+i)*.004,edge+.035+tug); h.rotation.x=-.25; }); } }
+  { const sl=sleepHead.visible, b=P.bedSleepR, u=b.userData; if(sl&&!b.visible){ u.t=0; u.lt=player.pose==='crouch'?0:1; } b.visible=sl; P.bedSleep.visible=false; P.sleeper.visible=false; P.bedIdle.visible=!sl; lieNow=sl; sleepHead.material.visible=false;
+    if(sl){ u.lt=Math.min(1,(u.lt||0)+dt/.9); if(u.lt>=1) u.t=Math.min(1,(u.t||0)+dt/2.2); const e=ease(u.t), L=u.z1-u.z0, sc=.62+.38*e, edge=u.z1-L*sc, tug=u.t<1?Math.sin(u.t*Math.PI*5)*.012:Math.sin(time*.9)*.003; b.scale.z=sc; b.position.z=u.z1-L*sc/2;
+      P.lieEdge=edge+tug; P.lieK=ease(u.lt); } } /* 침상 옆에 쪼그려 있다가 누우면 0.9초 동안 몸을 눕히고, 그다음 모포를 끌어올린다(처음부터 누워 있는 장면은 바로) */
   const snowy=SNOW.value>.5; if(grassIM) grassIM.visible=!snowy; snowDeco7.visible=fieldSnow7.visible=snowy; if(snowy) sprouts.visible=false;
   door7.a+=(door7.t-door7.a)*Math.min(1,dt*4); shedDoor.rotation.y=door7.a; doorCol.y1=(e7&&Math.abs(door7.t)<.3)?2.1:-99;
   const deep=snowy&&!noSink&&!inShed(player.pos)&&!onPath7(player.pos.x,player.pos.z)&&pitDrop<=0&&!(player.y>1&&player.pos.x>BR.x0&&player.pos.x<BR.x1);
@@ -2833,9 +2859,35 @@ function introEP7(){
   ],()=>hint('마당의 모닥불 옆에서 물고기부터 갈무리하자.',3.5));
 }
 Object.assign(S,{
-  e7_fish(){ const T=V(SALT7.x,.1,SALT7.z), RK=V(BF.x-.95,.95,BF.z); play([
-    {at:[T,{from:[.3,1],d:.8},{dist:1.9,h:1.2}],dur:5,say:'그동안 잡아 둔 물고기에 소금을 문질러 물기를 뺀다.',pose:'rub',fn(){saltGrains7.visible=true;saltGrains7.children.forEach(c=>c.visible=false);},up(k){const n=saltGrains7.children.length;saltGrains7.children.forEach((c,i)=>c.visible=i<k*1.15*n);}},
-    {at:[RK,{from:[.3,1],d:.95},{dist:2.4,h:1.5,ly:1.0}],dur:6.5,say:'참나무 연기 위에 걸어 두고, 온종일 훈제한다.',pose:'reachLoop',fn(){saltGrains7.visible=false;tod.target=.4;},up(k){saltFish7.forEach((f,i)=>{const kk=segK(k,i*.17,i*.17+.34);via7(f,f.userData.lay,f.userData.hang,kk,.25);f.rotation.set(Math.PI/2*(1-kk),Math.PI/2*kk,Math.PI/2*kk);});smokeStep(V(BF.x-.45,.5,BF.z),true);},end(){smokeStep(BF,false);go('e7_roots');}},
+  e7_fish(){ const T=V(SALT7.x,.1,SALT7.z), bowl=V(SALTB7.x,.075,SALTB7.z);
+    /* 한 마리에 소금 바르기(u: 0~1) — 그릇에서 한 줌 집기 → 생선 위에서 뿌리기 → 손바닥으로 몸통을 따라 문지르기(왼손은 머리 쪽을 눌러 잡는다) */
+    const salt1=(f,u)=>{ const fall=saltFall7;
+      if(u<.2){ handTo(V(bowl.x+.01*Math.sin(u*60),bowl.y+.02-.02*Math.sin(u/.2*Math.PI),bowl.z),1); fall.forEach(g=>g.visible=false); return; }
+      if(u<.42){ const v=(u-.2)/.22, h=fishTop7(f,.02*Math.sin(v*14),0,.11); handTo(h,1); saltShow7(f,v*.55);
+        fall.forEach((g,i)=>{ const p=((v*3+i/fall.length)%1), to=fishTop7(f,((i*37)%19)/19*.34-.17,((i*13)%7)/7*.08-.04,.006); g.visible=v<.95; g.position.lerpVectors(h,to,p); }); return; }
+      fall.forEach(g=>g.visible=false);
+      const v=(u-.42)/.58, lx=.17*Math.sin(v*Math.PI*5)*(1-.15*v); handTo(fishTop7(f,lx,0,.012),1); handTo(fishTop7(f,.15,0,.01).add(V(0,.005,0)),0); saltShow7(f,.55+.45*v); };
+    play([
+    {at:[T,{from:[.3,1],d:.62},{dist:1.6,h:1.05,ly:.25}],cam:C([SALT7.x+.42,.92,SALT7.z-.88],[SALT7.x+.05,.13,SALT7.z+.08],[SALT7.x+.36,.88,SALT7.z-.8],[SALT7.x+.05,.13,SALT7.z+.08]),dur:7,say:'그동안 잡아 둔 물고기에 소금을 문질러 물기를 뺀다.',pose:'crouch',fn(){saltFish7.forEach(f=>{saltShow7(f,0);smoked7(f,0);});},up(k){ const j=k<.5?0:1; salt1(saltFish7[j],(k-j*.5)*2); }},
+    {cam:C([SALT7.x-.82,1.18,SALT7.z-.95],[SALT7.x+.12,.22,SALT7.z+.12],[SALT7.x-.76,1.12,SALT7.z-.9],[SALT7.x+.12,.22,SALT7.z+.12]),dur:7,bar:'소금 문지르는 중…',pose:'crouch',up(k){ saltShow7(saltFish7[0],1); saltShow7(saltFish7[1],1); const j=k<.5?2:3; salt1(saltFish7[j],(k-j%2*.5)*2); },end(){saltFall7.forEach(g=>g.visible=false);saltFish7.forEach(f=>saltShow7(f,1));}},
+    {cam:()=>{const p=fishTop7(saltFish7[0],0,0,0);return [V(p.x+.08,p.y+.3,p.z+.22),p,V(p.x+.05,p.y+.24,p.z+.18),p];},cut:true,dur:3.2,bar:'굵은 소금이 껍질에 배어든다'},
+    /* 훈연: 불을 낮추고 젖은 참나무 잎을 덮어 연기를 피운 뒤, 세워 둔 석쇠를 돌 테두리 위에 얹는다 */
+    {at:[V(BF.x,.15,BF.z),{from:[.55,.85],d:.82},{dist:1.9,h:1.15,ly:.3}],dur:7,bar:'참나무 잎을 덮어 연기 피우는 중…',pose:'crouch',fn(){bfTarget=.28;tod.target=.4;},
+      up(k){ smokeStep(V(BF.x,.25,BF.z),true,1.6,.25,.8*Math.min(1,k*2)); const g0=V(BF.x+.98,.24,BF.z+.78), g1=V(BF.x,GRATE7Y,BF.z);
+        if(k<.45){ handTo(V(BF.x+.12+.06*Math.sin(k*30),.16,BF.z+.18),1); grate7.position.copy(g0); grate7.rotation.set(-1.25,0,0); }
+        else { const e=ease(segK(k,.5,.95)); grate7.position.lerpVectors(g0,g1,e); grate7.position.y+=Math.sin(e*Math.PI)*.18; grate7.rotation.set(-1.25*(1-e),0,0); handOn(grate7,-.3,0,0,0); handOn(grate7,.3,0,0,1); } }},
+    /* 생선을 한 마리씩 손으로 옮겨 석쇠에 나란히 눕힌다(몸을 도마 쪽 ↔ 불 쪽으로 돌려 가며) */
+    {at:[V(BF.x+.72,.15,BF.z-.2),{pos:[BF.x+.72,BF.z-.2]},{dist:2.0,h:1.2,ly:.3}],cam:C([BF.x+1.55,1.3,BF.z+1.25],[BF.x+.5,.15,BF.z-.35],[BF.x+1.45,1.25,BF.z+1.15],[BF.x+.5,.15,BF.z-.35]),dur:9,bar:'석쇠에 생선 올리는 중…',pose:'crouch',
+      fn(){ this._th=[Math.atan2(SALT7.x-(BF.x+.72),SALT7.z-(BF.z-.2)),Math.atan2(BF.x-(BF.x+.72),BF.z-(BF.z-.2))]; },
+      up(k){ smokeStep(V(BF.x,.25,BF.z),true,1.6,.25,.8); const i=Math.min(3,Math.floor(k*4)), u=k*4-i, f=saltFish7[i], a=f.userData.lay, b=grateSlot7(i), th=this._th;
+        saltFish7.forEach((g,j)=>{ if(j<i){ g.position.copy(grateSlot7(j)); g.rotation.set(Math.PI/2,0,0); } });
+        if(u<.3){ player.theta=angTo7(player.theta,th[0],Math.min(1,u/.15)); f.position.copy(a); handOn(f,.02,0,-.03,1); }
+        else if(u<.62){ const e=ease((u-.3)/.32); player.theta=angTo7(th[0],th[1],e); const p=V().lerpVectors(a,b,e); p.y=a.y+.22*Math.sin(e*Math.PI)+(b.y-a.y)*e; f.position.copy(p); f.rotation.set(Math.PI/2,0,0); handOn(f,.02,0,-.03,1); }
+        else if(u<.88){ player.theta=th[1]; f.position.copy(b); handOn(f,.02,0,-.03,1); handOn(f,.14,0,-.03,0); }
+        else { f.position.copy(b); player.theta=angTo7(th[1],th[0],(u-.88)/.12*.5); } },
+      end(){ saltFish7.forEach((g,j)=>{g.position.copy(grateSlot7(j));g.rotation.set(Math.PI/2,0,0);}); }},
+    {cam:C([BF.x+.98,.98,BF.z+.95],[BF.x-.15,.32,BF.z-.2],[BF.x+.9,.92,BF.z+.88],[BF.x-.15,.32,BF.z-.2]),cut:true,dur:7.5,say:'석쇠 위에 가지런히 눕혀, 은은한 참나무 연기로 온종일 훈연한다.',pose:'crouch',fn(){put7(BF.x-.58,BF.z-.6,Math.atan2(.58,.6));},
+      up(k){ smokeStep(V(BF.x,.22,BF.z),true,1.8,.22,.9); saltFish7.forEach(f=>smoked7(f,k)); if(k>.25&&k<.6) handOn(saltFish7[0],-.05,0,-.03,1); },end(){smokeStep(BF,false);go('e7_roots');}},
   ],()=>hint('집 안으로 들어가 뿌리 채소를 갈무리하자.',3.5)); },
   e7_roots(){ const T=V(ROOT7.x,.2,ROOT7.z), pot=V(-2.12,1.04,5.82); play([
     {at:[T,{from:[-.25,1],d:.85},{dist:1.6,h:1.25}],dur:7,say:'돼지감자와 부들 뿌리는 서늘한 구석의 용기에 담고, 촉촉한 흙으로 덮어 둔다.',pose:'crouch',fn(){soil7.visible=false;roots7.forEach(r=>r.userData.heap=r.position.clone());},
@@ -3298,7 +3350,7 @@ const _target8=target; target=function(){ switch(stage){
   } return _target8(); };
 /* ================= EP.15 「목욕재계」 — 어두운 방 · 냇가 · 원룸 골목의 욕조 · 편의점 위스키 · 갯바위 굴 · 휴게소 밸브 육수통 · 냇가 노천탕 ================= */
 const BATH15=V(8,0,21.0), TUBB15=V(9.25,0,21.0), DESK15=V(-2.45,0,7.45), CHAIR15=V(-1.78,0,7.45), FILT15=V(-2.35,0,11.95), BOOKM15=V(296.75,1.04,-60.89),
-  DOORB15=V(249,0,-68.0), BATHD15=V(250.6,0,-71.4), WINS15=V(263.5,0,-66.3), OYS15=V(201,0,-148.6), KPOT15=V(101.15,0,-76.75), STONE15=V(-4.6,0,15.4);
+  DOORB15=V(237.0,0,-68.0), BATHD15=V(247.37,0,-70.85), APT15={x0:236,x1:256,zf:-68,zb:-75.8,fh:2.8,ux0:246.06,corrL:null}, WINS15=V(263.5,0,-66.3), OYS15=V(201,0,-148.6), KPOT15=V(101.15,0,-76.75), STONE15=V(-4.6,0,15.4);
 let piles15=[],readBook15,floorBook15,sun15,beam15,vinyl15,books15=[],leaves15=[],broomHeld15,clothHeld15,pailHeld15,hammerHeld15,deskRoom15,chairRoom15,deskCart15,chairCart15,filter15,filterWater15,barley15,icehouse15,
   bookMun15,bookMunHeld15,door15,bathDoor15,tub15,tubWater15,basins15,whisky15=[],bottleHeld15,bottleDesk15,oysRocks15,oysters15=[],oyPot15,oyPotStove15,oyOpen15=[],sauce15,plate15,
   stockPot15,valveLever15,hotStream15,eatPiece15,leafIM15=null,basinsLight15,stones15=[],furnace15,fire15=[],coal15,shellCup15,doorCol15,bathDoorCol15,stoneHeld15;
@@ -3316,7 +3368,7 @@ const stonePile15=(i,base)=>V(base.x+(i%3)*.5-.5,Math.floor(i/3)*.2,base.z+(i%2)
   vinyl15=new THREE.Mesh(new THREE.PlaneGeometry(1.5,1.55),noSnow(dark)); vinyl15.position.set(2.7,1.65,9); vinyl15.rotation.y=-Math.PI/2; vinyl15.visible=false; scene.add(vinyl15);
   const bcol=[0x6b2f2a,0x2f4a5e,0x4a5a3a,0x8a6a3a,0x5a4a6a,0x3a3a3a,0x7a5a4a,0x9a8a6a,0x4f3a2a];
   for(let i=0;i<9;i++){ const b=shadow(new THREE.Mesh(new THREE.BoxGeometry(.2,.04,.27),noSnow(std({color:bcol[i],roughness:.85})))); const onBed=i<4;
-    b.userData.scat=[V(1.85,.22,7.4),V(1.15,.022,8.25),V(-.85,.022,6.9),V(-1.05,.022,6.4),V(-.75,.022,7.4),V(-1.95,.022,7.95),V(-1.2,.022,7.75),V(-2.15,.022,7.7),V(.95,.022,7.6)][i]; b.userData.grp=[1,1,0,0,0,0,0,0,1][i]; b.userData.sr=R(0,6); { const A=[2,3,4,5,6,7], Bq=[0,1,8], ka=A.indexOf(i), kb=Bq.indexOf(i); b.userData.stack=ka>=0?V(-2.45,.022+ka*.042,6.55):V(2.1,.022+kb*.042,7.92); b.userData.ord=ka>=0?ka:kb; b.userData.dk=ka>=0&&ka<5?ka:-1; b.userData.desk=b.userData.dk>=0?V(-2.58,.84,7.0+ka*.045):null; }
+    b.userData.scat=[V(1.36,.022,7.3),V(1.15,.022,8.25),V(-.85,.022,6.9),V(-1.05,.022,6.4),V(-.75,.022,7.4),V(-1.95,.022,7.95),V(-1.2,.022,7.75),V(-2.15,.022,7.7),V(.95,.022,7.6)][i]; b.userData.grp=[1,1,0,0,0,0,0,0,1][i]; b.userData.sr=R(0,6); { const A=[2,3,4,5,6,7], Bq=[0,1,8], ka=A.indexOf(i), kb=Bq.indexOf(i); b.userData.stack=ka>=0?V(-2.45,.022+ka*.042,6.55):V(2.1,.022+kb*.042,7.92); b.userData.ord=ka>=0?ka:kb; b.userData.dk=ka>=0&&ka<5?ka:-1; b.userData.desk=b.userData.dk>=0?V(-2.58,.84,7.0+ka*.045):null; }
     b.visible=false; scene.add(b); books15.push(b); }
   /* 침상 옆 바닥에 쌓인 책 더미(영상처럼). 정리하면 창 아래 구석으로 옮긴다 */
   { const pc=[0x6b2f2a,0x2f4a5e,0x4a5a3a,0x8a6a3a,0x5a4a6a,0x7a5a4a,0x9a8a6a,0x4f3a2a,0x3c3a36];
@@ -3375,25 +3427,88 @@ const stonePile15=(i,base)=>V(base.x+(i%3)*.5-.5,Math.floor(i/3)*.2,base.z+(i%2)
     bookMun15=shadow(new THREE.Mesh(new THREE.BoxGeometry(.19,.27,.04),m)); bookMun15.geometry.translate(0,.135,0); bookMun15.rotation.y=Math.PI/2; bookMun15.position.copy(BOOKM15); bookMun15.visible=false; scene.add(bookMun15);
     bookMunHeld15=new THREE.Mesh(new THREE.BoxGeometry(.19,.27,.04),m); bookMunHeld15.visible=false; scene.add(bookMunHeld15); }
   /* 원룸·고시텔 골목 (도서관 서쪽 아래, 빈 땅) */
-  { const fp=[[236.5,243.5,-73,-68],[245.5,252.5,-73,-68],[240,248,-81,-76],[250.5,257.5,-81,-76],[260.5,266.5,-72,-67]];
+  { const fp=[[236,256,-75.8,-68],[240,248,-81,-76],[250.5,257.5,-81,-76],[260.5,266.5,-72,-67]];
     scene.traverse(o=>{ if(!o.isInstancedMesh||o===barley15||o===icicles8) return; let ch=false; for(let i=0;i<o.count;i++){ o.getMatrixAt(i,_m4); _p.setFromMatrixPosition(_m4); if(_p.y<4&&fp.some(([a,b,c,d])=>_p.x>a-.4&&_p.x<b+.4&&_p.z>c-.4&&_p.z<d+.4)){ _m4.makeScale(0,0,0); o.setMatrixAt(i,_m4); ch=true; } } if(ch) o.instanceMatrix.needsUpdate=true; });
-    ruin(240,-70.5,7,5,9.6,'s',{door:1.4,ext:M.plasterW}); ruin(249,-70.5,7,5,6.4,'s',{door:1.4,ext:M.plasterG,roofPart:.97}); ruin(244,-78.5,8,5,9.6,'s',{door:1.4,ext:M.plaster}); ruin(254,-78.5,7,5,6.4,'s',{door:1.4,ext:M.plasterW});
+    ruin(244,-78.5,8,5,9.6,'s',{door:1.4,ext:M.plaster}); ruin(254,-78.5,7,5,6.4,'s',{door:1.4,ext:M.plasterW});
     const sign=(t,s,x,y,z,ry,bg,fg)=>{const sg=new THREE.Mesh(new THREE.PlaneGeometry(2.6,.6),std({map:signTex(t,s,bg,fg,30),roughness:.9}));sg.position.set(x,y,z);sg.rotation.y=ry;scene.add(sg);};
-    sign('행복원룸','풀옵션 · 즉시 입주',240,3.0,-67.97,0,'#e4e0d6','#7a2a24'); sign('고시텔','조용한 1인실',249,2.9,-67.97,0,'#2c3e5c','#f0ece2'); sign('미소빌','원룸 · 투룸',244,3.0,-75.97,0,'#d8d2c4','#2f5a3a');
     const metal=std({map:T.rust,color:0x8a8f96,roughness:.7,metalness:.4});
-    door15=new THREE.Group(); door15.position.set(DOORB15.x-.7,0,DOORB15.z+.02); scene.add(door15);
-    box(1.38,2.58,.05,metal,.69,0,0,{parent:door15}); box(.08,.16,.04,std({color:0x1a1c1e,roughness:.3}),1.18,1.0,.04,{parent:door15}); box(.12,.03,.04,M.steel,1.2,.95,.06,{parent:door15});
-    colliders.push(doorCol15={x0:DOORB15.x-.7,x1:DOORB15.x+.7,z0:DOORB15.z-.12,z1:DOORB15.z+.12,y0:0,y1:2.6});
-    /* 고시텔 안: 안쪽에 창문 없는 화장실 */
-    wallX(-71.4,247.2,252.2,0,2.6,.12,[{a:250.2,b:251.0,lo:0,hi:2.1}],M.tile,M.plasterW,1); wallZ(247.2,-72.7,-71.4,0,2.6,.12,[],M.plasterW,M.tile,1);
-    const tf=new THREE.Mesh(new THREE.PlaneGeometry(5,1.3),std({map:T.tile,roughness:.6})); tf.rotation.x=-Math.PI/2; tf.position.set(249.7,.02,-72.05); scene.add(tf);
-    bathDoor15=new THREE.Group(); bathDoor15.position.set(251.0,0,-71.34); scene.add(bathDoor15); box(.8,2.08,.04,std({color:0xcfc8bc,roughness:.6}),-.4,0,0,{parent:bathDoor15});
-    colliders.push(bathDoorCol15={x0:250.2,x1:251.0,z0:-71.45,z1:-71.25,y0:0,y1:2.1});
-    const toilet=new THREE.Group(); toilet.position.set(251.65,0,-72.2); toilet.rotation.y=Math.PI; scene.add(toilet); box(.38,.4,.5,std({color:0xe8e6e0,roughness:.3}),0,0,0,{parent:toilet}); box(.4,.42,.16,std({color:0xe8e6e0,roughness:.3}),0,.4,.17,{parent:toilet});
-    const room=std({color:0x6a5a48,roughness:.9}); box(1.0,.35,2.0,room,246.4,0,-70.0,{}); box(.6,.75,.5,wood,251.6,0,-69.0,{});
-    const roomL=new THREE.PointLight(0xfff0dc,0,9,1.4); roomL.position.set(249.3,2.2,-69.6); scene.add(roomL); basinsLight15=roomL;
-    basins15=new THREE.Group(); scene.add(basins15); const pm=std({color:0x4f86b8,roughness:.8});
-    for(let i=0;i<8;i++){ const sh=new THREE.Mesh(new THREE.CylinderGeometry(R(.04,.12),R(.04,.12),.012,5),pm); sh.position.set(248.4+R(-.4,.4),.02,-70.2+R(-.4,.4)); sh.rotation.set(R(-.3,.3),rand()*6,R(-.3,.3)); basins15.add(sh); }
+    /* ---- 복도식 소형 아파트(4층). 서쪽 끝 계단실, 남쪽 긴 복도(북쪽 벽에 현관문, 남쪽 벽에 창), 동쪽으로 원룸 다섯 채. 2층 셋째 집에서 욕조를 찾는다 ---- */
+    const aptN0=scene.children.length;
+    { const A=APT15, FH=A.fh, H=FH*4, t=.25, pW=M.plasterW, pG=M.plasterG, cc=M.concrete, ci=M.concreteIn, U0=A.ux0, dark=std({color:0x1a1c1e,roughness:.3});
+      const winX=[]; for(let x=240.3;x<255.2;x+=1.6) winX.push(x);
+      /* 바깥벽: 앞(남)에는 1층 입구와 2층 복도 창(뚫린 창), 뒤(북)에는 셋째 집 방 창 */
+      wallX(A.zf-t/2,A.x0,A.x1,0,H,t,[{a:236.4,b:237.6,lo:0,hi:2.3},{a:237.9,b:239.0,lo:FH+.9,hi:FH+2.15},...winX.map(x=>({a:x,b:x+1.15,lo:FH+.9,hi:FH+2.15}))],pG,pW,-1);
+      wallX(A.zb+t/2,A.x0,A.x1,0,H,t,[{a:U0+1.01,b:U0+2.21,lo:FH+.9,hi:FH+2.15}],pG,pW,+1);
+      wallZ(A.x0+t/2,A.zb+t,A.zf-t,0,H,t,[],pG,pW,+1); wallZ(A.x1-t/2,A.zb+t,A.zf-t,0,H,t,[],pG,pW,-1);
+      box(A.x1-A.x0+.3,.3,A.zf-A.zb+.3,pG,(A.x0+A.x1)/2,H,(A.zf+A.zb)/2,{occ:true});
+      /* 다른 층·다른 집 창은 어두운 판 */
+      for(const fl of [0,2,3]) for(const x of winX){ const w=new THREE.Mesh(new THREE.PlaneGeometry(1.15,1.25),M.dark); w.position.set(x+.575,fl*FH+1.55,A.zf+.01); scene.add(w); }
+      for(const fl of [0,1,2,3]) for(let x=240.6;x<255;x+=3.23){ if(fl===1&&Math.abs(x-(U0+1.01))<1) continue; const w=new THREE.Mesh(new THREE.PlaneGeometry(1.2,1.25),M.dark); w.position.set(x+.6,fl*FH+1.55,A.zb-.01); w.rotation.y=Math.PI; scene.add(w); }
+      sign('행복맨션','복도식 원룸 · 관리실',246,FH*3+2.3,A.zf+.03,0,'#d8d2c4','#5a2a24');
+      box(1.6,.1,.9,cc,237.0,2.45,A.zf+.4,{}); for(const x of [236.3,237.7]) box(.08,2.45,.08,metal,x,0,A.zf+.8,{});
+      /* 층 바닥·천장 */
+      box(255.75-239.55,.2,7.3,cc,(239.55+255.75)/2,FH-.2,(A.zb+.25+A.zf-.25)/2,{});          // 2층 바닥(집·복도)
+      box(239.6-236.25,.2,.75,cc,(236.25+239.6)/2,FH-.2,-68.625,{});                          // 2층 계단참(복도로 이어짐)
+      box(255.75-236.25,.2,7.3,ci,(236.25+255.75)/2,FH*2,(A.zb+.25+A.zf-.25)/2,{});           // 2층 천장
+      { const tl=new THREE.Mesh(new THREE.PlaneGeometry(255.75-236.25,1.37),std({map:T.tile,color:0xb8b4aa,roughness:.75})); tl.rotation.x=-Math.PI/2; tl.position.set((236.25+255.75)/2,FH+.006,-68.935); scene.add(tl); }
+      { const fl=new THREE.Mesh(new THREE.PlaneGeometry(3.35,.75),cc); fl.rotation.x=-Math.PI/2; fl.position.set(237.9,.012,-68.62); scene.add(fl); }
+      /* 계단실 벽(1층은 집 쪽을 막고, 2층은 복도가 지나가게) */
+      wallZ(239.55,A.zb+.25,A.zf-.25,0,FH,.15,[],ci,ci,1); wallZ(239.55,A.zb+.25,-69.65,FH,FH,.15,[],pW,pW,1);
+      /* U자 계단: 1층 → (동쪽 벽을 따라 북쪽으로) 중간 참 → (남쪽으로) 2층 */
+      { const r=1.4/9, rn=4.4/9; for(let i=0;i<9;i++) box(1.45,r*(i+1),rn,cc,236.975,0,-69.0-rn*(i+.5),{});
+        box(3.25,1.4,2.15,cc,237.875,0,-74.475,{});
+        for(let i=0;i<9;i++) box(1.6,1.4+r*(i+1),rn,cc,238.7,0,-73.4+rn*(i+.5),{});
+        box(.2,3.9,4.4,ci,237.8,0,-71.2,{collide:true});
+        colliders.push({x0:237.9,x1:239.5,z0:-73.4,z1:-69.0,y0:0,y1:1.3},{x0:237.7,x1:239.5,z0:-75.55,z1:-73.4,y0:0,y1:1.3});
+        for(const x of [236.3,237.0,237.65]) box(.04,1.0,.04,M.steel,x,FH,-69.02,{}); box(1.45,.05,.05,M.steel,236.975,FH+.98,-69.02,{});
+        colliders.push({x0:236.25,x1:237.7,z0:-69.1,z1:-68.95,y0:FH,y1:FH+1.1});
+        }
+      /* 2층 복도: 북쪽 벽(집 앞벽)에 현관문 다섯, 셋째 집만 열 수 있다 */
+      wallX(-69.65,239.55,255.75,FH,FH,.15,[{a:U0+.25,b:U0+1.15,lo:0,hi:2.1}],pW,pW,-1);
+      const doorM=std({map:T.rust,color:0x7d8a90,roughness:.75,metalness:.35}), meterM=std({color:0x6a6e70,roughness:.6,metalness:.3});
+      for(let i=0;i<5;i++){ const x0=239.6+i*3.23; if(i!==2){ box(.9,2.1,.05,doorM,x0+.7,FH,-69.555,{}); box(.07,.15,.035,dark,x0+1.03,FH+1.0,-69.515,{}); box(.12,.03,.04,M.steel,x0+1.04,FH+.95,-69.505,{}); }
+        box(.32,.42,.12,meterM,x0+1.75,FH+1.55,-69.52,{}); box(.06,.06,.05,dark,x0+1.75,FH+1.65,-69.45,{}); }
+      for(const [y,z] of [[FH+2.55,-69.45],[FH+2.42,-69.5]]){ const p=new THREE.Mesh(new THREE.CylinderGeometry(.03,.03,19.4,8),metal); p.rotation.z=Math.PI/2; p.position.set(246,y,z); scene.add(p); }
+      /* 복도 창틀과 깨진 유리 */
+      const frM=std({color:0x5a5650,roughness:.6,metalness:.4}), glM=std({color:0xaabbc4,roughness:.1,metalness:.2,transparent:true,opacity:.18,side:THREE.DoubleSide});
+      for(const x of [237.9,...winX]){ box(.05,1.25,.06,frM,x+.575,FH+.9,A.zf-.13,{}); box(1.15,.05,.06,frM,x+.575,FH+1.5,A.zf-.13,{});
+        if(rand()<.6){ const g=new THREE.Mesh(new THREE.PlaneGeometry(.5,.55),glM); g.position.set(x+.3,FH+1.2,A.zf-.12); scene.add(g); } }
+      { const pm=[0x8a7a62,0x6e5a44,0xa89a84].map(c=>noSnow(std({color:c,roughness:1,side:THREE.DoubleSide}))); for(let i=0;i<40;i++){ const l=new THREE.Mesh(new THREE.PlaneGeometry(R(.08,.22),R(.06,.16)),pm[i%3]); l.rotation.set(-Math.PI/2,0,rand()*6); l.position.set(R(239.8,255.5),FH+.014,R(-69.55,-68.3)); scene.add(l); } }
+      const corrL=new THREE.PointLight(0xffe6c8,0,13,1.5); corrL.position.set(246,FH+2.35,-68.95); scene.add(corrL); A.corrL=corrL;
+      /* 셋째 집(원룸): 현관 통로(서쪽) · 창 없는 욕실(동쪽 앞) · 방(뒤, 창) */
+      wallZ(U0,A.zb+.25,-69.725,FH,FH,.12,[],pW,pW,1); wallZ(U0+3.23,A.zb+.25,-69.725,FH,FH,.12,[],pW,pW,-1);
+      wallZ(U0+1.31,-72.25,-69.725,FH,FH,.1,[{a:-71.25,b:-70.45,lo:0,hi:2.1}],M.tile,pW,-1);
+      wallX(-72.25,U0+1.26,U0+3.17,FH,FH,.1,[],M.tile,pW,-1);
+      { const vin=std({map:T.wood,color:0x7a6248,roughness:.85}); const f=new THREE.Mesh(new THREE.PlaneGeometry(3.11,5.7),vin); f.rotation.x=-Math.PI/2; f.position.set(U0+1.615,FH+.008,(A.zb+.25-69.725)/2); scene.add(f);
+        const bt=new THREE.Mesh(new THREE.PlaneGeometry(1.81,2.42),std({map:T.tile,roughness:.6})); bt.rotation.x=-Math.PI/2; bt.position.set(U0+2.265,FH+.012,-70.99); scene.add(bt);
+        const nk=new THREE.Mesh(new THREE.PlaneGeometry(.86,.85),std({map:T.tile,color:0xc8ccd0,roughness:.6})); nk.rotation.x=-Math.PI/2; nk.position.set(U0+2.74,FH+.014,-75.1); scene.add(nk); box(.86,.06,.06,ci,U0+2.74,FH,-74.64,{}); }
+      /* 현관 통로의 작은 싱크대와 가스 계량기 */
+      { const wd=std({map:T.wood,color:0x8a7258,roughness:.8}); box(.45,.85,1.6,wd,U0+.285,FH,-71.15,{collide:true}); box(.47,.03,1.62,M.steel,U0+.29,FH+.85,-71.15,{}); box(.3,.04,.4,dark,U0+.3,FH+.86,-71.3,{}); box(.33,.6,1.6,wd,U0+.225,FH+1.55,-71.15,{});
+        box(.12,.16,.08,meterM,U0+.12,FH+1.7,-70.0,{}); }
+      /* 방: 낡은 침대, 낮은 책상, 잡동사니 */
+      { const wd=std({map:T.wood,color:0x6a5440,roughness:.85}); box(.95,.32,2.0,wd,U0+.55,FH,-74.4,{collide:true}); box(.9,.14,1.95,std({color:0x5c5a56,roughness:1}),U0+.55,FH+.32,-74.4,{});
+        box(.5,.7,1.0,wd,U0+2.9,FH,-73.1,{collide:true}); for(let i=0;i<5;i++){ const b=shadow(new THREE.Mesh(rockGeo(8100+i),cc)); b.scale.setScalar(R(.05,.11)); b.position.set(R(U0+.3,U0+2.9),FH+.03,R(-75.3,-72.6)); scene.add(b); } }
+      /* 창 없는 욕실: 변기, 세면대, 거울(욕조는 아래 tub15) */
+      { const por=std({color:0xe8e6e0,roughness:.3}); const toilet=new THREE.Group(); toilet.position.set(U0+2.85,FH,-70.2); toilet.rotation.y=-Math.PI/2; scene.add(toilet); box(.38,.4,.5,por,0,0,0,{parent:toilet}); box(.4,.42,.16,por,0,.4,.17,{parent:toilet});
+        box(.12,.78,.12,por,U0+1.62,FH,-69.95,{}); box(.45,.14,.36,por,U0+1.62,FH+.78,-69.95,{}); const mr=new THREE.Mesh(new THREE.PlaneGeometry(.4,.5),std({color:0x8a9094,roughness:.1,metalness:.8})); mr.position.set(U0+1.62,FH+1.45,-69.79); mr.rotation.y=Math.PI; scene.add(mr); }
+      door15=new THREE.Group(); door15.position.set(U0+.25,FH,-69.58); scene.add(door15);
+      box(.9,2.1,.05,doorM,.45,0,0,{parent:door15}); box(.07,.16,.04,dark,.78,1.0,.04,{parent:door15}); box(.12,.03,.04,M.steel,.8,.95,.06,{parent:door15});
+      colliders.push(doorCol15={x0:U0+.25,x1:U0+1.15,z0:-69.72,z1:-69.52,y0:FH,y1:FH+2.1});
+      bathDoor15=new THREE.Group(); bathDoor15.position.set(U0+1.31,FH,-70.45); scene.add(bathDoor15); box(.04,2.08,.8,std({color:0xcfc8bc,roughness:.6}),0,0,-.4,{parent:bathDoor15});
+      colliders.push(bathDoorCol15={x0:U0+1.26,x1:U0+1.36,z0:-71.25,z1:-70.45,y0:FH,y1:FH+2.1});
+      const roomL=new THREE.PointLight(0xfff0dc,0,9,1.4); roomL.position.set(U0+1.6,FH+2.3,-73.4); scene.add(roomL); basinsLight15=roomL;
+      basins15=new THREE.Group(); scene.add(basins15); const pm=std({color:0x4f86b8,roughness:.8});
+      for(let i=0;i<10;i++){ const sh=new THREE.Mesh(new THREE.CylinderGeometry(R(.04,.13),R(.04,.13),.012,5),pm); sh.position.set(U0+2.74+R(-.33,.33),FH+.03,-75.1+R(-.3,.3)); sh.rotation.set(R(-.3,.3),rand()*6,R(-.3,.3)); basins15.add(sh); }
+      /* 계단·2층을 걸을 수 있게: 이 건물 안에서는 지금 높이에 맞는 바닥(1층·계단·중간 참·2층)을 고른다 */
+      { const _gh=groundH; groundH=function(x,z,curY){ let h=_gh(x,z,curY); if(x>A.x0&&x<A.x1&&z>A.zb&&z<A.zf){ const cy=(curY===undefined?h:curY)+.5, c=[];
+          if(x>236.25&&x<237.7&&z>-73.4&&z<-69.0) c.push(1.4*clamp((-69.0-z)/4.4,0,1));
+          if(x>236.25&&x<239.5&&z>-75.55&&z<-73.4) c.push(1.4);
+          if(x>237.9&&x<239.5&&z>-73.4&&z<-69.0) c.push(1.4+1.4*clamp((z+73.4)/4.4,0,1));
+          if((x>239.55&&x<255.75&&z>-75.55&&z<-68.25)||(x>236.25&&x<239.6&&z>-69.0&&z<-68.25)) c.push(FH);
+          for(const v of c) if(v<=cy&&v>h) h=v; } return h; }; } }
+    /* 상자 그림은 면마다 0~1이라 긴 벽에서는 늘어나 보인다 → 면 크기에 맞게 반복 */
+    for(let i=aptN0;i<scene.children.length;i++) scene.children[i].traverse(o=>{ const g=o.geometry; if(!o.isMesh||!g||g.type!=='BoxGeometry'||g.userData.uvFit) return; const p=g.parameters, uv=g.attributes.uv, S=2.4, dims=[[p.depth,p.height],[p.depth,p.height],[p.width,p.depth],[p.width,p.depth],[p.width,p.height],[p.width,p.height]];
+      for(let f=0;f<6;f++) for(let k=0;k<4;k++){ const j=f*4+k; uv.setXY(j,uv.getX(j)*dims[f][0]/S,uv.getY(j)*dims[f][1]/S); } uv.needsUpdate=true; g.userData.uvFit=true; });
     /* 반쯤 무너진 편의점 */
     ruin(263.5,-69.5,6,5,3.6,'s',{door:2.6,roofPart:.55,low:true,ext:M.plasterW});
     sign('24 편의점','',263.5,3.05,-66.97,0,'#2c7a4a','#f4f0e6');
@@ -3467,8 +3582,8 @@ function ep15Visuals(){
   filter15.visible=true; filter15.userData.col.y1=.8; filterWater15.scale.y = s>st('e15_water') ? .3 : .02; filterWater15.position.y=filterWater15.scale.y/2;
   bucketLid.visible = s<=st('e15_bucket'); bucketLid.position.set(0,.44,0); bucketLid.rotation.set(0,0,0); bucketWater.visible = s>st('e15_water'); bucketAcorns.visible=false;
   bookMun15.visible = s<=st('e15_lib'); bookMunHeld15.visible=false;
-  door15.rotation.y = s>st('e15_alley') ? 1.6 : 0; doorCol15.y1 = s>st('e15_alley') ? -99 : 2.6;
-  bathDoor15.rotation.y = s>st('e15_tub') ? 1.5 : 0; bathDoorCol15.y1 = stage==='e15_tub'||s>st('e15_tub') ? -99 : 2.1;
+  door15.rotation.y = s>st('e15_alley') ? 1.6 : 0; doorCol15.y1 = s>st('e15_alley') ? -99 : APT15.fh+2.1;
+  bathDoor15.rotation.y = s>st('e15_tub') ? -1.5 : 0; bathDoorCol15.y1 = s>st('e15_tub') ? -99 : APT15.fh+2.1;
   whisky15.forEach((b,i)=>b.visible = i!==1 || s<=st('e15_store')); bottleHeld15.visible=false; bottleDesk15.visible = s>=st('e15_eat');
   oysters15.forEach(o=>{ o.visible = s<=st('e15_rocks'); o.position.copy(o.userData.home); o.rotation.copy(o.userData.rot); o.scale.setScalar(1); });
   oyPot15.visible=false; oyPotStove15.visible = stage==='e15_cook'; plate15.visible = s>=st('e15_eat'); sauce15.visible = s>=st('e15_eat'); oyOpen15.forEach(o=>o.visible=true);
@@ -3476,14 +3591,14 @@ function ep15Visuals(){
   /* 욕조·육수통·돌 */
   const atBath=s>st('e15_creekset');
   tub15.visible = s>=st('e15_tub'); tubWater15.visible = s>st('e15_bath');
-  if(s<=st('e15_tub')) setPar15(tub15,scene,V(248.6,0,-72.05));
+  if(s<=st('e15_tub')) setPar15(tub15,scene,V(APT15.ux0+2.41,APT15.fh,-71.82));
   else if(s<=st('e15_creekset')) setPar15(tub15,cartObj.g,V(0,.47,.05));
   else setPar15(tub15,scene,TUBB15);
   stockPot15.visible = s>=st('e15_kitchen');
   if(s<=st('e15_kitchen')) setPar15(stockPot15,scene,KPOT15,-Math.PI/2);
   else if(s<=st('e15_creekset')) setPar15(stockPot15,cartObj.g,V(0,.5,.05));
   else setPar15(stockPot15,scene,V(BATH15.x,.6,BATH15.z));
-  basinsLight15.intensity = (stage==='e15_alley'||stage==='e15_tub') ? 7 : 0;
+  basinsLight15.intensity = (stage==='e15_alley'||stage==='e15_tub') ? 6 : 0; if(APT15.corrL) APT15.corrL.intensity = (stage==='e15_alley'||stage==='e15_tub') ? 3 : 0;
   stockPot15.userData.lid.visible = s<=st('e15_creekset'); valveLever15.rotation.z=0; hotStream15.visible=false;
   stones15.forEach((o,i)=>{ o.visible=true; if(!atBath){ o.position.copy(stonePile15(i,STONE15)); o.rotation.set(0,0,0); } else { const q=stoneSlot15(i); o.position.copy(q.p); o.rotation.set(0,q.ry,0); } });
   furnace15.visible = atBath; fire15.forEach(f=>f.visible = s>st('e15_bath')); coal15.visible = s>st('e15_bath');
@@ -3581,17 +3696,27 @@ Object.assign(S,{
     {cam:bookCam15,cut:true,dur:6.8,say:'마침내 빛바랜 표지 하나가 손끝에 걸린다. 멸망 전 기억 속의 그 책, 「문명」이다.',pose:'hold',fn(){bookMun15.visible=false;put7(px,pz,th+Math.PI);},up(){bookCam15();}},
     {cam:C([293.7,1.6,-59.3],[px,1.15,pz],[293.9,1.55,-59.35],[px,1.15,pz]),cut:true,dur:6.4,say:'잃어버린 추억과 작은 위로를 되찾은 기분으로, 책을 소중히 가방에 챙겨 넣는다.',pose:'reachLoop',up(k){const B2=bagPos8();if(k<.6){fly(bookMunHeld15,handW(1),B2,k/.6,.15);bookMunHeld15.scale.setScalar(1-k*.9);}else bookMunHeld15.visible=false;},end(){bookMunHeld15.visible=false;bookMunHeld15.scale.setScalar(1);go('e15_alley');}},
   ],()=>hint('시내 안쪽, 원룸과 고시텔이 모인 골목으로 가 보자.',3.5)); },
-  e15_alley(){ const D=DOORB15; play([
-    {cam:C([D.x-6.5,2.3,-64.6],[D.x,1.7,-68.6],[D.x-5.5,2.2,-64.4],[D.x+1,1.7,-68.6]),cut:true,dur:6.6,say:'원룸과 고시텔이 다닥다닥 붙은 좁은 골목. 오늘은 꼭 찾아보고 싶은 물건이 있다.',pose:'stand',fn(){if(cart.attached)detachCart();put7(D.x,D.z+1.0,Math.PI);}},
-    {cam:C([D.x+1.7,1.5,D.z+1.8],[D.x+.3,1.0,D.z],[D.x+1.5,1.45,D.z+1.6],[D.x+.3,1.0,D.z]),cut:true,dur:7,shake:.008,say:'방전된 디지털 도어락이 길을 막는다. 챙겨 온 망치로 삭은 손잡이를 힘껏 내려치자, 둔탁한 쇳소리와 함께 문이 허무하게 열린다.',pose:'swing',fn(){hammerHeld15.visible=true;put7(D.x+.2,D.z+.75,Math.PI);},up(k){if(k<.7){if(Math.random()<.05)burst(900,'bandpass',.4,.12);}else{if(!this._c){this._c=1;burst(600,'lowpass',.6,.3);burst(2400,'bandpass',.3,.15);player.pose='stand';}door15.rotation.y=1.6*ease(segK(k,.7,1));}},end(){hammerHeld15.visible=false;doorCol15.y1=-99;}},
-    {cam:C([D.x+.2,1.6,D.z+1.1],[D.x+.4,.9,-70.6],[D.x+.2,1.55,D.z+.8],[D.x+.4,.9,-70.6]),cut:true,dur:7.2,fn(){put7(D.x-.75,D.z+.7,Math.PI*.9);},say:'좁은 현관 너머로 낯익은 원룸 구조가 보인다. 멸망 전, 이런 작은 방으로 돌아와 언 몸과 지친 마음을 녹이던 기억이 떠오른다.',pose:'stand'},
-    {cam:()=>faceCam({d:1.7,h:1.45,a:-.7}),cut:true,dur:6.4,say:'여기 살던 누군가도, 그때의 나와 같은 마음으로 그것 하나쯤은 들여놓았을 것이다.',pose:'stand',end(){go('e15_tub');}},
+  /* 건물 입구 → U자 계단 → 2층 복도(원작 영상의 긴 복도). 걷는 길을 따라 몸을 옮기고 다리는 실제로 걷는다 */
+  e15_aptIn(){ const D=DOORB15, FH=APT15.fh, P=[V(237.0,0,-67.3),V(236.95,0,-68.7),V(236.95,0,-73.55),V(237.5,0,-74.55),V(238.7,0,-74.45),V(238.7,0,-73.35),V(238.7,0,-69.15),V(239.05,0,-68.62),V(241.9,0,-68.9)];
+    const L=[0]; for(let i=1;i<P.length;i++) L.push(L[i-1]+Math.hypot(P[i].x-P[i-1].x,P[i].z-P[i-1].z));
+    const along=k=>{ const d=clamp(k,0,1)*L[L.length-1]; let i=1; while(i<L.length-1&&L[i]<d) i++; const u=(d-L[i-1])/Math.max(1e-6,L[i]-L[i-1]), x=P[i-1].x+(P[i].x-P[i-1].x)*u, z=P[i-1].z+(P[i].z-P[i-1].z)*u;
+      player.pos.x=x; player.pos.z=z; player.y=groundH(x,z,player.y); player.pos.y=player.y; player.theta=angTo7(player.theta,Math.atan2(P[i].x-P[i-1].x,P[i].z-P[i-1].z),.25); };
+    play([
+    {cam:C([D.x+5.5,1.6,D.z+4.2],[D.x+.5,3.6,D.z],[D.x+4.8,1.6,D.z+4.5],[D.x+.3,4.3,D.z]),cut:true,dur:6.6,say:'원룸과 고시텔이 다닥다닥 붙은 좁은 골목. 오늘은 꼭 찾아보고 싶은 물건이 있다.',pose:'stand',fn(){if(cart.attached)detachCart();player.y=0;put7(D.x,D.z+.75,Math.PI);cineWalk=0;}},
+    {cam:C([237.05,1.7,-68.45],[236.95,1.0,-72.8],[236.95,2.05,-68.5],[236.95,1.6,-73.6]),cut:true,dur:5.4,bar:'건물 안으로 들어가 계단을 오르는 중…',pose:'stand',fn(){cineWalk=1.3;},up(k){ along(k*.42); }},
+    {cam:C([239.25,FH+1.3,-68.5],[238.4,FH-.9,-72.9],[239.2,FH+1.35,-68.5],[238.6,FH-.3,-71.4]),cut:true,dur:5.4,bar:'계단을 오르는 중…',pose:'stand',up(k){ along(.42+k*.46); }},
+    {cam:C([237.5,FH+1.66,-68.5],[252,FH+1.05,-69.0],[239.5,FH+1.66,-68.5],[252,FH+1.05,-69.0]),cut:true,dur:5.6,bar:'굳게 닫힌 문들이 늘어선 복도',pose:'stand',up(k){ along(.88+k*.12); },end(){ along(1); cineWalk=0; player.theta=Math.PI/2; }},
+  ],()=>hint('복도를 따라가, 표시된 집 문 앞으로 가 보자.',3.5)); },
+  e15_alley(){ const U0=APT15.ux0, FH=APT15.fh, dx=U0+.25, put15=(x,z,th)=>{player.y=FH;put7(x,z,th);}; play([
+    {cam:C([dx+1.95,FH+1.5,-68.5],[dx+.45,FH+1.0,-69.62],[dx+1.75,FH+1.45,-68.45],[dx+.45,FH+1.0,-69.62]),cut:true,dur:7,shake:.008,say:'방전된 디지털 도어락이 길을 막는다. 챙겨 온 망치로 삭은 손잡이를 힘껏 내려치자, 둔탁한 쇳소리와 함께 문이 허무하게 열린다.',pose:'swing',fn(){hammerHeld15.visible=true;put15(dx+.55,-68.95,Math.PI);},up(k){if(k<.7){if(Math.random()<.05)burst(900,'bandpass',.4,.12);}else{if(!this._c){this._c=1;burst(600,'lowpass',.6,.3);burst(2400,'bandpass',.3,.15);player.pose='stand';}door15.rotation.y=1.6*ease(segK(k,.7,1));}},end(){hammerHeld15.visible=false;doorCol15.y1=-99;}},
+    {cam:C([dx+.45,FH+1.62,-68.55],[dx+.5,FH+1.0,-75.2],[dx+.45,FH+1.58,-68.75],[dx+.5,FH+1.0,-75.2]),cut:true,dur:7.2,fn(){put15(dx-.45,-68.9,Math.PI*.85);},say:'좁은 현관 너머로 낯익은 원룸 구조가 보인다. 멸망 전, 이런 작은 방으로 돌아와 언 몸과 지친 마음을 녹이던 기억이 떠오른다.',pose:'stand'},
+    {cam:C([U0+2.95,FH+1.62,-75.3],[U0+.8,FH+1.15,-72.6],[U0+2.85,FH+1.58,-75.2],[U0+.8,FH+1.15,-72.6]),cut:true,dur:6.4,fn(){put15(U0+.78,-72.65,Math.PI*.92);},say:'여기 살던 누군가도, 그때의 나와 같은 마음으로 그것 하나쯤은 들여놓았을 것이다.',pose:'stand',end(){go('e15_tub');}},
   ],()=>hint('방 안쪽의 창문 없는 화장실 문을 열어 보자.',3.5)); },
-  e15_tub(){ const T=V(248.6,.3,-72.05); play([
-    {cam:C([249.9,1.65,-68.6],[248.3,.05,-70.2],[249.7,1.6,-68.65],[248.3,.05,-70.2]),cut:true,dur:6.6,say:'햇볕이 들이치던 욕실의 플라스틱 대야들은, 이미 50년의 햇빛에 바스러져 조각나 있었다.',pose:'stand',fn(){put7(247.6,-69.1,Math.PI*.8);}},
-    {cam:C([248.6,1.6,-69.6],[250.6,1.0,-71.35],[248.7,1.55,-69.7],[250.6,1.0,-71.35]),cut:true,dur:5.6,say:'창문 하나 없는 어두운 안쪽 화장실 문을 여는 순간, 마침내 찾던 물건이 모습을 드러낸다.',pose:'reach',fn(){put7(250.6,-70.55,Math.PI);},up(k){bathDoor15.rotation.y=1.5*ease(segK(k,.2,.7));if(k<.7)handOn(bathDoor15,-.7,1.0,.05,1);if(!this._c&&k>.2){this._c=1;clack();}},end(){bathDoorCol15.y1=-99;}},
-    {cam:C([251.75,1.6,-72.1],[248.6,.35,-72.05],[251.6,1.55,-72.1],[248.6,.35,-72.05]),cut:true,dur:7.2,say:'햇빛 한 점 들지 않는 어둠 속에서 50년을 고스란히 버텨 낸, 어른 한 명이 너끈히 들어갈 이동식 아크릴 욕조다.',pose:'stand'},
-    {cam:C([247.45,1.5,-71.65],[249.0,.35,-72.05]),dur:5.6,fn(){mark(T,{pos:[249.75,-72.0]});},say:'손바닥으로 테두리와 바닥을 꾹꾹 눌러 보아도, 갈라지거나 삭은 곳 하나 없이 단단하다.',pose:'crouch',up(k){handTo(V(248.6+.5*Math.sin(seq.t*1.5),.5-(k>.5?.42:0),-72.05),1);}},
+  e15_tub(){ const U0=APT15.ux0, FH=APT15.fh, T=V(U0+2.41,FH+.3,-71.82), put15=(x,z,th)=>{player.y=FH;put7(x,z,th);}; play([
+    {cam:C([U0+2.9,FH+1.6,-72.45],[U0+2.55,FH+.15,-75.1],[U0+2.85,FH+1.56,-72.5],[U0+2.55,FH+.15,-75.1]),cut:true,dur:6.6,say:'햇볕이 들이치던 욕실의 플라스틱 대야들은, 이미 50년의 햇빛에 바스러져 조각나 있었다.',pose:'stand',fn(){put15(U0+1.55,-74.35,Math.atan2(1.19,-.75));}},
+    {cam:C([U0+.55,FH+1.65,-69.85],[U0+1.2,FH+1.0,-71.1],[U0+.6,FH+1.6,-69.9],[U0+1.2,FH+1.0,-71.1]),cut:true,dur:5.6,say:'창문 하나 없는 어두운 안쪽 화장실 문을 여는 순간, 마침내 찾던 물건이 모습을 드러낸다.',pose:'reach',fn(){put15(U0+.8,-71.6,Math.atan2(.45,.75));},up(k){bathDoor15.rotation.y=-1.5*ease(segK(k,.2,.7));if(k<.7)handOn(bathDoor15,-.05,1.0,-.7,1);if(!this._c&&k>.2){this._c=1;clack();}},end(){bathDoorCol15.y1=-99;}},
+    {cam:C([U0+3.0,FH+1.78,-69.95],[U0+2.2,FH+.25,-71.85],[U0+2.95,FH+1.74,-70.0],[U0+2.2,FH+.25,-71.85]),cut:true,dur:7.2,say:'햇빛 한 점 들지 않는 어둠 속에서 50년을 고스란히 버텨 낸, 어른 한 명이 너끈히 들어갈 이동식 아크릴 욕조다.',pose:'stand'},
+    {cam:C([U0+3.05,FH+1.58,-70.0],[U0+2.35,FH+.35,-71.75]),dur:5.6,fn(){player.y=FH;mark(T,{pos:[U0+2.3,-71.0]});},say:'손바닥으로 테두리와 바닥을 꾹꾹 눌러 보아도, 갈라지거나 삭은 곳 하나 없이 단단하다.',pose:'crouch',up(k){handTo(V(U0+2.41+.45*Math.sin(seq.t*1.5),FH+.5-(k>.5?.42:0),-71.7),1);}},
     {cam:C([DOORB15.x+3.6,2.1,DOORB15.z+4.3],[DOORB15.x+1.2,.6,DOORB15.z+1.6]),cut:true,dur:5.6,say:'욕조를 들고 건물을 빠져나와, 리어카에 단단히 실어 둔다.',pose:'hold',fn(){put7(DOORB15.x+.3,DOORB15.z+1.2,Math.PI/2);if(cart.attached)detachCart();cart.x=DOORB15.x+2.6;cart.z=DOORB15.z+1.7;cart.yaw=Math.PI/2;cart.y=groundH(cart.x,cart.z,0);cart.pitch=0;placeCart();},up(k){const c=cartCenter();if(k<.7){const h=handW(1);setPar15(tub15,scene,V(h.x,Math.max(0,h.y-.45),h.z),player.theta+Math.PI/2);}else{const e=segK(k,.7,1);setPar15(tub15,scene,V(c.x,.47*e,c.z),cart.yaw);}},end(){go('e15_store');}},
   ],()=>hint('골목 어귀의 반쯤 무너진 편의점을 살펴보자.',3.5)); },
   e15_store(){ const W=WINS15, B=whisky15[1]; play([
@@ -3650,8 +3775,9 @@ A({p:()=>V(2.0,0,9),r:1.5,when:at('e15_tidy'),label:'창의 검은 비닐 걷어
 A({p:()=>cartCenter(),r:2.2,when:at('e15_desk'),label:'책상과 의자 들여오기',run:S.e15_desk});
 A({p:()=>V(FILT15.x+.75,0,FILT15.z+.1),r:1.5,when:at('e15_water'),label:'숯 정수기에 냇물 거르기',run:S.e15_water});
 A({p:()=>V(BOOKM15.x,0,BOOKM15.z+.85),r:1.8,when:at('e15_lib'),label:'무너진 서가에서 기억 속의 책 찾기',run:S.e15_lib});
-A({p:()=>V(DOORB15.x,0,DOORB15.z+1.0),r:2.0,when:at('e15_alley'),label:'망치로 도어락 부수기',run:S.e15_alley});
-A({p:()=>V(250.6,0,-70.4),r:1.6,when:at('e15_tub'),label:'창문 없는 화장실 문 열기',run:S.e15_tub});
+A({p:()=>V(DOORB15.x,0,DOORB15.z+.8),r:2.0,when:()=>stage==='e15_alley'&&player.y<1,label:'건물 안으로 들어가기',run:S.e15_aptIn});
+A({p:()=>V(APT15.ux0+.7,APT15.fh,-69.05),r:1.5,when:()=>stage==='e15_alley'&&player.y>2,label:'망치로 도어락 부수기',run:S.e15_alley});
+A({p:()=>V(APT15.ux0+.75,APT15.fh,-70.85),r:1.4,when:at('e15_tub'),label:'창문 없는 화장실 문 열기',run:S.e15_tub});
 A({p:()=>WINS15,r:2.0,when:at('e15_store'),label:'깨진 유리창 너머 살피기',run:S.e15_store});
 A({p:()=>V(OYS15.x,0,OYS15.z+1.8),r:2.4,when:at('e15_rocks'),label:'갯바위에서 굴 따기',run:S.e15_rocks});
 A({p:()=>V(102.6,0,-75.4),r:2.0,when:at('e15_kitchen'),label:'주방 구석 살피기',run:S.e15_kitchen});
@@ -3662,7 +3788,7 @@ A({p:()=>CHAIR15,r:1.6,when:at('e15_eat'),label:'책상에 앉아 굴찜 먹기'
 const _target15=target; target=function(){ switch(stage){
   case 'end8': return P.bag; case 'e15_bucket': return P.bucket; case 'e15_door': return P.door; case 'e15_creek': return V(WASH.x,0,WASH.z-1); case 'e15_field': return V(FLD.x0-.9,0,FCZ+2.2);
   case 'e15_tidy': return V(2.0,0,9); case 'e15_desk': return cartCenter(); case 'e15_water': return V(FILT15.x+.75,0,FILT15.z+.1); case 'e15_lib': return V(BOOKM15.x,0,BOOKM15.z+.85);
-  case 'e15_alley': return V(DOORB15.x,0,DOORB15.z+1.0); case 'e15_tub': return V(250.6,0,-70.4); case 'e15_store': return WINS15; case 'e15_rocks': return V(OYS15.x,0,OYS15.z+1.8);
+  case 'e15_alley': return player.y>2 ? V(APT15.ux0+.7,APT15.fh,-69.05) : V(DOORB15.x,0,DOORB15.z+.8); case 'e15_tub': return V(APT15.ux0+.75,APT15.fh,-70.85); case 'e15_store': return WINS15; case 'e15_rocks': return V(OYS15.x,0,OYS15.z+1.8);
   case 'e15_kitchen': return V(102.6,0,-75.4); case 'e15_creekset': return V(BATH15.x+.6,0,BATH15.z+1.2); case 'e15_bath': return V(BATH15.x,0,BATH15.z+.9); case 'e15_cook': return P.stove; case 'e15_eat': return CHAIR15;
   } return _target15(); };
 /* ================= EP.16 「낯선 인연」 — 사라지는 시간 · 종자 밀봉 · 석빙고 안쪽 · 일기 · 겨울에서 봄으로 · 오한 · 마지막 기록 · 멸망의 진실 · 낯선 방 · 텅 빈 석빙고 · 흰 기둥 ================= */
@@ -4231,8 +4357,8 @@ Object.assign(S,{
     {cam:C([2.2,.72,6.1],[2.85,1.45,8.9],[2.2,.72,6.1],[-2.2,.55,5.95]),cut:true,dur:7.6,say:'창밖에는 어둑한 저녁빛이 깔려 있고, 난로에서는 누군가 피워 둔 듯 따뜻한 불길이 일렁인다.',fn(){canvas.style.filter='';}},
     {cam:C([.85,2.05,8.5],[2.2,.5,6.8],[.95,2.1,8.3],[2.2,.5,6.75]),cut:true,dur:7.8,say:'분명 책상 앞에서 정신을 잃었는데, 몸은 처음 보는 나무 침대 위에 반듯하게 누워 있다.',pose:'stand',fn(){char.root.visible=true;put7(2.2,7.52,0);},up(){char.root.position.set(2.2,.6,7.52);char.root.rotation.x=-Math.PI/2;},end(){char.root.rotation.x=0;}},
     {cam:C([2.55,1.5,8.35],[-2.2,.8,7.2],[2.5,1.48,8.2],[-2.2,.8,7.25]),cut:true,dur:7.8,say:'천천히 고개를 돌리자, 책상 주변에 본 적도 없는 책들이 탑처럼 높이 쌓인 방 안이 눈에 들어온다.',pose:'sitHigh',fn(){char.root.rotation.x=0;put7(1.68,6.85,-Math.PI/2);}},
-    {cam:C([-1.35,1.6,12.1],[1.0,1.0,8.2],[-1.25,1.6,12.0],[-.2,1.0,10.5]),cut:true,dur:6.8,say:'낯선 위화감도 잠시, 번뜩 스치는 불안감에 침상을 박차고 밖으로 뛰쳐나간다.',pose:'stand',fn(){put7(1.42,7.1,Math.PI);},
-      up(k){ walk16([V(1.42,0,7.1),V(1.0,0,8.6),V(.1,0,10.6),V(-.45,0,12.2),V(-.5,0,13.6)],k,.12,.95,5.2); if(k>.55){door7.t=-1.75;if(!this._c){this._c=1;clack();}} }},
+    {cam:C([-1.35,1.6,12.1],[1.0,1.0,8.2],[-1.25,1.6,12.0],[-.2,1.0,10.5]),cut:true,dur:6.8,say:'낯선 위화감도 잠시, 번뜩 스치는 불안감에 침상을 박차고 밖으로 뛰쳐나간다.',pose:'stand',fn(){put7(1.28,7.1,Math.PI);},
+      up(k){ walk16([V(1.28,0,7.1),V(1.0,0,8.6),V(.1,0,10.6),V(-.45,0,12.2),V(-.5,0,13.6)],k,.12,.95,5.2); if(k>.55){door7.t=-1.75;if(!this._c){this._c=1;clack();}} }},
   ],()=>{ cineWalk=0; put7(-.5,14.3,Math.PI); go('e16_check'); hint('석빙고로 달려가자!',3); }); },
   e16_check(){ const X=ICE16.x, ZF=ICE16.zf, ZB=ICE16.zb, T0=ICE16.top, FL=ICE16.fl, TP=V(5.98,FL,-66.78), out=V(X+.35,0,ZF-.85); play([
     {cam:C([X+2.7,T0+1.45,ZF-6.3],[X+.2,T0+1.1,ZF-1.8],[X+2.4,T0+1.4,ZF-5.9],[X+.2,T0+1.1,ZF-1.8]),cut:true,dur:7.8,say:'숨을 헐떡이며 석빙고 앞에 닿은 순간, 걸음이 그대로 굳어 버린다. 무언가 이상하다.',pose:'stand',fn(){put7(X+1.4,ZF-7.2,0);},up(k){walk16([V(X+1.4,0,ZF-7.2),V(X+.35,0,ZF-2.6)],k,0,.4,5);}},
@@ -4399,7 +4525,7 @@ function carry(o,a,b){
 function handTo(p,i=-1){
   if(i<0){const f0=handIK[0].frame===time,f1=handIK[1].frame===time,was=j=>time-handIK[j].t<.25&&handIK[j].frame!==time&&handIK[j].tgt.distanceToSquared(p)<.09; // 방금까지 그 근처를 잡고 있던 손이 계속 잡는다
     i=was(1)?1:was(0)?0:f1&&!f0?0:f0&&!f1?1:(handFK[0].distanceToSquared(p)<handFK[1].distanceToSquared(p)-.03?0:1);}
-  const K=handIK[i]; K.frame=time; K.tgt.copy(p); K.t=time; return i;
+  const K=handIK[i]; K.frame=time; K.tgt.copy(p); K.t=time; K.auto=false; return i;
 }
 function handOn(o,x=0,y=0,z=0,i=-1){o.updateWorldMatrix(true,false);return handTo(o.localToWorld(_ikw.set(x,y,z)),i);}
 function solveArm(i,w,dt=1/60){
@@ -4430,7 +4556,15 @@ function animateChar(dt){
   const sw=Math.sin(player.phase)*amp*.55, br=Math.sin(time*1.8);
   const T={hipsY:.9+(moving?Math.abs(Math.cos(player.phase))*(.035+.04*run)*Math.min(1,amp)-.035*run:br*.004),spine:amp*.06+run*.17,neckX:-run*.1,neckZ:0,th:[-sw-.2*run,sw-.2*run],sh:[Math.max(0,Math.sin(player.phase+1.6))*amp*(.9+.4*run)+.16*run,Math.max(0,Math.sin(player.phase+1.6+Math.PI))*amp*(.9+.4*run)+.16*run],ua:[sw*(.9+.15*run),-sw*(.9+.15*run)],uaZ:[c.armOut,-c.armOut],fa:[-.15-amp*.25-run*.95,-.15-amp*.25-run*.95]};
   if(!moving){T.th=[0,0];T.sh=[0,0];T.ua=[br*.02,br*.02];}
-  const pz=player.pose;
+  /* 달리기(실제 달리기 순서): 내딛는 다리는 무릎을 들어 앞으로 뻗고(허벅지 약 50도), 뒤로 찬 다리는 무릎을 접어 올린다(약 90도).
+     두 발이 다 떨어지는 순간이 있어 엉덩이가 한 걸음마다 오르내리고, 팔꿈치는 약 85도로 굽혀 다리와 반대로 흔든다. 상체는 살짝(약 8도) 앞으로. */
+  if(moving&&run>.01){ const ph=player.phase, a=Math.min(1,amp), r=run;
+    for(let i=0;i<2;i++){ const p=ph+i*Math.PI, thR=-(.32+.6*Math.sin(p))*a, kn=Math.max(0,Math.cos(p+.35)), shR=(.32+1.25*Math.pow(kn,1.5))*a;
+      T.th[i]+=(thR-T.th[i])*r; T.sh[i]+=(shR-T.sh[i])*r;
+      const uaR=(i?-1:1)*.62*Math.sin(ph)*a-.1, faR=-1.42+.18*Math.sin(p+Math.PI);
+      T.ua[i]+=(uaR-T.ua[i])*r; T.fa[i]+=(faR-T.fa[i])*r; }
+    T.hipsY+=((.9-.045*a)-.045*Math.cos(2*ph)*a-T.hipsY)*r; T.spine+=(.15*a-T.spine)*r; T.neckX+=(-.12-T.neckX)*r; }
+  const pz=lieNow?'lie':player.pose;
   if(cart.attached&&pz==='stand'){T.ua=[.5,.5];T.fa=[-.25,-.25];}
   if(carryPose&&!cart.attached&&pz==='stand'){T.ua=[-.55,-.55];T.fa=[-1.0,-1.0];T.uaZ=[-.22,.22];}
   if(pz==='reachLoop'){const c=.5+.5*Math.sin(time*4.2);T.ua[1]=-.7-c*.6;T.fa[1]=-.3-c*.4;T.uaZ[1]=-.12;T.ua[0]=-.35;T.spine=.18+c*.12;}
@@ -4442,8 +4576,9 @@ function animateChar(dt){
   if(pz==='sit'||pz==='sitEat'||pz==='doze'){T.hipsY=.17;T.th=[-2.0,-2.0];T.sh=[2.4,2.4];T.spine=.12;T.ua=[-.75,-.75];T.fa=[-.5,-.5];T.uaZ=[.12,-.12];
     if(pz==='sitEat'){T.ua[1]=-.9;T.uaZ[1]=.3;T.fa[1]=-1.9+Math.sin(time*5)*.15;}
     if(pz==='doze'){T.neckX=.55;T.neckZ=.28;T.spine=.32;T.ua=[-.3,-.3];T.fa=[-.9,-.9];}}
-  if(pz==='hold'){T.ua=[-.75,-.75];T.fa=[-1.15,-1.15];T.uaZ=[-.28,.28];T.neckX=.42;T.spine=.08;}
-  if(pz==='sitHold'){T.hipsY=.17;T.th=[-2.0,-2.0];T.sh=[2.4,2.4];T.spine=.18;T.ua=[-.7,-.7];T.fa=[-1.25,-1.25];T.uaZ=[-.3,.3];T.neckX=.45;}
+  if(pz==='hold'){T.ua=[-.75,-.75];T.fa=[-1.15,-1.15];T.uaZ=[-.05,.05];T.neckX=.42;T.spine=.08;}
+  if(pz==='lie'){T.hipsY=.9;T.th=[-.06,-.03];T.sh=[.1,.06];T.spine=0;T.neckX=.32;T.neckZ=0;T.ua=[-.15,-.15];T.fa=[-.5,-.5];T.uaZ=[.12,-.12];} /* 침상에 반듯이 누움(베개 위에서 고개를 살짝 숙임) */
+  if(pz==='sitHold'){T.hipsY=.17;T.th=[-2.0,-2.0];T.sh=[2.4,2.4];T.spine=.18;T.ua=[-.7,-.7];T.fa=[-1.25,-1.25];T.uaZ=[-.06,.06];T.neckX=.45;}
   if(pz==='sitHigh'||pz==='sitEatHigh'){T.hipsY=.55;T.th=[-1.5,-1.5];T.sh=[1.5,1.5];T.spine=.06;T.ua=[-.45,-.45];T.fa=[-.7,-.7];T.uaZ=[.1,-.1];T.neckX=-.05;if(pz==='sitEatHigh'){T.ua[1]=-.9;T.uaZ[1]=.3;T.fa[1]=-1.9+Math.sin(time*5)*.15;}}
   if(pz==='mow'){const c=Math.sin(time*5);T.hipsY=.76;T.th=[-.75,-.5];T.sh=[.95,.7];T.spine=.55;T.ua=[-.85,-1.2];T.fa=[-.4,-.25];T.uaZ=[.12,-.15+c*.55];T.neckX=.12;}
   if(pz==='swing'){const c=.5+.5*Math.sin(time*6);T.hipsY=.86;T.th=[-.3,.12];T.sh=[.4,.2];T.spine=.08+c*.45;T.ua=[-2.55+c*2.0,-2.55+c*2.0];T.fa=[-.35,-.35];T.uaZ=[-.12,.12];}
@@ -4472,12 +4607,22 @@ function animateChar(dt){
   for(let i=0;i<2;i++){lerpTo(c.th[i].rotation,'x',T.th[i],moving?1:f);lerpTo(c.sh[i].rotation,'x',T.sh[i],moving?1:f);
     // 팔은 자세가 정한 각도(c.fk)를 따로 기억했다가 매 프레임 그 값에서 시작한다. 손 따라가기(IK)가 바꾼 각도에서 되돌아가면 팔이 한 바퀴 도는 것처럼 보이기 때문
     const k=c.fk||(c.fk={ua:[0,0],uz:[c.armOut,-c.armOut],fa:[-.15,-.15]});lerpTo(k.ua,i,T.ua[i],moving?Math.min(1,dt*14):f);lerpTo(k.uz,i,T.uaZ[i],f);lerpTo(k.fa,i,T.fa[i],f);c.ua[i].rotation.set(k.ua[i],0,k.uz[i]);c.fa[i].rotation.set(k.fa[i],0,0);}
+  /* 누울 때: 발끝을 축으로 몸을 침상 위로 눕힌다(머리가 베개 쪽 -z, 얼굴은 위). 다 누우면 두 손으로 모포 끝을 잡는다 */
+  if(pz==='lie'&&P.lieAt){ const k=P.lieK??1, A=P.lieAt; c.root.visible=true; c.root.rotation.order='YXZ';
+    c.root.position.set(c.root.position.x+(A.x-c.root.position.x)*k, c.root.position.y+(A.y-c.root.position.y)*k, c.root.position.z+(A.z-c.root.position.z)*k);
+    c.root.rotation.set(-Math.PI/2*k, angTo7(player.theta,0,k), 0);
+    if(k>.95&&P.lieEdge!=null){ for(let i=0;i<2;i++){ handTo(V(A.x+(i?.12:-.12),.44+Math.sin(time*1.1+i)*.004,P.lieEdge+.045),i); handIK[i].auto=true; } } }
+  else if(c.root.rotation.x!==0){ c.root.rotation.x=0; c.root.rotation.z=0; }
   // 자세가 정한 손 위치를 기억해 두고, 물건을 옮기는 중이면 그 손을 물건 쪽으로 뻗는다
   c.root.updateMatrixWorld(true); for(let i=0;i<2;i++)c.hd[i].getWorldPosition(handFK[i]);
+  /* 오른손에 든 물건(책·통·병 등)이 있으면 왼손은 그 물건의 왼쪽 가장자리를 받친다(두 팔이 가슴 앞에서 엇갈리지 않게). 장면이 왼손을 직접 정하면 하지 않는다 */
+  if((pz==='hold'||pz==='sitHold')&&(time-handIK[0].t>.3||handIK[0].auto)){ const base=c.hd[1].userData.base, h=c.hd[1].children.find(o=>o.visible&&!(base&&base.has(o)));
+    if(h){ const b=(animateChar._bb||(animateChar._bb=new THREE.Box3())).setFromObject(h); if(!b.isEmpty()){ const ctr=b.getCenter(V()), sz=b.getSize(V()), L=V(Math.cos(player.theta),0,-Math.sin(player.theta)), hw=clamp(.5*(Math.abs(L.x)*sz.x+Math.abs(L.z)*sz.z),.04,.16);
+      handTo(ctr.addScaledVector(L,hw*.92),0); handIK[0].auto=true; } } }
   for(let i=0;i<2;i++){const K=handIK[i],act=time-K.t<.3&&K.tgt.distanceToSquared(player.pos)<6.3; // 마지막 지정 뒤 0.3초는 그 자리에 머문다(물건을 연달아 옮길 때 손이 매번 제자리로 튕겨 돌아가지 않게)
     if(act){const d=K.pos.distanceTo(K.tgt);if(K.w<.02||d<1e-4)K.pos.copy(K.tgt);else K.pos.lerp(K.tgt,Math.min(1,Math.min(d*14*dt,2.4*dt)/d));} K.on=act?1:0;
     K.w+=((act?1:0)-K.w)*Math.min(1,dt*(act?6:4)); if(K.w>.004)solveArm(i,K.w,dt);else{K.w=0;K.has=false;}}
-  if(seq) charAdjust(c,pz,dt); else { if(c.stepO){c.stepO.set(0,0,0);c.pushO.set(0,0,0);} }
+  if(seq&&pz!=='lie') charAdjust(c,pz,dt); else { if(c.stepO){c.stepO.set(0,0,0);c.pushO.set(0,0,0);} }
 }
 /* 장면 중 몸 위치 다듬기: 손이 멀면 반 걸음(최대 0.3m) 다가가고, 몸이 충돌 상자 안에 들어가 있으면 밖으로 밀어낸다(보이는 위치만, player.pos는 그대로) */
 const _caV=new THREE.Vector3();
@@ -4580,7 +4725,7 @@ function update(dt){
     _va.lerpVectors(camOv.p1,camOv.p2,k); _vb.lerpVectors(camOv.l1,camOv.l2,k);
     const b=camOv.cut?1:ease(clamp(seq.t/.9,0,1));
     camera.position.lerpVectors(camOv.p0,_va,b); camLook.lerpVectors(camOv.l0,_vb,b); if(s.shake){camera.position.x+=(Math.random()-.5)*s.shake;camera.position.y+=(Math.random()-.5)*s.shake;}
-    char.mesh.visible=char.headMesh.visible=true; { const po=stage==='e15_bath'&&seq.i>=3; char.pack.visible=!po; PACKOFF.value=po?1:0; } /* 노천탕 욕조에 들어가 있는 동안은 가방을 벗어 둔다 */
+    char.mesh.visible=char.headMesh.visible=true; { const po=(stage==='e15_bath'&&seq.i>=3)||lieNow; char.pack.visible=!po; PACKOFF.value=po?1:0; if(lieNow) char.root.visible=true; /* 누운 장면이 몸을 숨겨도 진짜 몸을 보인다 */ } /* 노천탕 욕조에 들어가 있는 동안은 가방을 벗어 둔다 */
   } else {
     const indoor=indoorShed||(player.pos.x>82&&player.pos.x<108&&player.pos.z>-78&&player.pos.z<-62)||(player.pos.x>-81.5&&player.pos.x<-74.5&&player.pos.z>-32&&player.pos.z<-26)||(player.pos.x>293&&player.pos.x<307&&player.pos.z>-65&&player.pos.z<-55)||(player.pos.x>45&&player.pos.x<55&&player.pos.z>-37&&player.pos.z<-29);
     const want=indoor?Math.min(camDist,3.0):camDist;
@@ -4594,7 +4739,7 @@ function update(dt){
     camera.position.lerp(camWant,Math.min(1,dt*rate)); if(camReturn<=0&&camera.position.distanceTo(camWant)>6) camera.position.copy(camWant);
     camLook.lerp(camTarget,Math.min(1,dt*(camReturn>0?4:20)));
     const close=camera.position.distanceTo(camTarget)<.75&&stage!=='wake';
-    char.mesh.visible=char.headMesh.visible=char.pack.visible=!close; PACKOFF.value=0;
+    char.mesh.visible=char.headMesh.visible=!close; char.pack.visible=!close&&!lieNow; PACKOFF.value=lieNow?1:0; if(lieNow) char.root.visible=true;
   }
   camera.lookAt(camLook); sky.position.copy(camera.position);
   const fp=shadowFocus||player.pos; sun.position.copy(fp).addScaledVector(skyU.sunDir.value,120); sun.target.position.copy(fp);
@@ -4650,7 +4795,7 @@ async function texModel(u){ for(let i=0;;i++){ const blob=await fetchModel(u,'bl
 async function fetchModelPair(name,need){ for(let i=0;;i++){ const [meta,buf]=await Promise.all([fetchModel('model/'+name+'.json','json'),fetchModel('model/'+name+'.bin','arrayBuffer')]);
     let ok=false; try{ ok=buf.byteLength>=need(meta); }catch(e){} if(ok) return [meta,buf];
     console.warn(name+'.bin 크기가 맞지 않아 다시 받습니다.'); MODELS.got[name+'.bin']=0; MODELS.lastFail=performance.now(); await waitMs(1500); } }
-function modelReady(k){ MODELS.ready[k]=true; modelUI(); lobbyReady(); if(MODELS.ready.hero&&MODELS.ready.stove) loadBoar(); }
+function modelReady(k){ MODELS.ready[k]=true; modelUI(); lobbyReady(); if(MODELS.ready.hero&&MODELS.ready.stove){ loadBoar(); loadFish(); } }
 function lobbyReady(){ if(lobbyCam.shown&&MODELS.ready.hero&&MODELS.ready.stove) document.body.classList.remove('loading'); }
 async function loadHero(){
   if(char.model||loadHero.busy) return; loadHero.busy=true;
@@ -4750,6 +4895,33 @@ async function loadBoar(){
     boar7.children.forEach(c=>c.visible=false); boar7.add(mesh); boar7.userData.model=mesh;
     loadBoar.done=true; loadBoar.busy=false;
   }catch(e){ loadBoar.busy=false; console.warn('멧돼지 모델을 다시 불러옵니다.',e); setTimeout(loadBoar,3000); }
+}
+/* ---- 물고기 모델(로딘으로 만든 점농어, model/fish.*) ----
+   시작 화면 로딩에는 넣지 않고 주인공·난로가 붙은 뒤 뒤에서 받는다(받아질 때까지 다시). 받기 전에는 코드로 만든 물고기.
+   t/fish.mjs가 머리 +x, 등 +y, 길이 약 0.58m(꼬리 -x)로 맞춰 저장한 것이다. 물고기마다 재질을 따로 둔다(석쇠 구이·훈연 색을 따로 바꾸므로). */
+function fishSwap(g){ if(g.userData.fishModel) return; const geo=loadFish.geo; (g.userData.fishOld||[]).forEach(o=>o.visible=false);
+  const m=shadow(new THREE.Mesh(geo,loadFish.mat.clone())); m.userData.sideZ=geo.userData.sideZ; g.add(m); g.userData.fishModel=m; g.userData.mat=m.material;
+  if(g.userData.salt){ g.remove(g.userData.salt); g.userData.salt=null; } }
+async function loadFish(){
+  if(loadFish.done||loadFish.busy) return; loadFish.busy=true;
+  try{
+    const [meta,buf]=await fetchModelPair('fish',m=>m.off[3]+m.ni*2);
+    const [map,nmap]=await Promise.all([texModel('model/fish_color.jpg'),texModel('model/fish_normal.jpg')]);
+    map.flipY=nmap.flipY=false; map.colorSpace=THREE.SRGBColorSpace; map.anisotropy=4;
+    const nv=meta.nv,o=meta.off,P=new Uint16Array(buf,o[0],nv*3),N=new Int8Array(buf,o[1],nv*4),U=new Uint16Array(buf,o[2],nv*2),I=new Uint16Array(buf,o[3],meta.ni);
+    const pos=new Float32Array(nv*3),nor=new Float32Array(nv*3),uv=new Float32Array(nv*2);
+    for(let i=0;i<nv;i++){for(let k=0;k<3;k++){pos[i*3+k]=meta.min[k]+P[i*3+k]/65535*meta.size[k];nor[i*3+k]=N[i*4+k]/127;}uv[i*2]=U[i*2]/65535;uv[i*2+1]=U[i*2+1]/65535;}
+    const geo=new THREE.BufferGeometry(); geo.setAttribute('position',new THREE.BufferAttribute(pos,3)); geo.setAttribute('normal',new THREE.BufferAttribute(nor,3)); geo.setAttribute('uv',new THREE.BufferAttribute(uv,2));
+    geo.setIndex(new THREE.BufferAttribute(I,1));
+    /* 눕혔을 때 위를 향하는 옆면(지역 -z)의 높이 지도: 소금 알갱이를 껍질 위에 붙이는 데 쓴다 */
+    { const GX=28,GY=10,x0=meta.min[0],y0=meta.min[1],sx=meta.size[0]/GX,sy=meta.size[1]/GY,Z=new Float32Array(GX*GY).fill(0);
+      for(let i=0;i<nv;i++){ const gx=Math.min(GX-1,Math.floor((pos[i*3]-x0)/sx)), gy=Math.min(GY-1,Math.floor((pos[i*3+1]-y0)/sy)), k=gy*GX+gx; Z[k]=Math.min(Z[k],pos[i*3+2]); }
+      geo.userData.sideZ=(lx,ly)=>{ const gx=Math.floor((lx-x0)/sx), gy=Math.floor((ly-y0)/sy); if(gx<0||gy<0||gx>=GX||gy>=GY) return 0; return Z[gy*GX+gx]; }; }
+    const mat=noSnow(new THREE.MeshStandardMaterial({map,normalMap:nmap,roughness:.38,metalness:.12,envMap:envTex,envMapIntensity:.7,side:THREE.DoubleSide})); mat.normalScale.set(1,-1);
+    loadFish.geo=geo; loadFish.mat=mat; FISH_ALL.forEach(fishSwap);
+    try{ saltFish7.forEach(f=>{ if(f.userData.smk) smoked7(f,f.userData.smk); }); }catch(e){}
+    loadFish.done=true; loadFish.busy=false;
+  }catch(e){ loadFish.busy=false; console.warn('물고기 모델을 다시 불러옵니다.',e); setTimeout(loadFish,3000); }
 }
 /* 방문 수 세기: 공개 사이트에 접속하면 외부 집계 서비스(abacus)에 "1 올림" 신호만 보낸다.
    이름·주소 같은 정보는 보내지 않고, 실패해도 게임에는 영향이 없다. visit=접속 횟수, people=이 브라우저로 처음 온 사람, start=게임을 시작한 횟수, d날짜=그날 접속 횟수, dev=개발자 채널 버튼을 누른 횟수 */
