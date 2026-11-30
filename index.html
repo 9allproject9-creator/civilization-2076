@@ -5505,9 +5505,9 @@ function kHouse(){ const M=HK.M, CH=HK.CH, X0=-6.6, X1=3.4, Z0=-5.6, Z1=3.6;
   doorFrame(-4.15,-3.4,.8,false); leaf(-4.55,-3.34,.78,-1.1);
   /* 현관문(진회색 철문, 도어락) */
   doorFrame(-6.6,-4.725,.95,true);
-  { const g=kgrp(-6.56,0,-4.725); const dm=new THREE.MeshStandardMaterial({color:0x4a4d52,roughness:.45,metalness:.6,envMap:envTex,envMapIntensity:.5}); kb(.05,2.08,.93,dm,0,.01,0,{parent:g}); kb(.03,.32,.14,M.black,.035,.85,-.3,{parent:g}); kb(.005,.14,.07,new THREE.MeshBasicMaterial({color:0x6fb6ff}),.052,1.05,-.3,{parent:g});
+  { const hg=HK.door=kgrp(-6.56,0,-4.725+.465), g=kgrp(0,0,-.465,hg); const dm=new THREE.MeshStandardMaterial({color:0x4a4d52,roughness:.45,metalness:.6,envMap:envTex,envMapIntensity:.5}); kb(.05,2.08,.93,dm,0,.01,0,{parent:g}); kb(.03,.32,.14,M.black,.035,.85,-.3,{parent:g}); kb(.005,.14,.07,new THREE.MeshBasicMaterial({color:0x6fb6ff}),.052,1.05,-.3,{parent:g});
     const h=km(new THREE.BoxGeometry(.03,.04,.18),M.chrome,.05,1.0,-.3,g); kb(.012,.06,.06,M.chrome,.04,1.6,0,{parent:g}); }
-  kcol(-6.7,-6.5,-5.2,-4.25);
+  kcol(-6.7,-6.5,-5.2,-4.25); kCorridor();
   /* 중문(검은 알루미늄 틀 + 유리, 한 짝은 열어 둠) */
   { const fr=M.black, z0=-5.6, z1=-3.4; kb(.06,.05,z1-z0,fr,-5.4,2.25,(z0+z1)/2); kb(.06,.02,z1-z0,fr,-5.4,0,(z0+z1)/2);
     for(const [za,zb,dx] of [[-5.6,-4.48,0],[-5.58,-4.46,.05]]){ const zc=(za+zb)/2, w=zb-za; kb(.03,2.2,.03,fr,-5.4+dx,.02,za+.015); kb(.03,2.2,.03,fr,-5.4+dx,.02,zb-.015); kb(.03,.03,w,fr,-5.4+dx,.02,zc); kb(.03,.03,w,fr,-5.4+dx,2.19,zc); kb(.03,.03,w,fr,-5.4+dx,1.05,zc); const gl=kb(.008,2.15,w-.03,M.glass,-5.4+dx,.04,zc); gl.renderOrder=2; }
@@ -5549,7 +5549,7 @@ function kFurniture(){ const M=HK.M, CH=HK.CH;
     kb(.08,1.05,1.7,M.fabD,-6.55,0,bz,{col:true}); for(const s of [-1,1]) kRB(.4,.16,.62,.07,M.linen,-6.25,.6,bz+s*.38).rotation.z=-.25; HK.cur=null;
     for(const z of [.2,2.2]){ kb(.42,.5,.38,M.walnut,-6.36,0,z,{col:true}); const lamp=km(new THREE.CylinderGeometry(.09,.12,.18,20,1,true),new THREE.MeshBasicMaterial({color:0xffd9a3,side:THREE.DoubleSide}),-6.36,.75,z); km(new THREE.CylinderGeometry(.015,.04,.16,10),M.metalD,-6.36,.58,z); }
     kb(2.6,2.3,.6,M.glossW,-5.3,0,-.84,{col:true,occ:true}); for(let i=1;i<4;i++) kb(.005,2.25,.01,M.edge,-6.6+.65*i,.02,-.538);
-    kb(2.0,.004,2.6,M.rug,-5.0,.003,1.4); kb(.75,.55,.02,new THREE.MeshStandardMaterial({color:0x8fa3b8,roughness:.8}),-6.57,1.35,1.2).rotation.y=Math.PI/2; }
+    kb(2.0,.004,2.6,M.rug,-5.0,.003,1.4); kPainting(); }
   /* 주방: ㄱ자 싱크대·상부장·후드·냉장고·김치냉장고·밥솥 */
   { const Z0=-5.6; kb(4.0,.85,.6,M.glossW,1.4,0,Z0+.3,{col:true}); kb(4.02,.04,.62,M.counter,1.4,.85,Z0+.31); kb(.6,.85,1.4,M.glossW,3.1,0,-4.3,{col:true}); kb(.62,.04,1.42,M.counter,3.1,.85,-4.3);
     kb(4.0,.08,.06,M.black,1.4,0,Z0+.57); kb(.06,.08,1.4,M.black,2.77,0,-4.3);
@@ -5569,23 +5569,17 @@ function kFurniture(){ const M=HK.M, CH=HK.CH;
     HK.cookerSteam=kSteam(KV(-.22,1.13,Z0+.27),.5);
     /* 전자레인지·주전자·도마 */
     
-    km(new THREE.CylinderGeometry(.07,.09,.2,20),M.steel,3.1,.99,-3.85); kb(.4,.02,.26,M.walnut,1.9,.89,Z0+.32).rotation.y=.1;
+    kKettle(); kb(.4,.02,.26,M.walnut,1.9,.89,Z0+.32).rotation.y=.1;
     /* 식탁·의자·펜던트 */
-    const tx=.3, tz=-2.65; kb(1.4,.04,.8,M.walnut,tx,.72,tz); for(const [sx,sz] of [[-1,-1],[1,-1],[-1,1],[1,1]]) kb(.05,.72,.05,M.black,tx+sx*.62,0,tz+sz*.33); kcol(tx-.72,tx+.72,tz-.42,tz+.42,0,.76); kShadow(1.8,1.2,tx,tz);
-    const chair=(x,z,ry)=>{ const g=kgrp(x,0,z); g.rotation.y=ry; kRB(.42,.04,.42,.02,M.walnut,0,.46,0,g); kRB(.42,.32,.03,.015,M.walnut,0,.78,-.2,g); for(const [a,b] of [[-1,-1],[1,-1],[-1,1],[1,1]]) kb(.025,.46,.025,M.black,a*.18,0,b*.18,{parent:g}); kcol(x-.24,x+.24,z-.24,z+.24,0,.9); kShadow(.6,.6,x,z,.005,.3); };
-    chair(-.05,-3.3,0); chair(.65,-3.3,0); chair(-.05,-2.0,Math.PI); chair(.65,-2.0,Math.PI);
-    for(const x of [-.05,.65]){ km(new THREE.CylinderGeometry(.004,.004,.7,4),M.black,tx+x-.3,CH-.35,tz); const sh=km(new THREE.ConeGeometry(.16,.18,24,1,true),new THREE.MeshStandardMaterial({color:0x2a2b2e,roughness:.4,metalness:.5,side:THREE.DoubleSide}),tx+x-.3,CH-.78,tz); km(new THREE.SphereGeometry(.05,12,8),M.ledW,tx+x-.3,CH-.86,tz); }
+    kDining();
   }
   /* 장식장(유리문, 칸마다 LED) — 동쪽 벽 z −2.2~−1.0 */
-  { const LYc=(K_LAYOUTS[HK.layout]||K_LAYOUTS.A).cab, Fc=kFrame('cab',3.2,-1.6,...LYc); HK.cur=Fc.inner; HK.colT=Fc.T; const x=3.2, z0=-2.2, z1=-1.0, zc=(z0+z1)/2, d=z1-z0; kcol(x-.2,x+.2,z0,z1,0,1.9); const inner=new THREE.MeshStandardMaterial({color:0x2a2622,roughness:.6});
-    kb(.02,1.9,d,inner,x+.19,0,zc); kb(.4,1.9,.03,M.glossW,x,0,z0+.015); kb(.4,1.9,.03,M.glossW,x,0,z1-.015); kb(.4,.08,d,M.glossW,x,0,zc); kb(.4,.06,d,M.glossW,x,1.84,zc);
-    for(const y of [.1,.55,1.0,1.45]){ kb(.36,.02,d-.06,M.glass,x+.01,y,zc); kb(.02,.01,d-.08,M.led,x+.17,y+.42,zc); }
-    const gd=kb(.01,1.78,d-.04,M.glass,x-.205,.07,zc); gd.renderOrder=2; kb(.012,1.78,.02,M.chrome,x-.21,.07,zc); HK.cur=null; HK.colT=null; }
+  kCabinet();
   /* 거실: 아트월(대리석)·TV장·에어컨·화분 */
   { kb(.012,CH,3.6,M.marble,3.393,0,1.5,{t:1.2}); kb(.03,.03,3.6,M.led,3.37,CH-.04,1.5);
     kb(.4,.36,2.4,M.walnut,3.18,.06,1.55,{col:true}); kb(.38,.02,2.38,M.glossW,3.18,.42,1.55); kb(.3,.06,2.2,M.black,3.2,0,1.55);
     kb(.1,.07,.9,M.black,3.15,.44,1.55); kb(.18,.04,.14,M.black,3.2,.44,2.35); kb(.004,.006,.02,new THREE.MeshBasicMaterial({color:0x3cff6e}),3.108,.462,2.32);
-    const ac=kgrp(-2.93,0,3.33); ac.rotation.y=Math.PI; kRB(.3,1.82,.36,.05,M.white,0,.91,0,ac); kb(.005,.4,.24,M.plastic,-.151,1.25,0,{parent:ac}); kb(.004,.08,.12,new THREE.MeshBasicMaterial({color:0x6fd0ff}),-.155,1.0,0,{parent:ac}); kcol(-3.12,-2.74,3.13,3.53,0,1.9);
+    kAC();
     const pl=HK.G.plant=kgrp(2.72,0,3.12); km(new THREE.CylinderGeometry(.17,.13,.38,20),M.pot,0,.19,0,pl); for(let i=0;i<9;i++){ const a=i*2.4, l=km(new THREE.PlaneGeometry(.16,.55),M.leaf,Math.cos(a)*.08,.75+i*.07,Math.sin(a)*.08,pl); l.rotation.set(-.4,a,.2); km(new THREE.CylinderGeometry(.006,.008,.5+i*.07,5),M.leaf,Math.cos(a)*.03,.6+i*.035,Math.sin(a)*.03,pl).rotation.set(Math.sin(a)*.2,0,Math.cos(a)*.2); } kcol(2.52,2.92,2.92,3.32,0,1.2);
     kShadow(.5,2.6,3.18,1.55); }
   /* 거실: 소파·러그·커피 테이블·협탁(스탠드) */
@@ -5595,7 +5589,7 @@ function kFurniture(){ const M=HK.M, CH=HK.CH;
     for(const [a,b] of [[-1,-1],[1,-1],[-1,1],[1,1]]) km(new THREE.CylinderGeometry(.015,.012,.06,8),M.walnut,sx+a*.4,.03,sz+b*1.1);
     HK.cur=null; kShadow(1.3,2.7,sx,sz,.004,.45);
     kb(1.9,.006,2.6,M.rug,-1.3,.003,1.95);
-    kRB(.62,.04,1.1,.02,M.walnut,-1.35,.36,1.95); kb(.04,.34,.04,M.black,-1.6,0,1.45); kb(.04,.34,.04,M.black,-1.1,0,1.45); kb(.04,.34,.04,M.black,-1.6,0,2.45); kb(.04,.34,.04,M.black,-1.1,0,2.45); kcol(-1.68,-1.02,1.38,2.52,0,.42); kShadow(.9,1.4,-1.35,1.95,.008,.35);
+    kCoffee();
     const st=kgrp(-2.78,0,.66); km(new THREE.CylinderGeometry(.22,.22,.025,28),M.walnut,0,.5,0,st); km(new THREE.CylinderGeometry(.02,.02,.5,8),M.metalD,0,.25,0,st); km(new THREE.CylinderGeometry(.14,.14,.02,20),M.metalD,0,.01,0,st); kcol(-3.0,-2.56,.44,.88,0,.55);
     km(new THREE.CylinderGeometry(.06,.1,.13,18,1,true),new THREE.MeshBasicMaterial({color:0xffd8a0,side:THREE.DoubleSide}),-2.66,.86,.58); km(new THREE.CylinderGeometry(.01,.03,.28,8),M.metalD,-2.66,.65,.58); }
   /* 벽시계(지금 시각) */
@@ -5638,7 +5632,8 @@ function kCity(){ const O=HK.O, gy=-O.y;
   HK.cityMat=mat;
   const B=[]; /* [x,z,w,d,h,ry,style] (O 기준, 땅 y=−70) */
   /* 우리 동(이 집을 뺀 나머지) */
-  B.push([-15.4,-1.0,17.2,10.1,84.4,0,1],[10.8,-1.0,14.3,10.1,84.4,0,1],[-1.575,-1.0,10.45,10.1,69.65,0,1,0],[-1.575,-1.0,10.45,10.1,84.4-72.75,0,1,72.75]);
+  B.push([-16.25,-1.0,15.5,10.1,84.4,0,1],[-7.65,.55,1.7,7.0,84.4,0,1],[-7.65,-4.55,1.7,2.9,69.65,0,1,0],[-7.65,-4.55,1.7,2.9,84.4-72.75,0,1,72.75], /* 현관 밖 복도 자리(x −8.5~−6.8, z −6.0~−3.1, 이 층)만 비움 */
+    [10.8,-1.0,14.3,10.1,84.4,0,1],[-1.575,-1.0,10.45,10.1,69.65,0,1,0],[-1.575,-1.0,10.45,10.1,84.4-72.75,0,1,72.75]);
   /* 같은 단지 다른 동 */
   const sib=[[-72,78,40,14,84,.05],[62,98,40,14,90,-.04],[-150,34,38,14,78,.02],[152,42,40,14,84,-.03],[0,-88,40,14,84,0],[-92,-80,38,14,81,.03],[96,-78,40,14,87,-.02],[-24,178,44,14,96,.03],[118,196,40,14,90,0],[-170,150,40,14,84,-.05]];
   for(const s of sib) B.push([s[0],s[1],s[2],s[3],s[4],s[5],1]);
@@ -5760,7 +5755,7 @@ function kDesk(){ const M=HK.M; const LY=K_LAYOUTS[HK.layout]||K_LAYOUTS.A, F=kF
   /* 키보드·마우스·머그컵·마이크·스피커·본체 */
   const kbd=kgrp(1.42,.743,1.65); kRB(.14,.022,.44,.006,M.plastic,0,.011,0,kbd); const kt=km(new THREE.PlaneGeometry(.42,.125),new THREE.MeshStandardMaterial({map:HK.T.keys,roughness:.6}),0,.0225,0,kbd); kt.rotation.set(-Math.PI/2,0,Math.PI/2); kb(.13,.002,.43,new THREE.MeshBasicMaterial({color:0x4a7dff,transparent:true,opacity:.5}),0,-.001,0,{parent:kbd});
   HK.mouse=kgrp(1.42,.743,1.27); kRB(.11,.035,.065,.03,M.plastic,0,.017,0,HK.mouse); kb(.02,.003,.004,new THREE.MeshBasicMaterial({color:0xff4a6a}),-.035,.034,0,{parent:HK.mouse});
-  const cupM=new THREE.MeshStandardMaterial({color:0xf2e8d5,roughness:.4}); const mug=kgrp(1.38,.743,2.3); km(new THREE.CylinderGeometry(.04,.037,.1,20),cupM,0,.05,0,mug); km(new THREE.TorusGeometry(.028,.007,6,14),cupM,0,.055,-.045,mug);
+  kMug();
   const mic=kgrp(1.18,.743,2.24); km(new THREE.CylinderGeometry(.05,.06,.015,20),M.black,0,.007,0,mic); km(new THREE.CylinderGeometry(.008,.008,.17,8),M.metalD,0,.09,0,mic); const mb=km(new THREE.CapsuleGeometry(.03,.09,4,12),new THREE.MeshStandardMaterial({color:0x2c2f36,roughness:.35,metalness:.6}),0,.23,0,mic); mb.rotation.z=.35;
   for(const z of [.98,2.33]){ kRB(.1,.17,.09,.015,M.black,.88,.83,z); km(new THREE.CircleGeometry(.03,16),M.metalD,.832,.81,z).rotation.y=-Math.PI/2; }
   const pc=kgrp(1.12,0,2.72); kRB(.46,.48,.22,.015,M.black,0,.24,0,pc); const side=kb(.005,.42,.18,new THREE.MeshStandardMaterial({color:0x223,transparent:true,opacity:.55,roughness:.05}),-.232,.03,0,{parent:pc});
@@ -5882,64 +5877,44 @@ function kItems(){ const M=HK.M;
       txt:'방문자 1,000명을 넘은 기념으로 받은 황금 트로피예요. 받침에 「VISITORS 1,000」이 새겨져 있어요.',
       view(){ kReact('trophy',1.8,(k)=>{ HK.trophyTop.rotation.y=ease(k)*Math.PI*2; }); kSparkle(KV(3.16,.85,.45)); }}); }
   /* 4) 따뜻한 밥(식탁) */
-  { const g=kgrp(.65,.76,-2.42); km(new THREE.CircleGeometry(.24,32),new THREE.MeshStandardMaterial({color:0xcdb89a,roughness:1}),0,.002,-.05,g).rotation.x=-Math.PI/2;
-    const bowl=km(lathe([[0,0],[.035,0],[.04,.008],[.058,.03],[.064,.062],[.061,.064],[.054,.033],[.03,.012],[0,.012]],32),M.porcel,0,0,0,g);
-    km(new THREE.TorusGeometry(.062,.002,4,32),new THREE.MeshStandardMaterial({color:0x2d5aa8,roughness:.3}),0,.055,0,g).rotation.x=Math.PI/2;
-    const rg=new THREE.SphereGeometry(.058,32,14,0,Math.PI*2,0,Math.PI/2); { const p=rg.attributes.position; for(let i=0;i<p.count;i++){ const y=p.getY(i); p.setY(i,y*.55+.0015*Math.sin(p.getX(i)*400)*Math.cos(p.getZ(i)*390)); } rg.computeVertexNormals(); }
-    km(rg,new THREE.MeshStandardMaterial({map:HK.T.rice,roughness:.55,color:0xfffdf6}),0,.052,0,g);
-    const sb=km(lathe([[0,0],[.03,0],[.035,.006],[.05,.025],[.055,.05],[.052,.052],[.046,.026],[.025,.009],[0,.009]],32),M.porcel,-.15,0,-.03,g); km(new THREE.CircleGeometry(.049,24),new THREE.MeshStandardMaterial({color:0xc9a66b,roughness:.3}),-.15,.043,-.03,g).rotation.x=-Math.PI/2;
-    for(let i=0;i<7;i++) kb(.018,.004,.012,new THREE.MeshStandardMaterial({color:0x6a9a3a,roughness:.6}),-.15+Math.cos(i*2)*.025,.044,-.03+Math.sin(i*2.3)*.025,{parent:g});
-    const plate=(x,z,c)=>{ km(new THREE.CylinderGeometry(.045,.038,.012,24),M.porcel,x,.006,z,g); for(let i=0;i<8;i++) kRB(.022,.008,.014,.003,new THREE.MeshStandardMaterial({color:c,roughness:.5}),x+Math.cos(i*1.7)*.018,.016,z+Math.sin(i*2.1)*.018,g); };
-    plate(-.08,-.2,0xc0392b); plate(.08,-.21,0x4e7d32);
-    const sp=kgrp(.12,.004,.02,g); kb(.012,.004,.17,M.steel,0,0,0,{parent:sp}); kb(.006,.006,.2,M.steel,.025,0,0,{parent:sp}); kb(.006,.006,.2,M.steel,.035,0,0,{parent:sp});
+  { const g=kgrp(.65,.76,-2.42); kRiceSet(g);
     HK.riceSteam=kSteam(KV(.65,.85,-2.42),.75);
     kItem({id:'rice',nm:'따뜻한 밥',tag:'EP.17 「따뜻한 밥」',ico:'🍚',obj:g,at:[[.65,-1.45]],r:1.2,spark:[.65,1.08,-2.42],
       txt:'갓 지은 밥에서 김이 모락모락 피어올라요.\n\nEP.17에서 흰 기둥과 처음으로 함께 먹었던 보리밥처럼, 따뜻한 밥 한 끼는 누군가와 나눌 때 더 맛있어요.',
       view(){ HK.riceSteam.boost=1.2; }}); }
   /* 5) 감사 편지 액자(소파 위 벽) */
-  { const g=kgrp(-3.14,1.55,1.95); kb(.03,.66,.86,new THREE.MeshStandardMaterial({color:0xb08d57,roughness:.35,metalness:.6,envMap:envTex,envMapIntensity:.8}),.015,-.33,0,{parent:g}); kb(.012,.6,.8,M.white,.032,-.3,0,{parent:g});
-    const p=km(new THREE.PlaneGeometry(.68,.5),new THREE.MeshStandardMaterial({map:HK.T.letter,roughness:.9}),.04,0,0,g); p.rotation.y=Math.PI/2;
+  { const g=kgrp(-3.14,1.55,1.95); kLetterFrame(g);
     kItem({id:'letter',nm:'감사 편지',tag:'거실 액자',ico:'💌',obj:g,at:[[-1.85,2.0]],r:1.5,spark:[-3.05,1.98,1.95],txt:K_LETTER,letter:true}); }
   /* 6) 오르골(소파 옆 협탁) */
-  { const g=kgrp(-2.86,.525,.76); g.rotation.y=Math.PI/2+.3; const wm=new THREE.MeshStandardMaterial({map:HK.T.walnut,color:0xc8925e,roughness:.4,envMap:envTex,envMapIntensity:.3});
-    kb(.15,.07,.1,wm,0,0,0,{parent:g}); const lid=kgrp(0,.07,-.05,g); kb(.152,.014,.102,wm,0,0,.05,{parent:lid}); kb(.13,.003,.08,new THREE.MeshStandardMaterial({color:0x7a1f2b,roughness:1}),0,-.002,.05,{parent:lid});
-    const cyl=km(new THREE.CylinderGeometry(.014,.014,.09,14),new THREE.MeshStandardMaterial({color:0xc9a85a,roughness:.3,metalness:.9}),0,.055,.005,g); cyl.rotation.z=Math.PI/2; kb(.08,.003,.022,M.steel,0,.06,-.022,{parent:g});
-    const ck=kgrp(.078,.035,0,g); kb(.004,.03,.006,M.steel,.004,0,0,{parent:ck}); km(new THREE.SphereGeometry(.007,8,6),M.steel,.006,.03,0,ck);
+  { const g=kgrp(-2.86,.5125,.76); g.rotation.y=Math.PI/2+.3; const {lid,cyl,ck}=kOrgel(g);
     kItem({id:'orgel',nm:'오르골',tag:'EP.6 「과거의 오르골」',ico:'🎵',obj:g,at:[[-2.2,.25]],r:1.1,spark:[-2.86,.78,.76],
       txt:'기념품 가게에서 찾아낸 작은 나무 상자예요. 태엽을 감자 잠들어 있던 멜로디가 다시 흘러나와요.',
       view(){ kTune(); kReact('orgel',12,(k,t)=>{ lid.rotation.x=-Math.min(1,t*3)*1.15*(t>11.4?Math.max(0,(12-t)/.6):1); cyl.rotation.x=t*2; ck.rotation.x=t*3; }); }}); }
   /* 7) 흰 기둥 피규어(책상 위) */
-  { const g=kgrp(1.02,.743,2.38,HK.F.ds.inner); km(new THREE.CylinderGeometry(.045,.05,.012,24),new THREE.MeshStandardMaterial({color:0x111214,roughness:.15,envMap:envTex,envMapIntensity:.8}),0,.006,0,g);
-    const pg=new RoundedBoxGeometry(.42,1.55,.36,4,.045); { const p=pg.attributes.position; for(let i=0;i<p.count;i++){ const t=(p.getY(i)+.775)/1.55, s=1-.15*t; p.setX(i,p.getX(i)*s); p.setZ(i,p.getZ(i)*s); } pg.translate(0,.775,0); pg.computeVertexNormals(); }
-    const body=kgrp(0,.012,0,g); const bm=new THREE.MeshStandardMaterial({color:0xf0ede4,roughness:.55,emissive:0x2c2f38,emissiveIntensity:.15}); km(pg,bm,0,0,0,body).scale.setScalar(.11);
-    for(const s of [-1,1]){ const a=km(new THREE.CapsuleGeometry(.0045,.03,3,8),bm,s*.025,.1,.002,body); a.rotation.z=s*.35; }
-    HK.fig=body;
+  { const g=kgrp(1.02,.743,2.38,HK.F.ds.inner); HK.fig=kFigure(g);
     kItem({id:'fig',fr:'ds',nm:'흰 기둥 피규어',tag:'EP.16·17',ico:'⬜',obj:g,at:[[2.2,2.6]],r:1.1,spark:[1.02,1.05,2.38],
       txt:'달빛 아래 밭에서 처음 만난 흰 녀석을 닮은 작은 피규어예요. 톡 건드리면 흠칫 놀라요.',
-      view(){ kReact('fig',1.6,(k,t)=>{ const hop=t<.35?Math.sin(t/.35*Math.PI)*.025:0, sq=t>.35&&t<.6?Math.sin((t-.35)/.25*Math.PI)*.3:0, sh=t>.6&&t<1.4?Math.sin(t*90)*.004:0; HK.fig.position.set(sh,.012+hop,0); HK.fig.scale.set(1+sq*.35,1-sq,1+sq*.35); }); }}); }
+      view(){ kReact('fig',1.6,(k,t)=>{ const hop=t<.35?Math.sin(t/.35*Math.PI)*.025:0, sq=t>.35&&t<.6?Math.sin((t-.35)/.25*Math.PI)*.3:0, sh=t>.6&&t<1.4?Math.sin(t*90)*.004:0; HK.fig.position.set(sh,.015+hop,0); HK.fig.scale.set(1+sq*.35,1-sq,1+sq*.35); }); }}); }
   /* 8) 「문명」 책(커피 테이블) */
-  { const g=kgrp(-1.38,.38,1.72); g.rotation.y=.35; const cm=new THREE.MeshStandardMaterial({map:HK.T.book,roughness:.6}), pm=new THREE.MeshStandardMaterial({color:0xefe6d2,roughness:.9}), sm=new THREE.MeshStandardMaterial({color:0x5a1a1a,roughness:.6});
-    const b=km(new THREE.BoxGeometry(.15,.028,.21),[pm,sm,cm,sm,pm,pm],0,.014,0,g);
-    kb(.13,.02,.18,new THREE.MeshStandardMaterial({color:0x2e4a3a,roughness:.7}),.05,0,.12,{parent:g}).rotation.y=-.5;
+  { const g=kgrp(-1.38,.3805,1.72); g.rotation.y=.35; const b=kBook(g);
     kItem({id:'book',nm:'「문명」 책',tag:'EP.15 「목욕재계」',ico:'📕',obj:g,at:[[-.75,1.7]],r:1.1,spark:[-1.38,.62,1.72],
       txt:'도서관 서가에서 다시 찾아낸, 기억 속의 책 「문명」이에요. 어두운 방에서 다시 일어설 힘을 준 책이죠.',
-      view(){ kReact('book',1.2,(k)=>{ b.position.y=.014+Math.sin(k*Math.PI)*.04; b.rotation.z=Math.sin(k*Math.PI)*.15; }); }}); }
+      view(){ kReact('book',1.2,(k)=>{ b.position.y=Math.sin(k*Math.PI)*.04; b.rotation.z=Math.sin(k*Math.PI)*.15; }); }}); }
   /* 9) 낚시왕 농어(장식장 맨 위) */
-  { const g=kgrp(3.21,1.47,-1.6,HK.F.cab.inner); kb(.03,.26,.5,new THREE.MeshStandardMaterial({map:HK.T.walnut,roughness:.45}),.14,0,0,{parent:g}); const f=makeFish(); g.add(f); f.position.set(.08,.15,0); f.rotation.set(0,Math.PI/2,0); f.scale.setScalar(.95); HK.fish=f;
+  { const g=kgrp(3.2,1.462,-1.6,HK.F.cab.inner); kRB(.03,.26,.5,.006,new THREE.MeshStandardMaterial({map:HK.T.walnut,color:0xc89a6a,roughness:.4,envMap:envTex,envMapIntensity:.3}),.165,.13,0,g); const f=makeFish(); g.add(f); f.position.set(.105,.15,0); f.rotation.set(0,Math.PI/2,0); f.scale.setScalar(.95); HK.fish=f;
     if(loadFish.geo) fishSwap(f);
-    const lb=km(new THREE.PlaneGeometry(.18,.04),new THREE.MeshStandardMaterial({map:HK.T.fishTag,roughness:.4,metalness:.6}),.124,.03,0,g); lb.rotation.y=-Math.PI/2;
+    const lb=km(new THREE.PlaneGeometry(.18,.04),new THREE.MeshStandardMaterial({map:HK.T.fishTag,roughness:.35,metalness:.7,envMap:envTex,envMapIntensity:1}),.149,.03,0,g); lb.rotation.y=-Math.PI/2;
     kItem({id:'fish',fr:'cab',nm:'낚시왕 농어',tag:'EP.3 「낚시왕」',ico:'🐟',obj:g,at:[[2.5,-1.6]],r:.75,spark:[3.12,1.9,-1.6],
       txt:'섬진강교 일곱 번째, 여덟 번째 낚싯줄에 걸려 올라온 팔뚝만 한 농어를 기념해 나무판에 걸어 두었어요.',
       view(){ kReact('fish',1.4,(k,t)=>{ f.rotation.y=Math.PI/2+Math.sin(t*14)*.12*(1-k); }); }}); }
   /* 10) 굴 껍데기 잔(장식장 가운데 칸) */
-  { const g=kgrp(3.2,1.02,-1.25,HK.F.cab.inner); km(new THREE.CylinderGeometry(.05,.055,.015,20),new THREE.MeshStandardMaterial({color:0x2a2622,roughness:.4}),0,.007,0,g); const c=makeOyster(); g.add(c); c.position.set(0,.07,0); c.rotation.order='YXZ'; c.rotation.set(-1.0,-Math.PI/2,0); c.scale.setScalar(1.25);
+  { const g=kgrp(3.2,1.012,-1.25,HK.F.cab.inner); km(lathe([[0,0],[.05,0],[.052,.004],[.052,.012],[.048,.015],[0,.015]],32),new THREE.MeshStandardMaterial({map:HK.T.walnut,color:0xc08a58,roughness:.35,envMap:envTex,envMapIntensity:.4}),0,0,0,g);
+    const c=kOyster(); g.add(c); c.position.set(0,.05,0); c.rotation.z=.42;
     kItem({id:'shell',fr:'cab',nm:'굴 껍데기 잔',tag:'EP.1 · EP.15',ico:'🐚',obj:g,at:[[2.5,-1.2]],r:.7,spark:[3.12,1.3,-1.25],
       txt:'끓인 물을 따라 마시던 커다란 굴 껍데기예요. EP.15에서는 굴찜과 함께 위스키 잔이 되었죠.',
       view(){ kReact('shell',1,(k)=>{ g.scale.setScalar(1+Math.sin(k*Math.PI)*.12); }); kSparkle(HK.F.cab.inner.localToWorld(new THREE.Vector3(3.2,1.12,-1.25))); }}); }
   /* 11) 은빛 종자 팩(장식장 아래 칸, 스텐 용기 안) */
-  { const g=kgrp(3.2,.57,-1.85,HK.F.cab.inner); kb(.2,.012,.15,M.steel,0,0,0,{parent:g}); kb(.2,.08,.006,M.steel,0,.01,-.072,{parent:g}); kb(.2,.08,.006,M.steel,0,.01,.072,{parent:g}); kb(.006,.08,.15,M.steel,-.097,.01,0,{parent:g}); kb(.006,.08,.15,M.steel,.097,.01,0,{parent:g}); kb(.21,.01,.16,M.steel,.02,.0,0,{parent:g}).position.set(.02,.005,.12);
-    const foil=new THREE.MeshStandardMaterial({color:0xd9dde2,roughness:.25,metalness:.95,envMap:envTex,envMapIntensity:1.1});
-    for(let i=0;i<5;i++){ const p=kRB(.075,.12,.012,.004,foil,-.06+i*.03,.08,(i%2?.012:-.012),g); p.rotation.set((i-2)*.06,0,(i-2)*.05); }
+  { const g=kgrp(3.2,.562,-1.85,HK.F.cab.inner); kSeeds(g);
     kItem({id:'seeds',fr:'cab',nm:'은빛 종자 팩',tag:'EP.1 · EP.16',ico:'🌱',obj:g,at:[[2.5,-2.0]],r:.7,spark:[3.12,.9,-1.85],
       txt:'리어카에 싣고 다니던 종자 팩이에요. EP.16에서는 스텐 통에 겹겹이 밀봉해 석빙고 가장 깊은 곳에 맡겼어요.',
       view(){ kSparkle(HK.F.cab.inner.localToWorld(new THREE.Vector3(3.2,.72,-1.85))); }}); }
@@ -5949,12 +5924,10 @@ function kItems(){ const M=HK.M;
       txt:'새벽, 난로 위에서 물을 끓이던 작은 스텐 냄비예요. 모든 이야기는 이 냄비에 끓인 따뜻한 물 한 잔에서 시작됐어요.',
       view(){ kSparkle(KV(2.6,1.05,-5.28)); }}); }
   /* 13) 미니 리어카(현관 신발장 열린 칸) */
-  { const g=kgrp(-6.02,.87,-5.4); g.rotation.y=.25; const bl=new THREE.MeshStandardMaterial({color:0x3a6ea5,roughness:.7}), mt=new THREE.MeshStandardMaterial({color:0x5b5f63,roughness:.5,metalness:.7});
-    kb(.2,.05,.13,mt,0,.045,0,{parent:g}); kb(.19,.025,.12,bl,0,.095,0,{parent:g}); for(const s of [-1,1]){ kb(.2,.006,.006,mt,.13,.075,s*.05,{parent:g}).rotation.z=.25; }
-    const wh=[]; for(const s of [-1,1]){ const w=kgrp(-.02,.035,s*.075,g); km(new THREE.TorusGeometry(.028,.007,8,20),M.black,0,0,0,w); for(let k=0;k<4;k++) kb(.003,.05,.003,mt,0,-.025,0,{parent:w}).rotation.z=k*Math.PI/4; wh.push(w); }
-    kItem({id:'cart',nm:'미니 리어카',tag:'EP.1부터 함께',ico:'🛒',obj:g,at:[[-5.95,-4.55]],r:1.0,spark:[-6.02,1.13,-5.4],
+  { const g=kgrp(-6.0,.87,-5.4); g.rotation.y=.2; const mc=kMiniCart(g);
+    kItem({id:'cart',nm:'미니 리어카',tag:'EP.1부터 함께',ico:'🛒',obj:g,at:[[-5.95,-4.55]],r:1.0,spark:[-6.0,1.13,-5.4],
       txt:'장작도, 돌절구도, 보릿단도 실어 나른 리어카의 작은 모형이에요. 바퀴가 진짜로 굴러가요.',
-      view(){ kReact('cart',1.6,(k,t)=>{ const x=Math.sin(k*Math.PI*2)*.03; g.position.x=-6.02+x; wh.forEach(w=>w.rotation.z=-x/.028); }); }}); }
+      view(){ kReact('cart',1.6,(k,t)=>{ const x=Math.sin(k*Math.PI*2)*.035; g.position.x=-6.0+x; mc.wheels.forEach(w=>w.rotation.x=x/(.335*.19)); }); }}); }
 }
 function kReact(id,dur,fn){ HK.anim=HK.anim.filter(a=>a.id!==id); HK.anim.push({id,dur,fn,t:0}); }
 function kSparkle(p){ for(let i=0;i<10;i++){ const s=new THREE.Sprite(new THREE.SpriteMaterial({map:HK.T.star,color:0xffe9a0,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending})); s.position.copy(p); s.scale.setScalar(.05); scene.add(s); const v=new THREE.Vector3(Math.random()-.5,Math.random()*.8+.3,Math.random()-.5).multiplyScalar(.5);
@@ -5968,16 +5941,16 @@ function kDoorBeep(){ if(!AC) return; let t=AC.currentTime+.05; for(const f of [
 /* ---- 보기 카드·HUD·나가기 버튼 ---- */
 function kView(id){ const o=HK.items.find(x=>x.id===id); if(!o) return; const first=!HK.seen.has(id); HK.seen.add(id); try{ localStorage.setItem('civ2076_home1k_v1',JSON.stringify([...HK.seen])); }catch(e){}
   if(o.view) o.view(); kChime(); updateHUD();
-  const c=$('hkCard'); c.classList.toggle('letter',!!o.letter); c.querySelector('.ico').textContent=o.ico; c.querySelector('.tag').textContent=o.tag; c.querySelector('.nm').textContent=o.nm; c.querySelector('.tx').textContent=o.txt;
+  const c=$('hkCard'); c.classList.toggle('letter',!!o.letter); c.querySelector('.tag').textContent=o.tag; c.querySelector('.nm').textContent=o.nm; c.querySelector('.tx').textContent=o.txt;
   c.querySelector('.cnt').textContent=`기념 소품 ${HK.seen.size} / ${HK.items.length}`+(first?' · 새로 찾음!':'');
-  c.style.display='flex'; HK.cardOpen=true; document.exitPointerLock?.(); for(const k in keys) keys[k]=false; joy.x=joy.y=0; }
-function kCardClose(){ $('hkCard').style.display='none'; HK.cardOpen=false; canvas.focus(); }
+  c.style.display='flex'; c.querySelector('.in').scrollTop=0; HK.cardOpen=true; document.exitPointerLock?.(); for(const k in keys) keys[k]=false; joy.x=joy.y=0; kInspOpen(o); }
+function kCardClose(){ $('hkCard').style.display='none'; HK.cardOpen=false; kInspClose(); canvas.focus(); }
 function kPickAt(nx,ny){ HK.ray.setFromCamera({x:nx,y:ny},camera); HK.ray.far=7; const hits=HK.ray.intersectObjects([...HK.pick,...HK.occ],true);
   for(const h of hits){ if(h.object.isSprite) continue; const id=h.object.userData.hkId; return id||null; } return null; }
 function kTitle(on){ $('hkTitle').classList.toggle('show',on); }
 
 /* ---- 처음 들어갈 때 한 번 만든다 ---- */
-function kBuild(){ if(window.__hkLayout) HK.layout=window.__hkLayout; HK.T=kTextures(); const T=HK.T;
+function kBuild(){ if(window.__hkLayout) HK.layout=window.__hkLayout; HK.T=kTextures(); kTex2(HK.T); const T=HK.T;
   T.star=canvasTex(64,64,(g,w,h)=>{ g.clearRect(0,0,w,h); const c=w/2; const gr=g.createRadialGradient(c,c,0,c,c,c); gr.addColorStop(0,'rgba(255,255,255,1)'); gr.addColorStop(.2,'rgba(255,255,255,.7)'); gr.addColorStop(1,'rgba(255,255,255,0)'); g.fillStyle=gr; g.fillRect(0,0,w,h); g.fillStyle='rgba(255,255,255,.95)'; g.beginPath(); g.moveTo(c,2); g.lineTo(c+4,c-4); g.lineTo(w-2,c); g.lineTo(c+4,c+4); g.lineTo(c,h-2); g.lineTo(c-4,c+4); g.lineTo(2,c); g.lineTo(c-4,c-4); g.fill(); }); T.star.wrapS=T.star.wrapT=THREE.ClampToEdgeWrapping;
   T.plaque=canvasTex(256,96,(g,w,h)=>{ const gr=g.createLinearGradient(0,0,w,h); gr.addColorStop(0,'#c99a2e'); gr.addColorStop(.5,'#f7dc8a'); gr.addColorStop(1,'#b8861f'); g.fillStyle=gr; g.fillRect(0,0,w,h); g.fillStyle='#3a2a08'; g.textAlign='center'; g.textBaseline='middle'; g.font=`900 30px ${KF}`; g.fillText('VISITORS 1,000',w/2,h*.4); g.font=`700 18px ${KF}`; g.fillText('문명: 2076',w/2,h*.76); });
   T.fishTag=canvasTex(256,56,(g,w,h)=>{ g.fillStyle='#c9a64e'; g.fillRect(0,0,w,h); g.fillStyle='#2e2208'; g.textAlign='center'; g.textBaseline='middle'; g.font=`900 26px ${KF}`; g.fillText('낚시왕 · 농어',w/2,h/2+1); });
@@ -5986,6 +5959,7 @@ function kBuild(){ if(window.__hkLayout) HK.layout=window.__hkLayout; HK.T=kText
   T.letter=canvasTex(680,500,(g,w,h)=>{ g.fillStyle='#f7f1e3'; g.fillRect(0,0,w,h); g.strokeStyle='rgba(180,150,100,.35)'; for(let y=70;y<h-20;y+=26){ g.beginPath(); g.moveTo(40,y); g.lineTo(w-40,y); g.stroke(); } g.fillStyle='#3a2f22'; g.textAlign='left'; g.textBaseline='alphabetic';
     const L=K_LETTER.split('\n'); g.font=`700 22px ${KF}`; g.fillText(L[0],44,52); g.font=`17px ${KF}`; let y=92; for(let i=1;i<L.length;i++){ if(!L[i]){ y+=8; continue; } if(i===L.length-1){ g.textAlign='right'; g.font=`700 17px ${KF}`; g.fillText(L[i],w-44,y+8); } else g.fillText(L[i],44,y); y+=22.5; } });
   HK.M=kMats(); kHouse(); kFurniture(); kScreens(); kDesk(); kMunmyeong(); kItems(); kCity();
+  A({p:()=>KV(-6.3,-.08,-4.72),r:.62,when:()=>HK.on&&!HK.cardOpen&&!HK.going&&!seq,label:'현관문 열고 2076 세계로 나가기',run:kDoorOut});
   HK.pick=HK.items.map(o=>o.obj); occluders.push(...HK.occ); HK.built=true; }
 
 /* ---- 매 프레임 ---- */
@@ -5995,7 +5969,7 @@ function kStep(dt){ HK.t+=dt; const t=HK.t;
   _kTv+=dt; if(_kTv>(isTouch?1/12:1/20)){ kDrawTV(_kTv); _kTv=0; }
   _kMon+=dt; if(_kMon>1/10){ kDrawMonL(); kDrawMonR(); _kMon=0; }
   const tt=(t-HK.tvT0)%15, hue=(.75+.1*Math.sin(t*.8))%1; HK.L.tv.color.setHSL(hue,.45,.68); HK.L.tv.intensity=(tt>2.6&&tt<3.4?2.6:1.5)+.25*Math.sin(t*5); HK.tvGlow.material.color.setHSL(hue,.8,.5);
-  kSteamStep(HK.cookerSteam,dt); kSteamStep(HK.riceSteam,dt);
+  kSteamStep(HK.cookerSteam,dt); kSteamStep(HK.riceSteam,dt); kCabStep(dt);
   HK.fans.forEach((f,i)=>f.material.color.setHSL((t*.12+i*.12)%1,.9,.6));
   for(const o of HK.items){ o.sprite.visible=!HK.seen.has(o.id); if(o.sprite.visible){ o.sprite.position.y=o.spark[1]+Math.sin(t*2.4+o.spark[0])*.03; o.sprite.material.opacity=.65+.35*Math.sin(t*4+o.spark[2]); } }
   HK.anim=HK.anim.filter(a=>{ a.t+=dt; const k=Math.min(1,a.t/a.dur); a.fn(k,a.t); return k<1; });
@@ -6025,7 +5999,7 @@ function kExit(){ $('fade').style.opacity='1'; try{ sessionStorage.setItem('civ2
 /* ---- 게임 쪽 연결(감싸기) ---- */
 { const _save=save; save=function(){ if(HK.on) return; _save(); }; }
 { const _tg=target; target=function(){ if(HK.on) return null; return _tg(); }; }
-{ const _hud=updateHUD; updateHUD=function(){ if(!HK.on){ _hud(); return; } $('epl').textContent='🎉 방문자 1,000명 돌파 기념 · 문명님 집'; $('obj').textContent=`기념 소품 찾기 (${HK.seen.size}/${HK.items.length})`; $('inv').innerHTML=isTouch?'· 가까이 가서 E 버튼<br>· 소품을 직접 눌러도 돼요':'· 가까이 가서 E<br>· 소품을 직접 클릭해도 돼요'; }; }
+{ const _hud=updateHUD; updateHUD=function(){ if(!HK.on){ _hud(); return; } $('epl').textContent='🎉 방문자 1,000명 돌파 기념 · 문명님 집'; $('obj').textContent=`기념 소품 찾기 (${HK.seen.size}/${HK.items.length})`; $('inv').innerHTML=(isTouch?'· 가까이 가서 E 버튼<br>· 소품을 직접 눌러도 돼요':'· 가까이 가서 E<br>· 소품을 직접 클릭해도 돼요')+'<br>· 현관문으로 나가면 2076 세계로'; }; }
 { const _u3=updateEP3; updateEP3=function(dt){ if(HK.on){ kStep(dt); return; } _u3(dt); }; }
 { const _tod=applyTOD; applyTOD=function(t){ _tod(t); if(!HK.on) return; sun.intensity=0; hemi.intensity=.55; hemi.color.setHex(0xfff1e0); hemi.groundColor.setHex(0x6b5c4c); renderer.toneMappingExposure=HK.exp||1.05; scene.fog.near=160; scene.fog.far=1350; }; }
 { const _gh=groundH; groundH=function(x,z,curY){ if(HK.built){ const lx=x-HK.O.x, lz=z-HK.O.z; if(lx>-7&&lx<4&&lz>-6.2&&lz<4.3) return HK.O.y+((lx<-5.4&&lz<-3.4)?-.08:0); } return _gh(x,z,curY); }; }
@@ -6036,25 +6010,33 @@ HK.cam=v=>{ const O=HK.O; v.x=clamp(v.x,O.x-6.48,O.x+3.28); v.z=clamp(v.z,O.z-5.
 #bHome1k:hover{transform:translateY(-2px)} #bHome1k b{font-size:15px;font-weight:900;letter-spacing:.01em} #bHome1k span{font-size:19px;font-weight:900}
 @media (max-width:640px){#bHome1k{width:100%;padding:11px 14px}#bHome1k b{font-size:13.5px}#bHome1k span{font-size:17px}}
 #hkExit{position:fixed;z-index:7;right:12px;top:12px;display:none;font-weight:700;font-size:13px;font-family:inherit;padding:7px 13px;border-radius:999px;background:rgba(12,12,14,.62);border:1px solid rgba(255,255,255,.22);color:#f3efe6;cursor:pointer}
-body.home1k #hkExit{display:block} @media (max-width:640px){#hkExit{top:112px;right:22px}} @media (max-height:520px){#hkCard .in{padding:12px 16px 10px}#hkCard .ico{font-size:30px}#hkCard .nm{font-size:18px}#hkCard .tx{font-size:13.5px;line-height:1.55;margin-top:6px}} body.home1k.cine #hkExit{display:none} body.home1k #dexBtn{display:none!important}
+body.home1k #hkExit{display:block} @media (max-width:640px){#hkExit{top:138px;right:22px}} @media (max-height:520px){#hkCard .in{padding:12px 16px 10px;max-height:92vh}#hkCard .nm{font-size:18px}#hkCard .tx{font-size:13.5px;line-height:1.55;margin-top:6px}} body.home1k.cine #hkExit{display:none} body.home1k #dexBtn{display:none!important}
 #hkDot{position:fixed;left:50%;top:50%;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;background:rgba(255,255,255,.75);box-shadow:0 0 0 2px rgba(0,0,0,.35);z-index:6;display:none;pointer-events:none}
 body.home1k.plock #hkDot{display:block} #hkDot.on{background:#ffd76a;width:14px;height:14px;margin:-7px 0 0 -7px}
 #hkTitle{position:fixed;left:0;right:0;top:38%;z-index:8;text-align:center;pointer-events:none;opacity:0;transform:translateY(8px);transition:opacity .9s,transform .9s;color:#fff}
 #hkTitle.show{opacity:1;transform:none} #hkTitle small{display:block;font-size:clamp(13px,2.4vw,18px);font-weight:800;color:#ffd98a;letter-spacing:.06em;text-shadow:0 2px 12px rgba(0,0,0,.8)}
 #hkTitle b{display:block;margin-top:6px;font-size:clamp(40px,9vw,72px);font-weight:900;letter-spacing:.06em;text-shadow:0 4px 30px rgba(0,0,0,.85),0 0 24px rgba(255,200,90,.5)} #hkTitle em{display:block;margin-top:4px;font-style:normal;font-size:clamp(13px,2.2vw,16px);color:#f3e6c8;text-shadow:0 2px 10px rgba(0,0,0,.8)}
-#hkCard{position:fixed;inset:0;z-index:30;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(4,4,6,.55)}
-#hkCard .in{position:relative;width:min(460px,94vw);max-height:88vh;overflow:auto;background:#17181b;border:1.5px solid rgba(240,192,96,.7);border-radius:16px;padding:18px 20px 16px;color:#f3efe6;box-shadow:0 20px 60px rgba(0,0,0,.6);animation:n1kIn .3s ease-out both}
-#hkCard .ico{font-size:40px;line-height:1} #hkCard .tag{display:block;margin-top:6px;font-size:12px;font-weight:800;color:#f0b955;letter-spacing:.04em} #hkCard .nm{display:block;margin-top:2px;font-size:22px;font-weight:900}
+#hkCard{position:fixed;inset:0;z-index:30;display:none;align-items:center;justify-content:flex-end;padding:16px clamp(14px,3.5vw,48px);background:radial-gradient(ellipse 75% 85% at 30% 50%,rgba(0,0,0,0) 45%,rgba(0,0,0,.38) 100%);touch-action:none;cursor:grab}
+#hkCard:active{cursor:grabbing} body.hkInsp #quest,body.hkInsp #compass,body.hkInsp #prompt,body.hkInsp #touch,body.hkInsp #help,body.hkInsp #hkExit,body.hkInsp #hkDot,body.hkInsp #caption,body.hkInsp #toast,body.hkInsp #big{opacity:0!important;pointer-events:none}
+@keyframes hkIn{from{opacity:0;transform:translateX(18px)}to{opacity:1;transform:none}} @keyframes hkInB{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+#hkCard .in{position:relative;width:min(380px,36vw);max-height:86vh;overflow:auto;background:rgba(19,19,22,.88);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.1);border-left:3px solid #d9ad55;border-radius:12px;padding:18px 20px 14px;color:#f3efe6;box-shadow:0 14px 40px rgba(0,0,0,.45);animation:hkIn .35s ease-out both;cursor:auto;touch-action:pan-y}
+@media (max-aspect-ratio:1/1){#hkCard{align-items:flex-end;justify-content:center;padding:10px;background:radial-gradient(ellipse 90% 60% at 50% 30%,rgba(0,0,0,0) 45%,rgba(0,0,0,.38) 100%)}#hkCard .in{width:100%;max-height:44vh;border-left:1px solid rgba(255,255,255,.1);border-top:3px solid #d9ad55;animation-name:hkInB;padding:14px 16px 12px}}
+#hkCard .hint{margin-top:8px;font-size:11.5px;color:#8f887c;letter-spacing:.01em}
+#hkCard .tag{display:block;margin-top:0;font-size:12px;font-weight:800;color:#f0b955;letter-spacing:.04em} #hkCard .nm{display:block;margin-top:2px;font-size:22px;font-weight:900}
 #hkCard .tx{margin-top:10px;font-size:15px;line-height:1.7;white-space:pre-line;word-break:keep-all;color:#e8e1d4} #hkCard .cnt{margin-top:12px;font-size:12px;color:#a49c8e}
-#hkCard.letter .in{background:#f7f1e3;color:#3a2f22;border-color:#c9a64e} #hkCard.letter .tx{color:#3a2f22;font-size:15.5px;line-height:1.75} #hkCard.letter .nm{color:#3a2f22} #hkCard.letter .cnt{color:#7a6a52}
-#hkCard button{margin-top:12px;font:inherit;font-size:15px;font-weight:800;padding:9px 30px;border-radius:999px;border:0;background:#f0b955;color:#2a1a06;cursor:pointer}
+#hkCard.letter .in{background:rgba(247,241,227,.96);color:#3a2f22;border-color:rgba(160,130,70,.4);border-left-color:#c9a64e;border-top-color:#c9a64e} #hkCard.letter .tx{color:#3a2f22;font-size:15.5px;line-height:1.75} #hkCard.letter .nm{color:#3a2f22} #hkCard.letter .cnt{color:#7a6a52}
+#hkCard button{margin-top:10px;font:inherit;font-size:14px;font-weight:800;padding:8px 26px;border-radius:999px;border:0;background:#f0b955;color:#2a1a06;cursor:pointer}
 #notice1k .n1kB{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px} #notice1k .n1kB button{margin-top:0} #notice1k button.sub{background:rgba(255,255,255,.12);color:#f3efe6;padding:10px 24px} body.loading #n1kGo{opacity:.7}
 #bHome1k{position:relative;animation:h1kGlow 2.2s ease-in-out infinite} #bHome1k em{position:absolute;top:-9px;right:12px;font-style:normal;font-size:11px;font-weight:900;letter-spacing:.06em;padding:2px 8px;border-radius:999px;background:#e8243c;color:#fff;box-shadow:0 2px 8px rgba(0,0,0,.35)}
 @keyframes h1kGlow{0%,100%{box-shadow:0 6px 22px rgba(0,0,0,.35),0 0 12px rgba(240,192,96,.4)}50%{box-shadow:0 6px 22px rgba(0,0,0,.35),0 0 30px rgba(255,214,110,.95)}}`;
   document.head.appendChild(st);
-  const ui=document.createElement('div'); ui.innerHTML=`<button id="hkExit" type="button">로비로 나가기</button><div id="hkDot"></div><div id="hkTitle"><small>문명 팬게임 방문자 1,000명 돌파 기념</small><b>문명님 집</b><em>Thank you 1,000!</em></div><div id="hkCard" role="dialog" aria-label="기념 소품"><div class="in"><div class="ico"></div><small class="tag"></small><b class="nm"></b><div class="tx"></div><div class="cnt"></div><button type="button" id="hkCardX">닫기</button></div></div>`;
+  const ui=document.createElement('div'); ui.innerHTML=`<button id="hkExit" type="button">로비로 나가기</button><div id="hkDot"></div><div id="hkTitle"><small>문명 팬게임 방문자 1,000명 돌파 기념</small><b>문명님 집</b><em>Thank you 1,000!</em></div><div id="hkCard" role="dialog" aria-label="기념 소품"><div class="in"><small class="tag"></small><b class="nm"></b><div class="tx"></div><div class="cnt"></div><button type="button" id="hkCardX">닫기</button><div class="hint"></div></div></div>`;
   while(ui.firstChild) document.body.appendChild(ui.firstChild);
-  $('hkExit').onclick=kExit; $('hkCardX').onclick=kCardClose; $('hkCard').addEventListener('click',e=>{ if(e.target.id==='hkCard') kCardClose(); });
+  $('hkExit').onclick=kExit; $('hkCardX').onclick=kCardClose; { const c=$('hkCard'); let dn=null; c.querySelector('.hint').textContent=isTouch?'밀어서 둘러보기 · 바깥을 톡 누르면 닫혀요':'끌어서 둘러보기 · 휠로 확대 · E 또는 바깥 클릭으로 닫기';
+    c.addEventListener('pointerdown',e=>{ if(e.target.closest('.in')) return; dn={id:e.pointerId,x:e.clientX,y:e.clientY,lx:e.clientX,ly:e.clientY,mv:false}; try{ c.setPointerCapture(e.pointerId); }catch(_){} });
+    c.addEventListener('pointermove',e=>{ if(!dn||e.pointerId!==dn.id) return; if(!dn.mv&&Math.hypot(e.clientX-dn.x,e.clientY-dn.y)<8) return; dn.mv=true; const I=HK.insp; if(I&&!I.out){ I.yo=clamp(I.yo-(e.clientX-dn.lx)*.0045,-.75,.75); I.po=clamp(I.po+(e.clientY-dn.ly)*.0035,-.3,.4); } dn.lx=e.clientX; dn.ly=e.clientY; });
+    const up=e=>{ if(!dn||e.pointerId!==dn.id) return; const tap=!dn.mv; dn=null; if(tap&&e.type==='pointerup') kCardClose(); }; c.addEventListener('pointerup',up); c.addEventListener('pointercancel',up);
+    c.addEventListener('wheel',e=>{ const I=HK.insp; if(!I||I.out||e.target.closest('.in')) return; e.preventDefault(); I.z=clamp(I.z*(e.deltaY>0?1.08:.93),.7,1.5); },{passive:false}); }
   addEventListener('keydown',e=>{ if(!HK.cardOpen) return; e.stopImmediatePropagation(); keys[e.code]=false; if(['Escape','KeyE','Enter','Space'].includes(e.code)){ e.preventDefault(); kCardClose(); } },true);
   const b=document.createElement('button'); b.type='button'; b.id='bHome1k'; b.innerHTML='<em>NEW</em><b>🎉 문명 팬게임 방문자 1000명 돌파 기념</b><span>문명님 집 가기 ▶</span>'; b.onclick=kEnter;
   const bt=document.querySelector('#start .btns'); if(bt) bt.insertAdjacentElement('afterend',b);
@@ -6098,6 +6080,308 @@ async function kProp(P){ try{
 async function kLoadProps(){ if(kLoadProps.go) return; kLoadProps.go=true; for(const P of K_PROPS){ if(!K_PROPS_ON.includes(P.name)) continue; await kProp(P); } }
 
 window.__hkProps=()=>K_PROPS.filter(p=>K_PROPS_ON.includes(p.name)).every(p=>p.done); window.__hkPropsDone=()=>K_PROPS.filter(p=>p.done).map(p=>p.name);
+
+
+/* ---- 2026-11-30 둘째: 코드로 만든 소품을 더 정성 들여(가까이서 봐도 되게), E로 보기 화면, 현관문 → 2076 세계 ---- */
+/* 여러 조각을 한 덩어리로(그리는 횟수 줄이기) */
+const kG=(geo,x=0,y=0,z=0,rx=0,ry=0,rz=0,sx=1,sy=sx,sz=sx)=>{ const g=geo.index?geo.toNonIndexed():geo.clone(); g.applyMatrix4(new THREE.Matrix4().compose(new THREE.Vector3(x,y,z),new THREE.Quaternion().setFromEuler(new THREE.Euler(rx,ry,rz)),new THREE.Vector3(sx,sy,sz))); return g; };
+const kMerge=parts=>mergeGeometries(parts.map(p=>{ const q=p.index?p.toNonIndexed():p; if(!q.attributes.uv) q.setAttribute('uv',new THREE.BufferAttribute(new Float32Array(q.attributes.position.count*2),2)); return q; }));
+const kRBG=(w,h,d,r,seg=2)=>new RoundedBoxGeometry(w,h,d,seg,Math.min(r,w/2-.0005,h/2-.0005,d/2-.0005));
+/* 네모 기둥(위아래 굵기 다름) — 의자·탁자 다리 */
+const kLeg=(rt,rb,h)=>{ const g=new THREE.CylinderGeometry(rt,rb,h,4,1); g.rotateY(Math.PI/4); return g; };
+
+/* ---- 그림(캔버스) 더 ---- */
+function kTex2(T){ const r=mulberry32(20761), RR=(a,b)=>a+(b-a)*r();
+  /* 라탄 매트 */
+  T.weave=canvasTex(256,256,(g,w,h)=>{ g.fillStyle='#cdb68e'; g.fillRect(0,0,w,h); for(let y=0;y<h;y+=8) for(let x=-16;x<w;x+=16){ const o=((y/8)%2)*8, t=RR(-16,12); g.fillStyle=`rgb(${(216+t)|0},${(194+t)|0},${(150+t*.8)|0})`; g.fillRect(x+o,y,15,7); g.fillStyle='rgba(255,255,255,.18)'; g.fillRect(x+o,y,15,1.5); g.fillStyle='rgba(80,55,25,.28)'; g.fillRect(x+o,y+6,15,1); } });
+  /* 오르골 뚜껑 상감(호두나무 + 단풍나무 테두리·꽃) */
+  T.inlay=canvasTex(512,352,(g,w,h)=>{ g.fillStyle='#5e3f2a'; g.fillRect(0,0,w,h); for(let k=0;k<90;k++){ const y=RR(0,h); g.strokeStyle=`rgba(${RR(30,60)|0},${RR(18,38)|0},${RR(10,24)|0},${RR(.15,.4)})`; g.lineWidth=RR(.6,2.4); g.beginPath(); g.moveTo(0,y); for(let s=0;s<=12;s++) g.lineTo(w*s/12,y+Math.sin(s*.8+k*.4)*RR(1,5)); g.stroke(); }
+    const lw='#d9bd8c', dk='rgba(40,24,12,.8)'; g.lineWidth=7; g.strokeStyle=dk; g.strokeRect(26,26,w-52,h-52); g.lineWidth=5; g.strokeStyle=lw; g.strokeRect(26,26,w-52,h-52); g.lineWidth=2; g.strokeRect(40,40,w-80,h-80);
+    const cx=w/2, cy=h/2; for(let i=0;i<8;i++){ const a=i/8*Math.PI*2; g.save(); g.translate(cx,cy); g.rotate(a); g.beginPath(); g.moveTo(0,0); g.quadraticCurveTo(18,-34,0,-70); g.quadraticCurveTo(-18,-34,0,0); g.fillStyle=i%2?'#c9a46e':'#e2c999'; g.fill(); g.lineWidth=1.5; g.strokeStyle=dk; g.stroke(); g.restore(); }
+    g.beginPath(); g.arc(cx,cy,12,0,7); g.fillStyle='#3b2416'; g.fill(); g.lineWidth=3; g.strokeStyle=lw; g.stroke();
+    for(const [x,y] of [[60,60],[w-60,60],[60,h-60],[w-60,h-60]]){ g.beginPath(); g.arc(x,y,9,0,7); g.fillStyle=lw; g.fill(); g.strokeStyle=dk; g.lineWidth=1.5; g.stroke(); } });
+  T.velvet=canvasTex(128,128,(g,w,h)=>{ speckle(g,w,h,'#6a1222',26); });
+  /* 책: 책장 단면·표지·책등 */
+  T.pages=canvasTex(256,64,(g,w,h)=>{ g.fillStyle='#efe5cc'; g.fillRect(0,0,w,h); for(let y=0;y<h;y+=1.6){ g.fillStyle=`rgba(${RR(140,170)|0},${RR(120,145)|0},${RR(90,110)|0},${RR(.15,.4)})`; g.fillRect(0,y,w,.7); } const gr=g.createLinearGradient(0,0,0,h); gr.addColorStop(0,'rgba(120,90,50,.18)'); gr.addColorStop(.5,'rgba(0,0,0,0)'); gr.addColorStop(1,'rgba(120,90,50,.18)'); g.fillStyle=gr; g.fillRect(0,0,w,h); });
+  T.cover=canvasTex(360,500,(g,w,h)=>{ speckle(g,w,h,'#6a1c1c',22); for(let i=0;i<500;i++){ g.fillStyle=`rgba(0,0,0,${RR(.03,.09)})`; g.beginPath(); g.arc(RR(0,w),RR(0,h),RR(1,3),0,7); g.fill(); }
+    const gold=g.createLinearGradient(0,0,w,h); gold.addColorStop(0,'#b88a2e'); gold.addColorStop(.45,'#f3d27c'); gold.addColorStop(1,'#a87a22');
+    g.strokeStyle=gold; g.lineWidth=5; g.strokeRect(22,22,w-44,h-44); g.lineWidth=1.5; g.strokeRect(34,34,w-68,h-68);
+    g.textAlign='center'; g.textBaseline='middle'; g.font=`900 104px ${KF}`; g.fillStyle='rgba(0,0,0,.45)'; g.fillText('문명',w/2+3,h*.4+4); g.fillStyle=gold; g.fillText('문명',w/2,h*.4);
+    g.font=`700 22px ${KF}`; g.fillText('C I V I L I Z A T I O N',w/2,h*.58); g.lineWidth=2; g.beginPath(); g.moveTo(w*.3,h*.65); g.lineTo(w*.7,h*.65); g.stroke(); g.beginPath(); g.arc(w/2,h*.78,22,0,7); g.stroke(); g.beginPath(); g.arc(w/2,h*.78,8,0,7); g.fill(); });
+  T.spine=canvasTex(64,500,(g,w,h)=>{ speckle(g,w,h,'#5c1717',20); g.fillStyle='#e0b55a'; for(const y of [26,36,h-36,h-26]) g.fillRect(0,y,w,3); g.save(); g.translate(w/2,h/2); g.rotate(Math.PI/2); g.textAlign='center'; g.textBaseline='middle'; g.font=`900 30px ${KF}`; g.fillText('문명',0,0); g.restore(); });
+  /* 굴 껍데기: 안쪽 진주층·바깥 거친 결 */
+  T.pearl=canvasTex(256,256,(g,w,h)=>{ g.fillStyle='#e4ddd0'; g.fillRect(0,0,w,h); for(let i=0;i<70;i++){ const x=RR(0,w),y=RR(0,h),rr=RR(20,90),c=[[230,215,240],[205,228,240],[244,226,212],[220,240,232]][i%4]; const gr=g.createRadialGradient(x,y,0,x,y,rr); gr.addColorStop(0,`rgba(${c},.5)`); gr.addColorStop(1,`rgba(${c},0)`); g.fillStyle=gr; g.fillRect(x-rr,y-rr,rr*2,rr*2); }
+    for(let y=0;y<h;y+=RR(5,12)){ g.fillStyle=`rgba(170,160,150,${RR(.08,.2)})`; g.fillRect(0,y,w,1.2); }
+    const rb=g.createLinearGradient(0,0,0,40); rb.addColorStop(0,'rgba(60,52,66,.9)'); rb.addColorStop(.45,'rgba(110,98,110,.45)'); rb.addColorStop(1,'rgba(110,98,110,0)'); g.fillStyle=rb; g.fillRect(0,0,w,40);
+    g.fillStyle='rgba(105,80,118,.45)'; g.beginPath(); g.ellipse(w*.3,h*.55,20,11,0,0,7); g.fill(); });
+  T.shellOut=canvasTex(256,256,(g,w,h)=>{ speckle(g,w,h,'#8a7f70',30); for(let y=0;y<h;y+=RR(4,14)){ const t=RR(-30,25); g.fillStyle=`rgba(${(120+t)|0},${(108+t)|0},${(92+t)|0},.55)`; g.fillRect(0,y,w,RR(2,6)); } for(let i=0;i<300;i++){ g.fillStyle=`rgba(${r()<.5?60:200},${r()<.5?55:190},${r()<.5?50:175},.25)`; g.fillRect(RR(0,w),RR(0,h),RR(1,4),RR(1,3)); } });
+  /* 종자 팩 라벨(은박 + 흰 라벨) */
+  const seed=(nm,col,kind)=>canvasTex(128,192,(g,w,h)=>{ const gr=g.createLinearGradient(0,0,w,0); gr.addColorStop(0,'#aeb4bb'); gr.addColorStop(.35,'#eef1f4'); gr.addColorStop(.6,'#c6ccd2'); gr.addColorStop(1,'#9fa6ae'); g.fillStyle=gr; g.fillRect(0,0,w,h);
+    g.fillStyle='rgba(0,0,0,.18)'; for(let x=2;x<w;x+=5) g.fillRect(x,0,1.5,20); g.fillStyle='rgba(255,255,255,.35)'; g.fillRect(0,20,w,2);
+    g.fillStyle='#fbfaf6'; g.fillRect(14,44,w-28,112); g.fillStyle=col; g.fillRect(14,44,w-28,8);
+    g.save(); g.translate(w/2,94); g.fillStyle=col; g.strokeStyle=col; g.lineWidth=2;
+    if(kind==='grain'){ g.beginPath(); g.moveTo(0,26); g.lineTo(0,-22); g.stroke(); for(let i=0;i<6;i++){ for(const s of [-1,1]){ g.beginPath(); g.ellipse(s*5,-18+i*6,3.2,5.5,s*.5,0,7); g.fill(); } } }
+    else if(kind==='bean'){ for(const [x,y] of [[-10,4],[8,-2],[-2,-14],[2,14],[14,12]]){ g.beginPath(); g.ellipse(x,y,6,8,.6,0,7); g.fill(); } }
+    else if(kind==='leaf'){ for(const s of [-1,0,1]){ g.beginPath(); g.ellipse(s*10,-2+Math.abs(s)*4,7,16,s*.5,0,7); g.fill(); } g.fillStyle='#fff'; g.fillRect(-1,-14,2,30); }
+    else { for(let i=0;i<14;i++){ g.beginPath(); g.arc(Math.cos(i*2.4)*i*1.3,Math.sin(i*2.4)*i*1.3,3.4,0,7); g.fill(); } }
+    g.restore(); g.fillStyle='#2b2b2b'; g.textAlign='center'; g.font=`900 19px ${KF}`; g.fillText(nm,w/2,140); g.font=`700 10px ${KF}`; g.fillStyle='#555'; g.fillText('종자 · 밀봉',w/2,168); g.fillText('2076',w/2,181); });
+  T.seeds=[seed('보리','#c9962e','grain'),seed('밀','#b5842a','grain'),seed('콩','#6f8f3a','bean'),seed('배추','#4f9a4a','leaf'),seed('옥수수','#d8a520','dot')];
+  T.figPlate=canvasTex(256,64,(g,w,h)=>{ const gr=g.createLinearGradient(0,0,w,h); gr.addColorStop(0,'#a77d2c'); gr.addColorStop(.5,'#f1d68c'); gr.addColorStop(1,'#9a7022'); g.fillStyle=gr; g.fillRect(0,0,w,h); g.fillStyle='#3a2a08'; g.textAlign='center'; g.textBaseline='middle'; g.font=`900 26px ${KF}`; g.fillText('흰 기둥',w/2,h*.42); g.font=`700 13px ${KF}`; g.fillText('EP.16 · EP.17',w/2,h*.8); });
+  /* 안방 그림: 새벽 들판(멀리 흰 기둥 하나) — 붓 자국 */
+  T.paint=canvasTex(512,384,(g,w,h)=>{ const sky=g.createLinearGradient(0,0,0,h*.62); sky.addColorStop(0,'#8ea6bf'); sky.addColorStop(.55,'#d9c3b0'); sky.addColorStop(1,'#efcf9f'); g.fillStyle=sky; g.fillRect(0,0,w,h);
+    const hill=(y0,amp,col,seed)=>{ g.fillStyle=col; g.beginPath(); g.moveTo(0,h); for(let x=0;x<=w;x+=8) g.lineTo(x,y0+Math.sin(x*.012+seed)*amp+Math.sin(x*.031+seed*2)*amp*.4); g.lineTo(w,h); g.fill(); };
+    hill(h*.5,14,'#9aa3ad',1); hill(h*.56,10,'#8c8f86',3); hill(h*.64,6,'#b39a62',5);
+    for(let i=0;i<1600;i++){ const x=RR(0,w), y=RR(0,h), yy=y/h; const c=yy<.5?[RR(150,230),RR(160,210),RR(170,200)]:yy<.64?[RR(120,160),RR(125,150),RR(120,140)]:[RR(150,200),RR(120,160),RR(60,100)]; g.strokeStyle=`rgba(${c[0]|0},${c[1]|0},${c[2]|0},${RR(.05,.16)})`; g.lineWidth=RR(1,3.5); g.beginPath(); g.moveTo(x,y); g.lineTo(x+RR(6,18),y+RR(-2,2)); g.stroke(); }
+    g.fillStyle='rgba(255,236,200,.55)'; g.beginPath(); g.arc(w*.72,h*.42,16,0,7); g.fill();
+    g.fillStyle='#f1ede4'; g.beginPath(); g.moveTo(w*.33,h*.7); g.lineTo(w*.333,h*.6); g.lineTo(w*.345,h*.598); g.lineTo(w*.349,h*.7); g.fill(); g.fillStyle='rgba(0,0,0,.18)'; g.fillRect(w*.33,h*.7,w*.03,2); });
+  T.acGrille=canvasTex(128,512,(g,w,h)=>{ const gr=g.createLinearGradient(0,0,w,0); gr.addColorStop(0,'#e9e9e6'); gr.addColorStop(.5,'#f8f8f6'); gr.addColorStop(1,'#e2e2df'); g.fillStyle=gr; g.fillRect(0,0,w,h); for(let y=150;y<h-30;y+=7){ g.fillStyle='rgba(0,0,0,.16)'; g.fillRect(14,y,w-28,2); g.fillStyle='rgba(255,255,255,.7)'; g.fillRect(14,y+2,w-28,1); } g.fillStyle='rgba(0,0,0,.08)'; g.fillRect(14,20,w-28,110); });
+  T.acDisp=canvasTex(128,64,(g,w,h)=>{ g.fillStyle='#0d1014'; g.fillRect(0,0,w,h); g.fillStyle='#7fe0ff'; g.textAlign='center'; g.textBaseline='middle'; g.font=`700 30px ${KF}`; g.fillText('24°',w/2,h/2+2); g.fillStyle='rgba(127,224,255,.5)'; g.fillRect(10,h-10,30,3); });
+  T.ledGlow=canvasTex(64,128,(g,w,h)=>{ const gr=g.createLinearGradient(0,0,0,h); gr.addColorStop(0,'rgba(255,255,255,1)'); gr.addColorStop(.25,'rgba(255,255,255,.45)'); gr.addColorStop(1,'rgba(255,255,255,0)'); g.fillStyle=gr; g.fillRect(0,0,w,h); const s=g.createLinearGradient(0,0,w,0); s.addColorStop(0,'rgba(0,0,0,1)'); s.addColorStop(.12,'rgba(0,0,0,0)'); s.addColorStop(.88,'rgba(0,0,0,0)'); s.addColorStop(1,'rgba(0,0,0,1)'); g.globalCompositeOperation='destination-out'; g.fillStyle=s; g.fillRect(0,0,w,h); });
+  for(const k of ['ledGlow']) T[k].wrapS=T[k].wrapT=THREE.ClampToEdgeWrapping;
+  /* 밥알(오톨도톨한 결도 이 그림으로) */
+  T.rice=canvasTex(256,256,(g,w,h)=>{ g.fillStyle='#ece6d8'; g.fillRect(0,0,w,h); for(let i=0;i<1400;i++){ const x=RR(0,w), y=RR(0,h), a=RR(0,3.2), l=RR(4.5,6.5); g.save(); g.translate(x,y); g.rotate(a); g.fillStyle='rgba(120,105,80,.35)'; g.beginPath(); g.ellipse(.8,.9,l,2.6,0,0,7); g.fill(); const gr=g.createLinearGradient(0,-2.5,0,2.5); gr.addColorStop(0,'#ffffff'); gr.addColorStop(1,'#e6e0d0'); g.fillStyle=gr; g.beginPath(); g.ellipse(0,0,l,2.4,0,0,7); g.fill(); g.restore(); } });
+}
+
+/* ---- 따뜻한 밥 한 상(식탁) ---- */
+function kRiceSet(g){ const M=HK.M, T=HK.T, S=o=>new THREE.MeshStandardMaterial(o);
+  kRB(.5,.005,.34,.004,S({map:T.weave,roughness:.95}),.01,.0025,-.06,g);
+  const bowl=(r,h,x,z)=>{ const pts=[[0,.001],[r*.5,.001],[r*.52,.006],[r*.47,.009],[r*.56,.011],[r*.86,h*.42],[r*.98,h*.82],[r,h],[r*.95,h*1.005],[r*.92,h*.8],[r*.8,h*.42],[r*.52,h*.2],[0,h*.19]]; const m=km(lathe(pts,40),M.porcel,x,0,z,g); return m; };
+  bowl(.064,.064,0,0); for(const y of [.048,.056]) km(new THREE.TorusGeometry(.0627*(.86+(y-.027)/.064*.12)+.0006,.0012,4,40),S({color:0x2a58a6,roughness:.3}),0,y,0,g).rotation.x=Math.PI/2;
+  const rg=new THREE.SphereGeometry(.058,40,16,0,Math.PI*2,0,Math.PI/2); { const p=rg.attributes.position; for(let i=0;i<p.count;i++){ const x=p.getX(i),y=p.getY(i),z=p.getZ(i); p.setY(i,y*.62+.0018*Math.sin(x*310+z*170)*Math.cos(z*290-x*120)); } rg.computeVertexNormals(); }
+  km(rg,S({map:T.rice,bumpMap:T.rice,bumpScale:.0025,roughness:.62,color:0xfffdf6}),0,.05,0,g);
+  /* 된장국: 두부·파 */
+  const sb=bowl(.06,.055,.15,.02); const soup=km(new THREE.CircleGeometry(.051,32),S({color:0x8f5a26,roughness:.18,envMap:envTex,envMapIntensity:.6}),.15,.044,.02,g); soup.rotation.x=-Math.PI/2;
+  const tofu=S({color:0xf6f0df,roughness:.7}), onion=S({color:0x5f9a3a,roughness:.5});
+  for(const [x,z,a] of [[-.018,.01,.3],[.012,-.016,1.1],[.02,.018,2],[-.004,-.028,.7],[.028,-.004,2.6]]) kRB(.014,.01,.014,.002,tofu,.15+x,.044,.02+z,g).rotation.y=a;
+  for(const [x,z] of [[-.026,-.012],[.004,.026],[-.01,.03],[.03,.02]]) km(new THREE.TorusGeometry(.0035,.0012,4,10),onion,.15+x,.0445,.02+z,g).rotation.x=Math.PI/2;
+  /* 반찬 두 접시: 김치·시금치 */
+  const dish=(x,z)=>km(lathe([[0,0],[.03,0],[.032,.004],[.044,.012],[.047,.016],[.045,.0165],[.04,.011],[0,.008]],32),M.porcel,x,0,z,g);
+  dish(-.075,-.2); dish(.085,-.2);
+  const kim=S({color:0xc4381f,roughness:.35,envMap:envTex,envMapIntensity:.4}), kimW=S({color:0xe8c9a0,roughness:.4});
+  for(let i=0;i<9;i++){ const a=i*2.1, rr=.006+(i%3)*.007; const m=kRB(.022,.006,.014,.003,i%3===2?kimW:kim,-.075+Math.cos(a)*rr,.013+(i%4)*.003,-.2+Math.sin(a)*rr,g); m.rotation.set((i%2-.5)*.6,a,(i%3-1)*.4); }
+  const sp=S({color:0x2f5a22,roughness:.55}); for(let i=0;i<14;i++){ const a=i*1.7, rr=.004+(i%4)*.006; const m=km(new THREE.CylinderGeometry(.002,.0015,.03,5),sp,.085+Math.cos(a)*rr,.014+(i%3)*.002,-.2+Math.sin(a)*rr,g); m.rotation.set(Math.PI/2-.2,a,0); }
+  /* 숟가락·젓가락(스텐) 받침 위 */
+  const st=M.steel, spn=kMerge([kG(new THREE.SphereGeometry(1,16,8,0,Math.PI*2,Math.PI*.62,Math.PI*.38),0,.008,0,0,0,0,.017,.006,.025),kG(new THREE.BoxGeometry(.008,.0022,.13),0,.006,.085,.04,0,0),kG(new THREE.BoxGeometry(.012,.0022,.03),0,.0075,.155,.04,0,0)]);
+  const spoon=km(spn,new THREE.MeshStandardMaterial({color:0xd6d9dd,roughness:.2,metalness:1,envMap:envTex,envMapIntensity:1,side:THREE.DoubleSide}),.235,0,-.13,g); spoon.rotation.y=.05;
+  kRB(.02,.008,.035,.004,M.porcel,.27,.004,-.02,g);
+  for(const dx of [0,.012]){ const c=km(new THREE.CylinderGeometry(.0018,.0028,.21,6),st,.265+dx,.011,-.07,g); c.rotation.set(Math.PI/2,0,0); c.rotation.z=.02; }
+}
+
+/* ---- 오르골(호두나무 상자, 뚜껑 상감, 안에 거울·빗살·핀 실린더, 나비 태엽) ---- */
+function kOrgel(g){ const M=HK.M, T=HK.T, S=o=>new THREE.MeshStandardMaterial(o);
+  const wm=S({map:T.walnut,color:0xd09a66,roughness:.32,envMap:envTex,envMapIntensity:.35}), brass=S({color:0xd6b25e,roughness:.25,metalness:1,envMap:envTex,envMapIntensity:1.2}), vel=S({map:T.velvet,roughness:1});
+  for(const [x,z] of [[-.066,-.042],[.066,-.042],[-.066,.042],[.066,.042]]) km(new THREE.CylinderGeometry(.007,.008,.007,10),brass,x,.0035,z,g);
+  kRB(.15,.05,.1,.004,wm,0,.032,0,g);                      /* 몸통(아래) */
+  const wall=kMerge([kG(kRBG(.15,.016,.008,.002),0,0,.046),kG(kRBG(.15,.016,.008,.002),0,0,-.046),kG(kRBG(.008,.016,.1,.002),.071,0,0),kG(kRBG(.008,.016,.1,.002),-.071,0,0)]); km(wall,wm,0,.065,0,g);
+  const fl=km(new THREE.PlaneGeometry(.134,.084),vel,0,.0572,0,g); fl.rotation.x=-Math.PI/2;
+  km(new THREE.PlaneGeometry(.022,.016),brass,0,.035,.0505,g); km(new THREE.CircleGeometry(.0028,10),M.black,0,.037,.0508,g); kb(.0012,.006,.0008,M.black,0,.031,.0508,{parent:g});
+  /* 기계: 놋쇠 받침, 빗살, 핀 실린더 */
+  kb(.1,.003,.05,brass,0,.0575,-.002,{parent:g});
+  const teeth=[]; for(let i=0;i<15;i++) teeth.push(kG(new THREE.BoxGeometry(.0042,.0016,.026-i*.0006),-.035+i*.005,0,.013)); teeth.push(kG(new THREE.BoxGeometry(.078,.004,.012),0,0,.029));
+  km(kMerge(teeth),M.chrome,0,.0625,-.006,g);
+  const cyl=km(new THREE.CylinderGeometry(.011,.011,.075,20),brass,0,.072,-.016,g); cyl.rotation.z=Math.PI/2;
+  { const N=44, pin=new THREE.InstancedMesh(new THREE.BoxGeometry(.0014,.003,.0014),M.chrome,N), mm=new THREE.Matrix4(), q=new THREE.Quaternion(); const rr=mulberry32(77);
+    for(let i=0;i<N;i++){ const a=rr()*Math.PI*2, y=-.034+Math.floor(rr()*15)*.005; q.setFromAxisAngle(new THREE.Vector3(0,1,0),0); const pz=new THREE.Vector3(Math.cos(a)*.0118,y,Math.sin(a)*.0118); const rot=new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),new THREE.Vector3(Math.cos(a),0,Math.sin(a))); mm.compose(pz,rot,new THREE.Vector3(1,1,1)); pin.setMatrixAt(i,mm); } cyl.add(pin); }
+  km(new THREE.CylinderGeometry(.007,.007,.006,12),brass,.044,.072,-.016,g).rotation.z=Math.PI/2;
+  /* 뚜껑: 경첩(뒤), 겉은 상감, 안은 벨벳 + 거울 */
+  const lid=kgrp(0,.073,-.05,g); kRB(.152,.012,.102,.004,wm,0,.006,.051,lid); const top=km(new THREE.PlaneGeometry(.142,.092),S({map:T.inlay,roughness:.35,envMap:envTex,envMapIntensity:.35}),0,.0122,.051,lid); top.rotation.x=-Math.PI/2;
+  const un=km(new THREE.PlaneGeometry(.13,.08),vel,0,-.0002,.051,lid); un.rotation.x=Math.PI/2;
+  const mir=km(new THREE.PlaneGeometry(.08,.05),S({color:0xd8dde2,roughness:.04,metalness:1,envMap:envTex,envMapIntensity:1.3}),0,-.0006,.05,lid); mir.rotation.x=Math.PI/2;
+  for(const x of [-.045,.045]) km(new THREE.CylinderGeometry(.003,.003,.016,8),brass,x,0,0,lid).rotation.z=Math.PI/2;
+  /* 나비 태엽(오른쪽 옆) */
+  const ck=kgrp(.078,.032,0,g); km(new THREE.CylinderGeometry(.0025,.0025,.012,8),brass,.005,0,0,ck).rotation.z=Math.PI/2;
+  { const s=new THREE.Shape(); s.moveTo(0,0); s.bezierCurveTo(.004,.012,.014,.018,.012,.004); s.bezierCurveTo(.011,0,.004,-.002,0,0); s.bezierCurveTo(-.004,-.002,-.011,0,-.012,.004); s.bezierCurveTo(-.014,.018,-.004,.012,0,0);
+    const kg=new THREE.ExtrudeGeometry(s,{depth:.0025,bevelEnabled:false}); kg.translate(0,-.002,-.00125); const k=km(kg,brass,.012,0,0,ck); k.rotation.y=Math.PI/2; }
+  return {lid,cyl,ck}; }
+
+/* ---- 흰 기둥 피규어(호두나무 받침 + 놋쇠 이름판) ---- */
+function kFigure(g){ const M=HK.M, S=o=>new THREE.MeshStandardMaterial(o);
+  km(lathe([[0,0],[.048,0],[.05,.003],[.05,.011],[.046,.015],[0,.015]],40),S({map:HK.T.walnut,color:0xc08a58,roughness:.35,envMap:envTex,envMapIntensity:.4}),0,0,0,g);
+  const pl=km(new THREE.PlaneGeometry(.04,.01),S({map:HK.T.figPlate,roughness:.3,metalness:.8,envMap:envTex,envMapIntensity:1}),0,.0075,.0495,g);
+  const pg=new RoundedBoxGeometry(.42,1.55,.36,5,.05); { const p=pg.attributes.position; for(let i=0;i<p.count;i++){ const t=(p.getY(i)+.775)/1.55, s=1-.15*t; p.setX(i,p.getX(i)*s); p.setZ(i,p.getZ(i)*s); } pg.translate(0,.775,0); pg.computeVertexNormals(); }
+  const body=kgrp(0,.015,0,g); const bm=S({color:0xf0ede4,roughness:.5,emissive:0x2c2f38,emissiveIntensity:.12}); km(pg,bm,0,0,0,body).scale.setScalar(.12);
+  const ag=new THREE.CapsuleGeometry(.04,.3,4,10); for(const s of [-1,1]){ const a=km(ag,bm,s*.185*.12+s*.003,.098,.002,body); a.scale.setScalar(.12); a.rotation.z=s*.28; }
+  return body; }
+
+/* ---- 「문명」 책(하드커버: 표지판·책장·둥근 책등·가름끈) + 아래 책 + 안경 ---- */
+function kBook(g){ const M=HK.M, T=HK.T, S=o=>new THREE.MeshStandardMaterial(o);
+  const b=kgrp(0,0,0,g); const red=S({color:0x6a1c1c,roughness:.55}), pageM=S({map:T.pages,roughness:.9});
+  kRB(.152,.003,.214,.001,red,0,.0015,0,b); kRB(.152,.003,.214,.001,red,0,.0275,0,b);
+  const cov=km(new THREE.PlaneGeometry(.146,.208),S({map:T.cover,roughness:.5,metalness:.05}),.002,.0292,0,b); cov.rotation.x=-Math.PI/2;
+  km(new THREE.BoxGeometry(.144,.023,.204),[pageM,pageM,pageM,pageM,pageM,pageM],.003,.0145,0,b);
+  const sg=new THREE.CylinderGeometry(.0148,.0148,.214,12,1,true,Math.PI,Math.PI); const spn=km(sg,S({map:T.spine,roughness:.55,side:THREE.DoubleSide}),-.0745,.0145,0,b); spn.rotation.x=Math.PI/2; spn.rotation.y=Math.PI;
+  const rib=km(new THREE.PlaneGeometry(.006,.06),S({color:0x9c1f2a,roughness:.7,side:THREE.DoubleSide}),.03,.0005,.13,b); rib.rotation.x=-Math.PI/2; rib.rotation.z=.25;
+  const b2=kgrp(.05,0,.12,g); b2.rotation.y=-.5; const gm=S({color:0x2e4a3a,roughness:.65}); kRB(.132,.022,.182,.002,gm,0,-.022,0,b2); km(new THREE.BoxGeometry(.124,.016,.174),pageM,.004,-.011,0,b2);
+  /* 안경(가는 금속테) */
+  const gl=kgrp(-.12,0,.12,g); gl.rotation.y=.9; const fr=[]; for(const s of [-1,1]){ fr.push(kG(new THREE.TorusGeometry(.021,.0013,6,28),s*.026,.021,0,0,0,0,1,.82,1)); fr.push(kG(new THREE.BoxGeometry(.0018,.0018,.1),s*.048,.021,-.05,0,s*.06,0)); }
+  fr.push(kG(new THREE.TorusGeometry(.007,.0013,6,12,Math.PI),0,.026,0,0,0,0)); km(kMerge(fr),S({color:0x8a7a5a,roughness:.3,metalness:.9,envMap:envTex,envMapIntensity:1}),0,0,0,gl);
+  for(const s of [-1,1]) km(new THREE.CircleGeometry(.02,20),S({color:0xdfe8ee,roughness:.02,metalness:.1,transparent:true,opacity:.25,envMap:envTex,envMapIntensity:1.2,depthWrite:false}),s*.026,.021,0,gl).scale.y=.82;
+  gl.rotation.x=-1.35; gl.position.y=.004;
+  return b; }
+
+/* ---- 굴 껍데기 잔(안쪽 진주층, 바깥 겹겹 거친 결, 들쭉날쭉한 테두리) ---- */
+function kOyster(){ const NR=10, NT=56, R=.075, D=.03, pos=[], uv=[], idx0=[], idx1=[];
+  const rim=th=>1+.09*Math.sin(2*th+.6)+.07*Math.sin(3*th+1.9)+.035*Math.sin(7*th+.2)+.015*Math.sin(17*th);
+  const vtx=(i,j,out)=>{ const r=i/NR, th=j/NT*Math.PI*2, rr=r*rim(th)*R*(out?1.03:1); let y=D*Math.pow(r,1.7)+r*r*r*.006*Math.sin(9*th+.4); if(out){ const q=r*6+Math.sin(th*4)*.3; y-=.004+.0045*(q-Math.floor(q))+.0012*Math.sin(th*31); } pos.push(Math.cos(th)*rr*1.32,y,Math.sin(th)*rr*.86); uv.push(j/NT,r); };
+  for(const out of [0,1]) for(let i=0;i<=NR;i++) for(let j=0;j<=NT;j++) vtx(i,j,out);
+  const id=(o,i,j)=>o*(NR+1)*(NT+1)+i*(NT+1)+j;
+  for(let i=0;i<NR;i++) for(let j=0;j<NT;j++){ const a=id(0,i,j),b=id(0,i+1,j),c=id(0,i,j+1),d=id(0,i+1,j+1); idx0.push(a,c,b,b,c,d); const A=id(1,i,j),B=id(1,i+1,j),C=id(1,i,j+1),Dd=id(1,i+1,j+1); idx1.push(A,B,C,B,Dd,C); }
+  for(let j=0;j<NT;j++){ const a=id(0,NR,j),b=id(0,NR,j+1),c=id(1,NR,j),d=id(1,NR,j+1); idx1.push(a,b,c,b,d,c); }
+  const geo=new THREE.BufferGeometry(); geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3)); geo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2)); geo.setIndex([...idx0,...idx1]); geo.addGroup(0,idx0.length,0); geo.addGroup(idx0.length,idx1.length,1); geo.computeVertexNormals();
+  { const nr=geo.attributes.normal; for(let j=0;j<=NT;j++){ nr.setXYZ(id(0,0,j),0,1,0); nr.setXYZ(id(1,0,j),0,-1,0); } }   /* 가운데 한 점에 모인 곳은 방향을 직접 */
+  const T=HK.T; return new THREE.Mesh(geo,[new THREE.MeshStandardMaterial({map:T.pearl,color:0xe2dbd0,roughness:.3,metalness:.1,envMap:envTex,envMapIntensity:.45}),new THREE.MeshStandardMaterial({map:T.shellOut,bumpMap:T.shellOut,bumpScale:.002,roughness:.95})]); }
+
+/* ---- 은빛 종자 팩(스텐 통 안, 이름표가 보이게 앞을 향해 비스듬히) ---- */
+function kSeeds(g){ const M=HK.M, T=HK.T, S=o=>new THREE.MeshStandardMaterial(o);
+  const st=S({color:0xc4c8cc,roughness:.32,metalness:.95,envMap:envTex,envMapIntensity:1});
+  const H=.05; km(kMerge([kG(kRBG(.15,.007,.21,.003),0,.0035,0),kG(kRBG(.006,H,.21,.002),-.072,H/2,0),kG(kRBG(.006,H,.21,.002),.072,H/2,0),kG(kRBG(.15,H,.006,.002),0,H/2,-.102),kG(kRBG(.15,H,.006,.002),0,H/2,.102),
+    kG(kRBG(.012,.006,.22,.003),-.072,H+.002,0),kG(kRBG(.012,.006,.22,.003),.072,H+.002,0),kG(kRBG(.16,.006,.012,.003),0,H+.002,-.102),kG(kRBG(.16,.006,.012,.003),0,H+.002,.102)]),st,0,0,0,g);
+  const lid=km(kMerge([kG(kRBG(.16,.008,.22,.003),0,.004,0),kG(kRBG(.03,.01,.012,.004),0,.012,0)]),st,.0,0,.235,g); lid.rotation.y=Math.PI/2+.18;
+  const foil=S({color:0xd5d9de,roughness:.3,metalness:.9,envMap:envTex,envMapIntensity:1.05});
+  const pack=(par,i)=>{ kRB(.012,.13,.046,.004,foil,0,.065,0,par); kb(.014,.014,.047,foil,0,.122,0,{parent:par});
+    const lb=km(new THREE.PlaneGeometry(.042,.063),S({map:T.seeds[i],roughness:.35,metalness:.35,envMap:envTex,envMapIntensity:.6}),-.0066,.082,0,par); lb.rotation.y=-Math.PI/2; };
+  for(let i=0;i<4;i++){ const p=kgrp(-.01+(i%2)*.016,.007,-.075+i*.05,g); p.rotation.z=-.12-(i%2)*.05; p.rotation.y=(i-1.5)*.05; pack(p,i); }
+  { const p=kgrp(-.122,.0075,.1,g); p.rotation.set(0,Math.PI/2-.25,-Math.PI/2); pack(p,4); }   /* 하나는 통 앞 선반에 눕혀 둠(이름표가 위로) */
+}
+
+/* ---- 미니 리어카: 게임 속 그 리어카를 작게(같은 모양·재질을 함께 씀) ---- */
+function kMiniCart(g){ const src=cartObj.g, n=src.children.indexOf(cartObj.contents), c=new THREE.Group();   /* 몸체(바퀴·짐칸·손잡이)만. 짐·덮개·나중에 싣는 것은 뺀다 */
+  src.children.slice(0,n).forEach(ch=>{ const k=ch.clone(true); k.visible=true; c.add(k); }); c.scale.setScalar(.19); c.rotation.y=Math.PI/2; g.add(c);
+  c.traverse(o=>{ if(o.isMesh){ o.castShadow=false; o.receiveShadow=false; } }); return {c,wheels:[c.children[0],c.children[1]]}; }
+
+/* ---- 장식장: 뒤판 호두나무, 칸마다 LED 띠와 은은한 빛, 유리문 두 짝(샴페인 알루미늄 테, 열림) ---- */
+function kCabinet(){ const M=HK.M, T=HK.T, S=o=>new THREE.MeshStandardMaterial(o); const LYc=(K_LAYOUTS[HK.layout]||K_LAYOUTS.A).cab, Fc=kFrame('cab',3.2,-1.6,...LYc); HK.cur=Fc.inner; HK.colT=Fc.T;
+  const x=3.2, z0=-2.2, z1=-1.0, zc=(z0+z1)/2, d=z1-z0; kcol(x-.2,x+.2,z0,z1,0,1.9);
+  kb(.02,1.9,d,S({map:T.walnut,color:0xb08a66,roughness:.5,envMap:envTex,envMapIntensity:.25}),x+.19,0,zc);
+  kb(.4,1.9,.03,M.glossW,x,0,z0+.015); kb(.4,1.9,.03,M.glossW,x,0,z1-.015); kb(.4,.08,d,M.glossW,x,0,zc); kb(.4,.06,d,M.glossW,x,1.84,zc);
+  const glow=new THREE.MeshBasicMaterial({map:T.ledGlow,color:0xffd9a8,transparent:true,opacity:.55,depthWrite:false,blending:THREE.AdditiveBlending,toneMapped:false});
+  const champ=S({color:0xcdb88f,roughness:.3,metalness:.9,envMap:envTex,envMapIntensity:.9});
+  for(const [y,top] of [[.1,.55],[.55,1.0],[1.0,1.45],[1.45,1.84]]){ if(y>.1){ const gs=kb(.36,.012,d-.06,M.glass,x+.01,y,zc); gs.renderOrder=2; kb(.004,.012,d-.06,champ,x-.17,y,zc); }
+    kb(.012,.006,d-.08,M.led,x-.12,top-.012,zc); const gp=km(new THREE.PlaneGeometry(d-.08,(top-y)*.85),glow,x+.178,top-(top-y)*.425,zc); gp.rotation.y=-Math.PI/2; gp.renderOrder=3; }
+  const door=(zh,dir)=>{ const h=kgrp(x-.205,.07,zh), w=(d-.06)/2-.002, H=1.78; const fr=[kG(new THREE.BoxGeometry(.016,H,.018),0,H/2,dir*.009),kG(new THREE.BoxGeometry(.016,H,.018),0,H/2,dir*(w-.009)),kG(new THREE.BoxGeometry(.016,.018,w),0,.009,dir*w/2),kG(new THREE.BoxGeometry(.016,.018,w),0,H-.009,dir*w/2),
+      kG(new THREE.BoxGeometry(.012,.32,.012),-.02,H*.5,dir*(w-.04)),kG(new THREE.BoxGeometry(.016,.012,.012),-.01,H*.5+.15,dir*(w-.04)),kG(new THREE.BoxGeometry(.016,.012,.012),-.01,H*.5-.15,dir*(w-.04))];
+    km(kMerge(fr),champ,0,0,0,h); const gl=km(new THREE.BoxGeometry(.006,H-.03,w-.03),M.glass,0,H/2,dir*w/2,h); gl.renderOrder=2; h.userData.dir=dir; return h; };
+  HK.cabDoors=[door(z0+.03,1),door(z1-.03,-1)]; HK.cabK=0; HK.cabWant=0;
+  HK.cur=null; HK.colT=null; }
+
+/* ---- 식탁 세트: 모서리 둥근 상판·앞치마판·네모 다리, 등받이가 휜 의자 4개(같은 모양을 나눠 씀) ---- */
+function kDining(){ const M=HK.M, T=HK.T, S=o=>new THREE.MeshStandardMaterial(o); const tx=.3, tz=-2.65;
+  kRB(1.4,.04,.8,.012,M.walnut,tx,.74,tz);
+  km(kMerge([kG(new THREE.BoxGeometry(1.22,.07,.025),0,.685,-.33),kG(new THREE.BoxGeometry(1.22,.07,.025),0,.685,.33),kG(new THREE.BoxGeometry(.025,.07,.64),-.6,.685,0),kG(new THREE.BoxGeometry(.025,.07,.64),.6,.685,0),
+    ...[[-1,-1],[1,-1],[-1,1],[1,1]].map(([sx,sz])=>kG(kLeg(.026,.017,.72),sx*.62,.36,sz*.33))]),M.walnut,tx,0,tz);
+  kcol(tx-.72,tx+.72,tz-.42,tz+.42,0,.76); kShadow(1.8,1.2,tx,tz);
+  const frame=[...[[-1,1],[1,1]].map(([a,b])=>kG(kLeg(.017,.013,.44),a*.18,.22,b*.18,b*.05,0,0)),...[-1,1].map(a=>kG(new THREE.CylinderGeometry(.015,.017,.9,8),a*.18,.45,-.2,-.08,0,0)),
+    kG(new THREE.BoxGeometry(.36,.03,.025),0,.42,.19),kG(new THREE.BoxGeometry(.36,.03,.025),0,.42,-.19),kG(new THREE.BoxGeometry(.025,.03,.36),-.18,.42,0),kG(new THREE.BoxGeometry(.025,.03,.36),.18,.42,0),
+    kG(new THREE.BoxGeometry(.32,.012,.012),0,.14,.17),kG(new THREE.BoxGeometry(.32,.012,.012),0,.14,-.18)];
+  const fg=kMerge(frame), back=new THREE.CylinderGeometry(.6,.6,.1,14,1,true,Math.PI-.33,.66), back2=new THREE.CylinderGeometry(.6,.6,.035,14,1,true,Math.PI-.31,.62); back.translate(0,0,.4); back2.translate(0,0,.4);
+  const bm=new THREE.MeshStandardMaterial({map:T.walnut,roughness:.5,envMap:envTex,envMapIntensity:.25,side:THREE.DoubleSide}), seat=kRBG(.42,.05,.4,.02,3), cush=S({map:T.fab,color:0xb9ad9a,roughness:1});
+  const chair=(x,z,ry)=>{ const g=kgrp(x,0,z); g.rotation.y=ry; km(fg,M.walnut,0,0,0,g); km(seat,cush,0,.46,0,g); const b1=km(back,bm,0,.84,-.005,g); b1.rotation.x=-.08; const b2=km(back2,bm,0,.64,-.02,g); b2.rotation.x=-.08;
+    kcol(x-.24,x+.24,z-.24,z+.24,0,.9); kShadow(.6,.6,x,z,.005,.3); };
+  chair(-.05,-3.3,0); chair(.65,-3.3,0); chair(-.05,-2.0,Math.PI); chair(.65,-2.0,Math.PI);
+  for(const x of [-.05,.65]){ km(new THREE.CylinderGeometry(.004,.004,.7,4),M.black,tx+x-.3,HK.CH-.35,tz); km(new THREE.ConeGeometry(.16,.18,32,1,true),new THREE.MeshStandardMaterial({color:0x2a2b2e,roughness:.4,metalness:.5,side:THREE.DoubleSide}),tx+x-.3,HK.CH-.78,tz); km(new THREE.TorusGeometry(.158,.004,6,32),M.chrome,tx+x-.3,HK.CH-.87,tz).rotation.x=Math.PI/2; km(new THREE.SphereGeometry(.05,12,8),M.ledW,tx+x-.3,HK.CH-.86,tz); }
+}
+
+/* ---- 거실 커피 테이블(둥근 상판·나무 다리·아래 선반 + 잡지) ---- */
+function kCoffee(){ const M=HK.M, S=o=>new THREE.MeshStandardMaterial(o); const cx=-1.35, cz=1.95;
+  kRB(.62,.045,1.1,.018,M.walnut,cx,.358,cz);
+  km(kMerge([...[[-1,-1],[1,-1],[-1,1],[1,1]].map(([a,b])=>kG(new THREE.CylinderGeometry(.022,.014,.34,10),a*.25,.17,b*.48)),kG(kRBG(.5,.018,.98,.006),0,.11,0)]),M.walnut,cx,0,cz);
+  const mag=(x,z,a,c)=>{ const m=kRB(.21,.006,.28,.002,S({color:c,roughness:.45}),cx+x,.122,cz+z); m.rotation.y=a; };
+  mag(-.04,-.15,.15,0x2f4e6f); mag(.02,-.12,-.1,0xd8cfbf);
+  kcol(-1.68,-1.02,1.38,2.52,0,.42); kShadow(.9,1.4,cx,cz,.008,.35); }
+
+/* ---- 스탠드 에어컨(둥근 몸통·앞 그릴·온도 표시) ---- */
+function kAC(){ const M=HK.M, T=HK.T, S=o=>new THREE.MeshStandardMaterial(o); const ac=kgrp(-2.93,0,3.33); ac.rotation.y=Math.PI;
+  kRB(.3,1.8,.36,.07,S({color:0xf4f4f2,roughness:.3,envMap:envTex,envMapIntensity:.4}),0,.92,0,ac); kRB(.31,.03,.37,.012,S({color:0xbfc2c4,roughness:.35,metalness:.6}),0,.025,0,ac);
+  const gr=km(new THREE.PlaneGeometry(.22,1.3),S({map:T.acGrille,roughness:.4}),-.1805,1.05,0,ac); gr.rotation.y=-Math.PI/2;
+  const dp=km(new THREE.PlaneGeometry(.07,.035),new THREE.MeshBasicMaterial({map:T.acDisp,toneMapped:false}),-.1815,.8,0,ac); dp.rotation.y=-Math.PI/2;
+  kb(.2,.004,.22,M.plastic,0,1.822,0,{parent:ac});
+  kcol(-3.12,-2.74,3.13,3.53,0,1.9); }
+
+/* ---- 전기 주전자 ---- */
+function kKettle(){ const M=HK.M, g=kgrp(3.1,.89,-3.85); g.rotation.y=-.6; const st=M.steel, bk=new THREE.MeshStandardMaterial({color:0x1b1c1f,roughness:.45});
+  km(new THREE.CylinderGeometry(.085,.088,.018,28),bk,0,.009,0,g);
+  km(lathe([[0,0],[.078,0],[.082,.01],[.084,.06],[.078,.14],[.068,.175],[.06,.18],[0,.18]],32),st,0,.018,0,g);
+  km(new THREE.CylinderGeometry(.045,.05,.012,24),bk,0,.2,0,g); km(new THREE.SphereGeometry(.012,12,8),bk,0,.21,0,g);
+  const h=km(new THREE.TorusGeometry(.065,.012,8,20,Math.PI*1.1),bk,-.09,.1,0,g); h.rotation.z=Math.PI/2+.1; h.scale.set(1,1.15,1);
+  const sp=km(new THREE.CylinderGeometry(.01,.02,.05,10),st,.085,.16,0,g); sp.rotation.z=-1.0; }
+
+/* ---- 책상 머그컵(두께 있는 입술, 커피) ---- */
+function kMug(){ const M=HK.M, cupM=new THREE.MeshStandardMaterial({color:0xf2e8d5,roughness:.3,envMap:envTex,envMapIntensity:.5}); const mug=kgrp(1.36,.743,2.06);
+  km(lathe([[0,0],[.036,0],[.039,.004],[.041,.095],[.0405,.1],[.037,.1],[.0365,.012],[0,.012]],32),cupM,0,0,0,mug);
+  const c=km(new THREE.CircleGeometry(.0367,28),new THREE.MeshStandardMaterial({color:0x3b2416,roughness:.15}),0,.082,0,mug); c.rotation.x=-Math.PI/2;
+  const hd=km(new THREE.TorusGeometry(.024,.0065,8,18,Math.PI*1.25),cupM,0,.052,-.042,mug); hd.rotation.set(0,Math.PI/2,Math.PI*.375); }
+
+/* ---- 감사 편지 액자(금빛 몰딩 테·흰 매트·유리) ---- */
+function kLetterFrame(g){ const M=HK.M, T=HK.T, S=o=>new THREE.MeshStandardMaterial(o); const fm=S({color:0xb8924f,roughness:.3,metalness:.7,envMap:envTex,envMapIntensity:1});
+  const W=.86,H=.66,b=.045; km(kMerge([kG(kRBG(.035,b,W,.01),0,H/2-b/2,0),kG(kRBG(.035,b,W,.01),0,-H/2+b/2,0),kG(kRBG(.035,H,b,.01),0,0,W/2-b/2),kG(kRBG(.035,H,b,.01),0,0,-W/2+b/2),
+    kG(new THREE.BoxGeometry(.012,.008,W-2*b),.018,H/2-b-.004,0),kG(new THREE.BoxGeometry(.012,.008,W-2*b),.018,-H/2+b+.004,0),kG(new THREE.BoxGeometry(.012,H-2*b,.008),.018,0,W/2-b-.004),kG(new THREE.BoxGeometry(.012,H-2*b,.008),.018,0,-W/2+b+.004)]),fm,.0175,0,0,g);
+  kb(.01,H-2*b,W-2*b,M.white,.015,-(H-2*b)/2,0,{parent:g});
+  const p=km(new THREE.PlaneGeometry(.68,.5),S({map:T.letter,roughness:.9}),.0205,0,0,g); p.rotation.y=Math.PI/2;
+  const gl=km(new THREE.PlaneGeometry(W-2*b,H-2*b),S({color:0xffffff,roughness:.05,metalness:0,transparent:true,opacity:.07,envMap:envTex,envMapIntensity:1,depthWrite:false}),.027,0,0,g); gl.rotation.y=Math.PI/2; gl.renderOrder=2; }
+
+/* ---- 안방 그림(액자) ---- */
+function kPainting(){ const g=kgrp(-6.565,1.35,1.2); g.rotation.y=Math.PI/2; const fm=new THREE.MeshStandardMaterial({map:HK.T.walnut,color:0xd8b48a,roughness:.45});
+  km(kMerge([kG(new THREE.BoxGeometry(.8,.03,.03),0,.3,.015),kG(new THREE.BoxGeometry(.8,.03,.03),0,-.3,.015),kG(new THREE.BoxGeometry(.03,.63,.03),.385,0,.015),kG(new THREE.BoxGeometry(.03,.63,.03),-.385,0,.015)]),fm,0,0,0,g);
+  km(new THREE.PlaneGeometry(.74,.57),new THREE.MeshStandardMaterial({map:HK.T.paint,roughness:.85}),0,0,.012,g); }
+
+/* ---- 현관 밖 복도(문이 열릴 때만 보인다) ---- */
+function kCorridor(){ const M=HK.M, S=o=>new THREE.MeshStandardMaterial(o); const g=HK.outside=kgrp(); g.visible=false; HK.cur=g; const wl=S({color:0xe4e1da,roughness:.85,emissive:0xd8d2c6,emissiveIntensity:.55});
+  kPlane(1.6,2.9,new THREE.MeshStandardMaterial({map:HK.T.tile,roughness:.35,emissive:0x8a867e,emissiveIntensity:.5}),-7.65,-.08,-4.55,1.2); kPlane(1.6,2.9,new THREE.MeshBasicMaterial({color:0xf2efe8}),-7.65,2.3,-4.55,0,true);
+  kb(.05,2.42,2.9,wl,-8.45,-.1,-4.55); kb(1.6,2.42,.05,wl,-7.65,-.1,-5.98); kb(1.6,2.42,.05,wl,-7.65,-.1,-3.12);
+  kb(.02,2.05,1.0,M.steel,-8.42,-.08,-4.7); kb(.022,2.05,.006,M.black,-8.41,-.08,-4.7); kb(.02,.12,.2,new THREE.MeshBasicMaterial({color:0x111111}),-8.415,2.08,-4.7); kb(.004,.06,.1,new THREE.MeshBasicMaterial({color:0xff9a3c}),-8.403,2.11,-4.7);
+  kb(.5,.02,.5,M.ledW,-7.7,2.27,-4.7); HK.cur=null; }
+
+/* ---- E로 보기: 카메라가 소품 앞으로 천천히 다가가고(은은한 보조등), 설명은 옆 패널(휴대폰 세로는 아래) ---- */
+/* d = 소품 가운데에서 카메라 쪽 방향(집 좌표), fit = 빈 화면에서 차지하는 정도, c = 가운데 보정, R = 크기 보정 */
+const K_CAM={ mm:{d:lp=>lp.x<.7?[-.45,.4,-.9]:[.45,.4,-.9],fit:.75,c:[0,.3,.32],R:.55}, tv:{d:[-1,.02,0],fit:.92}, trophy:{d:[-1,.32,.3],fit:.6}, rice:{d:[0,1.05,.85],fit:.82},
+  letter:{d:[1,0,0],fit:.92}, orgel:{d:[-.15,.85,-1],fit:.5}, fig:{d:[.9,.32,-1],fit:.62}, book:{d:[1,1.2,.25],fit:.7}, fish:{d:[-1,.05,0],fit:.85}, shell:{d:[-1,.62,.12],fit:.62},
+  seeds:{d:[-1,.48,.08],fit:.8}, pot:{d:[0,.8,1],fit:.55}, cart:{d:[.3,.45,1],fit:.62} };
+function kFree(){ const W=innerWidth, H=innerHeight, b=$('hkCard').querySelector('.in').getBoundingClientRect();
+  if(H>=W){ const top=clamp(b.top-6,H*.42,H); return {W,H,fw:W,fh:top,ox:0,oy:(H-top)/2}; } const left=clamp(b.left-6,W*.45,W); return {W,H,fw:left,fh:H,ox:(W-left)/2,oy:0}; }
+function kInspOpen(o){ const cfg=K_CAM[o.id]||{d:[0,.6,1],fit:.6}; const bx=new THREE.Box3().setFromObject(o.obj), c=bx.getCenter(new THREE.Vector3());
+  let R=Math.max(.05,bx.getSize(new THREE.Vector3()).length()/2); if(cfg.c) c.add(new THREE.Vector3(...cfg.c)); if(cfg.R) R=cfg.R;
+  const lp=player.pos.clone().sub(HK.O), d=typeof cfg.d==='function'?cfg.d(lp):cfg.d;
+  const L=HK.L.bed; if(!HK.L0) HK.L0={p:L.position.clone(),i:L.intensity,d:L.distance,c:L.color.getHex()};
+  HK.insp={o,c,R,dir:new THREE.Vector3(...d).normalize(),fit:cfg.fit,p0:camera.position.clone(),l0:camLook.clone(),t:0,yo:0,po:0,z:1,ox:0,oy:0};
+  document.body.classList.add('hkInsp'); if(o.fr==='cab') HK.cabWant=1; }
+function kInspClose(){ const I=HK.insp; if(!I||I.out) return; I.out=true; I.t=0; camReturn=.75; char.root.visible=true; document.body.classList.remove('hkInsp'); HK.cabWant=0;
+  const L=HK.L.bed, s=HK.L0; if(s){ L.position.copy(s.p); L.intensity=s.i; L.distance=s.d; L.color.setHex(s.c); } }
+function kInspPose(I){ const f=kFree(), tv=Math.tan(camera.fov*Math.PI/360), a=Math.min(Math.atan(tv*f.fh/f.H),Math.atan(tv*(f.W/f.H)*f.fw/f.W));
+  let d=I.R/Math.sin(Math.atan(Math.tan(a)*I.fit))*I.z;
+  const th=Math.atan2(I.dir.x,I.dir.z)+I.yo, el=clamp(Math.asin(clamp(I.dir.y,-1,1))+I.po,-.2,1.3), v=new THREE.Vector3(Math.cos(el)*Math.sin(th),Math.sin(el),Math.cos(el)*Math.cos(th));
+  HK.ray.set(I.c,v); HK.ray.far=d; const hit=HK.ray.intersectObjects(HK.occ,false).find(h=>!h.object.material.transparent); if(hit) d=Math.max(Math.min(d,I.R*.9),hit.distance-.1);
+  const p=I.c.clone().addScaledVector(v,d); HK.cam(p); return {p,v,d,ox:f.ox,oy:f.oy}; }
+function kInspCam(dt){ const I=HK.insp; if(!I) return false; const W=innerWidth, H=innerHeight; I.t+=dt;
+  if(I.out){ const k=Math.min(1,I.t/.65), e=1-ease(k); if(k>=1){ camera.clearViewOffset(); HK.insp=null; } else camera.setViewOffset(W,H,I.ox*e,I.oy*e,W,H); return false; }
+  const P=kInspPose(I), k=ease(Math.min(1,I.t/.85));
+  camera.position.lerpVectors(I.p0,P.p,k); camLook.lerpVectors(I.l0,I.c,k); I.ox=P.ox*k; I.oy=P.oy*k; camera.setViewOffset(W,H,I.ox,I.oy,W,H);
+  char.root.visible=k<.3;
+  if(I.o.id!=='tv'){ const L=HK.L.bed, side=new THREE.Vector3().crossVectors(P.v,camera.up).normalize(), ld=clamp(P.d*.9,.35,1.0);
+    L.position.copy(I.c).addScaledVector(P.v,ld*.75).addScaledVector(camera.up,ld*.55).addScaledVector(side,-ld*.35).sub(HK.O); L.color.setHex(0xfff1e0); L.distance=ld*3; L.intensity=3.2*ld*ld*k; }
+  return true; }
+/* 장식장 유리문 여닫기(매 프레임) */
+function kCabStep(dt){ if(!HK.cabDoors) return; HK.cabK+=(HK.cabWant-HK.cabK)*Math.min(1,dt*4); const e=ease(clamp(HK.cabK,0,1)); for(const h of HK.cabDoors) h.rotation.y=-h.userData.dir*1.55*e; }
+
+/* ---- 현관문 → 2076 세계(페이지를 새로 불러 이야기 쪽 상태를 깨끗하게 한 뒤 고르는 창) ---- */
+function kDoorOut(){ if(HK.going||seq) return; HK.going=true; if(HK.cardOpen) kCardClose(); for(const k in keys) keys[k]=false; joy.x=joy.y=0;
+  const D=HK.door; HK.outside.visible=true; player.theta=-Math.PI/2; player.pose='stand';
+  char.root.visible=false;   /* 내 눈으로 보듯: 문 앞으로 다가가며 문이 열린다 */
+  play([{cam:C(KA(-5.5,1.5,-4.72),KA(-7.6,1.32,-4.72),KA(-6.05,1.5,-4.72),KA(-8.2,1.3,-4.62)),dur:2.6,cut:false,fn(){ kDoorBeep(); kReact('door',1.55,k=>{ const q=clamp((k*1.55-.45)/1.1,0,1); D.rotation.y=ease(q)*1.25; }); }}],
+    ()=>{ $('fade').style.opacity='1'; try{ sessionStorage.setItem('civ2076_skipNotice','1'); sessionStorage.setItem('civ2076_toWorld','1'); }catch(e){} setTimeout(()=>location.reload(),500); }); }
+function kWorldPop(){ const sv=loadSave(), has=!!(sv&&sv.stage&&sv.stage!=='wake'), ct=$('bCont').textContent; const d=document.createElement('div'); d.id='hkOut'; d.setAttribute('role','dialog');
+  d.innerHTML=`<div class="in"><small>문명님 집 현관을 나섰어요</small><b>2076년 세계로</b><p>멸망한 지 50년 된 세상이에요.<br>어디서부터 걸어 볼까요?</p><div class="bt">${has?`<button type="button" data-k="c">${ct}</button>`:''}<button type="button" data-k="n"${has?' class="sub"':''}>▶ 처음부터 시작</button><button type="button" data-k="l" class="sub">로비로</button></div></div>`;
+  document.body.appendChild(d);
+  d.querySelectorAll('button').forEach(b=>b.onclick=()=>{ const k=b.dataset.k; if(k==='l'){ d.remove(); return; } const go=()=>{ d.remove(); (k==='c'?$('bCont'):$('bNew')).click(); };
+    if(document.body.classList.contains('loading')){ b.textContent='불러오는 중… 잠시만요'; const t=setInterval(()=>{ if(!document.body.classList.contains('loading')){ clearInterval(t); go(); } },300); return; } go(); }); }
+{ const st=document.createElement('style'); st.textContent=`
+#hkOut{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(4,4,6,.6)}
+#hkOut .in{width:min(420px,94vw);background:#16171a;border:1.5px solid rgba(240,192,96,.75);border-radius:16px;padding:22px 22px 18px;text-align:center;color:#f3efe6;box-shadow:0 20px 60px rgba(0,0,0,.6);animation:n1kIn .35s ease-out both}
+#hkOut small{display:block;font-size:13px;font-weight:800;color:#f0b955;letter-spacing:.04em} #hkOut b{display:block;margin-top:6px;font-size:26px;font-weight:900;letter-spacing:.02em} #hkOut p{margin:10px 0 0;font-size:15px;line-height:1.6;color:#d9d2c4}
+#hkOut .bt{display:flex;flex-direction:column;gap:8px;margin-top:16px} #hkOut button{font:inherit;font-size:16px;font-weight:800;padding:11px 18px;border-radius:999px;border:0;background:#f0b955;color:#2a1a06;cursor:pointer} #hkOut button.sub{background:rgba(255,255,255,.12);color:#f3efe6;font-size:14px;padding:9px 18px}`;
+  document.head.appendChild(st); }
+try{ if(sessionStorage.getItem('civ2076_toWorld')){ sessionStorage.removeItem('civ2076_toWorld'); setTimeout(kWorldPop,0); } }catch(e){}
+/* 점검 도구용 */
+window.__hkView=id=>kView(id); window.__hkClose=()=>kCardClose(); window.__hkDoor=()=>kDoorOut();
 
 /* ================= end / start screens ================= */
 function showEnd(ep){
@@ -6461,7 +6745,7 @@ function update(dt){
     char.mesh.visible=char.headMesh.visible=!close; char.pack.visible=!close&&!lieNow; PACKOFF.value=lieNow?1:0; if(lieNow) char.root.visible=true;
   }
   camera.lookAt(camLook); sky.position.copy(camera.position);
-  const fp=shadowFocus||player.pos; sun.position.copy(fp).addScaledVector(skyU.sunDir.value,120); sun.target.position.copy(fp);
+  if(HK.on&&kInspCam(dt)){ camera.lookAt(camLook); sky.position.copy(camera.position); } const fp=shadowFocus||player.pos; sun.position.copy(fp).addScaledVector(skyU.sunDir.value,120); sun.target.position.copy(fp);
   waterNormal.offset.set(time*.01,time*.006); waterU.value=time;
   // marker/compass/prompt
   const tg=started&&!seq&&!ended?target():null;
