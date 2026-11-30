@@ -111,7 +111,7 @@ body.lobby .hud,body.lobby #touch{opacity:0!important;pointer-events:none}
 .lobby .tag{display:inline-block;font-size:12px;letter-spacing:.08em;color:#f0d9b8;padding:5px 12px;border-radius:999px;border:1px solid rgba(234,165,92,.5);background:rgba(234,165,92,.1)}
 .lobby h1{margin:14px 0 0;font-size:clamp(58px,10vw,104px);line-height:1;letter-spacing:.08em;text-shadow:0 6px 40px rgba(0,0,0,.6)}
 .lobby h1 small{display:inline-block;margin-left:.28em;font-size:.34em;letter-spacing:.2em;color:var(--accent);font-weight:800;vertical-align:.5em}
-.lobby .sub{margin-top:10px;font-size:clamp(14px,2.2vw,18px);color:#e3d9c7} .lobby .soon1k{display:inline-block;margin-top:14px;padding:8px 16px;border-radius:999px;font-size:clamp(13px,2vw,15px);font-weight:800;line-height:1.4;color:#2a1a06;background:linear-gradient(100deg,#f3c95f,#ffeeb0 45%,#efb64e);background-size:220% 100%;box-shadow:0 0 16px rgba(246,200,90,.45);word-break:keep-all;animation:soon1k 3.2s ease-in-out infinite}@keyframes soon1k{0%,100%{background-position:0% 0;box-shadow:0 0 10px rgba(246,200,90,.35)}50%{background-position:100% 0;box-shadow:0 0 22px rgba(246,200,90,.7)}}
+.lobby .sub{margin-top:10px;font-size:clamp(14px,2.2vw,18px);color:#e3d9c7} #notice1k{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(4,4,6,.55);backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px)}#notice1k.off{display:none}#notice1k .n1k{position:relative;overflow:hidden;width:min(440px,92vw);text-align:center;padding:26px 22px 20px;border-radius:18px;background:linear-gradient(160deg,#2c2116,#16120d);border:2px solid #f0c060;color:#f7efe0;animation:n1kIn .45s ease-out both,n1kGlow 2.6s ease-in-out infinite}#notice1k .n1kE{font-size:46px;line-height:1}#notice1k .n1kT{margin-top:10px;font-size:clamp(19px,4.8vw,23px);font-weight:900;line-height:1.45;word-break:keep-all;color:#ffe3a0}#notice1k .n1kS{margin-top:8px;font-size:14px;color:#d8cbb4;word-break:keep-all}#notice1k button{margin-top:18px;font:inherit;font-size:16px;font-weight:800;padding:10px 38px;border-radius:999px;border:0;background:#f0b955;color:#2a1a06;cursor:pointer}#notice1k button:hover{background:#ffcd6e}#notice1k .cf{position:absolute;top:-12px;width:7px;height:12px;border-radius:2px;opacity:.85;animation:n1kCf 3.4s linear infinite}@keyframes n1kIn{from{opacity:0;transform:scale(.92) translateY(10px)}to{opacity:1;transform:none}}@keyframes n1kGlow{0%,100%{box-shadow:0 0 16px rgba(240,192,96,.35),0 20px 60px rgba(0,0,0,.6)}50%{box-shadow:0 0 34px rgba(240,192,96,.7),0 20px 60px rgba(0,0,0,.6)}}@keyframes n1kCf{0%{transform:translateY(0) rotate(0)}100%{transform:translateY(330px) rotate(540deg)}}
 .lobby .btns{justify-content:flex-start;margin-top:24px}
 .lobby .btns button{font-size:17px;padding:13px 28px;box-shadow:0 8px 26px rgba(0,0,0,.35)}
 .lobby .eplabel{margin-top:26px;font-size:12px;letter-spacing:.14em;color:var(--dim)}
@@ -188,8 +188,7 @@ body:has(#caption.show) #prompt{bottom:calc(16% + 118px)}
   <div class="lobby-in">
     <div class="tag">비공식 팬 게임 · 원작 유튜브 「문명」</div>
     <h1>문명<small>2076</small></h1>
-    <div class="sub">세상이 멸망한 지 50년. 다시, 하루가 시작된다.</div><div class="soon1k" id="soon1k">🎉 문명 팬게임 방문자 1000명 기념 맵 만드는 중!</div>
-    <div class="btns"><button class="pri" id="bCont" style="display:none">▶ 이어하기</button><button class="pri" id="bNew">▶ 처음부터 시작</button><span id="loading">불러오는 중…</span><span id="loadbar"><i></i></span></div>
+    <div class="sub">세상이 멸망한 지 50년. 다시, 하루가 시작된다.</div>    <div class="btns"><button class="pri" id="bCont" style="display:none">▶ 이어하기</button><button class="pri" id="bNew">▶ 처음부터 시작</button><span id="loading">불러오는 중…</span><span id="loadbar"><i></i></span></div>
     <div class="eplabel">에피소드 골라서 시작</div>
     <div class="epwrap"><div class="eps old"><div class="epcol">EP.1 ~ EP.8</div><button class="ep" id="bEp1"><i>EP.1</i><b>「시작」</b><span>새벽, 침낭에서 눈을 뜨다</span></button><button class="ep" id="bEp2"><i>EP.2</i><b>「일상」</b><span>도토리와 냉이국, 쥐구멍 막기</span></button><button class="ep" id="bEp3"><i>EP.3</i><b>「낚시왕」</b><span>다리 위 낚싯줄과 농어 두 마리</span></button><button class="ep" id="bEp4"><i>EP.4</i><b>「첫 삽」</b><span>농사 도감을 찾아 보리를 심다</span></button><button class="ep" id="bEp5"><i>EP.5</i><b>「월동준비」</b><span>도토리묵과 장작 담벼락</span></button><button class="ep" id="bEp6"><i>EP.6</i><b>「과거의 오르골」</b><span>해안도로와 잠들어 있던 멜로디</span></button><button class="ep" id="bEp7"><i>EP.7</i><b>「사라진 밤」</b><span>폭설과 덫, 통째로 비어 버린 시간</span></button><button class="ep" id="bEp8"><i>EP.8</i><b>「석빙고」</b><span>얼음 창고를 꿈꾸며 언 비탈을 파다 · 음성 없이 자막으로 진행</span></button></div><div class="eps new"><div class="epcol">새 이야기 · EP.15 ~ EP.17</div><button class="ep big" id="bEp15"><i>EP.15</i><b>「목욕재계」</b><span>어둠을 걷어 내고, 냇가 노천탕에서 다시 일어서다</span></button><button class="ep big" id="bEp16"><i>EP.16</i><b>「낯선 인연」</b><span>사라져 가는 시간 속에 맡겨 둔 종자, 그리고 달빛 아래 낯선 흰 기둥</span></button><button class="ep big feat" id="bEp17"><i>EP.17<em>NEW</em></i><b>「따뜻한 밥」</b><span>흙바닥에 쓴 첫 대화, 그리고 함께 먹는 보리밥과 배추 재첩국</span></button></div></div>
     <div class="links"><button id="bCredits" type="button">크레딧 영상 보기</button><a class="yt" href="https://www.youtube.com/@civilization_bk" target="_blank" rel="noopener noreferrer">▶ 원작 「문명」 채널 가기</a><a class="yt dev" id="bDev" href="https://www.youtube.com/@%EC%9B%90%EB%BB%94%EC%B9%980" target="_blank" rel="noopener noreferrer">▶ 6학년 게임 개발자 채널 가기</a></div>
@@ -198,7 +197,7 @@ body:has(#caption.show) #prompt{bottom:calc(16% + 118px)}
     <div class="credit">나레이션 목소리: 타입캐스트(Typecast) AI 성우 「필재」 · 이야기와 설정의 모든 권리는 원작자께 있습니다.</div>
   </div>
 </div>
-<div id="credits" role="dialog" aria-label="크레딧"><div class="x">닫기 ✕ (화면 클릭 · Esc)</div><div class="roll" id="roll">
+<div id="notice1k" role="dialog" aria-label="알림"><div class="n1k"><i class="cf" style="left:8%;background:#f0b955;animation-delay:0s"></i><i class="cf" style="left:22%;background:#7ec8e3;animation-delay:1.1s"></i><i class="cf" style="left:37%;background:#f27b8a;animation-delay:2.2s"></i><i class="cf" style="left:55%;background:#9fe07a;animation-delay:.6s"></i><i class="cf" style="left:70%;background:#f0b955;animation-delay:1.7s"></i><i class="cf" style="left:86%;background:#c79ff0;animation-delay:2.8s"></i><div class="n1kE">🎉</div><div class="n1kT">문명 팬게임 방문자 1000명<br>기념 맵 만드는 중!</div><div class="n1kS">게임은 지금 바로 할 수 있어요</div><button id="n1kX" type="button">확인</button></div></div><div id="credits" role="dialog" aria-label="크레딧"><div class="x">닫기 ✕ (화면 클릭 · Esc)</div><div class="roll" id="roll">
   <h2>문명</h2><p>멸망 후 50년 뒤 · 2076년</p><p style="color:#a49c8e">(비공식 팬 게임)</p>
   <h3>원작</h3><p>유튜브 채널 「문명」</p><p>「문명2」 EP.1 「시작」 · EP.2 「일상」 · EP.3 「낚시왕」</p><p>EP.4 「첫 삽」 · EP.5 「월동준비」 · EP.6 「과거의 오르골」</p><p>EP.7 「사라진 밤」 · EP.8 「석빙고」 · EP.15 「목욕재계」</p><p>EP.16 「낯선 인연」 · EP.17 「따뜻한 밥」</p>
   <h3>기획 · 장면 구성</h3><p>9allproject9</p>
@@ -5384,7 +5383,7 @@ function showEnd(ep){
 }
 const sv=loadSave(); if(sv&&sv.stage&&sv.stage!=='wake'){ $('bCont').style.display=''; $('bNew').classList.remove('pri'); $('bNew').textContent='처음부터 시작'; const m=/^e(\d+)_|^end(\d+)/.exec(sv.stage), n=m?Math.min(17,m[1]?+m[1]:(+m[2]===8?15:+m[2]+1)):1; $('bCont').textContent='▶ 이어하기 · EP.'+n; }
 function begin(mode){
-  if(!begin.counted){begin.counted=true;countHit('start');}
+  if(!begin.counted){begin.counted=true;countHit('start');} $('notice1k').classList.add('off'); /* 시작하면 기념 맵 알림 창은 닫는다 */
   initAudio(); unlockVoice(); $('start').style.display='none'; document.body.classList.remove('lobby'); started=true; ended=false;
   const all=()=>{sticks=[1,1,1,1,1];tied=[1,1,1,1,1,1,1,1];acorns=[1,1,1,1,1,1];stones=[1,1,1,1];};
   if(mode==='cont'&&sv){
@@ -5430,7 +5429,7 @@ $('bEp8').onclick=()=>{clearSave();begin('ep8');};
 $('bEp15').onclick=()=>{clearSave();begin('ep15');};
 $('bEp16').onclick=()=>{clearSave();begin('ep16');};
 $('bEp17').onclick=()=>{clearSave();begin('ep17');};
-$('bCont').onclick=()=>begin('cont');
+$('bCont').onclick=()=>begin('cont'); { const n=$('notice1k'), close=()=>n.classList.add('off'); $('n1kX').onclick=close; n.addEventListener('click',e=>{ if(e.target===n) close(); }); addEventListener('keydown',e=>{ if(!n.classList.contains('off')&&(e.code==='Escape'||e.code==='Enter'||e.code==='Space')){ e.preventDefault(); close(); } }); } /* 들어오면 뜨는 '1000명 기념 맵 만드는 중' 알림 창: 확인·바깥 누르기·Esc·Enter로 닫는다 */
 const openCredits=()=>{const c=$('credits'),r=$('roll');r.style.animation='none';void r.offsetWidth;r.style.animation='';c.style.display='block';};
 const closeCredits=()=>{$('credits').style.display='none';};
 $('bCredits').onclick=openCredits; $('credits').onclick=closeCredits; $('roll').addEventListener('animationend',closeCredits);
