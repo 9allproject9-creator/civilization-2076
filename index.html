@@ -6367,28 +6367,30 @@ const kMapP=w=>{ const D=kDW(), dx=w.x-HK.O.x-K_DH.x, dy=w.y-HK.O.y-K_DH.y, dz=w
 const K_QR=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),Math.PI/2), _kSz=new THREE.Vector2();
 function kOblique(cam,plane){ const p=plane.clone().applyMatrix4(cam.matrixWorldInverse), cp=new THREE.Vector4(p.normal.x,p.normal.y,p.normal.z,p.constant), m=cam.projectionMatrix.elements, q=new THREE.Vector4();
   q.x=(Math.sign(cp.x)+m[8])/m[0]; q.y=(Math.sign(cp.y)+m[9])/m[5]; q.z=-1; q.w=(1+m[10])/m[14]; cp.multiplyScalar(2/cp.dot(q)); m[2]=cp.x; m[6]=cp.y; m[10]=cp.z+1; m[14]=cp.w; }
-function kPortalInit(){ if(HK.prt) return; renderer.getDrawingBufferSize(_kSz); const s=isTouch?.5:.7;
-  const rt=new THREE.WebGLRenderTarget(Math.max(64,_kSz.x*s|0),Math.max(64,_kSz.y*s|0),{type:THREE.HalfFloatType});
-  HK.prt={rt,cam:new THREE.PerspectiveCamera(),s,plane:new THREE.Plane().setFromNormalAndCoplanarPoint(new THREE.Vector3(0,0,1),kDW())};
-  const mat=new THREE.ShaderMaterial({uniforms:{tP:{value:rt.texture},uRes:{value:_kSz.clone()},uK:{value:1}},vertexShader:'void main(){ gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
-    fragmentShader:'uniform sampler2D tP; uniform vec2 uRes; uniform float uK;\nvoid main(){ gl_FragColor=vec4(texture2D(tP,gl_FragCoord.xy/uRes).rgb*uK,1.);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}'});
-  const m=HK.portal=km(new THREE.PlaneGeometry(.97,2.2),mat,K_DH.x,K_DH.y+1.1,K_DH.z,HK.root); m.rotation.y=Math.PI/2; m.visible=false;
+function kPortalInit(){ if(HK.prt) return;
+  HK.prt={cam:new THREE.PerspectiveCamera(),plane:new THREE.Plane().setFromNormalAndCoplanarPoint(new THREE.Vector3(0,0,1),kDW())};
+  /* 문틀 판: 색은 쓰지 않고 깊이만(먼저 그린 이야기 맵 그림이 문틀 안에 그대로 남는다) */
+  const m=HK.portal=km(new THREE.PlaneGeometry(.97,2.2),new THREE.MeshBasicMaterial({colorWrite:false}),K_DH.x,K_DH.y+1.1,K_DH.z,HK.root); m.rotation.y=Math.PI/2; m.visible=false; m.renderOrder=-10;
   /* 이야기 맵 쪽에도 같은 문짝: 밖으로 열리는 모습이 문 너머(이야기 맵 그림)에 이어져 보이게 */
   const hw=new THREE.Vector3(HK.O.x-6.56,HK.O.y,HK.O.z-4.26), dw=HK.doorW=new THREE.Group(); dw.position.copy(kMapP(hw)); dw.add(HK.door.children[0].clone(true)); dw.visible=false; scene.add(dw); }
-const _kFr=new THREE.Frustum(), _kM4=new THREE.Matrix4(), _kBx=new THREE.Box3();
-function kPortalRender(){ const P=HK.prt; if(!HK.portalOn||!P) return;
-  camera.updateMatrixWorld(); _kM4.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse); _kFr.setFromProjectionMatrix(_kM4); if(!_kFr.intersectsBox(_kBx.setFromObject(HK.portal))) return;   /* 문이 화면에 없으면 그리지 않는다 */
-  if(isTouch&&(P.n=(P.n||0)+1)%2) return;   /* 휴대폰은 두 장에 한 번(문 너머는 천천히 바뀌어도 티가 안 난다) */
-  renderer.getDrawingBufferSize(_kSz); const w=Math.max(64,_kSz.x*P.s|0), h=Math.max(64,_kSz.y*P.s|0); if(P.rt.width!==w||P.rt.height!==h) P.rt.setSize(w,h); HK.portal.material.uniforms.uRes.value.copy(_kSz);
-  camera.updateMatrixWorld(); const c=P.cam; c.position.copy(kMapP(camera.position)); c.quaternion.copy(K_QR).multiply(camera.quaternion); c.updateMatrixWorld(); c.matrixWorldInverse.copy(c.matrixWorld).invert();
+const _kFr=new THREE.Frustum(), _kM4=new THREE.Matrix4(), _kBx=new THREE.Box3(), _kC=[0,1,2,3].map(()=>new THREE.Vector3());
+/* 매 프레임(집 화면을 그리기 직전): 화면을 지우고, 문틀이 보이는 사각형 안에만 이야기 맵을 그 빛·하늘로 그린 뒤 깊이만 지운다. 집은 그 위에 그려진다 */
+function kPortalRender(){ const P=HK.prt; if(!HK.portalOn||!P){ renderer.autoClear=true; return; }
+  camera.updateMatrixWorld(); _kM4.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse); _kFr.setFromProjectionMatrix(_kM4);
+  if(!_kFr.intersectsBox(_kBx.setFromObject(HK.portal))){ renderer.autoClear=true; return; }   /* 문이 화면에 없으면 그리지 않는다 */
+  /* 문틀 네 모서리를 화면에 비춰 그릴 사각형을 정한다(모서리가 카메라 뒤면 화면 전체) */
+  HK.portal.updateMatrixWorld(); const W=renderer.domElement.clientWidth, H=renderer.domElement.clientHeight; let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9, full=false;
+  [[-.485,-1.1],[.485,-1.1],[-.485,1.1],[.485,1.1]].forEach(([u,v],i)=>{ const p=_kC[i].set(u,v,0).applyMatrix4(HK.portal.matrixWorld), e=p.clone().applyMatrix4(camera.matrixWorldInverse); if(e.z>-camera.near) full=true; p.project(camera); x0=Math.min(x0,p.x); x1=Math.max(x1,p.x); y0=Math.min(y0,p.y); y1=Math.max(y1,p.y); });
+  if(full){ x0=-1; y0=-1; x1=1; y1=1; } x0=clamp(x0,-1,1); x1=clamp(x1,-1,1); y0=clamp(y0,-1,1); y1=clamp(y1,-1,1); if(x1<=x0||y1<=y0){ renderer.autoClear=true; return; }
+  const sx=Math.floor((x0+1)/2*W)-2, sy=Math.floor((y0+1)/2*H)-2, sw=Math.ceil((x1-x0)/2*W)+4, sh=Math.ceil((y1-y0)/2*H)+4;
+  const c=P.cam; c.position.copy(kMapP(camera.position)); c.quaternion.copy(K_QR).multiply(camera.quaternion); c.updateMatrixWorld(); c.matrixWorldInverse.copy(c.matrixWorld).invert();
   c.fov=camera.fov; c.aspect=camera.aspect; c.near=camera.near; c.zoom=camera.zoom; c.far=Math.min(camera.far,HK.fog0.f+60);   /* 안개 너머(어차피 안 보임)는 그리지 않는다 */
   if(camera.view&&camera.view.enabled){ const v=camera.view; c.setViewOffset(v.fullWidth,v.fullHeight,v.offsetX,v.offsetY,v.width,v.height); } else c.clearViewOffset(); c.updateProjectionMatrix(); kOblique(c,P.plane); c.projectionMatrixInverse.copy(c.projectionMatrix).invert(); c.matrixWorldAutoUpdate=false;
   HK.doorW.rotation.y=Math.PI/2+HK.door.rotation.y;
-  const hv=HK.root.visible, sp=sky.position.clone(), fn=scene.fog.near, ff=scene.fog.far, hg=hemi.groundColor.getHex(), sh=renderer.shadowMap.autoUpdate;
+  const hv=HK.root.visible, sp=sky.position.clone(), fn=scene.fog.near, ff=scene.fog.far, hg=hemi.groundColor.getHex(), su=renderer.shadowMap.autoUpdate;
   HK.root.visible=false; HK.doorW.visible=true; sky.position.copy(c.position); sky.scale.setScalar(Math.min(1,(c.far-20)/1000)); HK.todRaw(HK.wTod); scene.fog.near=HK.fog0.n; scene.fog.far=HK.fog0.f; hemi.groundColor.setHex(HK.hemiG0); renderer.shadowMap.autoUpdate=false;
-  const wExp=renderer.toneMappingExposure, old=renderer.getRenderTarget(); renderer.setRenderTarget(P.rt); renderer.clear(); renderer.render(scene,c); renderer.setRenderTarget(old);
-  renderer.shadowMap.autoUpdate=sh; applyTOD(tod.t); scene.fog.near=fn; scene.fog.far=ff; hemi.groundColor.setHex(hg); sky.position.copy(sp); sky.scale.setScalar(1); HK.root.visible=hv;
-  HK.portal.material.uniforms.uK.value=wExp/Math.max(.01,renderer.toneMappingExposure); }
+  renderer.autoClear=false; renderer.setRenderTarget(null); renderer.clear(); renderer.setScissor(sx,sy,sw,sh); renderer.setScissorTest(true); renderer.render(scene,c); renderer.setScissorTest(false); renderer.clearDepth();
+  renderer.shadowMap.autoUpdate=su; applyTOD(tod.t); scene.fog.near=fn; scene.fog.far=ff; hemi.groundColor.setHex(hg); sky.position.copy(sp); sky.scale.setScalar(1); HK.root.visible=hv; }
 /* 문을 열 때(아직 집 안): 이야기를 어디서부터 할지 정하고 이야기 맵 모습을 맞춘다 — 이어하기 기록이 있으면 그 이야기, 없으면 EP.1 '채비를 마치고 밖으로 나서기' 다음(리어카 방수포 들춰 보기) */
 function kWorldPrep(){ const sv=loadSave(); let st='tarp', has=false;
   if(sv&&sv.stage&&sv.stage!=='wake'&&ORDER.includes(sv.stage)){ has=true; st=sv.stage; sticks=sv.sticks||sticks; tied=sv.tied||tied; acorns=sv.acorns||acorns; stones=sv.stones||stones; ash=sv.ash||ash; cut=sv.cut||cut; pick=sv.pick||pick; spread=sv.spread||spread; snags=sv.snags||snags;
@@ -6402,7 +6404,7 @@ function kDoorOpen(){ if(HK.doorOpen||seq||!HK.on) return; HK.doorOpen=true; try
 /* 문턱을 넘는 순간: 집을 끄고 같은 자리·같은 눈높이의 이야기 맵으로. 카메라는 눈 → 문명님 등 뒤로 부드럽게 */
 function kCross(){ if(!HK.on) return; if(HK.cardOpen) kCardClose();
   const wp=kMapP(player.pos), ce=kMapP(camera.position), cl=kMapP(camLook);
-  HK.on=false; HK.fp=false; HK.portalOn=false; HK.root.visible=false; HK.doorW.visible=true; document.body.classList.remove('home1k','hkInsp','plock'); kTitle(false);
+  HK.on=false; HK.fp=false; HK.portalOn=false; renderer.autoClear=true; HK.root.visible=false; HK.doorW.visible=true; document.body.classList.remove('home1k','hkInsp','plock'); kTitle(false);
   { const B=kRig(char), V0=HK.charV0; if(HK.charB0) B.forEach((b,i)=>b.position.copy(HK.charB0[i])); if(V0){ char.model.visible=V0.mv; char.mesh.material.visible=V0.mm; char.headMesh.material.visible=V0.hm; char.armOut=V0.arm; } }
   char.root.visible=true; sun.castShadow=HK.sun0; scene.fog.near=HK.fog0.n; scene.fog.far=HK.fog0.f; hemi.groundColor.setHex(HK.hemiG0);
   for(const o of HK.occ){ const i=occluders.indexOf(o); if(i>=0) occluders.splice(i,1); }
