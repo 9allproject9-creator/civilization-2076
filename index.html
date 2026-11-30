@@ -5981,7 +5981,7 @@ function kStep(dt){ HK.t+=dt; const t=HK.t;
 function kEnter(){ if(HK.on) return; const n=$('notice1k'); if(n) n.classList.add('off');
   initAudio(); $('start').style.display='none'; document.body.classList.remove('lobby'); document.body.classList.add('home1k');
   if(!HK.built) kBuild(); kLoadProps();
-  HK.on=true; HK.root.visible=true; started=true; ended=false; stage='home1k';
+  HK.on=true; HK.root.visible=true; try{ renderer.compileAsync&&renderer.compileAsync(HK.root,camera,scene).catch(()=>{}); }catch(e){}   /* 집 재질을 미리 준비(처음 보는 곳에서 멈칫하지 않게, 기다리지 않음) */ started=true; ended=false; stage='home1k';
   SNOW.value=0; if(typeof SPRING!=='undefined') SPRING.value=0; Object.assign(WX,{gray:0,fall:0,blue:0,tg:0,tf:0,tb:0}); sun.castShadow=false;
   char.root.visible=true; sleepHead.visible=false; lieNow=false; player.pos.copy(KV(-6.05,-.08,-3.95)); player.y=player.pos.y; player.theta=Math.PI/2; player.pose='stand'; yaw=-Math.PI/2; pitch=.22;
   tod.t=tod.target=1.2; updateHUD(); $('fade').style.opacity='0';
@@ -6342,16 +6342,16 @@ function kInspOpen(o){ const cfg=K_CAM[o.id]||{d:[0,.6,1],fit:.6}; const bx=new 
   let R=Math.max(.05,bx.getSize(new THREE.Vector3()).length()/2); if(cfg.c) c.add(new THREE.Vector3(...cfg.c)); if(cfg.R) R=cfg.R;
   const lp=player.pos.clone().sub(HK.O), d=typeof cfg.d==='function'?cfg.d(lp):cfg.d;
   const L=HK.L.bed; if(!HK.L0) HK.L0={p:L.position.clone(),i:L.intensity,d:L.distance,c:L.color.getHex()};
-  HK.insp={o,c,R,dir:new THREE.Vector3(...d).normalize(),fit:cfg.fit,p0:camera.position.clone(),l0:camLook.clone(),t:0,yo:0,po:0,z:1,ox:0,oy:0};
+  HK.insp={o,c,R,dir:new THREE.Vector3(...d).normalize(),fit:cfg.fit,p0:camera.position.clone(),l0:camLook.clone(),t:0,t0:performance.now(),yo:0,po:0,z:1,ox:0,oy:0};
   document.body.classList.add('hkInsp'); if(o.fr==='cab') HK.cabWant=1; }
-function kInspClose(){ const I=HK.insp; if(!I||I.out) return; I.out=true; I.t=0; camReturn=.75; char.root.visible=true; document.body.classList.remove('hkInsp'); HK.cabWant=0;
+function kInspClose(){ const I=HK.insp; if(!I||I.out) return; I.out=true; I.t=0; I.t0=performance.now(); camReturn=.75; char.root.visible=true; document.body.classList.remove('hkInsp'); HK.cabWant=0;
   const L=HK.L.bed, s=HK.L0; if(s){ L.position.copy(s.p); L.intensity=s.i; L.distance=s.d; L.color.setHex(s.c); } }
 function kInspPose(I){ const f=kFree(), tv=Math.tan(camera.fov*Math.PI/360), a=Math.min(Math.atan(tv*f.fh/f.H),Math.atan(tv*(f.W/f.H)*f.fw/f.W));
   let d=I.R/Math.sin(Math.atan(Math.tan(a)*I.fit))*I.z;
   const th=Math.atan2(I.dir.x,I.dir.z)+I.yo, el=clamp(Math.asin(clamp(I.dir.y,-1,1))+I.po,-.2,1.3), v=new THREE.Vector3(Math.cos(el)*Math.sin(th),Math.sin(el),Math.cos(el)*Math.cos(th));
   HK.ray.set(I.c,v); HK.ray.far=d; const hit=HK.ray.intersectObjects(HK.occ,false).find(h=>!h.object.material.transparent); if(hit) d=Math.max(Math.min(d,I.R*.9),hit.distance-.1);
   const p=I.c.clone().addScaledVector(v,d); HK.cam(p); return {p,v,d,ox:f.ox,oy:f.oy}; }
-function kInspCam(dt){ const I=HK.insp; if(!I) return false; const W=innerWidth, H=innerHeight; I.t+=dt;
+function kInspCam(dt){ const I=HK.insp; if(!I) return false; const W=innerWidth, H=innerHeight; I.t=(performance.now()-I.t0)/1000;   /* 실제 시간 기준(처음 그릴 때 멈칫해도 제때 도착) */
   if(I.out){ const k=Math.min(1,I.t/.65), e=1-ease(k); if(k>=1){ camera.clearViewOffset(); HK.insp=null; } else camera.setViewOffset(W,H,I.ox*e,I.oy*e,W,H); return false; }
   const P=kInspPose(I), k=ease(Math.min(1,I.t/.85));
   camera.position.lerpVectors(I.p0,P.p,k); camLook.lerpVectors(I.l0,I.c,k); I.ox=P.ox*k; I.oy=P.oy*k; camera.setViewOffset(W,H,I.ox,I.oy,W,H);
