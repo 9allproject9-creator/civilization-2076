@@ -111,7 +111,7 @@ body.lobby .hud,body.lobby #touch{opacity:0!important;pointer-events:none}
 .lobby .tag{display:inline-block;font-size:12px;letter-spacing:.08em;color:#f0d9b8;padding:5px 12px;border-radius:999px;border:1px solid rgba(234,165,92,.5);background:rgba(234,165,92,.1)}
 .lobby h1{margin:14px 0 0;font-size:clamp(58px,10vw,104px);line-height:1;letter-spacing:.08em;text-shadow:0 6px 40px rgba(0,0,0,.6)}
 .lobby h1 small{display:inline-block;margin-left:.28em;font-size:.34em;letter-spacing:.2em;color:var(--accent);font-weight:800;vertical-align:.5em}
-.lobby .sub{margin-top:10px;font-size:clamp(14px,2.2vw,18px);color:#e3d9c7}
+.lobby .sub{margin-top:10px;font-size:clamp(14px,2.2vw,18px);color:#e3d9c7} .lobby .soon1k{display:inline-block;margin-top:14px;padding:8px 16px;border-radius:999px;font-size:clamp(13px,2vw,15px);font-weight:800;line-height:1.4;color:#2a1a06;background:linear-gradient(100deg,#f3c95f,#ffeeb0 45%,#efb64e);background-size:220% 100%;box-shadow:0 0 16px rgba(246,200,90,.45);word-break:keep-all;animation:soon1k 3.2s ease-in-out infinite}@keyframes soon1k{0%,100%{background-position:0% 0;box-shadow:0 0 10px rgba(246,200,90,.35)}50%{background-position:100% 0;box-shadow:0 0 22px rgba(246,200,90,.7)}}
 .lobby .btns{justify-content:flex-start;margin-top:24px}
 .lobby .btns button{font-size:17px;padding:13px 28px;box-shadow:0 8px 26px rgba(0,0,0,.35)}
 .lobby .eplabel{margin-top:26px;font-size:12px;letter-spacing:.14em;color:var(--dim)}
@@ -188,7 +188,7 @@ body:has(#caption.show) #prompt{bottom:calc(16% + 118px)}
   <div class="lobby-in">
     <div class="tag">비공식 팬 게임 · 원작 유튜브 「문명」</div>
     <h1>문명<small>2076</small></h1>
-    <div class="sub">세상이 멸망한 지 50년. 다시, 하루가 시작된다.</div>
+    <div class="sub">세상이 멸망한 지 50년. 다시, 하루가 시작된다.</div><div class="soon1k" id="soon1k">🎉 문명 팬게임 방문자 1000명 기념 맵 만드는 중!</div>
     <div class="btns"><button class="pri" id="bCont" style="display:none">▶ 이어하기</button><button class="pri" id="bNew">▶ 처음부터 시작</button><span id="loading">불러오는 중…</span><span id="loadbar"><i></i></span></div>
     <div class="eplabel">에피소드 골라서 시작</div>
     <div class="epwrap"><div class="eps old"><div class="epcol">EP.1 ~ EP.8</div><button class="ep" id="bEp1"><i>EP.1</i><b>「시작」</b><span>새벽, 침낭에서 눈을 뜨다</span></button><button class="ep" id="bEp2"><i>EP.2</i><b>「일상」</b><span>도토리와 냉이국, 쥐구멍 막기</span></button><button class="ep" id="bEp3"><i>EP.3</i><b>「낚시왕」</b><span>다리 위 낚싯줄과 농어 두 마리</span></button><button class="ep" id="bEp4"><i>EP.4</i><b>「첫 삽」</b><span>농사 도감을 찾아 보리를 심다</span></button><button class="ep" id="bEp5"><i>EP.5</i><b>「월동준비」</b><span>도토리묵과 장작 담벼락</span></button><button class="ep" id="bEp6"><i>EP.6</i><b>「과거의 오르골」</b><span>해안도로와 잠들어 있던 멜로디</span></button><button class="ep" id="bEp7"><i>EP.7</i><b>「사라진 밤」</b><span>폭설과 덫, 통째로 비어 버린 시간</span></button><button class="ep" id="bEp8"><i>EP.8</i><b>「석빙고」</b><span>얼음 창고를 꿈꾸며 언 비탈을 파다 · 음성 없이 자막으로 진행</span></button></div><div class="eps new"><div class="epcol">새 이야기 · EP.15 ~ EP.17</div><button class="ep big" id="bEp15"><i>EP.15</i><b>「목욕재계」</b><span>어둠을 걷어 내고, 냇가 노천탕에서 다시 일어서다</span></button><button class="ep big" id="bEp16"><i>EP.16</i><b>「낯선 인연」</b><span>사라져 가는 시간 속에 맡겨 둔 종자, 그리고 달빛 아래 낯선 흰 기둥</span></button><button class="ep big feat" id="bEp17"><i>EP.17<em>NEW</em></i><b>「따뜻한 밥」</b><span>흙바닥에 쓴 첫 대화, 그리고 함께 먹는 보리밥과 배추 재첩국</span></button></div></div>
