@@ -5507,7 +5507,7 @@ function kHouse(){ const M=HK.M, CH=HK.CH, X0=-6.6, X1=3.4, Z0=-5.6, Z1=3.6;
   doorFrame(-6.6,-4.725,.95,true);
   { const hg=HK.door=kgrp(-6.56,0,-4.725+.465), g=kgrp(0,0,-.465,hg); const dm=new THREE.MeshStandardMaterial({color:0x4a4d52,roughness:.45,metalness:.6,envMap:envTex,envMapIntensity:.5}); kb(.05,2.08,.93,dm,0,.01,0,{parent:g}); kb(.03,.32,.14,M.black,.035,.85,-.3,{parent:g}); kb(.005,.14,.07,new THREE.MeshBasicMaterial({color:0x6fb6ff}),.052,1.05,-.3,{parent:g});
     const h=km(new THREE.BoxGeometry(.03,.04,.18),M.chrome,.05,1.0,-.3,g); kb(.012,.06,.06,M.chrome,.04,1.6,0,{parent:g}); }
-  kcol(-6.7,-6.5,-5.2,-4.25); kCorridor();
+  kcol(-6.7,-6.5,-5.2,-4.25); HK.doorCol=colliders[colliders.length-1];
   /* 중문(검은 알루미늄 틀 + 유리, 한 짝은 열어 둠) */
   { const fr=M.black, z0=-5.6, z1=-3.4; kb(.06,.05,z1-z0,fr,-5.4,2.25,(z0+z1)/2); kb(.06,.02,z1-z0,fr,-5.4,0,(z0+z1)/2);
     for(const [za,zb,dx] of [[-5.6,-4.48,0],[-5.58,-4.46,.05]]){ const zc=(za+zb)/2, w=zb-za; kb(.03,2.2,.03,fr,-5.4+dx,.02,za+.015); kb(.03,2.2,.03,fr,-5.4+dx,.02,zb-.015); kb(.03,.03,w,fr,-5.4+dx,.02,zc); kb(.03,.03,w,fr,-5.4+dx,2.19,zc); kb(.03,.03,w,fr,-5.4+dx,1.05,zc); const gl=kb(.008,2.15,w-.03,M.glass,-5.4+dx,.04,zc); gl.renderOrder=2; }
@@ -5538,7 +5538,7 @@ function kFurniture(){ const M=HK.M, CH=HK.CH;
     shoe(-6.25,-3.8,.15,0x2d3a52); shoe(-6.12,-3.78,.2,0x2d3a52); shoe(-5.8,-3.75,-.1,0xe8e3da); shoe(-5.67,-3.73,-.05,0xe8e3da);
     km(new THREE.CylinderGeometry(.09,.08,.45,16),M.metalD,-6.45,.15,-3.58); km(new THREE.CylinderGeometry(.012,.012,.85,6),new THREE.MeshStandardMaterial({color:0x1d3557,roughness:.6}),-6.43,.5,-3.56).rotation.z=.08; }
   /* 화장실: 욕조·변기·세면대(조명 거울) */
-  { kb(.72,.55,1.55,M.porcel,-6.24,0,-2.3,{col:true}); kb(.6,.02,1.4,new THREE.MeshStandardMaterial({color:0xdfe7ea,roughness:.1}),-6.24,.5,-2.3);
+  { kTub15();   /* 욕조: EP.15 「목욕재계」의 아크릴 욕조(사용자 요청) */
     kb(.035,.2,.035,M.chrome,-6.5,.55,-1.65);
     const toilet=kgrp(-5.15,0,-1.5); kRB(.38,.42,.5,.12,M.porcel,0,.21,-.02,toilet); kRB(.4,.35,.18,.04,M.porcel,0,.6,.18,toilet); kRB(.38,.04,.46,.15,M.porcel,0,.44,-.03,toilet); kcol(-5.35,-4.95,-1.75,-1.26,0,.8);
     kb(.5,.5,.42,M.glossW,-3.52,.35,-2.3,{col:true}); kb(.4,.12,.36,M.porcel,-3.55,.85,-2.3); km(new THREE.CylinderGeometry(.012,.012,.18,8),M.chrome,-3.36,1.05,-2.3);
@@ -5632,8 +5632,7 @@ function kCity(){ const O=HK.O, gy=-O.y;
   HK.cityMat=mat;
   const B=[]; /* [x,z,w,d,h,ry,style] (O 기준, 땅 y=−70) */
   /* 우리 동(이 집을 뺀 나머지) */
-  B.push([-16.25,-1.0,15.5,10.1,84.4,0,1],[-7.65,.55,1.7,7.0,84.4,0,1],[-7.65,-4.55,1.7,2.9,69.65,0,1,0],[-7.65,-4.55,1.7,2.9,84.4-72.75,0,1,72.75], /* 현관 밖 복도 자리(x −8.5~−6.8, z −6.0~−3.1, 이 층)만 비움 */
-    [10.8,-1.0,14.3,10.1,84.4,0,1],[-1.575,-1.0,10.45,10.1,69.65,0,1,0],[-1.575,-1.0,10.45,10.1,84.4-72.75,0,1,72.75]);
+  B.push([-15.4,-1.0,17.2,10.1,84.4,0,1],[10.8,-1.0,14.3,10.1,84.4,0,1],[-1.575,-1.0,10.45,10.1,69.65,0,1,0],[-1.575,-1.0,10.45,10.1,84.4-72.75,0,1,72.75]);
   /* 같은 단지 다른 동 */
   const sib=[[-72,78,40,14,84,.05],[62,98,40,14,90,-.04],[-150,34,38,14,78,.02],[152,42,40,14,84,-.03],[0,-88,40,14,84,0],[-92,-80,38,14,81,.03],[96,-78,40,14,87,-.02],[-24,178,44,14,96,.03],[118,196,40,14,90,0],[-170,150,40,14,84,-.05]];
   for(const s of sib) B.push([s[0],s[1],s[2],s[3],s[4],s[5],1]);
@@ -5778,6 +5777,7 @@ function kDesk(){ const M=HK.M; const LY=K_LAYOUTS[HK.layout]||K_LAYOUTS.A, F=kF
 const kRig=c=>[c.hips.parent,c.hips,c.spine,c.chest,c.neck,c.head,c.ua[0],c.fa[0],c.hd[0],c.ua[1],c.fa[1],c.hd[1],c.th[0],c.sh[0],c.ft[0],c.th[1],c.sh[1],c.ft[1]];
 function kMunmyeong(){ const r2=makeCharacter(); HK.r2=r2; HK.F.ds.inner.add(r2.root);
   const A=kRig(r2), B=kRig(char), proc=A.map(b=>b.position.clone());
+  HK.charB0=B.map(b=>b.position.clone()); HK.charV0={mv:char.model.visible,mm:char.mesh.material.visible,hm:char.headMesh.material.visible,arm:char.armOut}; /* 현관문으로 이야기 맵에 나갈 때 되돌린다 */
   A.forEach((b,i)=>{ if(i>=2) b.position.copy(B[i].position); }); /* 두 번째 뼈대 = 로딘 모델 관절 위치 */
   B.forEach((b,i)=>{ if(i>=2) b.position.copy(proc[i]); }); /* 나 = 코드로 만든 몸의 원래 관절 위치 */
   const src=char.model, PK={value:0}; /* 사용자 요청: 가방을 누르거나 색을 바꾸지 않는다 */
@@ -5959,7 +5959,7 @@ function kBuild(){ if(window.__hkLayout) HK.layout=window.__hkLayout; HK.T=kText
   T.letter=canvasTex(680,500,(g,w,h)=>{ g.fillStyle='#f7f1e3'; g.fillRect(0,0,w,h); g.strokeStyle='rgba(180,150,100,.35)'; for(let y=70;y<h-20;y+=26){ g.beginPath(); g.moveTo(40,y); g.lineTo(w-40,y); g.stroke(); } g.fillStyle='#3a2f22'; g.textAlign='left'; g.textBaseline='alphabetic';
     const L=K_LETTER.split('\n'); g.font=`700 22px ${KF}`; g.fillText(L[0],44,52); g.font=`17px ${KF}`; let y=92; for(let i=1;i<L.length;i++){ if(!L[i]){ y+=8; continue; } if(i===L.length-1){ g.textAlign='right'; g.font=`700 17px ${KF}`; g.fillText(L[i],w-44,y+8); } else g.fillText(L[i],44,y); y+=22.5; } });
   HK.M=kMats(); kHouse(); kFurniture(); kScreens(); kDesk(); kMunmyeong(); kItems(); kCity();
-  A({p:()=>KV(-6.3,-.08,-4.72),r:.62,when:()=>HK.on&&!HK.cardOpen&&!HK.going&&!seq,label:'현관문 열고 2076 세계로 나가기',run:kDoorOut});
+  A({p:()=>KV(-6.3,-.08,-4.72),r:.62,when:()=>HK.on&&!HK.cardOpen&&!HK.doorOpen&&!seq,label:'현관문 열기 — 문 밖은 2076년 세계',run:kDoorOpen});
   HK.pick=HK.items.map(o=>o.obj); occluders.push(...HK.occ); HK.built=true; }
 
 /* ---- 매 프레임 ---- */
@@ -5969,21 +5969,23 @@ function kStep(dt){ HK.t+=dt; const t=HK.t;
   _kTv+=dt; if(_kTv>(isTouch?1/12:1/20)){ kDrawTV(_kTv); _kTv=0; }
   _kMon+=dt; if(_kMon>1/10){ kDrawMonL(); kDrawMonR(); _kMon=0; }
   const tt=(t-HK.tvT0)%15, hue=(.75+.1*Math.sin(t*.8))%1; HK.L.tv.color.setHSL(hue,.45,.68); HK.L.tv.intensity=(tt>2.6&&tt<3.4?2.6:1.5)+.25*Math.sin(t*5); HK.tvGlow.material.color.setHSL(hue,.8,.5);
-  kSteamStep(HK.cookerSteam,dt); kSteamStep(HK.riceSteam,dt); kCabStep(dt);
+  kSteamStep(HK.cookerSteam,dt); kSteamStep(HK.riceSteam,dt); kSteamStep(HK.bathSteam,dt); kCabStep(dt);
   HK.fans.forEach((f,i)=>f.material.color.setHSL((t*.12+i*.12)%1,.9,.6));
   for(const o of HK.items){ o.sprite.visible=!HK.seen.has(o.id); if(o.sprite.visible){ o.sprite.position.y=o.spark[1]+Math.sin(t*2.4+o.spark[0])*.03; o.sprite.material.opacity=.65+.35*Math.sin(t*4+o.spark[2]); } }
   HK.anim=HK.anim.filter(a=>{ a.t+=dt; const k=Math.min(1,a.t/a.dur); a.fn(k,a.t); return k<1; });
   const d=new Date(), hr=d.getHours()%12+d.getMinutes()/60, mn=d.getMinutes()+d.getSeconds()/60; HK.clock.h.rotation.x=hr/12*Math.PI*2; HK.clock.m.rotation.x=mn/60*Math.PI*2;
   const locked=document.pointerLockElement===canvas; document.body.classList.toggle('plock',locked&&!seq);
-  if(locked&&!seq){ _kAim+=dt; if(_kAim>.1){ _kAim=0; HK.aim=kPickAt(0,0); $('hkDot').classList.toggle('on',!!HK.aim); } } }
+  if(locked&&!seq){ _kAim+=dt; if(_kAim>.1){ _kAim=0; HK.aim=kPickAt(0,0); $('hkDot').classList.toggle('on',!!HK.aim); } }
+  if(HK.portalOn){ const lx=player.pos.x-HK.O.x, lz=player.pos.z-HK.O.z; if(lx<-6.5&&Math.abs(lz+4.725)<.55) kCross(); } }   /* 문턱을 넘으면 이야기 맵으로 */
 
 /* ---- 들어가기·나가기 ---- */
 function kEnter(){ if(HK.on) return; const n=$('notice1k'); if(n) n.classList.add('off');
+  HK.sun0=sun.castShadow; HK.fog0={n:scene.fog.near,f:scene.fog.far}; HK.hemiG0=hemi.groundColor.getHex();   /* 이야기 맵으로 나갈 때 되돌릴 값 */
   initAudio(); $('start').style.display='none'; document.body.classList.remove('lobby'); document.body.classList.add('home1k');
   if(!HK.built) kBuild(); kLoadProps();
   HK.on=true; HK.root.visible=true; try{ renderer.compileAsync&&renderer.compileAsync(HK.root,camera,scene).catch(()=>{}); }catch(e){}   /* 집 재질을 미리 준비(처음 보는 곳에서 멈칫하지 않게, 기다리지 않음) */ started=true; ended=false; stage='home1k';
   SNOW.value=0; if(typeof SPRING!=='undefined') SPRING.value=0; Object.assign(WX,{gray:0,fall:0,blue:0,tg:0,tf:0,tb:0}); sun.castShadow=false;
-  char.root.visible=true; sleepHead.visible=false; lieNow=false; player.pos.copy(KV(-6.05,-.08,-3.95)); player.y=player.pos.y; player.theta=Math.PI/2; player.pose='stand'; yaw=-Math.PI/2; pitch=.22;
+  char.root.visible=false; HK.fp=true; sleepHead.visible=false; lieNow=false;   /* 집 안은 1인칭(사용자 요청: 내 눈으로 보듯) */ player.pos.copy(KV(-6.05,-.08,-3.95)); player.y=player.pos.y; player.theta=Math.PI/2; player.pose='stand'; yaw=-Math.PI/2; pitch=.22;
   tod.t=tod.target=1.2; updateHUD(); $('fade').style.opacity='0';
   camera.position.copy(KV(-6.3,1.6,-3.95)); camLook.copy(KV(-3,1.3,-4.2));
   const F=HK.F.ds.inner, W3=(x,y,z)=>F.localToWorld(new THREE.Vector3(x,y,z)), CW=(p,l,p2,l2)=>[W3(...p),W3(...l),p2?W3(...p2):null,l2?W3(...l2):null];
@@ -5992,16 +5994,16 @@ function kEnter(){ if(HK.on) return; const n=$('notice1k'); if(n) n.classList.ad
     {cam:C(KA(-1.9,1.6,-.5),KA(1.5,1.1,2.1),KA(-1.0,1.5,.15),KA(1.7,1.15,2.0)),dur:4.2,cut:true},
     {cam:CW([3.0,1.55,2.35],[1.0,1.0,1.6],[2.75,1.5,2.0],[1.0,1.0,1.6]),dur:3.6,cut:true,fn(){ kTitle(false); }},
     {cam:C(KA(.6,1.55,.5),KA(3.3,1.45,1.55),KA(1.1,1.5,.8),KA(3.3,1.45,1.55)),dur:3.0,cut:true},
-  ],()=>{ hint(isTouch?'집 안을 둘러보며 반짝이는 기념 소품을 찾아보세요! 가까이 가서 E 버튼, 또는 소품을 직접 눌러도 돼요.':'집 안을 둘러보며 반짝이는 기념 소품을 찾아보세요! 가까이 가서 E, 또는 소품을 직접 클릭해도 돼요.',6); });
+  ],()=>{ pitch=.06; hint(isTouch?'집 안을 둘러보며 반짝이는 기념 소품을 찾아보세요! 가까이 가서 E 버튼, 또는 소품을 직접 눌러도 돼요.':'집 안을 둘러보며 반짝이는 기념 소품을 찾아보세요! 가까이 가서 E, 또는 소품을 직접 클릭해도 돼요.',6); });
   setTimeout(()=>kTitle(false),9000); canvas.focus(); }
 function kExit(){ $('fade').style.opacity='1'; try{ sessionStorage.setItem('civ2076_skipNotice','1'); }catch(e){} setTimeout(()=>location.reload(),450); }
 
 /* ---- 게임 쪽 연결(감싸기) ---- */
 { const _save=save; save=function(){ if(HK.on) return; _save(); }; }
 { const _tg=target; target=function(){ if(HK.on) return null; return _tg(); }; }
-{ const _hud=updateHUD; updateHUD=function(){ if(!HK.on){ _hud(); return; } $('epl').textContent='🎉 방문자 1,000명 돌파 기념 · 문명님 집'; $('obj').textContent=`기념 소품 찾기 (${HK.seen.size}/${HK.items.length})`; $('inv').innerHTML=(isTouch?'· 가까이 가서 E 버튼<br>· 소품을 직접 눌러도 돼요':'· 가까이 가서 E<br>· 소품을 직접 클릭해도 돼요')+'<br>· 현관문으로 나가면 2076 세계로'; }; }
+{ const _hud=updateHUD; updateHUD=function(){ if(!HK.on){ _hud(); return; } $('epl').textContent='🎉 방문자 1,000명 돌파 기념 · 문명님 집'; $('obj').textContent=`기념 소품 찾기 (${HK.seen.size}/${HK.items.length})`; $('inv').innerHTML=(isTouch?'· 가까이 가서 E 버튼<br>· 소품을 직접 눌러도 돼요':'· 가까이 가서 E<br>· 소품을 직접 클릭해도 돼요')+'<br>· 현관문을 열면 바로 2076년 세계'; }; }
 { const _u3=updateEP3; updateEP3=function(dt){ if(HK.on){ kStep(dt); return; } _u3(dt); }; }
-{ const _tod=applyTOD; applyTOD=function(t){ _tod(t); if(!HK.on) return; sun.intensity=0; hemi.intensity=.55; hemi.color.setHex(0xfff1e0); hemi.groundColor.setHex(0x6b5c4c); renderer.toneMappingExposure=HK.exp||1.05; scene.fog.near=160; scene.fog.far=1350; }; }
+{ const _tod=applyTOD; HK.todRaw=_tod; applyTOD=function(t){ _tod(t); if(!HK.on) return; sun.intensity=0; hemi.intensity=.55; hemi.color.setHex(0xfff1e0); hemi.groundColor.setHex(0x6b5c4c); renderer.toneMappingExposure=HK.exp||1.05; scene.fog.near=160; scene.fog.far=1350; }; }
 { const _gh=groundH; groundH=function(x,z,curY){ if(HK.built){ const lx=x-HK.O.x, lz=z-HK.O.z; if(lx>-7&&lx<4&&lz>-6.2&&lz<4.3) return HK.O.y+((lx<-5.4&&lz<-3.4)?-.08:0); } return _gh(x,z,curY); }; }
 HK.cam=v=>{ const O=HK.O; v.x=clamp(v.x,O.x-6.48,O.x+3.28); v.z=clamp(v.z,O.z-5.48,O.z+3.48); v.y=clamp(v.y,O.y+.35,O.y+HK.CH-.1); };
 /* 시작 화면 버튼·화면 요소·스타일 */
@@ -6324,13 +6326,6 @@ function kPainting(){ const g=kgrp(-6.565,1.35,1.2); g.rotation.y=Math.PI/2; con
   km(kMerge([kG(new THREE.BoxGeometry(.8,.03,.03),0,.3,.015),kG(new THREE.BoxGeometry(.8,.03,.03),0,-.3,.015),kG(new THREE.BoxGeometry(.03,.63,.03),.385,0,.015),kG(new THREE.BoxGeometry(.03,.63,.03),-.385,0,.015)]),fm,0,0,0,g);
   km(new THREE.PlaneGeometry(.74,.57),new THREE.MeshStandardMaterial({map:HK.T.paint,roughness:.85}),0,0,.012,g); }
 
-/* ---- 현관 밖 복도(문이 열릴 때만 보인다) ---- */
-function kCorridor(){ const M=HK.M, S=o=>new THREE.MeshStandardMaterial(o); const g=HK.outside=kgrp(); g.visible=false; HK.cur=g; const wl=S({color:0xe4e1da,roughness:.85,emissive:0xd8d2c6,emissiveIntensity:.55});
-  kPlane(1.6,2.9,new THREE.MeshStandardMaterial({map:HK.T.tile,roughness:.35,emissive:0x8a867e,emissiveIntensity:.5}),-7.65,-.08,-4.55,1.2); kPlane(1.6,2.9,new THREE.MeshBasicMaterial({color:0xf2efe8}),-7.65,2.3,-4.55,0,true);
-  kb(.05,2.42,2.9,wl,-8.45,-.1,-4.55); kb(1.6,2.42,.05,wl,-7.65,-.1,-5.98); kb(1.6,2.42,.05,wl,-7.65,-.1,-3.12);
-  kb(.02,2.05,1.0,M.steel,-8.42,-.08,-4.7); kb(.022,2.05,.006,M.black,-8.41,-.08,-4.7); kb(.02,.12,.2,new THREE.MeshBasicMaterial({color:0x111111}),-8.415,2.08,-4.7); kb(.004,.06,.1,new THREE.MeshBasicMaterial({color:0xff9a3c}),-8.403,2.11,-4.7);
-  kb(.5,.02,.5,M.ledW,-7.7,2.27,-4.7); HK.cur=null; }
-
 /* ---- E로 보기: 카메라가 소품 앞으로 천천히 다가가고(은은한 보조등), 설명은 옆 패널(휴대폰 세로는 아래) ---- */
 /* d = 소품 가운데에서 카메라 쪽 방향(집 좌표), fit = 빈 화면에서 차지하는 정도, c = 가운데 보정, R = 크기 보정 */
 const K_CAM={ mm:{d:lp=>lp.x<.7?[-.45,.4,-.9]:[.45,.4,-.9],fit:.75,c:[0,.3,.32],R:.55}, tv:{d:[-1,.02,0],fit:.92}, trophy:{d:[-1,.32,.3],fit:.6}, rice:{d:[0,1.05,.85],fit:.82},
@@ -6344,44 +6339,89 @@ function kInspOpen(o){ const cfg=K_CAM[o.id]||{d:[0,.6,1],fit:.6}; const bx=new 
   const L=HK.L.bed; if(!HK.L0) HK.L0={p:L.position.clone(),i:L.intensity,d:L.distance,c:L.color.getHex()};
   HK.insp={o,c,R,dir:new THREE.Vector3(...d).normalize(),fit:cfg.fit,p0:camera.position.clone(),l0:camLook.clone(),t:0,t0:performance.now(),yo:0,po:0,z:1,ox:0,oy:0};
   document.body.classList.add('hkInsp'); if(o.fr==='cab') HK.cabWant=1; }
-function kInspClose(){ const I=HK.insp; if(!I||I.out) return; I.out=true; I.t=0; I.t0=performance.now(); camReturn=.75; char.root.visible=true; document.body.classList.remove('hkInsp'); HK.cabWant=0;
+function kInspClose(){ const I=HK.insp; if(!I||I.out) return; I.out=true; I.t=0; I.t0=performance.now(); I.pc=camera.position.clone(); I.lc=camLook.clone(); camReturn=.75; if(!HK.fp) char.root.visible=true; document.body.classList.remove('hkInsp'); HK.cabWant=0;
   const L=HK.L.bed, s=HK.L0; if(s){ L.position.copy(s.p); L.intensity=s.i; L.distance=s.d; L.color.setHex(s.c); } }
 function kInspPose(I){ const f=kFree(), tv=Math.tan(camera.fov*Math.PI/360), a=Math.min(Math.atan(tv*f.fh/f.H),Math.atan(tv*(f.W/f.H)*f.fw/f.W));
   let d=I.R/Math.sin(Math.atan(Math.tan(a)*I.fit))*I.z;
   const th=Math.atan2(I.dir.x,I.dir.z)+I.yo, el=clamp(Math.asin(clamp(I.dir.y,-1,1))+I.po,-.2,1.3), v=new THREE.Vector3(Math.cos(el)*Math.sin(th),Math.sin(el),Math.cos(el)*Math.cos(th));
   HK.ray.set(I.c,v); HK.ray.far=d; const hit=HK.ray.intersectObjects(HK.occ,false).find(h=>!h.object.material.transparent); if(hit) d=Math.max(Math.min(d,I.R*.9),hit.distance-.1);
   const p=I.c.clone().addScaledVector(v,d); HK.cam(p); return {p,v,d,ox:f.ox,oy:f.oy}; }
-function kInspCam(dt){ const I=HK.insp; if(!I) return false; const W=innerWidth, H=innerHeight; I.t=(performance.now()-I.t0)/1000;   /* 실제 시간 기준(처음 그릴 때 멈칫해도 제때 도착) */
-  if(I.out){ const k=Math.min(1,I.t/.65), e=1-ease(k); if(k>=1){ camera.clearViewOffset(); HK.insp=null; } else camera.setViewOffset(W,H,I.ox*e,I.oy*e,W,H); return false; }
+function kInspCam(dt){ const I=HK.insp; if(!I) return kFP(dt); const W=innerWidth, H=innerHeight; I.t=(performance.now()-I.t0)/1000;   /* 실제 시간 기준(처음 그릴 때 멈칫해도 제때 도착) */
+  if(I.out){ const k=Math.min(1,I.t/.65), e=1-ease(k); if(k>=1){ camera.clearViewOffset(); HK.insp=null; } else camera.setViewOffset(W,H,I.ox*e,I.oy*e,W,H); return kFP(dt); }
   const P=kInspPose(I), k=ease(Math.min(1,I.t/.85));
   camera.position.lerpVectors(I.p0,P.p,k); camLook.lerpVectors(I.l0,I.c,k); I.ox=P.ox*k; I.oy=P.oy*k; camera.setViewOffset(W,H,I.ox,I.oy,W,H);
-  char.root.visible=k<.3;
+  if(!HK.fp) char.root.visible=k<.3;
   if(I.o.id!=='tv'){ const L=HK.L.bed, side=new THREE.Vector3().crossVectors(P.v,camera.up).normalize(), ld=clamp(P.d*.9,.35,1.0);
     L.position.copy(I.c).addScaledVector(P.v,ld*.75).addScaledVector(camera.up,ld*.55).addScaledVector(side,-ld*.35).sub(HK.O); L.color.setHex(0xfff1e0); L.distance=ld*3; L.intensity=3.2*ld*ld*k; }
   return true; }
 /* 장식장 유리문 여닫기(매 프레임) */
 function kCabStep(dt){ if(!HK.cabDoors) return; HK.cabK+=(HK.cabWant-HK.cabK)*Math.min(1,dt*4); const e=ease(clamp(HK.cabK,0,1)); for(const h of HK.cabDoors) h.rotation.y=-h.userData.dir*1.55*e; }
 
-/* ---- 현관문 → 2076 세계(페이지를 새로 불러 이야기 쪽 상태를 깨끗하게 한 뒤 고르는 창) ---- */
-function kDoorOut(){ if(HK.going||seq) return; HK.going=true; if(HK.cardOpen) kCardClose(); for(const k in keys) keys[k]=false; joy.x=joy.y=0;
-  const D=HK.door; HK.outside.visible=true; player.theta=-Math.PI/2; player.pose='stand';
-  char.root.visible=false;   /* 내 눈으로 보듯: 문 앞으로 다가가며 문이 열린다 */
-  play([{cam:C(KA(-5.5,1.5,-4.72),KA(-7.6,1.32,-4.72),KA(-6.05,1.5,-4.72),KA(-8.2,1.3,-4.62)),dur:2.6,cut:false,fn(){ kDoorBeep(); kReact('door',1.55,k=>{ const q=clamp((k*1.55-.45)/1.1,0,1); D.rotation.y=ease(q)*1.25; }); }}],
-    ()=>{ $('fade').style.opacity='1'; try{ sessionStorage.setItem('civ2076_skipNotice','1'); sessionStorage.setItem('civ2076_toWorld','1'); }catch(e){} setTimeout(()=>location.reload(),500); }); }
-function kWorldPop(){ const sv=loadSave(), has=!!(sv&&sv.stage&&sv.stage!=='wake'), ct=$('bCont').textContent; const d=document.createElement('div'); d.id='hkOut'; d.setAttribute('role','dialog');
-  d.innerHTML=`<div class="in"><small>문명님 집 현관을 나섰어요</small><b>2076년 세계로</b><p>멸망한 지 50년 된 세상이에요.<br>어디서부터 걸어 볼까요?</p><div class="bt">${has?`<button type="button" data-k="c">${ct}</button>`:''}<button type="button" data-k="n"${has?' class="sub"':''}>▶ 처음부터 시작</button><button type="button" data-k="l" class="sub">로비로</button></div></div>`;
-  document.body.appendChild(d);
-  d.querySelectorAll('button').forEach(b=>b.onclick=()=>{ const k=b.dataset.k; if(k==='l'){ d.remove(); return; } const go=()=>{ d.remove(); (k==='c'?$('bCont'):$('bNew')).click(); };
-    if(document.body.classList.contains('loading')){ b.textContent='불러오는 중… 잠시만요'; const t=setInterval(()=>{ if(!document.body.classList.contains('loading')){ clearInterval(t); go(); } },300); return; } go(); }); }
-{ const st=document.createElement('style'); st.textContent=`
-#hkOut{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(4,4,6,.6)}
-#hkOut .in{width:min(420px,94vw);background:#16171a;border:1.5px solid rgba(240,192,96,.75);border-radius:16px;padding:22px 22px 18px;text-align:center;color:#f3efe6;box-shadow:0 20px 60px rgba(0,0,0,.6);animation:n1kIn .35s ease-out both}
-#hkOut small{display:block;font-size:13px;font-weight:800;color:#f0b955;letter-spacing:.04em} #hkOut b{display:block;margin-top:6px;font-size:26px;font-weight:900;letter-spacing:.02em} #hkOut p{margin:10px 0 0;font-size:15px;line-height:1.6;color:#d9d2c4}
-#hkOut .bt{display:flex;flex-direction:column;gap:8px;margin-top:16px} #hkOut button{font:inherit;font-size:16px;font-weight:800;padding:11px 18px;border-radius:999px;border:0;background:#f0b955;color:#2a1a06;cursor:pointer} #hkOut button.sub{background:rgba(255,255,255,.12);color:#f3efe6;font-size:14px;padding:9px 18px}`;
-  document.head.appendChild(st); }
-try{ if(sessionStorage.getItem('civ2076_toWorld')){ sessionStorage.removeItem('civ2076_toWorld'); setTimeout(kWorldPop,0); } }catch(e){}
+/* ---- 현관문 = 2076 세계로 난 문 (2026-11-30 밤, 사용자 요청 "현관문 열면 열자마자 문 밖에 그 문명 맵이 있는거야. 로비 화면으로 가지면 안돼") ----
+   문 너머는 이야기 맵의 창고 집 철문 바로 바깥(마당 쪽)이다. 문이 열려 있는 동안 그 자리를 이야기 맵의 빛·하늘로 따로 그려 문틀에 붙이고(비스듬한 앞면 자르기),
+   문턱을 넘으면 집을 끄고 그 자리에 그대로 서서(1인칭 눈 → 문명님 등 뒤 카메라) 이야기를 이어 간다. 페이지를 새로 부르지 않는다. */
+const K_DH=new THREE.Vector3(-6.6,-.08,-4.725);   /* 집 문(집 좌표, 바깥쪽 = −x) */
+let K_DW=null;                                       /* 이야기 맵 문(창고 집 앞벽 바깥면 z 13.0, 바깥쪽 = +z) */
+function kDW(){ if(!K_DW){ K_DW=new THREE.Vector3(-.5,0,13.03); K_DW.y=groundH(-.5,13.35,0); } return K_DW; }
+const kMapP=w=>{ const D=kDW(), dx=w.x-HK.O.x-K_DH.x, dy=w.y-HK.O.y-K_DH.y, dz=w.z-HK.O.z-K_DH.z; return new THREE.Vector3(D.x+dz,D.y+dy,D.z-dx); };
+const K_QR=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),Math.PI/2), _kSz=new THREE.Vector2();
+function kOblique(cam,plane){ const p=plane.clone().applyMatrix4(cam.matrixWorldInverse), cp=new THREE.Vector4(p.normal.x,p.normal.y,p.normal.z,p.constant), m=cam.projectionMatrix.elements, q=new THREE.Vector4();
+  q.x=(Math.sign(cp.x)+m[8])/m[0]; q.y=(Math.sign(cp.y)+m[9])/m[5]; q.z=-1; q.w=(1+m[10])/m[14]; cp.multiplyScalar(2/cp.dot(q)); m[2]=cp.x; m[6]=cp.y; m[10]=cp.z+1; m[14]=cp.w; }
+function kPortalInit(){ if(HK.prt) return; renderer.getDrawingBufferSize(_kSz); const s=isTouch?.5:.7;
+  const rt=new THREE.WebGLRenderTarget(Math.max(64,_kSz.x*s|0),Math.max(64,_kSz.y*s|0),{type:THREE.HalfFloatType});
+  HK.prt={rt,cam:new THREE.PerspectiveCamera(),s,plane:new THREE.Plane().setFromNormalAndCoplanarPoint(new THREE.Vector3(0,0,1),kDW())};
+  const mat=new THREE.ShaderMaterial({uniforms:{tP:{value:rt.texture},uRes:{value:_kSz.clone()},uK:{value:1}},vertexShader:'void main(){ gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
+    fragmentShader:'uniform sampler2D tP; uniform vec2 uRes; uniform float uK;\nvoid main(){ gl_FragColor=vec4(texture2D(tP,gl_FragCoord.xy/uRes).rgb*uK,1.);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}'});
+  const m=HK.portal=km(new THREE.PlaneGeometry(.97,2.2),mat,K_DH.x,K_DH.y+1.1,K_DH.z,HK.root); m.rotation.y=Math.PI/2; m.visible=false;
+  /* 이야기 맵 쪽에도 같은 문짝: 밖으로 열리는 모습이 문 너머(이야기 맵 그림)에 이어져 보이게 */
+  const hw=new THREE.Vector3(HK.O.x-6.56,HK.O.y,HK.O.z-4.26), dw=HK.doorW=new THREE.Group(); dw.position.copy(kMapP(hw)); dw.add(HK.door.children[0].clone(true)); dw.visible=false; scene.add(dw); }
+const _kFr=new THREE.Frustum(), _kM4=new THREE.Matrix4(), _kBx=new THREE.Box3();
+function kPortalRender(){ const P=HK.prt; if(!HK.portalOn||!P) return;
+  camera.updateMatrixWorld(); _kM4.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse); _kFr.setFromProjectionMatrix(_kM4); if(!_kFr.intersectsBox(_kBx.setFromObject(HK.portal))) return;   /* 문이 화면에 없으면 그리지 않는다 */
+  if(isTouch&&(P.n=(P.n||0)+1)%2) return;   /* 휴대폰은 두 장에 한 번(문 너머는 천천히 바뀌어도 티가 안 난다) */
+  renderer.getDrawingBufferSize(_kSz); const w=Math.max(64,_kSz.x*P.s|0), h=Math.max(64,_kSz.y*P.s|0); if(P.rt.width!==w||P.rt.height!==h) P.rt.setSize(w,h); HK.portal.material.uniforms.uRes.value.copy(_kSz);
+  camera.updateMatrixWorld(); const c=P.cam; c.position.copy(kMapP(camera.position)); c.quaternion.copy(K_QR).multiply(camera.quaternion); c.updateMatrixWorld(); c.matrixWorldInverse.copy(c.matrixWorld).invert();
+  c.fov=camera.fov; c.aspect=camera.aspect; c.near=camera.near; c.zoom=camera.zoom; c.far=Math.min(camera.far,HK.fog0.f+60);   /* 안개 너머(어차피 안 보임)는 그리지 않는다 */
+  if(camera.view&&camera.view.enabled){ const v=camera.view; c.setViewOffset(v.fullWidth,v.fullHeight,v.offsetX,v.offsetY,v.width,v.height); } else c.clearViewOffset(); c.updateProjectionMatrix(); kOblique(c,P.plane); c.projectionMatrixInverse.copy(c.projectionMatrix).invert(); c.matrixWorldAutoUpdate=false;
+  HK.doorW.rotation.y=Math.PI/2+HK.door.rotation.y;
+  const hv=HK.root.visible, sp=sky.position.clone(), fn=scene.fog.near, ff=scene.fog.far, hg=hemi.groundColor.getHex(), sh=renderer.shadowMap.autoUpdate;
+  HK.root.visible=false; HK.doorW.visible=true; sky.position.copy(c.position); sky.scale.setScalar(Math.min(1,(c.far-20)/1000)); HK.todRaw(HK.wTod); scene.fog.near=HK.fog0.n; scene.fog.far=HK.fog0.f; hemi.groundColor.setHex(HK.hemiG0); renderer.shadowMap.autoUpdate=false;
+  const wExp=renderer.toneMappingExposure, old=renderer.getRenderTarget(); renderer.setRenderTarget(P.rt); renderer.clear(); renderer.render(scene,c); renderer.setRenderTarget(old);
+  renderer.shadowMap.autoUpdate=sh; applyTOD(tod.t); scene.fog.near=fn; scene.fog.far=ff; hemi.groundColor.setHex(hg); sky.position.copy(sp); sky.scale.setScalar(1); HK.root.visible=hv;
+  HK.portal.material.uniforms.uK.value=wExp/Math.max(.01,renderer.toneMappingExposure); }
+/* 문을 열 때(아직 집 안): 이야기를 어디서부터 할지 정하고 이야기 맵 모습을 맞춘다 — 이어하기 기록이 있으면 그 이야기, 없으면 EP.1 '채비를 마치고 밖으로 나서기' 다음(리어카 방수포 들춰 보기) */
+function kWorldPrep(){ const sv=loadSave(); let st='tarp', has=false;
+  if(sv&&sv.stage&&sv.stage!=='wake'&&ORDER.includes(sv.stage)){ has=true; st=sv.stage; sticks=sv.sticks||sticks; tied=sv.tied||tied; acorns=sv.acorns||acorns; stones=sv.stones||stones; ash=sv.ash||ash; cut=sv.cut||cut; pick=sv.pick||pick; spread=sv.spread||spread; snags=sv.snags||snags;
+    const NX={end1:'e2_check',end2:'e3_trap',end3:'e4_search',end4:'e5_open',end5:'e6_intro',end6:'e7_fish',end7:'e8_door',end8:'e15_bucket',end15:'e16_seal',e16_wake:'e16_check',end16:'e17_fire',e17_wake:'e17_ice'}; if(NX[st]) st=NX[st]; }
+  stage=st; HK.wHas=has; if(has&&sv.c&&SI(stage)>=SI('pull')){ cart.x=sv.c[0]; cart.z=sv.c[1]; cart.yaw=sv.c[2]; cart.y=groundH(cart.x,cart.z,0); }
+  applyVisuals(); placeCart(); HK.wTod=TOD[stage]!=null?TOD[stage]:.1; }
+function kDoorOpen(){ if(HK.doorOpen||seq||!HK.on) return; HK.doorOpen=true; try{ unlockVoice(); }catch(e){} kDoorBeep();
+  kWorldPrep(); kPortalInit(); HK.portalOn=true; HK.portal.visible=true; if(HK.doorCol) HK.doorCol.y0=99;
+  kReact('door',1.3,k=>{ HK.door.rotation.y=ease(clamp((k*1.3-.35)/.95,0,1))*1.35; });
+  setTimeout(()=>{ if(HK.on) hint('문 밖이 바로 2076년 세계예요. 그대로 걸어 나가 보세요.',3.5); },900); }
+/* 문턱을 넘는 순간: 집을 끄고 같은 자리·같은 눈높이의 이야기 맵으로. 카메라는 눈 → 문명님 등 뒤로 부드럽게 */
+function kCross(){ if(!HK.on) return; if(HK.cardOpen) kCardClose();
+  const wp=kMapP(player.pos), ce=kMapP(camera.position), cl=kMapP(camLook);
+  HK.on=false; HK.fp=false; HK.portalOn=false; HK.root.visible=false; HK.doorW.visible=true; document.body.classList.remove('home1k','hkInsp','plock'); kTitle(false);
+  { const B=kRig(char), V0=HK.charV0; if(HK.charB0) B.forEach((b,i)=>b.position.copy(HK.charB0[i])); if(V0){ char.model.visible=V0.mv; char.mesh.material.visible=V0.mm; char.headMesh.material.visible=V0.hm; char.armOut=V0.arm; } }
+  char.root.visible=true; sun.castShadow=HK.sun0; scene.fog.near=HK.fog0.n; scene.fog.far=HK.fog0.f; hemi.groundColor.setHex(HK.hemiG0);
+  for(const o of HK.occ){ const i=occluders.indexOf(o); if(i>=0) occluders.splice(i,1); }
+  player.pos.set(wp.x,groundH(wp.x,wp.z,wp.y),wp.z); player.y=player.pos.y; player.theta+=Math.PI/2; yaw+=Math.PI/2; player.pose='stand';
+  camera.position.copy(ce); camLook.copy(cl); camReturn=1.4; camera.clearViewOffset();
+  tod.t=tod.target=HK.wTod; applyTOD(tod.t); updateHUD(); { let n=0; const fr=new THREE.Frustum(), mm=new THREE.Matrix4(), bx=new THREE.Box3(); const iv=setInterval(()=>{ mm.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse); fr.setFromProjectionMatrix(mm); bx.setFromObject(HK.doorW); if(!fr.intersectsBox(bx)||++n>300){ HK.doorW.visible=false; clearInterval(iv); } },200); }   /* 집 문짝은 화면에서 벗어났을 때 치운다(보는 앞에서 사라지지 않게) */
+  if(!begin.counted){ begin.counted=true; try{ countHit('start'); }catch(e){} }
+  const m=/^e(\d+)_|^end(\d+)/.exec(stage), n=m?Math.min(17,m[1]?+m[1]:+m[2]):1; bigText(HK.wHas?'EP.'+n:'2076년'); setTimeout(()=>hint(HK.wHas?'— 이어서 —':'세상이 멸망한 지 50년. 오늘도 하루가 시작된다.',3),1800); }
+/* 집 안 1인칭: 내 눈높이에서 바라보는 쪽(yaw·pitch)을 본다. 걸을 때 아주 살짝 흔들림 */
+const _kPrev=new THREE.Vector3(); let _kBob=0;
+function kFP(dt){ if(!HK.fp||seq) return false; const sp=Math.min(1,_kPrev.distanceTo(player.pos)/Math.max(dt,1e-3)/3); _kPrev.copy(player.pos); _kBob+=dt*9*sp;
+  const e=new THREE.Vector3(player.pos.x,player.y+1.58+Math.sin(_kBob*2)*.012*sp,player.pos.z), off=new THREE.Vector3(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch)), l=e.clone().sub(off);
+  const I=HK.insp; if(I&&I.out&&I.pc){ const k=ease(Math.min(1,I.t/.6)); camera.position.lerpVectors(I.pc,e,k); camLook.lerpVectors(I.lc,l,k); } else { camera.position.copy(e); camLook.copy(l); }
+  char.root.visible=false; return true; }
+/* EP.15 「목욕재계」의 아크릴 욕조(같은 모양·재질을 함께 씀) + 따뜻한 물·김 */
+function kTub15(){ const t=tub15.clone(true), wi=tub15.children.indexOf(tubWater15); t.traverse(o=>{ o.visible=true; if(o.isMesh){ o.castShadow=false; o.receiveShadow=false; } });
+  if(wi>=0){ t.children[wi].position.y=.36; } HK.root.add(t); t.position.set(-6.24,0,-2.3); t.rotation.y=Math.PI/2; kcol(-6.6,-5.88,-3.04,-1.56,0,.55); kShadow(.9,1.55,-6.24,-2.3,.006,.5); HK.bathSteam=kSteam(KV(-6.24,.42,-2.3),.4); }
 /* 점검 도구용 */
-window.__hkView=id=>kView(id); window.__hkClose=()=>kCardClose(); window.__hkDoor=()=>kDoorOut();
+window.__hkView=id=>kView(id); window.__hkClose=()=>kCardClose(); window.__hkDoor=()=>kDoorOpen(); window.__hkCross=()=>kCross();
 
 /* ================= end / start screens ================= */
 function showEnd(ep){
@@ -6745,7 +6785,7 @@ function update(dt){
     char.mesh.visible=char.headMesh.visible=!close; char.pack.visible=!close&&!lieNow; PACKOFF.value=lieNow?1:0; if(lieNow) char.root.visible=true;
   }
   camera.lookAt(camLook); sky.position.copy(camera.position);
-  if(HK.on&&kInspCam(dt)){ camera.lookAt(camLook); sky.position.copy(camera.position); } const fp=shadowFocus||player.pos; sun.position.copy(fp).addScaledVector(skyU.sunDir.value,120); sun.target.position.copy(fp);
+  if(HK.on){ if(kInspCam(dt)){ camera.lookAt(camLook); sky.position.copy(camera.position); } kPortalRender(); } const fp=shadowFocus||player.pos; sun.position.copy(fp).addScaledVector(skyU.sunDir.value,120); sun.target.position.copy(fp);
   waterNormal.offset.set(time*.01,time*.006); waterU.value=time;
   // marker/compass/prompt
   const tg=started&&!seq&&!ended?target():null;
