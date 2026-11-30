@@ -6389,7 +6389,9 @@ function kPortalRender(){ const P=HK.prt; if(!HK.portalOn||!P){ renderer.autoCle
   HK.doorW.rotation.y=Math.PI/2+HK.door.rotation.y;
   const hv=HK.root.visible, sp=sky.position.clone(), fn=scene.fog.near, ff=scene.fog.far, hg=hemi.groundColor.getHex(), su=renderer.shadowMap.autoUpdate;
   HK.root.visible=false; HK.doorW.visible=true; sky.position.copy(c.position); sky.scale.setScalar(Math.min(1,(c.far-20)/1000)); HK.todRaw(HK.wTod); scene.fog.near=HK.fog0.n; scene.fog.far=HK.fog0.f; hemi.groundColor.setHex(HK.hemiG0); renderer.shadowMap.autoUpdate=false;
-  renderer.autoClear=false; renderer.setRenderTarget(null); renderer.clear(); renderer.setScissor(sx,sy,sw,sh); renderer.setScissorTest(true); renderer.render(scene,c); renderer.setScissorTest(false); renderer.clearDepth();
+  /* 해 그림자를 켠 채로 그린다(로비에서 이미 준비된 셰이더 그대로 → 처음 열 때 다시 준비하느라 멈추지 않음). 그림자 지도는 문 앞 기준으로 처음 한 번만 */
+  sun.castShadow=HK.sun0; if(!P.sh){ const D=kDW(); sun.position.copy(D).addScaledVector(skyU.sunDir.value,120); sun.target.position.copy(D); sun.target.updateMatrixWorld(); renderer.shadowMap.needsUpdate=true; P.sh=1; }
+  renderer.autoClear=false; renderer.setRenderTarget(null); renderer.clear(); renderer.setScissor(sx,sy,sw,sh); renderer.setScissorTest(true); renderer.render(scene,c); renderer.setScissorTest(false); renderer.clearDepth(); sun.castShadow=false;
   renderer.shadowMap.autoUpdate=su; applyTOD(tod.t); scene.fog.near=fn; scene.fog.far=ff; hemi.groundColor.setHex(hg); sky.position.copy(sp); sky.scale.setScalar(1); HK.root.visible=hv; }
 /* 문을 열 때(아직 집 안): 이야기를 어디서부터 할지 정하고 이야기 맵 모습을 맞춘다 — 이어하기 기록이 있으면 그 이야기, 없으면 EP.1 '채비를 마치고 밖으로 나서기' 다음(리어카 방수포 들춰 보기) */
 function kWorldPrep(){ const sv=loadSave(); let st='tarp', has=false;
