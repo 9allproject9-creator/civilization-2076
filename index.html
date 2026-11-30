@@ -5541,7 +5541,7 @@ function kFurniture(){ const M=HK.M, CH=HK.CH;
   { kTub15();   /* 욕조: EP.15 「목욕재계」 욕조(원작 영상 모양, 수전·핸드 샤워 포함 — k_block5) */
     const toilet=kgrp(-5.15,0,-1.5); kRB(.38,.42,.5,.12,M.porcel,0,.21,-.02,toilet); kRB(.4,.35,.18,.04,M.porcel,0,.6,.18,toilet); kRB(.38,.04,.46,.15,M.porcel,0,.44,-.03,toilet); kcol(-5.35,-4.95,-1.75,-1.26,0,.8);
     kb(.5,.5,.42,M.glossW,-3.52,.35,-2.3,{col:true}); kSink(-3.55,-2.3);   /* 세면대: 돌 상판 + 그릇형 세면기 + 수전(k_block5) */
-    kb(.02,.7,.6,new THREE.MeshStandardMaterial({color:0xa7b4bb,roughness:.02,metalness:1,envMap:envTex,envMapIntensity:1}),-3.27,1.2,-2.3); kb(.012,.74,.025,M.ledW,-3.28,1.18,-2.62); kb(.012,.74,.025,M.ledW,-3.28,1.18,-1.98); }
+    kb(.02,.7,.6,kMirrorM(),-3.27,1.2,-2.3);   /* 거울: 금속 1이면 어두운 방에서 까만 판이 되어, 옅은 유리 빛으로(k_block5) */ kb(.012,.74,.025,M.ledW,-3.28,1.18,-2.62); kb(.012,.74,.025,M.ledW,-3.28,1.18,-1.98); }
   /* 안방: 침대·협탁·붙박이장·스탠드 */
   { const bx=-5.58, bz=1.2; HK.G=HK.G||{}; HK.cur=HK.G.bed=kgrp(); HK.cur=HK.G.bed;
     kb(2.05,.3,1.62,M.walnut,bx,0,bz,{col:true}); kRB(2.0,.22,1.56,.06,M.linen,bx,.41,bz); kRB(1.4,.12,1.6,.05,new THREE.MeshStandardMaterial({color:0xd8dde3,roughness:1}),bx+.25,.55,bz);
@@ -5928,7 +5928,7 @@ function kItems(){ const M=HK.M;
       txt:'장작도, 돌절구도, 보릿단도 실어 나른 리어카의 작은 모형이에요. 바퀴가 진짜로 굴러가요.',
       view(){ kReact('cart',1.6,(k,t)=>{ const x=Math.sin(k*Math.PI*2)*.035; g.position.x=-6.0+x; mc.wheels.forEach(w=>w.rotation.x=x/(.335*.19)); }); }}); }
   /* 14) EP.15 욕조(화장실) */
-  kItem({id:'tub',nm:'목욕재계 욕조',tag:'EP.15 「목욕재계」',ico:'🛁',obj:HK.tub,at:[[-5.3,-2.3]],r:1.2,spark:[-6.15,.98,-2.85],
+  kItem({id:'tub',nm:'목욕재계 욕조',tag:'EP.15 「목욕재계」',ico:'🛁',obj:HK.tub,at:[[-5.3,-2.3]],r:.9,spark:[-6.15,.98,-2.85],
     txt:'원룸 골목 아파트의 창 없는 욕실에서 찾아낸 욕조예요. 50년이 지났는데도 갈라진 곳 하나 없이 단단했죠.\n\n리어카에 싣고 냇가로 옮겨, 육수통에 데운 물을 받아 노천탕을 만들었어요. 오늘도 따뜻한 물이 받아져 있어요.',
     view(){ HK.bathSteam.boost=1.4; }});
 }
@@ -6469,6 +6469,10 @@ function kTub15(){ const tx=-6.15, tz=-2.3, M=HK.M;
   kcol(tx-.42,tx+.42,tz-.87,tz+.87,0,.62); kShadow(.95,1.85,tx,tz,.006,.5); HK.bathSteam=kSteam(KV(tx,.44,tz),.4); }
 /* 크롬(집의 M.chrome은 어두운 방에서 까맣게 보여 은색이 보이는 쪽으로 따로) */
 function kCr(){ return HK.crM||(HK.crM=new THREE.MeshStandardMaterial({color:0xd9dde0,roughness:.22,metalness:.75,envMap:envTex,envMapIntensity:1})); }
+/* 욕실 거울: 위가 조금 밝은 회청색 + 비스듬한 옅은 빛 두 줄(실제 반사 대신, 새 셰이더 준비 없이) */
+function kMirrorM(){ const cv=document.createElement('canvas'); cv.width=128; cv.height=256; const x=cv.getContext('2d'), gr=x.createLinearGradient(0,0,0,256); gr.addColorStop(0,'#e4eaed'); gr.addColorStop(1,'#b3bec4'); x.fillStyle=gr; x.fillRect(0,0,128,256);
+  x.fillStyle='rgba(255,255,255,.22)'; for(const [p,w] of [[40,26],[96,10]]){ x.beginPath(); x.moveTo(p,0); x.lineTo(p+w,0); x.lineTo(p+w-90,256); x.lineTo(p-90,256); x.closePath(); x.fill(); }
+  const t=new THREE.CanvasTexture(cv); t.colorSpace=THREE.SRGBColorSpace; return new THREE.MeshStandardMaterial({map:t,roughness:.12,metalness:.1,envMap:envTex,envMapIntensity:.4}); }
 /* 세면대: 하부장 위 돌 상판, 그 위 타원 그릇형 세면기, 뒤쪽 수전(꼭지는 그릇 가운데로) */
 function kSink(x,z){ const M=HK.M, cr=kCr(); kb(.54,.03,.46,M.counter,x+.03,.85,z);
   const g=kgrp(x-.01,.88,z); g.scale.set(1,1,.82); km(lathe([[0,0],[.1,0],[.155,.03],[.178,.075],[.183,.112],[.176,.12],[.165,.113],[.157,.08],[.13,.036],[.08,.02],[0,.018]],40),M.porcel,0,0,0,g);
