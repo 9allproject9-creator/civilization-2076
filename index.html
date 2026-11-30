@@ -3449,7 +3449,7 @@ const _target8=target; target=function(){ switch(stage){
   case 'e8_slope': return SLOPE8; case 'e8_pick': return V(7.8,0,CUTA.zf-.9); case 'e8_lever': return V(7.7,0,CUTA.zf-.9); case 'e8_side': return V(5.4,0,CUTB.zf-.9); case 'e8_dig': return V(5.4,0,CUTB.zf+.5);
   } return _target8(); };
 /* ================= EP.15 「목욕재계」 — 어두운 방 · 냇가 · 원룸 골목의 욕조 · 편의점 위스키 · 갯바위 굴 · 휴게소 밸브 육수통 · 냇가 노천탕 ================= */
-const BATH15=V(8,0,21.0), TUBB15=V(9.25,0,21.0), DESK15=V(-2.45,0,7.45), CHAIR15=V(-1.78,0,7.45), FILT15=V(-2.35,0,11.95), BOOKM15=V(296.75,1.04,-60.89),
+const BATH15=V(8,0,21.0), TUBB15=V(9.45,.035,20.8), DESK15=V(-2.45,0,7.45), CHAIR15=V(-1.78,0,7.45), FILT15=V(-2.35,0,11.95), BOOKM15=V(296.75,1.04,-60.89),
   DOORB15=V(237.0,0,-68.0), BATHD15=V(247.37,0,-70.85), APT15={x0:236,x1:256,zf:-68,zb:-75.8,fh:2.8,ux0:246.06,corrL:null}, WINS15=V(263.5,0,-66.3), OYS15=V(201,0,-148.6), KPOT15=V(101.15,0,-76.75), STONE15=V(-4.6,0,15.4);
 let piles15=[],readBook15,floorBook15,sun15,beam15,vinyl15,books15=[],leaves15=[],broomHeld15,clothHeld15,pailHeld15,hammerHeld15,deskRoom15,chairRoom15,deskCart15,chairCart15,filter15,filterWater15,barley15,icehouse15,
   bookMun15,bookMunHeld15,door15,bathDoor15,tub15,tubWater15,basins15,whisky15=[],bottleHeld15,bottleDesk15,oysRocks15,oysters15=[],oyPot15,oyPotStove15,oyOpen15=[],sauce15,plate15,
@@ -3461,6 +3461,29 @@ Object.assign(TOD,{e15_bucket:.05,e15_door:.12,e15_creek:.15,e15_field:.18,e15_t
 const stoneSlot15=i=>{ /* 'ㄷ'자 아궁이: 뒤 3단, 왼쪽 3단, 오른쪽 3단 */ const side=Math.floor(i/3), lay=i%3, y=lay*.2;
   if(side===0) return {p:V(BATH15.x,y,BATH15.z-.31),ry:0}; if(side===1) return {p:V(BATH15.x-.31,y,BATH15.z),ry:Math.PI/2}; return {p:V(BATH15.x+.31,y,BATH15.z),ry:Math.PI/2}; };
 const stonePile15=(i,base)=>V(base.x+(i%3)*.5-.5,Math.floor(i/3)*.2,base.z+(i%2)*.06);
+/* ---- EP.15 욕조 모양(문명님 집 욕조도 같이 씀) — 원작 영상(255~272초): 길쭉한 흰 욕조, 둥글게 말린 두꺼운 테두리, 한쪽 끝(등받이, 로컬 +x)이 높이 올라가고 아래로 좁아져 낮은 받침에 선다.
+   평면은 초타원(반길이 a, 반폭 b, 지수 n), 단면은 [안쪽으로 들어간 거리 d, 높이] 26점: 받침 → 바깥 몸통 → 말린 테두리(9점) → 안쪽 벽 → 바닥. 벽 두께가 있는 한 장짜리 면이라 물 가장자리를 벽 속에 묻을 수 있다 ---- */
+const TUB15={a:.84,b:.38,n:2.4,N:72,floor:.088}, TUBCART15=V(0,.86,.1);   /* 리어카: 앞뒤 판(높이 .86) 위에 길이 방향으로 걸쳐 싣는다 */
+function tubH15(t){ const S=THREE.MathUtils.smoothstep; return .56+.2*S(t,.3,1)+.07*S(-t,.3,1); }   /* 테두리 높이(t = 길이 방향 −1~1, +1 등받이) */
+function tubProf15(h){ const P=[[.075,0],[.072,.035]];   /* 받침: 턱 없이 몸통이 바닥까지 매끈하게(턱이 있으면 눈 바닥 판(.035)에 반쯤 묻혀 땅 위 흰 날처럼 보였다) */
+  for(const s of [0,.2,.4,.6,.8,.92]) P.push([.07*Math.pow(1-s,1.5),.07+(h-.12)*s]);
+  for(let k=0;k<=8;k++){ const f=(-80+k*310/8)*Math.PI/180; P.push([.006-.026*Math.cos(f),h-.024+.026*Math.sin(f)]); }
+  for(const u of [.08,.25,.45,.65,.85,1]) P.push([.04+.06*Math.pow(u,1.3),(h-.08)+(.13-(h-.08))*u]);
+  P.push([.125,.1],[.16,.09],[.2,TUB15.floor]); return P; }
+function tubRing15(th,d){ const T=TUB15, e=2/T.n, sp=c=>Math.sign(c)*Math.pow(Math.abs(c),e), cx=sp(Math.cos(th)), cz=sp(Math.sin(th)); return [(T.a-d)*cx,(T.b-d)*cz,cx]; }
+function tubShellGeo15(){ const N=TUB15.N, pos=[], idx=[]; let R=0;
+  for(let i=0;i<N;i++){ const th=i/N*Math.PI*2, P=tubProf15(tubH15(tubRing15(th,0)[2])); R=P.length; for(const [d,y] of P){ const [x,z]=tubRing15(th,d); pos.push(x,y,z); } }
+  for(let i=0;i<N;i++){ const i2=(i+1)%N; for(let j=0;j<R-1;j++){ const A=i*R+j, B=i2*R+j, C=i2*R+j+1, Dd=i*R+j+1; idx.push(A,C,B, A,Dd,C); } }
+  const c=pos.length/3; pos.push(0,TUB15.floor,0); for(let i=0;i<N;i++) idx.push(c,((i+1)%N)*R+R-1,i*R+R-1);
+  const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3)); g.setIndex(idx); g.computeVertexNormals(); return g; }
+function tubInD15(h,y){ const P=tubProf15(h), j0=P.length-10; for(let j=j0;j<P.length-1;j++){ const A=P[j], B=P[j+1]; if(y<=A[1]&&y>=B[1]) return A[0]+(B[0]-A[0])*(A[1]-y)/Math.max(1e-6,A[1]-B[1]); } return y>P[j0][1]?P[j0][0]:P[P.length-1][0]; }   /* 높이 y에서 안쪽 벽의 d */
+/* 물 판: 높이는 mesh.position.y. 바뀔 때만 가장자리를 다시 잡는다(안쪽 벽보다 4mm 바깥 = 벽 두께 속) */
+function tubWaterLvl15(m){ const y=m.position.y; if(m.userData.lv===y) return; m.userData.lv=y; const N=TUB15.N, g=m.geometry;
+  if(!g.attributes.position){ const idx=[], nr=new Float32Array((N+1)*3); for(let i=0;i<N;i++) idx.push(0,1+(i+1)%N,1+i); for(let i=0;i<=N;i++) nr[i*3+1]=1; g.setAttribute('position',new THREE.BufferAttribute(new Float32Array((N+1)*3),3)); g.setAttribute('normal',new THREE.BufferAttribute(nr,3)); g.setIndex(idx); }
+  const p=g.attributes.position; for(let i=0;i<N;i++){ const th=i/N*Math.PI*2, h=tubH15(tubRing15(th,0)[2]), [x,z]=tubRing15(th,tubInD15(h,y)-.004); p.setXYZ(1+i,x,0,z); } p.needsUpdate=true; g.computeBoundingSphere(); g.computeBoundingBox(); }
+/* 테두리 꼭대기 한 점(로컬): u = 길이 방향 −1~1(+1 등받이), side = 로컬 z 쪽(±1) */
+function tubRimL15(u,side){ const T=TUB15, cz=Math.pow(Math.max(0,1-Math.pow(Math.abs(u),T.n)),1/T.n); return V((T.a-.006)*u,tubH15(u)+.004,side*(T.b-.006)*cz); }
+const tubHands15=(u,side)=>{ const l=tubRimL15(side>0?-u:u,side), r=tubRimL15(side>0?u:-u,side); handOn(tub15,l.x,l.y,l.z,0); handOn(tub15,r.x,r.y,r.z,1); };   /* 가까운 쪽 테두리를 두 손으로(side = 사람이 선 쪽) */
 {
   const _r=rand; rand=mulberry32(15015);
   const wood=std({map:T.wood,color:0xb08458,roughness:.75}), dark=std({color:0x0b0b0c,roughness:.7,side:THREE.DoubleSide});
@@ -3621,12 +3644,10 @@ const stonePile15=(i,base)=>V(base.x+(i%3)*.5-.5,Math.floor(i/3)*.2,base.z+(i%2)
     for(let i=0;i<4;i++){ const b=mkBottle(); b.position.set(263.0+i*.28,.64,-68.05); if(i===3) b.rotation.z=1.4,b.position.y=.66; scene.add(b); whisky15.push(b); }
     bottleHeld15=mkBottle(); bottleHeld15.visible=false; scene.add(bottleHeld15);
     bottleDesk15=mkBottle(); bottleDesk15.position.set(-2.62,.74,7.88); bottleDesk15.visible=false; scene.add(bottleDesk15); }
-  /* 아크릴 욕조 (화장실 → 리어카 → 냇가) */
+  /* 욕조 (화장실 → 리어카 → 냇가). 모양은 위 tubShellGeo15(원작 영상 모양) */
   { tub15=new THREE.Group(); const acr=noSnow(std({color:0xf4f2ee,roughness:.18,metalness:.02,envMap:envTex,envMapIntensity:.5,emissive:0x202020,emissiveIntensity:.35}));
-    const shell=shadow(new THREE.Mesh(new THREE.CylinderGeometry(.36,.28,.5,28,1,true),noSnow(acr.clone()))); shell.material.side=THREE.DoubleSide; shell.scale.x=1.95; shell.position.y=.25; tub15.add(shell);
-    const bot=new THREE.Mesh(new THREE.CircleGeometry(.28,28),acr); bot.rotation.x=-Math.PI/2; bot.scale.x=1.95; bot.position.y=.02; tub15.add(bot);
-    const rim=shadow(new THREE.Mesh(new THREE.TorusGeometry(.36,.025,6,32),acr)); rim.rotation.x=Math.PI/2; rim.scale.set(1.95,1,1); rim.position.y=.5; tub15.add(rim);
-    tubWater15=new THREE.Mesh(new THREE.CircleGeometry(.34,28),noSnow(std({color:0x8fb4c4,roughness:.05,metalness:.1,transparent:true,opacity:.6,envMap:envTex}))); tubWater15.rotation.x=-Math.PI/2; tubWater15.scale.x=1.95; tubWater15.position.y=.05; tubWater15.visible=false; tub15.add(tubWater15);
+    tub15.add(shadow(new THREE.Mesh(tubShellGeo15(),acr)));
+    tubWater15=new THREE.Mesh(new THREE.BufferGeometry(),noSnow(std({color:0x8fb4c4,roughness:.05,metalness:.1,transparent:true,opacity:.6,envMap:envTex}))); tubWater15.position.y=.09; tubWater15.renderOrder=2; tubWaterLvl15(tubWater15); tubWater15.visible=false; tub15.add(tubWater15);
     tub15.visible=false; scene.add(tub15); }
   /* 배수 밸브가 달린 대형 스텐 육수통 */
   { stockPot15=new THREE.Group(); stockPot15.add(shadow(new THREE.Mesh(lathe([[0,0],[.23,0],[.25,.02],[.25,.6],[.262,.605],[.245,.612]],28),M.steel)));
@@ -3690,13 +3711,13 @@ function ep15Visuals(){
   if(s>=st('e15_cook')) potOnStove.visible=false;
   /* 욕조·육수통·돌 */
   const atBath=s>st('e15_creekset');
-  tub15.visible = s>=st('e15_tub'); tubWater15.visible = s>st('e15_bath');
-  if(s<=st('e15_tub')) setPar15(tub15,scene,V(APT15.ux0+2.41,APT15.fh,-71.82));
-  else if(s<=st('e15_creekset')) setPar15(tub15,cartObj.g,V(0,.47,.05));
+  tub15.visible = s>=st('e15_tub'); tubWater15.visible = s>st('e15_bath'); if(tubWater15.visible) tubWater15.position.y=.4;
+  if(s<=st('e15_tub')) setPar15(tub15,scene,V(APT15.ux0+2.265,APT15.fh,-71.78));
+  else if(s<=st('e15_creekset')) setPar15(tub15,cartObj.g,TUBCART15,-Math.PI/2);
   else setPar15(tub15,scene,TUBB15);
   stockPot15.visible = s>=st('e15_kitchen');
   if(s<=st('e15_kitchen')) setPar15(stockPot15,scene,KPOT15,-Math.PI/2);
-  else if(s<=st('e15_creekset')) setPar15(stockPot15,cartObj.g,V(0,.5,.05));
+  else if(s<=st('e15_creekset')) setPar15(stockPot15,cartObj.g,V(0,.965,.1));   /* 욕조 안, 휜 안쪽 벽에 얹힘 */
   else setPar15(stockPot15,scene,V(BATH15.x,.6,BATH15.z));
   basinsLight15.intensity = (stage==='e15_alley'||stage==='e15_tub') ? 6 : 0; if(APT15.corrL) APT15.corrL.intensity = (stage==='e15_alley'||stage==='e15_tub') ? 3 : 0;
   stockPot15.userData.lid.visible = s<=st('e15_creekset'); valveLever15.rotation.z=0; hotStream15.visible=false;
@@ -3718,7 +3739,7 @@ function updateEP15(dt){
   if(SI(stage)<SI('e15_bucket')) return;
   if(furnace15.visible&&fire15[0].visible){ fire15.forEach((f,i)=>{ const s=.8+.3*Math.sin(time*9+f.userData.ph+i); f.scale.set(s,s*(1+.3*Math.sin(time*13+i)),s); }); if(bfLight.parent!==furnace15){ furnace15.add(bfLight); bfLight.position.set(0,.6,.3); } bfLight.intensity=6*(.85+.15*Math.sin(time*11)); }
   else if(bfLight.parent===furnace15){ fireGroup.add(bfLight); bfLight.position.set(0,.8,0); bfLight.intensity=0; }
-  if(tubWater15.visible){ const r=(.28+.16*tubWater15.position.y)/.34*.97; tubWater15.scale.set(1.95*r,r,1); }
+  if(tubWater15.visible) tubWaterLvl15(tubWater15);
   if(tubWater15.visible&&SI(stage)>SI('e15_bath')) smokeStep(V(TUBB15.x,.5,TUBB15.z),true,1.6,.18,.6);
   if(started&&!seq&&!ended&&!warping&&cart.attached&&['e15_lib','e15_alley','e15_tub','e15_store','e15_rocks','e15_kitchen','e15_creekset'].includes(stage)){ const T=target(); if(T&&d2D(player.pos,T)<(stage==='e15_lib'?9:6)){ detachCart(); hint('리어카는 여기 세워 두자.',2.5); } }
   if(started&&!seq&&!ended&&!warping){
@@ -3812,12 +3833,19 @@ Object.assign(S,{
     {cam:C([dx+.45,FH+1.62,-68.55],[dx+.5,FH+1.0,-75.2],[dx+.45,FH+1.58,-68.75],[dx+.5,FH+1.0,-75.2]),cut:true,dur:7.2,fn(){put15(dx-.45,-68.9,Math.PI*.85);},say:'좁은 현관 너머로 낯익은 원룸 구조가 보인다. 멸망 전, 이런 작은 방으로 돌아와 언 몸과 지친 마음을 녹이던 기억이 떠오른다.',pose:'stand'},
     {cam:C([U0+2.95,FH+1.62,-75.3],[U0+.8,FH+1.15,-72.6],[U0+2.85,FH+1.58,-75.2],[U0+.8,FH+1.15,-72.6]),cut:true,dur:6.4,fn(){put15(U0+.78,-72.65,Math.PI*.92);},say:'여기 살던 누군가도, 그때의 나와 같은 마음으로 그것 하나쯤은 들여놓았을 것이다.',pose:'stand',end(){go('e15_tub');}},
   ],()=>hint('방 안쪽의 창문 없는 화장실 문을 열어 보자.',3.5)); },
-  e15_tub(){ const U0=APT15.ux0, FH=APT15.fh, T=V(U0+2.41,FH+.3,-71.82), put15=(x,z,th)=>{player.y=FH;put7(x,z,th);}; play([
+  e15_tub(){ const U0=APT15.ux0, FH=APT15.fh, T=V(U0+2.265,FH+.3,-71.78), put15=(x,z,th)=>{player.y=FH;put7(x,z,th);}; play([
     {cam:C([U0+2.9,FH+1.6,-72.45],[U0+2.55,FH+.15,-75.1],[U0+2.85,FH+1.56,-72.5],[U0+2.55,FH+.15,-75.1]),cut:true,dur:6.6,say:'햇볕이 들이치던 욕실의 플라스틱 대야들은, 이미 50년의 햇빛에 바스러져 조각나 있었다.',pose:'stand',fn(){put15(U0+1.55,-74.35,Math.atan2(1.19,-.75));}},
     {cam:C([U0+.55,FH+1.65,-69.85],[U0+1.2,FH+1.0,-71.1],[U0+.6,FH+1.6,-69.9],[U0+1.2,FH+1.0,-71.1]),cut:true,dur:5.6,say:'창문 하나 없는 어두운 안쪽 화장실 문을 여는 순간, 마침내 찾던 물건이 모습을 드러낸다.',pose:'reach',fn(){put15(U0+.8,-71.6,Math.atan2(.45,.75));},up(k){bathDoor15.rotation.y=-1.5*ease(segK(k,.2,.7));if(k<.7)handOn(bathDoor15,-.05,1.0,-.7,1);if(!this._c&&k>.2){this._c=1;clack();}},end(){bathDoorCol15.y1=-99;}},
     {cam:C([U0+3.0,FH+1.78,-69.95],[U0+2.2,FH+.25,-71.85],[U0+2.95,FH+1.74,-70.0],[U0+2.2,FH+.25,-71.85]),cut:true,dur:7.2,say:'햇빛 한 점 들지 않는 어둠 속에서 50년을 고스란히 버텨 낸, 어른 한 명이 너끈히 들어갈 이동식 아크릴 욕조다.',pose:'stand'},
-    {cam:C([U0+3.05,FH+1.58,-70.0],[U0+2.35,FH+.35,-71.75]),dur:5.6,fn(){player.y=FH;mark(T,{pos:[U0+2.3,-71.0]});},say:'손바닥으로 테두리와 바닥을 꾹꾹 눌러 보아도, 갈라지거나 삭은 곳 하나 없이 단단하다.',pose:'crouch',up(k){handTo(V(U0+2.41+.45*Math.sin(seq.t*1.5),FH+.5-(k>.5?.42:0),-71.7),1);}},
-    {cam:C([DOORB15.x+3.6,2.1,DOORB15.z+4.3],[DOORB15.x+1.2,.6,DOORB15.z+1.6]),cut:true,dur:5.6,say:'욕조를 들고 건물을 빠져나와, 리어카에 단단히 실어 둔다.',pose:'hold',fn(){put7(DOORB15.x+.3,DOORB15.z+1.2,Math.PI/2);if(cart.attached)detachCart();cart.x=DOORB15.x+2.6;cart.z=DOORB15.z+1.7;cart.yaw=Math.PI/2;cart.y=groundH(cart.x,cart.z,0);cart.pitch=0;placeCart();},up(k){const c=cartCenter();if(k<.7){const h=handW(1);setPar15(tub15,scene,V(h.x,Math.max(0,h.y-.45),h.z),player.theta+Math.PI/2);}else{const e=segK(k,.7,1);setPar15(tub15,scene,V(c.x,.47*e,c.z),cart.yaw);}},end(){go('e15_store');}},
+    {cam:C([U0+3.05,FH+1.58,-70.0],[U0+2.35,FH+.35,-71.75]),dur:5.6,fn(){player.y=FH;mark(T,{pos:[U0+2.3,-71.0]});},say:'손바닥으로 테두리와 바닥을 꾹꾹 눌러 보아도, 갈라지거나 삭은 곳 하나 없이 단단하다.',pose:'crouch',up(k){const u=.5*Math.sin(seq.t*1.5);if(k<=.5){const r=tubRimL15(u,1);handOn(tub15,r.x,r.y,r.z,1);}else handOn(tub15,u*.7,TUB15.floor+.02,.12,1);}},
+    {cam:C([DOORB15.x+3.4,1.9,DOORB15.z+1.1],[DOORB15.x+.3,.8,DOORB15.z+1.3],[DOORB15.x+3.4,1.9,DOORB15.z+2.6],[DOORB15.x+.3,.95,DOORB15.z+2.7]),cut:true,dur:6.4,say:'욕조를 들고 건물을 빠져나와, 리어카에 단단히 실어 둔다.',pose:'hold',fn(){put7(DOORB15.x+.3,DOORB15.z+.9,0);if(cart.attached)detachCart();cart.x=DOORB15.x+.2;cart.z=DOORB15.z+3.05;cart.yaw=Math.PI/2;cart.y=groundH(cart.x,cart.z,0);cart.pitch=0;placeCart();},
+      up(k){const D=DOORB15;   /* 옆으로 눕혀 앞에 들고 리어카 앞까지 걸어가 → 난간 위로 들어 올려 → 한 걸음 내디디며 밀어 싣는다 */
+        walk16([V(D.x+.3,0,D.z+.9),V(D.x+.3,0,D.z+1.4)],k,.05,.38,.5/(.33*6.4)); walk16([V(D.x+.3,0,D.z+1.4),V(D.x+.3,0,D.z+2.25)],k,.62,.9,.85/(.28*6.4));
+        if(k<.92){ const f=V(Math.sin(player.theta),0,Math.cos(player.theta)), slot=cartObj.g.localToWorld(TUBCART15.clone()), up=ease(segK(k,.4,.6)), fw=ease(segK(k,.62,.9));
+          const p=V(player.pos.x+f.x*.62,player.y+.28+.62*up,player.pos.z+f.z*.62); if(fw>0){ p.x+=(slot.x-p.x)*fw; p.z+=(slot.z-p.z)*fw; p.y+=(slot.y-p.y)*fw; }
+          setPar15(tub15,scene,p,player.theta); }
+        else setPar15(tub15,cartObj.g,TUBCART15,-Math.PI/2);
+        tubHands15(.38,-1);},   /* 다 실은 뒤에도 손은 테두리에 얹은 채 */end(){go('e15_store');}},
   ],()=>hint('골목 어귀의 반쯤 무너진 편의점을 살펴보자.',3.5)); },
   e15_store(){ const W=WINS15, B=whisky15[1]; play([
     {cam:C([W.x-4.2,2.0,W.z+3.5],[W.x,1.6,W.z-2],[W.x-3.7,1.9,W.z+3.1],[W.x,1.6,W.z-2]),cut:true,dur:5.6,say:'골목 어귀를 빠져나오다, 반쯤 무너져 내린 옛 편의점 하나가 눈에 들어온다.',pose:'stand',fn(){put7(W.x-.2,W.z-.25,Math.PI);}},
@@ -3841,16 +3869,18 @@ Object.assign(S,{
     {cam:C([B.x+3.4,2.1,B.z+3.4],[B.x+.6,.4,B.z],[B.x+3,2,B.z+3],[B.x+.6,.4,B.z]),cut:true,dur:6.6,say:'냇가에 짐을 내려놓고, 리어카로 마당을 오가며 석빙고를 짓고 남은 경계석 조각과 마른 장작을 실어 나른다.',pose:'reachLoop',fn(){if(cart.attached)detachCart();put7(B.x+.6,B.z+1.2,Math.PI);cartNear15();setPar15(tub15,scene,V(B.x+1.6,0,B.z+1.4),.3);setPar15(stockPot15,scene,V(B.x-1.2,0,B.z+1.1));src=stones15.map((s,i)=>stonePile15(i,V(B.x+.95,0,B.z+.72)));stones15.forEach((s,i)=>{s.position.copy(src[i]);s.visible=false;});},up(k){stones15.forEach((s,i)=>s.visible=k>.2+i*.06);}},
     {cam:C([B.x+1.7,1.3,B.z+.5],[B.x,.25,B.z],[B.x+1.6,1.25,B.z+.6],[B.x,.25,B.z]),cut:true,dur:7.4,say:'경계석들을 ㄷ자 모양으로 튼튼하게 쌓아 올려, 작은 아궁이를 만든다.',pose:'crouch',fn(){put7(B.x+.15,B.z+.85,Math.PI);},up(k){stones15.forEach((s,i)=>{const kk=segK(k,i*.105,i*.105+.1),q=stoneSlot15(i);if(kk>0){fly(s,src[i],q.p,kk,.12);s.rotation.y=q.ry*kk;}});if(Math.random()<.04)clack();}},
     {cam:C([B.x+2.6,1.6,B.z+1.8],[B.x+.4,.6,B.z],[B.x+2.4,1.55,B.z+1.6],[B.x+.4,.6,B.z]),cut:true,dur:7.4,say:'무거운 통이 기울지 않게 수평을 맞춰 육수통을 올리고, 냇물을 퍼다 가득 채운다.',pose:'reachLoop',fn(){furnace15.visible=true;fire15.forEach(f=>f.visible=false);coal15.visible=false;},up(k){const e=segK(k,.05,.35);setPar15(stockPot15,scene,V(B.x-1.2,0,B.z+1.1).lerp(V(B.x,.6,B.z),ease(e)));stockPot15.position.y+=Math.sin(e*Math.PI)*.3;stockPot15.userData.lid.visible=k<.4;if(k>.4){pailHeld15.visible=true;pailHeld15.userData.w.visible=(seq.t%2)<1;}if(Math.random()<.03)splash();},end(){pailHeld15.visible=false;}},
-    {cam:C([B.x+3.4,1.5,B.z-1.6],[B.x+.8,.3,B.z],[B.x+3.2,1.45,B.z-1.4],[B.x+.8,.3,B.z]),cut:true,dur:6.4,say:'밸브가 향하는 바로 옆자리에는, 깨끗이 닦아 낸 욕조를 나란히 놓는다.',pose:'hold',fn(){put7(B.x+1.4,B.z+1.05,Math.PI);},up(k){const e=ease(segK(k,.1,.8));setPar15(tub15,scene,V(B.x+1.6,0,B.z+1.4).lerp(TUBB15,e),.3*(1-e));tub15.position.y=Math.sin(e*Math.PI)*.25;const p=tub15.position;put7(p.x,p.z+.78,Math.PI);handTo(V(p.x-.5,p.y+.5,p.z+.2),0);handTo(V(p.x+.5,p.y+.5,p.z+.2),1);},end(){go('e15_bath');}},
+    {cam:C([B.x+3.6,1.6,B.z-1.5],[B.x+1.5,.45,B.z+1.6],[B.x+3.4,1.55,B.z-1.5],[B.x+1.2,.4,B.z+.4]),cut:true,dur:6.4,say:'밸브가 향하는 바로 옆자리에는, 깨끗이 닦아 낸 욕조를 나란히 놓는다.',pose:'hold',fn(){put7(B.x+1.4,B.z+1.05,Math.PI);},up(k){const u=segK(k,.1,.8),e=ease(u),P0=V(B.x+1.6,0,B.z+1.4);setPar15(tub15,scene,P0.clone().lerp(TUBB15,e),.3*(1-e));tub15.position.y=.28*ease(clamp(Math.min(u,1-u)/.15,0,1))+TUBB15.y*e;   /* 냇가 자리는 흙길 판(.035) 위 */const p=tub15.position;put7(p.x,p.z+.8,Math.PI);
+        cineWalk=(u>0&&u<1)?P0.distanceTo(TUBB15)*(u<.5?4*u:4*(1-u))/(.7*6.4):0;   /* 든 채로 실제로 걷는다 */
+        if(k<.86)tubHands15(.4,1);},end(){cineWalk=0;go('e15_bath');}},
   ],()=>hint('아궁이에 불을 지피자.',3)); },
   e15_bath(){ const B=BATH15, Tb=TUBB15, valve=()=>V(B.x+.33,.65,B.z), F=$('fade'); play([
     {at:[V(B.x,.15,B.z),{pos:[B.x+.05,B.z+.85]},{dist:1.5,h:.8}],dur:7,say:'아궁이 아래로 마른 장작을 밀어 넣고 불을 붙이자, 붉은 불길이 통 바닥을 휘감으며 타오른다.',pose:'crouch',fn(){tod.target=.97;},up(k){const on=k>.45;fire15.forEach(f=>f.visible=on);coal15.visible=on;if(on&&Math.random()<.1)burst(1500+Math.random()*3000,'highpass',.05,.03);}},
-    {cam:C([Tb.x+1.8,1.3,Tb.z+1.6],[B.x+.6,.45,B.z],[Tb.x+1.6,1.25,Tb.z+1.5],[B.x+.6,.45,B.z]),cut:true,dur:7.4,say:'통 안의 물이 뜨겁게 끓어오르자, 아래쪽 밸브를 열어 김이 모락모락 나는 뜨거운 물을 욕조로 흘려보낸다.',pose:'crouch',fn(){put7(B.x+.45,B.z+.75,Math.PI*.85);tubWater15.visible=true;tubWater15.position.y=.05;},up(k){valveLever15.rotation.z=1.4*ease(segK(k,.1,.3));handOn(valveLever15,0,.05,0,0);const v=valve(),e=V(B.x+.62,.4,B.z);hotStream15.visible=k>.25;hotStream15.position.copy(v).lerp(e,.5);hotStream15.scale.y=v.distanceTo(e);hotStream15.lookAt(e);hotStream15.rotateX(Math.PI/2);tubWater15.position.y=.05+.3*segK(k,.25,1);smokeStep(V(Tb.x,.5,Tb.z),k>.3,1.4,.2,.6);}},
+    {cam:C([Tb.x+1.8,1.3,Tb.z+1.6],[B.x+.6,.45,B.z],[Tb.x+1.6,1.25,Tb.z+1.5],[B.x+.6,.45,B.z]),cut:true,dur:7.4,say:'통 안의 물이 뜨겁게 끓어오르자, 아래쪽 밸브를 열어 김이 모락모락 나는 뜨거운 물을 욕조로 흘려보낸다.',pose:'crouch',fn(){put7(B.x+.45,B.z+.75,Math.PI*.85);tubWater15.visible=true;tubWater15.position.y=.09;},up(k){valveLever15.rotation.z=1.4*ease(segK(k,.1,.3));handOn(valveLever15,0,.05,0,0);const v=valve(),e=V(Tb.x-.6,Tb.y+.42,Tb.z);hotStream15.visible=k>.25;hotStream15.position.copy(v).lerp(e,.5);hotStream15.scale.y=v.distanceTo(e);hotStream15.lookAt(e);hotStream15.rotateX(Math.PI/2);tubWater15.position.y=.09+.31*segK(k,.25,1);smokeStep(V(Tb.x,.5,Tb.z),k>.3,1.4,.2,.6);}},
     {cam:C([Tb.x+1.4,1.5,Tb.z-1.5],[Tb.x,.4,Tb.z],[Tb.x+1.2,1.45,Tb.z-1.4],[Tb.x,.4,Tb.z]),cut:true,dur:8,say:'얼음장 같은 냇물을 조금씩 섞어 알맞은 온도를 맞춘다. 식으면 다시 물을 퍼 담아 데우는, 간단한 순환식 노천탕이다.',pose:'reachLoop',fn(){hotStream15.visible=false;valveLever15.rotation.z=0;put7(Tb.x+.2,Tb.z-.95,0);pailHeld15.visible=true;},up(k){pailHeld15.userData.w.visible=(seq.t%2.4)<1.2;smokeStep(V(Tb.x,.5,Tb.z),true,1.4,.2,.6);},end(){pailHeld15.visible=false;}},
-    {cam:C([Tb.x+2.6,1.1,Tb.z+.8],[Tb.x,.35,Tb.z],[Tb.x+2.3,1.0,Tb.z+.7],[Tb.x,.35,Tb.z]),cut:true,dur:7.6,say:'김이 피어오르는 욕조 안으로, 뜨거운 물에 천천히 몸을 담근다.',pose:'sit',fn(){put7(Tb.x,Tb.z,-Math.PI/2);noSink=true;},up(k){pitDrop=.03*ease(k);smokeStep(V(Tb.x,.5,Tb.z),true,1.4,.2,.6);}},
-    {cam:()=>faceCam({d:1.6,h:.85,ly:.55,a:.5}),cut:true,dur:8,say:'온몸을 감싸는 포근하고 깊은 열기에, 그동안 가슴을 짓누르던 차가운 응어리가 조금씩 풀려 나간다.',pose:'sit',up(){pitDrop=.03;smokeStep(V(Tb.x,.5,Tb.z),true,1.4,.2,.6);}},
-    {cam:C([Tb.x+3.2,1.6,Tb.z+1.4],[-40,2,24],[Tb.x+3.6,1.9,Tb.z+1.8],[-60,1,26]),cut:true,dur:8,say:'고개를 들자, 뉘엿뉘엿 넘어가는 붉은 해가 강물과 마른 들판을 황금빛으로 길게 물들이고 있다.',pose:'sit',up(){pitDrop=.03;smokeStep(V(Tb.x,.5,Tb.z),true,1.4,.2,.6);}},
-    {cam:C([Tb.x+1.7,1.0,Tb.z-1.2],[Tb.x-.4,.5,Tb.z],[Tb.x+1.5,1.05,Tb.z-1.1],[Tb.x-.4,.5,Tb.z]),cut:true,dur:8,say:'타오르는 아궁이의 장작 소리와 흐르는 냇물 소리 속에서, 다시 살아갈 힘을 조용히 추스른다.',pose:'sit',up(){pitDrop=.03;smokeStep(V(Tb.x,.5,Tb.z),true,1.4,.2,.6);if(Math.random()<.06)burst(1500+Math.random()*3000,'highpass',.04,.03);},end(){pitDrop=0;smokeStep(Tb,false);go('e15_cook');}},
+    {cam:C([Tb.x+2.6,1.1,Tb.z+.8],[Tb.x,.35,Tb.z],[Tb.x+2.3,1.0,Tb.z+.7],[Tb.x,.35,Tb.z]),cut:true,dur:7.6,say:'김이 피어오르는 욕조 안으로, 뜨거운 물에 천천히 몸을 담근다.',pose:'sit',fn(){put7(Tb.x+.12,Tb.z,-Math.PI/2);noSink=true;},up(k){pitDrop=-(.038+Tb.y)*ease(k);smokeStep(V(Tb.x,.5,Tb.z),true,1.4,.2,.6);}},
+    {cam:()=>faceCam({d:1.6,h:.85,ly:.55,a:.5}),cut:true,dur:8,say:'온몸을 감싸는 포근하고 깊은 열기에, 그동안 가슴을 짓누르던 차가운 응어리가 조금씩 풀려 나간다.',pose:'sit',up(){pitDrop=-(.038+Tb.y);smokeStep(V(Tb.x,.5,Tb.z),true,1.4,.2,.6);}},
+    {cam:C([Tb.x+3.2,1.6,Tb.z+1.4],[-40,2,24],[Tb.x+3.6,1.9,Tb.z+1.8],[-60,1,26]),cut:true,dur:8,say:'고개를 들자, 뉘엿뉘엿 넘어가는 붉은 해가 강물과 마른 들판을 황금빛으로 길게 물들이고 있다.',pose:'sit',up(){pitDrop=-(.038+Tb.y);smokeStep(V(Tb.x,.5,Tb.z),true,1.4,.2,.6);}},
+    {cam:C([Tb.x+1.7,1.0,Tb.z-1.2],[Tb.x-.4,.5,Tb.z],[Tb.x+1.5,1.05,Tb.z-1.1],[Tb.x-.4,.5,Tb.z]),cut:true,dur:8,say:'타오르는 아궁이의 장작 소리와 흐르는 냇물 소리 속에서, 다시 살아갈 힘을 조용히 추스른다.',pose:'sit',up(){pitDrop=-(.038+Tb.y);smokeStep(V(Tb.x,.5,Tb.z),true,1.4,.2,.6);if(Math.random()<.06)burst(1500+Math.random()*3000,'highpass',.04,.03);},end(){pitDrop=0;smokeStep(Tb,false);go('e15_cook');}},
   ],()=>hint('거처로 돌아가, 따 온 굴을 쪄 먹자.',3.5)); },
   e15_cook(){ const PN=V(-2.2,1.0,5.84); play([
     {at:[TG.stoveTop,{from:FROM.stove,d:.8},{dist:1.7,h:1.4}],dur:7.4,say:'뼛속까지 훈훈해진 몸으로 돌아와, 낮에 따 온 굴을 깨끗이 씻어 스텐 냄비에 수북이 담는다.',pose:'reach',fn(){oyPotStove15.visible=true;potOnStove.visible=false;fireTarget=1;},up(k){if(k>.6)handOn(oyPotStove15,0,.21,0,1);}},
@@ -6426,29 +6456,12 @@ function kFP(dt){ if(!HK.fp||seq) return false; const sp=Math.min(1,_kPrev.dista
   const I=HK.insp; if(I&&I.out&&I.pc){ const k=ease(Math.min(1,I.t/.6)); camera.position.lerpVectors(I.pc,e,k); camLook.lerpVectors(I.lc,l,k); } else { camera.position.copy(e); camLook.copy(l); }
   char.root.visible=false; return true; }
 /* EP.15 「목욕재계」 욕조 — 원작 영상(255~272초)의 모양대로: 길쭉한 흰 법랑 욕조, 둥글게 말린 두꺼운 테두리, 한쪽 끝(등받이)이 높이 올라가고 아래로 갈수록 좁아져 낮은 받침에 선다.
-   벽 두께가 있는 한 장짜리 면(바깥 → 테두리 → 안쪽 → 바닥)이라 물 판이 벽 밖으로 삐져나오지 않는다. 로컬 +x = 높은 등받이 쪽, −x = 수전 쪽 */
-const K_TUB={a:.84,b:.38,e:2/2.4,N:72,yw:.4};
-function kTubH(t){ const S=THREE.MathUtils.smoothstep; return .56+.2*S(t,.3,1)+.07*S(-t,.3,1); }   /* 테두리 높이(t = 길이 방향 −1~1) */
-function kTubProf(h){ const P=[[.1,0],[.1,.045],[.085,.06]];
-  for(const s of [0,.2,.4,.6,.8,.92]) P.push([.07*Math.pow(1-s,1.5),.07+(h-.12)*s]);                          /* 바깥 몸통: 아래가 좁다 */
-  for(let k=0;k<=8;k++){ const f=(-80+k*310/8)*Math.PI/180; P.push([.006-.026*Math.cos(f),h-.024+.026*Math.sin(f)]); }   /* 말린 테두리 */
-  for(const u of [.08,.25,.45,.65,.85,1]) P.push([.04+.06*Math.pow(u,1.3),(h-.08)+(.13-(h-.08))*u]);           /* 안쪽 벽 */
-  P.push([.125,.1],[.16,.09],[.2,.088]); return P; }
-function kTubRing(th,d){ const T=K_TUB, sp=c=>Math.sign(c)*Math.pow(Math.abs(c),T.e), cx=sp(Math.cos(th)), cz=sp(Math.sin(th)); return [(T.a-d)*cx,(T.b-d)*cz,cx]; }
-function kTubShell(){ const T=K_TUB, N=T.N, pos=[], idx=[]; let R=0;
-  for(let i=0;i<N;i++){ const th=i/N*Math.PI*2, P=kTubProf(kTubH(kTubRing(th,0)[2])); R=P.length; for(const [d,y] of P){ const [x,z]=kTubRing(th,d); pos.push(x,y,z); } }
-  for(let i=0;i<N;i++){ const i2=(i+1)%N; for(let j=0;j<R-1;j++){ const A=i*R+j, B=i2*R+j, C=i2*R+j+1, Dd=i*R+j+1; idx.push(A,C,B, A,Dd,C); } }
-  const c=pos.length/3; pos.push(0,.088,0); for(let i=0;i<N;i++) idx.push(c,((i+1)%N)*R+R-1,i*R+R-1);
-  const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3)); g.setIndex(idx); g.computeVertexNormals(); return g; }
-function kTubWater(){ const T=K_TUB, N=T.N, y=T.yw, pos=[0,y,0], idx=[];   /* 물 가장자리는 벽 두께 속에 묻히게(안쪽 벽보다 4mm 바깥) */
-  for(let i=0;i<N;i++){ const th=i/N*Math.PI*2, h=kTubH(kTubRing(th,0)[2]), u=clamp(((h-.08)-y)/((h-.08)-.13),0,1), d=.04+.06*Math.pow(u,1.3)-.004, [x,z]=kTubRing(th,d); pos.push(x,y,z); }
-  for(let i=0;i<N;i++) idx.push(0,1+(i+1)%N,1+i);
-  const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3)); g.setIndex(idx); g.computeVertexNormals(); return g; }
+   모양은 본편 EP.15 욕조와 같은 tubShellGeo15·tubWaterLvl15(벽 두께가 있어 물 가장자리가 벽 속에 묻힘). 로컬 +x = 높은 등받이 쪽, −x = 수전 쪽 */
 function kTub15(){ const tx=-6.15, tz=-2.3, M=HK.M;
   const g=HK.tub=kgrp(tx,0,tz); g.rotation.y=Math.PI/2;   /* 등받이는 문 쪽(−z), 수전 쪽은 안방 벽(+z) */
   const enamel=new THREE.MeshStandardMaterial({color:0xf3f0e9,roughness:.2,envMap:envTex,envMapIntensity:.55});
-  km(kTubShell(),enamel,0,0,0,g);
-  HK.tubWater=km(kTubWater(),new THREE.MeshStandardMaterial({color:0xa8ccd6,roughness:.05,metalness:.1,transparent:true,opacity:.55,depthWrite:false,envMap:envTex,envMapIntensity:.9}),0,0,0,g); HK.tubWater.renderOrder=2;
+  km(tubShellGeo15(),enamel,0,0,0,g);
+  HK.tubWater=km(new THREE.BufferGeometry(),new THREE.MeshStandardMaterial({color:0xa8ccd6,roughness:.05,metalness:.1,transparent:true,opacity:.55,depthWrite:false,envMap:envTex,envMapIntensity:.9}),0,.4,0,g); HK.tubWater.renderOrder=2; tubWaterLvl15(HK.tubWater);
   const cr=kCr();
   km(new THREE.CylinderGeometry(.028,.028,.006,20),cr,-.52,.091,0,g);   /* 배수구 마개 */
   /* 안방 벽(z −1.26)에 붙은 수전: 벽판, 가로 몸통, 십자 손잡이 둘, 욕조 안으로 내민 꼭지 */
@@ -7053,6 +7066,7 @@ function perfTick(){
 renderer.setAnimationLoop(()=>{const dt=Math.min(.05,clock.getDelta());update(dt);if(!started)lobbyCam();renderer.render(scene,camera);perfTick();});
 window.__game={perf,renderer,SNOW,WX,scene,camera,THREE,voice:VOICE,player,cart,go,S,get stage(){return stage;},get seq(){return seq;},tp:(x,z)=>{player.pos.x=x;player.pos.z=z;player.y=groundH(x,z);player.pos.y=player.y;},acts,sticks,tied,acorns,stones,ash,char,
   setYaw:(y,p)=>{yaw=y;if(p!==undefined)pitch=p;},rend:()=>renderer.render(scene,camera),lobby:()=>{lobbyCam();renderer.render(scene,camera);},begin,step:(n=1,dt=1/30)=>{for(let i=0;i<n;i++)update(dt);renderer.render(scene,camera);},skip:()=>{let g=0;while(seq&&g++<50)skipStep();},interact,door7,doorSeen:()=>doorSeen(),handIK,get time(){return time;}};
+window.__e15=()=>({tub15,tubWater15,stockPot15,hotStream15,cartG:cartObj.g,groundH,terrainH,APT15,TUBB15,BATH15});   /* 점검 도구용: EP.15 욕조 장면 측정 */
 </script>
 </body>
 </html>
