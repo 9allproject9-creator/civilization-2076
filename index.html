@@ -5538,10 +5538,9 @@ function kFurniture(){ const M=HK.M, CH=HK.CH;
     shoe(-6.25,-3.8,.15,0x2d3a52); shoe(-6.12,-3.78,.2,0x2d3a52); shoe(-5.8,-3.75,-.1,0xe8e3da); shoe(-5.67,-3.73,-.05,0xe8e3da);
     km(new THREE.CylinderGeometry(.09,.08,.45,16),M.metalD,-6.45,.15,-3.58); km(new THREE.CylinderGeometry(.012,.012,.85,6),new THREE.MeshStandardMaterial({color:0x1d3557,roughness:.6}),-6.43,.5,-3.56).rotation.z=.08; }
   /* 화장실: 욕조·변기·세면대(조명 거울) */
-  { kTub15();   /* 욕조: EP.15 「목욕재계」의 아크릴 욕조(사용자 요청) */
-    kb(.035,.2,.035,M.chrome,-6.5,.55,-1.65);
+  { kTub15();   /* 욕조: EP.15 「목욕재계」 욕조(원작 영상 모양, 수전·핸드 샤워 포함 — k_block5) */
     const toilet=kgrp(-5.15,0,-1.5); kRB(.38,.42,.5,.12,M.porcel,0,.21,-.02,toilet); kRB(.4,.35,.18,.04,M.porcel,0,.6,.18,toilet); kRB(.38,.04,.46,.15,M.porcel,0,.44,-.03,toilet); kcol(-5.35,-4.95,-1.75,-1.26,0,.8);
-    kb(.5,.5,.42,M.glossW,-3.52,.35,-2.3,{col:true}); kb(.4,.12,.36,M.porcel,-3.55,.85,-2.3); km(new THREE.CylinderGeometry(.012,.012,.18,8),M.chrome,-3.36,1.05,-2.3);
+    kb(.5,.5,.42,M.glossW,-3.52,.35,-2.3,{col:true}); kSink(-3.55,-2.3);   /* 세면대: 돌 상판 + 그릇형 세면기 + 수전(k_block5) */
     kb(.02,.7,.6,new THREE.MeshStandardMaterial({color:0xa7b4bb,roughness:.02,metalness:1,envMap:envTex,envMapIntensity:1}),-3.27,1.2,-2.3); kb(.012,.74,.025,M.ledW,-3.28,1.18,-2.62); kb(.012,.74,.025,M.ledW,-3.28,1.18,-1.98); }
   /* 안방: 침대·협탁·붙박이장·스탠드 */
   { const bx=-5.58, bz=1.2; HK.G=HK.G||{}; HK.cur=HK.G.bed=kgrp(); HK.cur=HK.G.bed;
@@ -5836,7 +5835,7 @@ function kClick(kind){ if(!AC) return; const d=player.pos.distanceTo(HK.F.ds.inn
   if(kind==='mouse'){ burst(5200,'highpass',.07*v,.012); burst(1800,'bandpass',.04*v,.015); } else { burst(2400+Math.random()*1600,'bandpass',.07*v,.022); burst(380,'lowpass',.05*v,.03); } }
 
 
-/* ---- 기념 소품 13가지(다가가서 E, 또는 직접 눌러 보기). 처음 보는 소품 위에는 작은 별이 반짝인다 ---- */
+/* ---- 기념 소품 14가지(다가가서 E, 또는 직접 눌러 보기). 처음 보는 소품 위에는 작은 별이 반짝인다 ---- */
 const K_LETTER=`「문명: 2076」을 찾아 주신 여러분께
 
 드디어 방문자 1,000명을 넘었어요!
@@ -5928,6 +5927,10 @@ function kItems(){ const M=HK.M;
     kItem({id:'cart',nm:'미니 리어카',tag:'EP.1부터 함께',ico:'🛒',obj:g,at:[[-5.95,-4.55]],r:1.0,spark:[-6.0,1.13,-5.4],
       txt:'장작도, 돌절구도, 보릿단도 실어 나른 리어카의 작은 모형이에요. 바퀴가 진짜로 굴러가요.',
       view(){ kReact('cart',1.6,(k,t)=>{ const x=Math.sin(k*Math.PI*2)*.035; g.position.x=-6.0+x; mc.wheels.forEach(w=>w.rotation.x=x/(.335*.19)); }); }}); }
+  /* 14) EP.15 욕조(화장실) */
+  kItem({id:'tub',nm:'목욕재계 욕조',tag:'EP.15 「목욕재계」',ico:'🛁',obj:HK.tub,at:[[-5.3,-2.3]],r:1.2,spark:[-6.15,.98,-2.85],
+    txt:'원룸 골목 아파트의 창 없는 욕실에서 찾아낸 욕조예요. 50년이 지났는데도 갈라진 곳 하나 없이 단단했죠.\n\n리어카에 싣고 냇가로 옮겨, 육수통에 데운 물을 받아 노천탕을 만들었어요. 오늘도 따뜻한 물이 받아져 있어요.',
+    view(){ HK.bathSteam.boost=1.4; }});
 }
 function kReact(id,dur,fn){ HK.anim=HK.anim.filter(a=>a.id!==id); HK.anim.push({id,dur,fn,t:0}); }
 function kSparkle(p){ for(let i=0;i<10;i++){ const s=new THREE.Sprite(new THREE.SpriteMaterial({map:HK.T.star,color:0xffe9a0,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending})); s.position.copy(p); s.scale.setScalar(.05); scene.add(s); const v=new THREE.Vector3(Math.random()-.5,Math.random()*.8+.3,Math.random()-.5).multiplyScalar(.5);
@@ -6330,26 +6333,27 @@ function kPainting(){ const g=kgrp(-6.565,1.35,1.2); g.rotation.y=Math.PI/2; con
 /* d = 소품 가운데에서 카메라 쪽 방향(집 좌표), fit = 빈 화면에서 차지하는 정도, c = 가운데 보정, R = 크기 보정 */
 const K_CAM={ mm:{d:lp=>lp.x<.7?[-.45,.4,-.9]:[.45,.4,-.9],fit:.75,c:[0,.3,.32],R:.55}, tv:{d:[-1,.02,0],fit:.92}, trophy:{d:[-1,.32,.3],fit:.6}, rice:{d:[0,1.05,.85],fit:.82},
   letter:{d:[1,0,0],fit:.92}, orgel:{d:[-.15,.85,-1],fit:.5}, fig:{d:[.9,.32,-1],fit:.62}, book:{d:[1,1.2,.25],fit:.7}, fish:{d:[-1,.05,0],fit:.85}, shell:{d:[-1,.62,.12],fit:.62},
-  seeds:{d:[-1,.48,.08],fit:.8}, pot:{d:[0,.8,1],fit:.55}, cart:{d:[.3,.45,1],fit:.62} };
+  seeds:{d:[-1,.48,.08],fit:.8}, pot:{d:[0,.8,1],fit:.55}, cart:{d:[.3,.45,1],fit:.62}, tub:{d:()=>innerHeight>innerWidth?[.12,1.5,.75]:[1,1.05,.3],fit:.8,R:()=>innerHeight>innerWidth?.62:0,fov:()=>innerHeight>innerWidth?78:0} };   /* 욕조: 세로 화면은 길이 방향(수전 쪽 위)에서 내려다봄 */
 function kFree(){ const W=innerWidth, H=innerHeight, b=$('hkCard').querySelector('.in').getBoundingClientRect();
   if(H>=W){ const top=clamp(b.top-6,H*.42,H); return {W,H,fw:W,fh:top,ox:0,oy:(H-top)/2}; } const left=clamp(b.left-6,W*.45,W); return {W,H,fw:left,fh:H,ox:(W-left)/2,oy:0}; }
 function kInspOpen(o){ const cfg=K_CAM[o.id]||{d:[0,.6,1],fit:.6}; const bx=new THREE.Box3().setFromObject(o.obj), c=bx.getCenter(new THREE.Vector3());
-  let R=Math.max(.05,bx.getSize(new THREE.Vector3()).length()/2); if(cfg.c) c.add(new THREE.Vector3(...cfg.c)); if(cfg.R) R=cfg.R;
+  let R=Math.max(.05,bx.getSize(new THREE.Vector3()).length()/2); if(cfg.c) c.add(new THREE.Vector3(...cfg.c)); const cR=typeof cfg.R==='function'?cfg.R():cfg.R; if(cR) R=cR;
   const lp=player.pos.clone().sub(HK.O), d=typeof cfg.d==='function'?cfg.d(lp):cfg.d;
   const L=HK.L.bed; if(!HK.L0) HK.L0={p:L.position.clone(),i:L.intensity,d:L.distance,c:L.color.getHex()};
   HK.insp={o,c,R,dir:new THREE.Vector3(...d).normalize(),fit:cfg.fit,p0:camera.position.clone(),l0:camLook.clone(),t:0,t0:performance.now(),yo:0,po:0,z:1,ox:0,oy:0};
+  const I=HK.insp; I.fv0=HK.fov0||(HK.fov0=camera.fov); I.fv1=(cfg.fov&&cfg.fov())||I.fv0;   /* 큰 소품(욕조)은 좁은 세로 화면에서만 시야를 잠깐 넓힌다 */
   document.body.classList.add('hkInsp'); if(o.fr==='cab') HK.cabWant=1; }
 function kInspClose(){ const I=HK.insp; if(!I||I.out) return; I.out=true; I.t=0; I.t0=performance.now(); I.pc=camera.position.clone(); I.lc=camLook.clone(); camReturn=.75; if(!HK.fp) char.root.visible=true; document.body.classList.remove('hkInsp'); HK.cabWant=0;
   const L=HK.L.bed, s=HK.L0; if(s){ L.position.copy(s.p); L.intensity=s.i; L.distance=s.d; L.color.setHex(s.c); } }
-function kInspPose(I){ const f=kFree(), tv=Math.tan(camera.fov*Math.PI/360), a=Math.min(Math.atan(tv*f.fh/f.H),Math.atan(tv*(f.W/f.H)*f.fw/f.W));
+function kInspPose(I){ const f=kFree(), tv=Math.tan(I.fv1*Math.PI/360), a=Math.min(Math.atan(tv*f.fh/f.H),Math.atan(tv*(f.W/f.H)*f.fw/f.W));
   let d=I.R/Math.sin(Math.atan(Math.tan(a)*I.fit))*I.z;
   const th=Math.atan2(I.dir.x,I.dir.z)+I.yo, el=clamp(Math.asin(clamp(I.dir.y,-1,1))+I.po,-.2,1.3), v=new THREE.Vector3(Math.cos(el)*Math.sin(th),Math.sin(el),Math.cos(el)*Math.cos(th));
   HK.ray.set(I.c,v); HK.ray.far=d; const hit=HK.ray.intersectObjects(HK.occ,false).find(h=>!h.object.material.transparent); if(hit) d=Math.max(Math.min(d,I.R*.9),hit.distance-.1);
   const p=I.c.clone().addScaledVector(v,d); HK.cam(p); return {p,v,d,ox:f.ox,oy:f.oy}; }
 function kInspCam(dt){ const I=HK.insp; if(!I) return kFP(dt); const W=innerWidth, H=innerHeight; I.t=(performance.now()-I.t0)/1000;   /* 실제 시간 기준(처음 그릴 때 멈칫해도 제때 도착) */
-  if(I.out){ const k=Math.min(1,I.t/.65), e=1-ease(k); if(k>=1){ camera.clearViewOffset(); HK.insp=null; } else camera.setViewOffset(W,H,I.ox*e,I.oy*e,W,H); return kFP(dt); }
+  if(I.out){ const k=Math.min(1,I.t/.65), e=1-ease(k); camera.fov=I.fv0+(I.fv1-I.fv0)*e; if(k>=1){ camera.fov=I.fv0; camera.clearViewOffset(); HK.insp=null; } else camera.setViewOffset(W,H,I.ox*e,I.oy*e,W,H); return kFP(dt); }
   const P=kInspPose(I), k=ease(Math.min(1,I.t/.85));
-  camera.position.lerpVectors(I.p0,P.p,k); camLook.lerpVectors(I.l0,I.c,k); I.ox=P.ox*k; I.oy=P.oy*k; camera.setViewOffset(W,H,I.ox,I.oy,W,H);
+  camera.position.lerpVectors(I.p0,P.p,k); camLook.lerpVectors(I.l0,I.c,k); I.ox=P.ox*k; I.oy=P.oy*k; camera.fov=I.fv0+(I.fv1-I.fv0)*k; camera.setViewOffset(W,H,I.ox,I.oy,W,H);
   if(!HK.fp) char.root.visible=k<.3;
   if(I.o.id!=='tv'){ const L=HK.L.bed, side=new THREE.Vector3().crossVectors(P.v,camera.up).normalize(), ld=clamp(P.d*.9,.35,1.0);
     L.position.copy(I.c).addScaledVector(P.v,ld*.75).addScaledVector(camera.up,ld*.55).addScaledVector(side,-ld*.35).sub(HK.O); L.color.setHex(0xfff1e0); L.distance=ld*3; L.intensity=3.2*ld*ld*k; }
@@ -6411,7 +6415,7 @@ function kCross(){ if(!HK.on) return; if(HK.cardOpen) kCardClose();
   char.root.visible=true; sun.castShadow=HK.sun0; scene.fog.near=HK.fog0.n; scene.fog.far=HK.fog0.f; hemi.groundColor.setHex(HK.hemiG0);
   for(const o of HK.occ){ const i=occluders.indexOf(o); if(i>=0) occluders.splice(i,1); }
   player.pos.set(wp.x,groundH(wp.x,wp.z,wp.y),wp.z); player.y=player.pos.y; player.theta+=Math.PI/2; yaw+=Math.PI/2; player.pose='stand';
-  camera.position.copy(ce); camLook.copy(cl); camReturn=1.4; camera.clearViewOffset();
+  camera.position.copy(ce); camLook.copy(cl); camReturn=1.4; if(HK.fov0) camera.fov=HK.fov0; camera.clearViewOffset();
   tod.t=tod.target=HK.wTod; applyTOD(tod.t); updateHUD(); { let n=0; const fr=new THREE.Frustum(), mm=new THREE.Matrix4(), bx=new THREE.Box3(); const iv=setInterval(()=>{ mm.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse); fr.setFromProjectionMatrix(mm); bx.setFromObject(HK.doorW); if(!fr.intersectsBox(bx)||++n>300){ HK.doorW.visible=false; clearInterval(iv); } },200); }   /* 집 문짝은 화면에서 벗어났을 때 치운다(보는 앞에서 사라지지 않게) */
   if(!begin.counted){ begin.counted=true; try{ countHit('start'); }catch(e){} }
   const m=/^e(\d+)_|^end(\d+)/.exec(stage), n=m?Math.min(17,m[1]?+m[1]:+m[2]):1; bigText(HK.wHas?'EP.'+n:'2076년'); setTimeout(()=>hint(HK.wHas?'— 이어서 —':'세상이 멸망한 지 50년. 오늘도 하루가 시작된다.',3),1800); }
@@ -6421,9 +6425,57 @@ function kFP(dt){ if(!HK.fp||seq) return false; const sp=Math.min(1,_kPrev.dista
   const e=new THREE.Vector3(player.pos.x,player.y+1.58+Math.sin(_kBob*2)*.012*sp,player.pos.z), off=new THREE.Vector3(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch)), l=e.clone().sub(off);
   const I=HK.insp; if(I&&I.out&&I.pc){ const k=ease(Math.min(1,I.t/.6)); camera.position.lerpVectors(I.pc,e,k); camLook.lerpVectors(I.lc,l,k); } else { camera.position.copy(e); camLook.copy(l); }
   char.root.visible=false; return true; }
-/* EP.15 「목욕재계」의 아크릴 욕조(같은 모양·재질을 함께 씀) + 따뜻한 물·김 */
-function kTub15(){ const t=tub15.clone(true), wi=tub15.children.indexOf(tubWater15); t.traverse(o=>{ o.visible=true; if(o.isMesh){ o.castShadow=false; o.receiveShadow=false; } });
-  if(wi>=0){ t.children[wi].position.y=.36; } HK.root.add(t); t.position.set(-6.24,0,-2.3); t.rotation.y=Math.PI/2; kcol(-6.6,-5.88,-3.04,-1.56,0,.55); kShadow(.9,1.55,-6.24,-2.3,.006,.5); HK.bathSteam=kSteam(KV(-6.24,.42,-2.3),.4); }
+/* EP.15 「목욕재계」 욕조 — 원작 영상(255~272초)의 모양대로: 길쭉한 흰 법랑 욕조, 둥글게 말린 두꺼운 테두리, 한쪽 끝(등받이)이 높이 올라가고 아래로 갈수록 좁아져 낮은 받침에 선다.
+   벽 두께가 있는 한 장짜리 면(바깥 → 테두리 → 안쪽 → 바닥)이라 물 판이 벽 밖으로 삐져나오지 않는다. 로컬 +x = 높은 등받이 쪽, −x = 수전 쪽 */
+const K_TUB={a:.84,b:.38,e:2/2.4,N:72,yw:.4};
+function kTubH(t){ const S=THREE.MathUtils.smoothstep; return .56+.2*S(t,.3,1)+.07*S(-t,.3,1); }   /* 테두리 높이(t = 길이 방향 −1~1) */
+function kTubProf(h){ const P=[[.1,0],[.1,.045],[.085,.06]];
+  for(const s of [0,.2,.4,.6,.8,.92]) P.push([.07*Math.pow(1-s,1.5),.07+(h-.12)*s]);                          /* 바깥 몸통: 아래가 좁다 */
+  for(let k=0;k<=8;k++){ const f=(-80+k*310/8)*Math.PI/180; P.push([.006-.026*Math.cos(f),h-.024+.026*Math.sin(f)]); }   /* 말린 테두리 */
+  for(const u of [.08,.25,.45,.65,.85,1]) P.push([.04+.06*Math.pow(u,1.3),(h-.08)+(.13-(h-.08))*u]);           /* 안쪽 벽 */
+  P.push([.125,.1],[.16,.09],[.2,.088]); return P; }
+function kTubRing(th,d){ const T=K_TUB, sp=c=>Math.sign(c)*Math.pow(Math.abs(c),T.e), cx=sp(Math.cos(th)), cz=sp(Math.sin(th)); return [(T.a-d)*cx,(T.b-d)*cz,cx]; }
+function kTubShell(){ const T=K_TUB, N=T.N, pos=[], idx=[]; let R=0;
+  for(let i=0;i<N;i++){ const th=i/N*Math.PI*2, P=kTubProf(kTubH(kTubRing(th,0)[2])); R=P.length; for(const [d,y] of P){ const [x,z]=kTubRing(th,d); pos.push(x,y,z); } }
+  for(let i=0;i<N;i++){ const i2=(i+1)%N; for(let j=0;j<R-1;j++){ const A=i*R+j, B=i2*R+j, C=i2*R+j+1, Dd=i*R+j+1; idx.push(A,C,B, A,Dd,C); } }
+  const c=pos.length/3; pos.push(0,.088,0); for(let i=0;i<N;i++) idx.push(c,((i+1)%N)*R+R-1,i*R+R-1);
+  const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3)); g.setIndex(idx); g.computeVertexNormals(); return g; }
+function kTubWater(){ const T=K_TUB, N=T.N, y=T.yw, pos=[0,y,0], idx=[];   /* 물 가장자리는 벽 두께 속에 묻히게(안쪽 벽보다 4mm 바깥) */
+  for(let i=0;i<N;i++){ const th=i/N*Math.PI*2, h=kTubH(kTubRing(th,0)[2]), u=clamp(((h-.08)-y)/((h-.08)-.13),0,1), d=.04+.06*Math.pow(u,1.3)-.004, [x,z]=kTubRing(th,d); pos.push(x,y,z); }
+  for(let i=0;i<N;i++) idx.push(0,1+(i+1)%N,1+i);
+  const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3)); g.setIndex(idx); g.computeVertexNormals(); return g; }
+function kTub15(){ const tx=-6.15, tz=-2.3, M=HK.M;
+  const g=HK.tub=kgrp(tx,0,tz); g.rotation.y=Math.PI/2;   /* 등받이는 문 쪽(−z), 수전 쪽은 안방 벽(+z) */
+  const enamel=new THREE.MeshStandardMaterial({color:0xf3f0e9,roughness:.2,envMap:envTex,envMapIntensity:.55});
+  km(kTubShell(),enamel,0,0,0,g);
+  HK.tubWater=km(kTubWater(),new THREE.MeshStandardMaterial({color:0xa8ccd6,roughness:.05,metalness:.1,transparent:true,opacity:.55,depthWrite:false,envMap:envTex,envMapIntensity:.9}),0,0,0,g); HK.tubWater.renderOrder=2;
+  const cr=kCr();
+  km(new THREE.CylinderGeometry(.028,.028,.006,20),cr,-.52,.091,0,g);   /* 배수구 마개 */
+  /* 안방 벽(z −1.26)에 붙은 수전: 벽판, 가로 몸통, 십자 손잡이 둘, 욕조 안으로 내민 꼭지 */
+  const wz=-1.26, my=.8, zc=wz-.032;   /* 몸통은 벽판 앞면에 붙는다 */
+  kRB(.24,.075,.02,.008,cr,tx,my,wz-.01);
+  km(new THREE.CylinderGeometry(.022,.022,.2,20),cr,tx,my,zc).rotation.z=Math.PI/2;
+  for(const s of [-1,1]){ const hx=tx+s*.12; km(new THREE.CylinderGeometry(.016,.02,.04,14),cr,hx,my,zc).rotation.z=Math.PI/2;
+    const hub=kgrp(hx+s*.026,my,zc); kb(.012,.075,.012,cr,0,-.0375,0,{parent:hub}); kb(.012,.012,.075,cr,0,-.006,0,{parent:hub});
+    km(new THREE.SphereGeometry(.009,10,8),new THREE.MeshStandardMaterial({color:s<0?0xc8413a:0x3a6fc8,roughness:.4}),hx+s*.033,my,zc); }
+  km(new THREE.CylinderGeometry(.013,.015,.24,14),cr,tx,my-.005,zc-.13).rotation.x=Math.PI/2;
+  km(new THREE.CylinderGeometry(.017,.014,.035,14),cr,tx,my-.02,zc-.245);
+  /* 핸드 샤워: 벽 걸이 + 손잡이·머리 + 수전에서 늘어진 호스 */
+  const hx=tx-.2, hy=1.3; kb(.03,.04,.035,cr,hx,hy-.02,wz-.017);
+  const hs=kgrp(hx,hy-.13,wz-.045); hs.rotation.x=-.18; km(new THREE.CylinderGeometry(.015,.012,.2,14),cr,0,0,0,hs);
+  const hd=km(new THREE.CylinderGeometry(.04,.03,.03,22),cr,0,.11,-.012,hs); hd.rotation.x=-1.1;
+  const hose=new THREE.CatmullRomCurve3([[tx,my-.022,zc],[tx-.03,my-.16,wz-.05],[tx-.12,my-.24,wz-.055],[tx-.21,my-.14,wz-.05],[hx,hy-.36,wz-.046],[hx,hy-.24,wz-.045]].map(p=>new THREE.Vector3(...p)));
+  km(new THREE.TubeGeometry(hose,48,.007,8,false),new THREE.MeshStandardMaterial({color:0xc9cdd1,roughness:.3,metalness:.7,envMap:envTex,envMapIntensity:1}));
+  kcol(tx-.42,tx+.42,tz-.87,tz+.87,0,.62); kShadow(.95,1.85,tx,tz,.006,.5); HK.bathSteam=kSteam(KV(tx,.44,tz),.4); }
+/* 크롬(집의 M.chrome은 어두운 방에서 까맣게 보여 은색이 보이는 쪽으로 따로) */
+function kCr(){ return HK.crM||(HK.crM=new THREE.MeshStandardMaterial({color:0xd9dde0,roughness:.22,metalness:.75,envMap:envTex,envMapIntensity:1})); }
+/* 세면대: 하부장 위 돌 상판, 그 위 타원 그릇형 세면기, 뒤쪽 수전(꼭지는 그릇 가운데로) */
+function kSink(x,z){ const M=HK.M, cr=kCr(); kb(.54,.03,.46,M.counter,x+.03,.85,z);
+  const g=kgrp(x-.01,.88,z); g.scale.set(1,1,.82); km(lathe([[0,0],[.1,0],[.155,.03],[.178,.075],[.183,.112],[.176,.12],[.165,.113],[.157,.08],[.13,.036],[.08,.02],[0,.018]],40),M.porcel,0,0,0,g);
+  km(new THREE.CylinderGeometry(.02,.02,.004,16),cr,0,.021,0,g);
+  const fx=x+.21; km(new THREE.CylinderGeometry(.024,.026,.02,16),cr,fx,.89,z); km(new THREE.CylinderGeometry(.014,.016,.22,14),cr,fx,1.0,z);
+  const sp=km(new THREE.CylinderGeometry(.011,.013,.16,12),cr,fx-.075,1.105,z); sp.rotation.z=Math.PI/2-.12; km(new THREE.CylinderGeometry(.013,.011,.025,12),cr,fx-.15,1.085,z);
+  const lv=km(new THREE.CylinderGeometry(.007,.009,.08,10),cr,fx+.02,1.125,z); lv.rotation.z=-.9; }
 /* 점검 도구용 */
 window.__hkView=id=>kView(id); window.__hkClose=()=>kCardClose(); window.__hkDoor=()=>kDoorOpen(); window.__hkCross=()=>kCross();
 
