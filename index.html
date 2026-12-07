@@ -7856,8 +7856,14 @@ function cartPark19(x,z,yaw){ cart.attached=false; cart.x=x; cart.z=z; cart.yaw=
 const CAMPW19=(x,z)=>V(JJ18.O.x+JJ18.CAMP[0]+x,0,JJ18.O.z+JJ18.CAMP[1]+z);
 /* 창고 안 리어카 자리(동쪽, 손잡이가 문 쪽) */
 const cartInCamp19=()=>{ const p=CAMPW19(2.45,-1.25); cartPark19(p.x,p.z,0); };
-/* 횃불 쥐기: 오른손을 가슴 앞 오른쪽 위로 든다 */
-function torchHold19(lift=0){ const t=player.theta, f=V(Math.sin(t),0,Math.cos(t)), r=V(Math.cos(t),0,-Math.sin(t)); const p=player.pos.clone().addScaledVector(f,.34).addScaledVector(r,-.2); p.y=player.y+1.12+lift; handTo(p,1); torch19.visible=true; torch19.position.copy(p).add(V(0,-.36,0)); torch19.rotation.set(f.x*0,0,0); torch19.rotation.x=.12*Math.cos(t)*0; torch19.quaternion.setFromAxisAngle(r,.18); }
+/* 횃불 쥐기: 오른손을 가슴 앞 오른쪽으로 든다.
+   손이 갈 곳은 몸에 붙여 매 프레임 바로 정한다(따라가게 두면 걷거나 돌 때 손이 뒤처져 팔이 뒤로 꺾이고, 닿지 않는다고 몸을 숙였다).
+   팔을 맞춘 뒤에 횃불을 실제 손에 쥐어 준다(손과 횃불이 떨어져 허공에 떠 있지 않게) */
+const torchOn19=()=>f19.torch===2&&torch19.visible&&started&&(!seq||f19.th)&&SI(stage)>=SI('e19_night');
+{ const _ac=animateChar, hv=new THREE.Vector3(), up=new THREE.Vector3(), qo=new THREE.Quaternion(); animateChar=function(dt){ const on=torchOn19(); let r=null, f=null;
+    if(on){ const t=player.theta; f=V(Math.sin(t),0,Math.cos(t)); r=V(Math.cos(t),0,-Math.sin(t)); const p=player.pos.clone().addScaledVector(f,.34).addScaledVector(r,-.28); /* 손가락이 몸 안쪽을 향해 쥐는 자리가 손목보다 안쪽이라, 손목은 조금 바깥에 */ if(char.off){ p.x+=char.off.x; p.z+=char.off.z; } /* 장면에서 몸이 물건에 닿아 보이는 자리만 밀려나면 손도 같이 */ p.y=player.y+1.12+(f19.thL||0); handTo(p,1); handIK[1].pos.copy(p); }
+    _ac(dt);
+    if(on){ char.hd[1].updateWorldMatrix(true,false); char.hd[1].localToWorld(hv.set(0,-.08,0)); /* 손에 드는 다른 도구(hold)와 같은 쥐는 자리 */ torch19.quaternion.setFromAxisAngle(r,.18).premultiply(qo.setFromAxisAngle(f,.1)); /* 불이 앞과 바깥(오른쪽)으로 조금 기울어 얼굴에서 떨어진다 */ torch19.position.copy(hv).sub(up.set(0,.36,0).applyQuaternion(torch19.quaternion)); } }; }
 function torchFx19(on,dt){ torchFire19.forEach((f,i)=>{ f.visible=on; if(!on) return; const ph=time*9+i*1.7; f.position.set(Math.sin(ph)*.012,.8+i*.05+.02*Math.sin(ph*1.3),Math.cos(ph*.8)*.012); const s=.16+.06*Math.sin(ph*1.1)-i*.018; f.scale.set(s,s*1.7,s); f.material.opacity=.9-i*.12; });
   torchLight19.intensity=on?(9+2.5*Math.sin(time*13)+1.5*Math.sin(time*7.3)):0; torchHead19.children.forEach(m=>m.material=on||f19.torch>=1.5?torchHead19.userData.wet:torchHead19.userData.dry); if(on&&Math.random()<dt*6) burst(900+Math.random()*1800,'bandpass',.025,.05); }
 /* 울음소리(멀리서 길게)와 땅울림 */
@@ -7914,7 +7920,7 @@ const _updateHUD19=updateHUD; updateHUD=function(){ _updateHUD19(); if(SI(stage)
 function updateEP19(dt){
   if(SI(stage)<SI('e19_night')) return;
   cardTick19(dt);
-  const lit=f19.torch===2&&torch19.visible; torchFx19(lit,dt); if(lit&&started&&(!seq||f19.th)) torchHold19(f19.thL||0);
+  const lit=f19.torch===2&&torch19.visible; torchFx19(lit,dt); /* 손에 쥐기는 animateChar에서(위 「횃불 쥐기」) */
   /* 어둠: 카메라가 있는 구역을 따라(장면이 정하면 그 값) 천천히 */
   const want=dk19.force!=null?dk19.force:dark19At(camera.position); dk19.v+=(want-dk19.v)*Math.min(1,dt*(Math.abs(want-dk19.v)>.5?6:2.5));
   /* 냄비가 모닥불 위에 있으면 불꽃을 낮춘다(불꽃이 냄비를 뚫고 나오지 않게). 냄비를 내리면 원래 세기로 */
@@ -8924,6 +8930,7 @@ renderer.setAnimationLoop(()=>{const dt=Math.min(.05,clock.getDelta());update(dt
 window.__game={perf,renderer,SNOW,WX,scene,camera,THREE,voice:VOICE,player,cart,go,S,get stage(){return stage;},get seq(){return seq;},tp:(x,z)=>{player.pos.x=x;player.pos.z=z;player.y=groundH(x,z);player.pos.y=player.y;},acts,sticks,tied,acorns,stones,ash,char,collide,groundH,colliders,inCol,
   setYaw:(y,p)=>{yaw=y;if(p!==undefined)pitch=p;},rend:()=>renderer.render(scene,camera),lobby:()=>{lobbyCam();renderer.render(scene,camera);},begin,step:(n=1,dt=1/30)=>{for(let i=0;i<n;i++)update(dt);renderer.render(scene,camera);},skip:()=>{let g=0;while(seq&&g++<50)skipStep();},interact,door7,doorSeen:()=>doorSeen(),handIK,get time(){return time;}};
 window.__e15=()=>({tub15,tubWater15,stockPot15,hotStream15,cartG:cartObj.g,groundH,terrainH,APT15,TUBB15,BATH15});   /* 점검 도구용: EP.15 욕조 장면 측정 */
+window.__e19=()=>({torch19,f19,armAssist});   /* 점검 도구용: EP.19 횃불 든 팔 측정 */
 </script>
 </body>
 </html>
