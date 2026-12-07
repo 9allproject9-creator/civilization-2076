@@ -41,6 +41,9 @@ body.cine #quest,body.cine #compass,body.cine #prompt,body.cine #touch{opacity:0
 #big.show{opacity:1}
 #toast{right:14px;top:14px;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
 #toast div{background:var(--panel);border:1px solid var(--line);padding:6px 11px;border-radius:8px;font-size:13px;animation:tin .3s ease-out}
+#vnote{position:fixed;z-index:9;left:50%;top:calc(9vh + 12px);transform:translateX(-50%);width:max-content;max-width:min(560px,calc(100vw - 40px));padding:8px 16px;border-radius:8px;background:rgba(10,10,12,.74);border:1px solid rgba(255,255,255,.14);color:#f3efe6;font-size:15px;line-height:1.45;text-align:center;word-break:keep-all;opacity:0;transition:opacity .5s;pointer-events:none}
+#vnote.show{opacity:1}
+@media (max-width:600px){#vnote{font-size:14px;top:116px}body:not(.cine) #vnote{top:46vh}}
 @keyframes tin{from{opacity:0;transform:translateX(16px)}to{opacity:1;transform:none}}
 #help{left:14px;bottom:14px;font-size:12px;color:var(--dim);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:7px 10px;line-height:1.6}
 body.cine #help{opacity:0}
@@ -1301,6 +1304,12 @@ const capEl=$('caption'); let capTimer=0;
 function setCap(t){ if(t){capEl.textContent=t;capEl.classList.add('show');} else capEl.classList.remove('show'); }
 function hint(t,d){ if(seq) return; setCap(t); capTimer=d||(2+t.length*.07); }
 function toast(t){const d=document.createElement('div');d.textContent=t;$('toast').appendChild(d);setTimeout(()=>d.remove(),3600);}
+/* 음성 나레이션이 없는 화(EP.8·EP.19)에 들어올 때 화면 위쪽 가운데에 뜨는 안내. 장면 준비로 화면이 멈춘 시간은 세지 않고, 실제로 그려진 시간으로 7초 보여 준다 */
+function voiceNote(ep){ let v=$('vnote'); if(!v){ v=document.createElement('div'); v.id='vnote'; document.body.appendChild(v); }
+  v.textContent='EP.'+ep+'에서 음성 나레이션은 제작자 돈 이슈로 못 만들었습니다ㅠㅠㅠ'; v.classList.add('show');
+  const id=(voiceNote.id||0)+1; voiceNote.id=id; let shown=0, last=performance.now();
+  const tick=now=>{ if(voiceNote.id!==id) return; shown+=Math.max(0,Math.min(now-last,100)); last=now; if(shown<7000) requestAnimationFrame(tick); else v.classList.remove('show'); };
+  requestAnimationFrame(tick); }
 function setFilter(f){ canvas.style.filter = f==='sepia' ? 'sepia(.8) saturate(.7) contrast(1.1) brightness(.92)' : f==='dream' ? 'sepia(.5) saturate(1.25) brightness(1.08) blur(.6px)' : ''; $('vig').classList.toggle('on',!!f); }
 function bigText(html,ms=3200){const b=$('big');b.innerHTML=html;b.classList.add('show');setTimeout(()=>b.classList.remove('show'),ms);}
 
@@ -3353,8 +3362,8 @@ function introEP8(){
     {cam:C([9,3.5,27],[0,1.5,9],[7,3.2,24],[0,1.4,9]),cut:true,dur:3.6,say:'세상이 멸망한 지 50년.'},
     {cam:C([.9,1.0,7.6],[2.2,.5,6.2],[.7,1.1,7.9],[2.2,.55,6.3]),cut:true,dur:5.4,say:'오랜만에 몸이 깃털처럼 가볍다. 깊고 단단한 잠을 자고 일어난 기분이다.',pose:'sit',fn(){sleepHead.visible=false;char.root.visible=true;put7(1.55,6.7,-Math.PI/2);}},
     {cam:()=>faceCam({d:1.9,h:1.5}),cut:true,dur:5.6,say:'어제 실컷 먹은 기름진 멧돼지 고기가, 온몸 구석구석에 새 힘을 불어넣어 준 모양이다.',pose:'stand',fn(){put7(.9,7.4,Math.PI*.8);}},
-  ],()=>{hint('철문을 열고 밖으로 나가 보자.',3);toast('EP.8은 나레이션 음성 없이 자막으로만 진행됩니다.');});
-  toast('EP.8은 나레이션 음성 없이 자막으로만 진행됩니다.');
+  ],()=>{hint('철문을 열고 밖으로 나가 보자.',3);});
+  voiceNote(8);
 }
 Object.assign(S,{
   e8_door(){ play([
@@ -7983,7 +7992,7 @@ const stone19Reset=()=>creek19.stones.forEach(s=>{ s.position.copy(s.userData.p0
 { const _av=applyVisuals; applyVisuals=function(){ _av(); if(SI(stage)>=SI('e19_night')){ stone19Reset(); fLine19.visible=false; if(SI(stage)<=SI('e19_herb')) minariPatch19.children.forEach(s=>s.visible=true); } }; }
 /* ---- 여는 장면: 새벽 울음소리, 서울을 빠져나오던 밤, 문 쪽으로 ---- */
 function introEP19(){ const F=$('fade');
-  bigText('EP.19<small>「이정표」</small>'); setTimeout(()=>{ if(stage==='e19_night') bigText('2079년<small>멸망 후 53년 · 초여름</small>',2800); },3600);
+  bigText('EP.19<small>「이정표」</small>'); voiceNote(19); setTimeout(()=>{ if(stage==='e19_night') bigText('2079년<small>멸망 후 53년 · 초여름</small>',2800); },3600);
   f19reset(); applyVisuals(); tod.t=tod.target=TOD.e19_night; char.root.visible=true; sleepHead.visible=false; cartInCamp19(); campBag19.visible=true; lie19On(true); fade19(0,1.2);
   play(L19([
     {cam:CA19([5.5,2.6,14],[0,1.5,1],[4.6,2.4,12.4],[0,1.4,1]),cut:true,say:"새벽 공기를 가르며, 어디선가 길고 음산한 울음소리가 희미하게 퍼져 온다.",xd:1,pose:'lie',noPack:true,fn(){ howl19(.05,.6); howl19(.035,3.4); }},
