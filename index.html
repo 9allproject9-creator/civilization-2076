@@ -6,6 +6,38 @@
 <title>문명: 2076</title><link rel="icon" href="data:,">
 <script>/* 크리스마스 이벤트: 한국 날짜로 12월 1~31일이면 <html>에 xmas를 붙인다(시험: 주소 끝에 ?xmas=1 켜기, ?xmas=0 끄기) */try{var q=/[?&]xmas=([01])(?:&|$)/.exec(location.search),d=new Date(Date.now()+9*3600e3).toISOString().slice(5,10);if(q?q[1]==='1':(d>='12-01'&&d<='12-31'))document.documentElement.classList.add('xmas');}catch(e){}</script>
 <style>html:not(.xmas) .xX,html.xmas #notice1k .nX,html.xmas #notice1k .n1kL li:not(.xX){display:none}#xmasTag{margin-top:3px;font-size:11px;font-weight:700;letter-spacing:.08em;color:#e2b864}</style>
+<style>/* 크리스마스 화면 꾸밈(12월만, html.xmas): 눈 쌓인 버튼·카드, 짙은 빨강 버튼, 선물 상자 같은 「문명님 집 가기」, 제목 산타 모자, 지팡이 사탕 불러오기 막대, 앞쪽에 내리는 눈, 캐럴 단추.
+   body.xdeco = 꾸밈이 보이는 때(로비·여름 이야기를 뺀 화·문명님 집). 엔딩 화면과 게임 중 왼쪽 위 칸은 이때만 꾸민다 */
+html.xmas #start,html.xmas body.xdeco #end{--accent:#e2b864}
+html.xmas #start .btns button.pri,html.xmas body.xdeco #end .btns button.pri,html.xmas #notice1k #n1kGo{position:relative;background:linear-gradient(180deg,#b9363b,#8c1f25);border:1px solid #d6a858;color:#fff6ea;text-shadow:0 1px 1px rgba(0,0,0,.28)}
+html.xmas #notice1k #n1kGo:hover{background:linear-gradient(180deg,#c7434a,#9a252c)}
+html.xmas #start .btns button.pri::before,html.xmas body.xdeco #end .btns button.pri::before,html.xmas #notice1k #n1kGo::before{content:"";position:absolute;pointer-events:none;z-index:2;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 18' preserveAspectRatio='none'%3E %3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23ffffff'/%3E%3Cstop offset='.7' stop-color='%23eef2f7'/%3E%3Cstop offset='1' stop-color='%23d7e0ea'/%3E%3C/linearGradient%3E%3C/defs%3E %3Cpath d='M0 13C2 8 10 6 18 8C24 3 38 2 46 7C52 5 60 5 66 8C74 2 92 1 102 7C110 4 120 5 126 8C134 3 150 2 158 7C166 5 174 6 180 8C188 3 204 2 212 7C220 5 232 6 236 9C239 10 240 12 240 13L240 14C230 14 224 15 220 14C214 14 212 17 208 17C204 17 204 14 198 14C180 14 170 15 160 14C150 14 148 16 144 16C140 16 140 14 134 14C110 14 100 15 90 14C80 14 78 17 74 17C70 17 70 14 64 14C50 14 40 15 30 14C22 14 20 16 16 16C12 16 12 14 6 14C3 14 0 14 0 13Z' fill='%239fb0c4' opacity='.55' transform='translate(0 1.2)'/%3E %3Cpath d='M0 13C2 8 10 6 18 8C24 3 38 2 46 7C52 5 60 5 66 8C74 2 92 1 102 7C110 4 120 5 126 8C134 3 150 2 158 7C166 5 174 6 180 8C188 3 204 2 212 7C220 5 232 6 236 9C239 10 240 12 240 13L240 14C230 14 224 15 220 14C214 14 212 17 208 17C204 17 204 14 198 14C180 14 170 15 160 14C150 14 148 16 144 16C140 16 140 14 134 14C110 14 100 15 90 14C80 14 78 17 74 17C70 17 70 14 64 14C50 14 40 15 30 14C22 14 20 16 16 16C12 16 12 14 6 14C3 14 0 14 0 13Z' fill='url(%23g)'/%3E%3C/svg%3E") center/100% 100% no-repeat;filter:drop-shadow(0 1px 1px rgba(0,0,0,.3));left:14px;right:14px;top:-7px;height:12px}
+html.xmas #start .ep::before{content:"";position:absolute;pointer-events:none;z-index:2;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 18' preserveAspectRatio='none'%3E %3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23ffffff'/%3E%3Cstop offset='.7' stop-color='%23eef2f7'/%3E%3Cstop offset='1' stop-color='%23d7e0ea'/%3E%3C/linearGradient%3E%3C/defs%3E %3Cpath d='M0 13C2 8 10 6 18 8C24 3 38 2 46 7C52 5 60 5 66 8C74 2 92 1 102 7C110 4 120 5 126 8C134 3 150 2 158 7C166 5 174 6 180 8C188 3 204 2 212 7C220 5 232 6 236 9C239 10 240 12 240 13L240 14C230 14 224 15 220 14C214 14 212 17 208 17C204 17 204 14 198 14C180 14 170 15 160 14C150 14 148 16 144 16C140 16 140 14 134 14C110 14 100 15 90 14C80 14 78 17 74 17C70 17 70 14 64 14C50 14 40 15 30 14C22 14 20 16 16 16C12 16 12 14 6 14C3 14 0 14 0 13Z' fill='%239fb0c4' opacity='.55' transform='translate(0 1.2)'/%3E %3Cpath d='M0 13C2 8 10 6 18 8C24 3 38 2 46 7C52 5 60 5 66 8C74 2 92 1 102 7C110 4 120 5 126 8C134 3 150 2 158 7C166 5 174 6 180 8C188 3 204 2 212 7C220 5 232 6 236 9C239 10 240 12 240 13L240 14C230 14 224 15 220 14C214 14 212 17 208 17C204 17 204 14 198 14C180 14 170 15 160 14C150 14 148 16 144 16C140 16 140 14 134 14C110 14 100 15 90 14C80 14 78 17 74 17C70 17 70 14 64 14C50 14 40 15 30 14C22 14 20 16 16 16C12 16 12 14 6 14C3 14 0 14 0 13Z' fill='url(%23g)'/%3E%3C/svg%3E") center/100% 100% no-repeat;filter:drop-shadow(0 1px 1px rgba(0,0,0,.3));left:9px;right:9px;top:-6px;height:10px}
+html.xmas #start .ep i em{background:#b9363b;color:#fff}
+html.xmas #start .ep.big{border-color:rgba(226,184,100,.42);background:linear-gradient(135deg,rgba(44,104,72,.32),rgba(14,22,18,.76))}
+html.xmas #start .ep.big:hover{background:linear-gradient(135deg,rgba(52,120,84,.4),rgba(18,28,22,.8))}
+html.xmas #start .ep.feat{border-color:#d6a858;background:linear-gradient(135deg,rgba(170,40,46,.4),rgba(38,14,14,.8));animation:xFeat 2.6s ease-in-out infinite}
+@keyframes xFeat{0%,100%{box-shadow:0 0 10px rgba(226,184,100,.28)}50%{box-shadow:0 0 22px rgba(226,184,100,.6)}}
+html.xmas #start #bHome1k{color:#fff3dc;border-color:#d4ad5a;background:linear-gradient(90deg,rgba(0,0,0,0) calc(100% - 118px),#a3232a calc(100% - 118px),#c13a40 calc(100% - 106px),#a3232a calc(100% - 94px),rgba(0,0,0,0) calc(100% - 94px)),linear-gradient(110deg,#1b4731,#2a6345 52%,#183f2b);animation:xGift 2.6s ease-in-out infinite}
+html.xmas #start #bHome1k b{color:#f1d38e} html.xmas #start #bHome1k span{color:#fffaf0}
+html.xmas #start #bHome1k::before{content:"";position:absolute;pointer-events:none;z-index:2;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 18' preserveAspectRatio='none'%3E %3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23ffffff'/%3E%3Cstop offset='.7' stop-color='%23eef2f7'/%3E%3Cstop offset='1' stop-color='%23d7e0ea'/%3E%3C/linearGradient%3E%3C/defs%3E %3Cpath d='M0 13C2 8 10 6 18 8C24 3 38 2 46 7C52 5 60 5 66 8C74 2 92 1 102 7C110 4 120 5 126 8C134 3 150 2 158 7C166 5 174 6 180 8C188 3 204 2 212 7C220 5 232 6 236 9C239 10 240 12 240 13L240 14C230 14 224 15 220 14C214 14 212 17 208 17C204 17 204 14 198 14C180 14 170 15 160 14C150 14 148 16 144 16C140 16 140 14 134 14C110 14 100 15 90 14C80 14 78 17 74 17C70 17 70 14 64 14C50 14 40 15 30 14C22 14 20 16 16 16C12 16 12 14 6 14C3 14 0 14 0 13Z' fill='%239fb0c4' opacity='.55' transform='translate(0 1.2)'/%3E %3Cpath d='M0 13C2 8 10 6 18 8C24 3 38 2 46 7C52 5 60 5 66 8C74 2 92 1 102 7C110 4 120 5 126 8C134 3 150 2 158 7C166 5 174 6 180 8C188 3 204 2 212 7C220 5 232 6 236 9C239 10 240 12 240 13L240 14C230 14 224 15 220 14C214 14 212 17 208 17C204 17 204 14 198 14C180 14 170 15 160 14C150 14 148 16 144 16C140 16 140 14 134 14C110 14 100 15 90 14C80 14 78 17 74 17C70 17 70 14 64 14C50 14 40 15 30 14C22 14 20 16 16 16C12 16 12 14 6 14C3 14 0 14 0 13Z' fill='url(%23g)'/%3E%3C/svg%3E") center/100% 100% no-repeat;filter:drop-shadow(0 1px 1px rgba(0,0,0,.3));left:12px;width:min(46%,240px);top:-7px;height:12px}
+html.xmas #start #bHome1k::after{content:"";position:absolute;pointer-events:none;right:76px;top:-15px;width:60px;height:32px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 32'%3E %3Cpath d='M28 16L19 31L24 30L30 19Z' fill='%239c2027'/%3E%3Cpath d='M32 16L41 31L36 30L30 19Z' fill='%239c2027'/%3E %3Cpath d='M30 14C22 1 5 1 5 11C5 21 21 19 30 14Z' fill='%23c23a3f'/%3E%3Cpath d='M30 14C38 1 55 1 55 11C55 21 39 19 30 14Z' fill='%23c23a3f'/%3E %3Cpath d='M30 14C24 6 12 5 11 11C13 8 22 9 30 14Z' fill='%238f1c22'/%3E%3Cpath d='M30 14C36 6 48 5 49 11C47 8 38 9 30 14Z' fill='%238f1c22'/%3E %3Cellipse cx='30' cy='15' rx='5.5' ry='6' fill='%23ad262d'/%3E%3Cellipse cx='28.6' cy='13.4' rx='1.6' ry='1.4' fill='%23e06a6d'/%3E%3C/svg%3E") center/contain no-repeat;filter:drop-shadow(0 2px 2px rgba(0,0,0,.35))}
+@keyframes xGift{0%,100%{box-shadow:0 6px 22px rgba(0,0,0,.35),0 0 10px rgba(226,184,100,.3)}50%{box-shadow:0 6px 22px rgba(0,0,0,.35),0 0 22px rgba(226,184,100,.62)}}
+html.xmas #start h1{position:relative;margin-top:calc(14px + .13em)}
+.xTH{position:absolute;left:-.05em;top:-.15em;width:.46em;transform:rotate(-17deg);transform-origin:30% 80%;pointer-events:none;filter:drop-shadow(0 3px 6px rgba(0,0,0,.45))}
+.xTH svg{display:block;width:100%;height:auto}
+html.xmas #loadbar i{background-color:#c0333a;background-image:linear-gradient(-45deg,#f4ede4 25%,transparent 25%,transparent 50%,#f4ede4 50%,#f4ede4 75%,transparent 75%);background-size:14px 14px;animation:xCane .9s linear infinite}
+@keyframes xCane{to{background-position:14px 0}}
+html.xmas #notice1k .n1k.up::after{content:"";position:absolute;pointer-events:none;top:12px;right:14px;width:62px;height:39px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 40'%3E %3Cpath d='M32 24C28 19 24 21 22 17C20 21 16 19 12 15C12 20 8 21 3 21C7 24 7 27 5 31C10 30 13 32 15 36C17 32 21 33 25 33C25 29 29 28 32 24Z' fill='%232c6643'/%3E%3Cpath d='M31 24Q18 25 5 22' stroke='%234f8b62' stroke-width='1.2' fill='none'/%3E %3Cg transform='translate(64 0) scale(-1 1)'%3E%3Cpath d='M32 24C28 19 24 21 22 17C20 21 16 19 12 15C12 20 8 21 3 21C7 24 7 27 5 31C10 30 13 32 15 36C17 32 21 33 25 33C25 29 29 28 32 24Z' fill='%2324583a'/%3E%3Cpath d='M31 24Q18 25 5 22' stroke='%23467f58' stroke-width='1.2' fill='none'/%3E%3C/g%3E %3Ccircle cx='28.5' cy='22' r='4.3' fill='%23b8282f'/%3E%3Ccircle cx='35.5' cy='22' r='4.3' fill='%23c8323a'/%3E%3Ccircle cx='32' cy='27.6' r='4.3' fill='%23a92229'/%3E %3Ccircle cx='27.2' cy='20.6' r='1.2' fill='%23f4b3b3'/%3E%3Ccircle cx='34.2' cy='20.6' r='1.2' fill='%23f4b3b3'/%3E%3Ccircle cx='30.7' cy='26.2' r='1.2' fill='%23f0a6a6'/%3E%3C/svg%3E") center/contain no-repeat}
+html.xmas #notice1k .up .n1kD,html.xmas #notice1k .up .n1kT{padding-right:64px}
+html.xmas body.xdeco #quest::before{content:"";position:absolute;pointer-events:none;z-index:2;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 18' preserveAspectRatio='none'%3E %3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23ffffff'/%3E%3Cstop offset='.7' stop-color='%23eef2f7'/%3E%3Cstop offset='1' stop-color='%23d7e0ea'/%3E%3C/linearGradient%3E%3C/defs%3E %3Cpath d='M0 13C2 8 10 6 18 8C24 3 38 2 46 7C52 5 60 5 66 8C74 2 92 1 102 7C110 4 120 5 126 8C134 3 150 2 158 7C166 5 174 6 180 8C188 3 204 2 212 7C220 5 232 6 236 9C239 10 240 12 240 13L240 14C230 14 224 15 220 14C214 14 212 17 208 17C204 17 204 14 198 14C180 14 170 15 160 14C150 14 148 16 144 16C140 16 140 14 134 14C110 14 100 15 90 14C80 14 78 17 74 17C70 17 70 14 64 14C50 14 40 15 30 14C22 14 20 16 16 16C12 16 12 14 6 14C3 14 0 14 0 13Z' fill='%239fb0c4' opacity='.55' transform='translate(0 1.2)'/%3E %3Cpath d='M0 13C2 8 10 6 18 8C24 3 38 2 46 7C52 5 60 5 66 8C74 2 92 1 102 7C110 4 120 5 126 8C134 3 150 2 158 7C166 5 174 6 180 8C188 3 204 2 212 7C220 5 232 6 236 9C239 10 240 12 240 13L240 14C230 14 224 15 220 14C214 14 212 17 208 17C204 17 204 14 198 14C180 14 170 15 160 14C150 14 148 16 144 16C140 16 140 14 134 14C110 14 100 15 90 14C80 14 78 17 74 17C70 17 70 14 64 14C50 14 40 15 30 14C22 14 20 16 16 16C12 16 12 14 6 14C3 14 0 14 0 13Z' fill='url(%23g)'/%3E%3C/svg%3E") center/100% 100% no-repeat;filter:drop-shadow(0 1px 1px rgba(0,0,0,.3));left:8px;right:8px;top:-6px;height:10px}
+#xSnowUI{position:fixed;left:0;top:0;width:100%;height:100%;z-index:-1;margin:0!important;pointer-events:none;display:none}
+#xCarol{position:fixed;z-index:12;right:14px;top:14px;display:none;font-family:inherit;font-size:13px;font-weight:700;padding:7px 13px;border-radius:999px;background:rgba(12,12,14,.62);border:1px solid rgba(226,184,100,.55);color:#f6ecd8;cursor:pointer;white-space:nowrap}
+#xCarol.off{opacity:.6;border-color:rgba(255,255,255,.22)} #xCarol:hover{background:rgba(30,24,18,.75)}
+html.xmas body.lobby #xCarol,html.xmas body.home1k #xCarol{display:block} html.xmas body.lobby #xCarol{position:absolute} body.home1k #xCarol{top:52px;right:12px} body.hkInsp #xCarol{opacity:0!important;pointer-events:none} @media (max-height:520px){html.xmas #notice1k li.xCL{display:none}}
+@media (max-width:640px){html.xmas body.lobby #xCarol{top:10px;right:8px;padding:6px 10px;font-size:12px} body.home1k #xCarol{top:182px;right:22px}}
+@media (pointer:coarse){body.home1k #xCarol{top:182px;right:22px}}
+</style>
 <meta name="description" content="문명: 멸망 후 50년 뒤 2076년 (비공식 팬 게임 · 비상업적 팬 창작물) — 3D 생존 어드벤처 EP.1 「시작」 · EP.2 「일상」 · EP.3 「낚시왕」 · EP.4 「첫 삽」 · EP.5 「월동준비」 · EP.6 「과거의 오르골」 · EP.7 「사라진 밤」 · EP.8 「석빙고」 · EP.15 「목욕재계」 · EP.16 「낯선 인연」 · EP.17 「따뜻한 밥」 · EP.18 「동쪽으로」 · EP.19 「이정표」">
 <style>
 :root{--fg:#f3efe6;--dim:#bdb6a8;--panel:rgba(12,12,14,.55);--accent:#eaa55c;--line:rgba(255,255,255,.12)}
@@ -204,7 +236,7 @@ body:has(#caption.show) #prompt{bottom:calc(16% + 118px)}
 <div id="start" class="screen lobby">
   <div class="lobby-in">
     <div class="tag">비공식 팬 게임 · 원작 유튜브 「문명」</div>
-    <h1>문명<small>2076</small></h1>
+    <h1><span class="xX xTH" aria-hidden="true"><svg viewBox="0 0 100 76" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="xhR" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d8433f"/><stop offset="1" stop-color="#9c1f26"/></linearGradient><linearGradient id="xhW" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#dcd5ca"/></linearGradient><radialGradient id="xhP" cx=".38" cy=".35" r=".7"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#d4cdc2"/></radialGradient></defs><path d="M10 58C12 36 30 14 54 8C68 5 82 10 90 20C95 26 96 33 94 38C90 30 82 24 74 24C66 25 66 40 72 58Z" fill="url(#xhR)"/><path d="M74 24C66 25 66 40 72 58L62 58C58 42 61 29 74 24Z" fill="#7d1820" opacity=".55"/><rect x="4" y="52" width="76" height="17" rx="8.5" fill="url(#xhW)"/><circle cx="94" cy="44" r="9" fill="url(#xhP)"/></svg></span>문명<small>2076</small></h1>
     <div class="sub">세상이 멸망한 지 50년. 다시, 하루가 시작된다.</div>    <div class="btns"><button class="pri" id="bCont" style="display:none">▶ 이어하기</button><button class="pri" id="bNew">▶ 처음부터 시작</button><span id="loading">불러오는 중…</span><span id="loadbar"><i></i></span></div>
     <div class="eplabel">에피소드 골라서 시작</div>
     <div class="epwrap"><div class="eps old"><div class="epcol">EP.1 ~ EP.8</div><button class="ep" id="bEp1"><i>EP.1</i><b>「시작」</b><span>새벽, 침낭에서 눈을 뜨다</span></button><button class="ep" id="bEp2"><i>EP.2</i><b>「일상」</b><span>도토리와 냉이국, 쥐구멍 막기</span></button><button class="ep" id="bEp3"><i>EP.3</i><b>「낚시왕」</b><span>다리 위 낚싯줄과 농어 두 마리</span></button><button class="ep" id="bEp4"><i>EP.4</i><b>「첫 삽」</b><span>농사 도감을 찾아 보리를 심다</span></button><button class="ep" id="bEp5"><i>EP.5</i><b>「월동준비」</b><span>도토리묵과 장작 담벼락</span></button><button class="ep" id="bEp6"><i>EP.6</i><b>「과거의 오르골」</b><span>해안도로와 잠들어 있던 멜로디</span></button><button class="ep" id="bEp7"><i>EP.7</i><b>「사라진 밤」</b><span>폭설과 덫, 통째로 비어 버린 시간</span></button><button class="ep" id="bEp8"><i>EP.8</i><b>「석빙고」</b><span>얼음 창고를 꿈꾸며 언 비탈을 파다 · 음성 없이 자막으로 진행</span></button></div><div class="eps new"><div class="epcol">새 이야기 · EP.15 ~ EP.19</div><button class="ep big" id="bEp15"><i>EP.15</i><b>「목욕재계」</b><span>어둠을 걷어 내고, 냇가 노천탕에서 다시 일어서다</span></button><button class="ep big" id="bEp16"><i>EP.16</i><b>「낯선 인연」</b><span>사라져 가는 시간 속에 맡겨 둔 종자, 그리고 달빛 아래 낯선 흰 기둥</span></button><button class="ep big" id="bEp17"><i>EP.17</i><b>「따뜻한 밥」</b><span>흙바닥에 쓴 첫 대화, 그리고 함께 먹는 보리밥과 배추 재첩국</span></button><button class="ep big" id="bEp18"><i>EP.18</i><b>「동쪽으로」</b><span>노트로 나누는 이야기, 그리고 리어카를 끌고 떠나는 진주까지의 첫 여정</span></button><button class="ep big feat" id="bEp19"><i>EP.19<em>NEW</em></i><b>「이정표」</b><span>방송국에 남은 마지막 기록, 그리고 국도 냇가에서 보내는 둘째 날 밤</span></button></div></div>
@@ -214,13 +246,13 @@ body:has(#caption.show) #prompt{bottom:calc(16% + 118px)}
     <div class="credit">나레이션 목소리: 타입캐스트(Typecast) AI 성우 「필재」 · 이야기와 설정의 모든 권리는 원작자께 있습니다.</div>
   </div>
 </div>
-<div id="notice1k" role="dialog" aria-label="업데이트 소식"><div class="n1k up"><div class="n1kD"><span class="nX">12월 7일 업데이트</span><span class="xX">크리스마스 이벤트 · 12월 31일까지</span></div><div class="n1kT"><span class="nX">이렇게 바뀌었어요</span><span class="xX">문명님 집에 크리스마스가 왔어요</span></div><ul class="n1kL"><li class="xX"><b>문명님 집</b>을 크리스마스로 꾸몄어요. 창가의 트리, 현관문 리스, 창밖에 내리는 눈, TV 크리스마스 특별 방송이 있어요.</li><li class="xX"><b>이야기 맵</b>에도 작은 트리와 리스를 달았어요. 눈이 쌓인 화에는 눈사람이 서 있고, 주인공은 산타 모자를 써요.</li><li class="xX">여름 이야기(EP.16의 2079년 여름부터 EP.19까지)는 원래 모습 그대로예요.</li><li><b>EP.19 「이정표」</b>가 나왔어요. 진주 시내의 무너진 방송국에서 마지막 기록을 찾고, 국도 냇가에서 둘째 날 밤을 보내요.</li><li><b>EP.18 「동쪽으로」</b>가 나왔어요. 흰 녀석과 노트로 이야기를 나누고, 리어카를 끌고 동쪽 진주까지 걸어가요.</li><li><b>피드백 보내기</b>가 생겼어요. 시작 화면, 게임 화면 오른쪽 위, 각 화가 끝나는 화면에서 느낀 점을 보낼 수 있어요.</li><li>새 3D 모델(문명님 집 가구, 물고기, 멧돼지)을 다 받은 뒤에 들어가서, 예전 모델이 보이지 않아요.</li><li>이어하기가 더 잘 돼요. 리어카를 잡은 채로 시작하고(EP.3 돌절구, EP.5 고사목·장작), EP.17 요리 단계에서 갯벌에 갇히던 것도 고쳤어요.</li><li>EP.15 아파트 입구 장면을 넘기면 1층에 갇히던 것을 고쳤어요.</li><li>달리거나 화면이 느릴 때 벽을 뚫고 지나가던 것, 무너진 지붕·굵은 나무·반쯤 묻힌 배 같은 물건 속으로 들어가던 것을 막았어요.</li></ul><div class="n1kS"><span class="nX">1000명 기념 「문명님 집」에도 계속 놀러 갈 수 있어요.</span><span class="xX">크리스마스로 꾸민 「문명님 집」에 놀러 가 보세요.</span></div><div class="n1kB"><button id="n1kGo" type="button">문명님 집 가기 ▶</button><button id="n1kX" type="button" class="sub">닫기</button></div></div></div><div id="fb" role="dialog" aria-label="피드백 보내기"><div class="fbIn"><div class="fbHd"><h2>피드백 보내기</h2><button id="fbX" type="button">닫기</button></div><p class="fbP">게임을 해 보고 느낀 점을 알려 주세요. 게임을 만든 사람이 하나하나 읽어 봐요.</p><div id="fbK"><button type="button" data-k="fun">재밌어요</button><button type="button" data-k="bug">버그가 있어요</button><button type="button" data-k="hard">어려워요</button><button type="button" data-k="idea">바라는 점</button><button type="button" data-k="etc">기타</button></div><textarea id="fbT" maxlength="500" placeholder="좋았던 점, 막혔던 곳, 바라는 점을 적어 주세요."></textarea><input id="fbHp" type="text" tabindex="-1" autocomplete="off" aria-hidden="true"><div class="fbF"><span>이름·전화번호·학교 같은 개인 정보는 적지 마세요.</span><span id="fbN">0/500</span></div><div class="fbB"><span id="fbM"></span><button id="fbS" type="button" disabled>보내기</button></div></div></div><div id="credits" role="dialog" aria-label="크레딧"><div class="x">닫기 ✕ (화면 클릭 · Esc)</div><div class="roll" id="roll">
+<div id="notice1k" role="dialog" aria-label="업데이트 소식"><div class="n1k up"><div class="n1kD"><span class="nX">12월 7일 업데이트</span><span class="xX">크리스마스 이벤트 · 12월 31일까지</span></div><div class="n1kT"><span class="nX">이렇게 바뀌었어요</span><span class="xX">문명님 집에 크리스마스가 왔어요</span></div><ul class="n1kL"><li class="xX xCL"><b>캐럴</b>이 흘러요. 시작 화면과 문명님 집에서 오르골 캐럴이 나와요. 오른쪽 위 ♪ 단추로 끌 수 있어요.</li><li class="xX"><b>문명님 집</b>을 크리스마스로 꾸몄어요. 창가의 트리, 현관문 리스, 창밖에 내리는 눈, TV 크리스마스 특별 방송이 있어요.</li><li class="xX"><b>이야기 맵</b>에도 작은 트리와 리스를 달았어요. 눈이 쌓인 화에는 눈사람이 서 있고, 주인공은 산타 모자를 써요.</li><li class="xX">여름 이야기(EP.16의 2079년 여름부터 EP.19까지)는 원래 모습 그대로예요.</li><li><b>EP.19 「이정표」</b>가 나왔어요. 진주 시내의 무너진 방송국에서 마지막 기록을 찾고, 국도 냇가에서 둘째 날 밤을 보내요.</li><li><b>EP.18 「동쪽으로」</b>가 나왔어요. 흰 녀석과 노트로 이야기를 나누고, 리어카를 끌고 동쪽 진주까지 걸어가요.</li><li><b>피드백 보내기</b>가 생겼어요. 시작 화면, 게임 화면 오른쪽 위, 각 화가 끝나는 화면에서 느낀 점을 보낼 수 있어요.</li><li>새 3D 모델(문명님 집 가구, 물고기, 멧돼지)을 다 받은 뒤에 들어가서, 예전 모델이 보이지 않아요.</li><li>이어하기가 더 잘 돼요. 리어카를 잡은 채로 시작하고(EP.3 돌절구, EP.5 고사목·장작), EP.17 요리 단계에서 갯벌에 갇히던 것도 고쳤어요.</li><li>EP.15 아파트 입구 장면을 넘기면 1층에 갇히던 것을 고쳤어요.</li><li>달리거나 화면이 느릴 때 벽을 뚫고 지나가던 것, 무너진 지붕·굵은 나무·반쯤 묻힌 배 같은 물건 속으로 들어가던 것을 막았어요.</li></ul><div class="n1kS"><span class="nX">1000명 기념 「문명님 집」에도 계속 놀러 갈 수 있어요.</span><span class="xX">크리스마스로 꾸민 「문명님 집」에 놀러 가 보세요.</span></div><div class="n1kB"><button id="n1kGo" type="button">문명님 집 가기 ▶</button><button id="n1kX" type="button" class="sub">닫기</button></div></div></div><div id="fb" role="dialog" aria-label="피드백 보내기"><div class="fbIn"><div class="fbHd"><h2>피드백 보내기</h2><button id="fbX" type="button">닫기</button></div><p class="fbP">게임을 해 보고 느낀 점을 알려 주세요. 게임을 만든 사람이 하나하나 읽어 봐요.</p><div id="fbK"><button type="button" data-k="fun">재밌어요</button><button type="button" data-k="bug">버그가 있어요</button><button type="button" data-k="hard">어려워요</button><button type="button" data-k="idea">바라는 점</button><button type="button" data-k="etc">기타</button></div><textarea id="fbT" maxlength="500" placeholder="좋았던 점, 막혔던 곳, 바라는 점을 적어 주세요."></textarea><input id="fbHp" type="text" tabindex="-1" autocomplete="off" aria-hidden="true"><div class="fbF"><span>이름·전화번호·학교 같은 개인 정보는 적지 마세요.</span><span id="fbN">0/500</span></div><div class="fbB"><span id="fbM"></span><button id="fbS" type="button" disabled>보내기</button></div></div></div><div id="credits" role="dialog" aria-label="크레딧"><div class="x">닫기 ✕ (화면 클릭 · Esc)</div><div class="roll" id="roll">
   <h2>문명</h2><p>멸망 후 50년 뒤 · 2076년</p><p style="color:#a49c8e">(비공식 팬 게임)</p>
   <h3>원작</h3><p>유튜브 채널 「문명」</p><p>「문명2」 EP.1 「시작」 · EP.2 「일상」 · EP.3 「낚시왕」</p><p>EP.4 「첫 삽」 · EP.5 「월동준비」 · EP.6 「과거의 오르골」</p><p>EP.7 「사라진 밤」 · EP.8 「석빙고」 · EP.15 「목욕재계」</p><p>EP.16 「낯선 인연」 · EP.17 「따뜻한 밥」</p><p>EP.18 「동쪽으로」 · EP.19 「이정표」</p>
   <h3>기획 · 장면 구성</h3><p>9allproject9</p>
   <h3>제작 도움</h3><p>AI Claude (Anthropic) — 코드 · 3D 모델 · 연출</p>
   <h3>나레이션 목소리</h3><p>타입캐스트(Typecast) AI 성우 「필재」</p>
-  <h3>사용한 기술</h3><p>three.js · Web Audio</p><p>주인공과 화목 난로 모델은 Hyper3D(Rodin)로 만들었고,</p><p>그 밖의 그래픽과 효과음, 오르골 멜로디는 코드로 직접 만들었습니다.</p>
+  <h3>사용한 기술</h3><p>three.js · Web Audio</p><p>주인공과 화목 난로 모델은 Hyper3D(Rodin)로 만들었고,</p><p>그 밖의 그래픽과 효과음, 오르골 멜로디는 코드로 직접 만들었습니다.</p><h3 class="xX">크리스마스 캐럴</h3><p class="xX">「징글벨」 · 「고요한 밤」 · 「위 위시 유 어 메리 크리스마스」 · 「덱 더 홀스」</p><p class="xX">저작권이 끝난 옛 캐럴을 오르골 소리로 직접 연주했습니다.</p>
   <h3>감사한 분</h3><p>재미있는 이야기를 만들어 주신 「문명」 님</p><p>그리고 플레이해 주신 여러분</p>
   <p class="note">이 게임은 「문명」 님의 이야기를 바탕으로, 원작자의 허락을 받아 만든 비공식 팬 게임이며,<br>이야기와 설정의 모든 권리는 원작자께 있습니다.<br>상업적인 목적이 없는 순수한 팬 창작물로, 광고나 수익 없이 만들었고, 원작자께서 원하시면 언제든 내리겠습니다.</p>
 </div></div>
@@ -8548,6 +8580,99 @@ function xDrawTV(dt){ const {g,w,h}=HK.tv, t=HK.t, tt=(t-HK.tvT0)%15, S=XS.tvSno
   const mw=XS.tvMw||(XS.tvMw=g.measureText(msg).width), off=(t*70)%mw; g.fillText(msg,-off,h-24); g.fillText(msg,mw-off,h-24);
   HK.tv.t.needsUpdate=true; }
 
+/* ---- 시작 화면·엔딩 화면 앞쪽에 내리는 눈(글자 뒤, 버튼은 그대로 눌림)과 body.xdeco(꾸밈이 보이는 때) ---- */
+const XU={cv:null,g:null,dot:null,f:[],host:null,deco:null,acc:0};
+function xUiInit(){ const cv=XU.cv=document.createElement('canvas'); cv.id='xSnowUI'; cv.setAttribute('aria-hidden','true'); XU.g=cv.getContext('2d');
+  const d=XU.dot=document.createElement('canvas'); d.width=d.height=32; const dg=d.getContext('2d'), gr=dg.createRadialGradient(16,16,0,16,16,16); gr.addColorStop(0,'rgba(255,255,255,1)'); gr.addColorStop(.42,'rgba(255,255,255,.6)'); gr.addColorStop(1,'rgba(255,255,255,0)'); dg.fillStyle=gr; dg.fillRect(0,0,32,32);
+  for(let i=0,N=isTouch?34:60;i<N;i++) XU.f.push({x:Math.random(),y:Math.random(),z:Math.random(),ph:Math.random()*6.28}); }
+function xUiStep(dt){ const deco=!(started&&SI(stage)>=SI('e16_wake'));
+  if(deco!==XU.deco){ XU.deco=deco; document.body.classList.toggle('xdeco',deco); }
+  const lob=!started&&$('start').style.display!=='none', end=deco&&$('end').style.display==='flex', host=lob?$('start'):end?$('end'):null;
+  if(host!==XU.host){ XU.host=host; if(host){ if(host.id==='start') host.appendChild(XU.cv); else host.insertBefore(XU.cv,host.querySelector('.fan')); XU.cv.style.display='block'; XU.acc=1; } else XU.cv.style.display='none'; }   /* 엔딩 화면은 가운데 줄 사이에 넣는다(첫째·끝 줄 여백 규칙이 그대로 맞게) */
+  if(!host) return; XU.acc+=dt; if(XU.acc<1/30) return; const st=Math.min(XU.acc,.1); XU.acc=0;   /* 초당 30번만 그린다 */
+  const pr=Math.min(1.5,devicePixelRatio||1), W=innerWidth, H=innerHeight, cw=Math.round(W*pr), ch=Math.round(H*pr), g=XU.g;
+  if(XU.cv.width!==cw||XU.cv.height!==ch){ XU.cv.width=cw; XU.cv.height=ch; }
+  g.setTransform(pr,0,0,pr,0,0); g.clearRect(0,0,W,H);
+  for(const f of XU.f){ const r=1+f.z*f.z*3.6; f.y+=(11+f.z*26)*st/H; f.ph+=st*(.5+f.z*.6); if(f.y>1.03){ f.y=-.03; f.x=Math.random(); }   /* 가까운 눈송이일수록 크고 빠르다 */
+    const x=f.x*W+Math.sin(f.ph)*(5+f.z*13), y=f.y*H; g.globalAlpha=f.z>.86?.4:.26+.5*f.z; g.drawImage(XU.dot,x-r*1.7,y-r*1.7,r*3.4,r*3.4); }
+  g.globalAlpha=1; }
+
+/* ---- 캐럴: 저작권이 끝난 옛 캐럴(「징글벨」 1857년, 「고요한 밤」 1818년, 영국·웨일스 전래 곡)을 Web Audio로 직접 연주한다.
+   녹음 파일을 받지 않으니 녹음 저작권도 없고 출처 표시도 필요 없다. 오르골(멜로디) + 낮은 반주 + 징글벨 방울 + 잔향.
+   시작 화면과 문명님 집에서만 나오고(이야기 중에는 나레이션·바람 소리만), 오른쪽 위 ♪ 단추로 켜고 끈다(이 기기에 기억). 다른 탭으로 가면 멈춘다.
+   게임 소리(AC)와 따로 둔다: 로비에서 게임 소리를 만들면 모닥불·바람 소리까지 나기 때문. ---- */
+const XC={ac:null,out:null,bus:null,nz:null,pwT:null,pwL:null,on:true,want:false,vt:0,si:0,ei:0,t0:0,duck:0,sus:0,songs:null};
+try{ XC.on=localStorage.getItem('civ2076_carol')!=='0'; }catch(e){}
+function xNote(s){ const m=/^([A-G])([#b]?)(-?\d)$/.exec(s); return 12*(+m[3]+1)+{C:0,D:2,E:4,F:5,G:7,A:9,B:11}[m[1]]+(m[2]==='#'?1:m[2]==='b'?-1:0); }
+/* 곡: sec = 한 박 길이(초), tr = 조 옮기기(반음), meter = 한 마디 박 수, off = 첫 박이 마디의 몇째 박인지(못갖춘마디), pat = 반주 꼴, rit = 끝에서 느려지는 박 수, rep = 되풀이 */
+const XSONG=[
+  {nm:'징글벨',sec:.55,tr:0,meter:4,off:0,pat:'oom',bells:1,rit:4,rep:2,
+   mel:'B4:1 B4:1 B4:2 B4:1 B4:1 B4:2 B4:1 D5:1 G4:1.5 A4:.5 B4:4 C5:1 C5:1 C5:1.5 C5:.5 C5:1 B4:1 B4:1 B4:.5 B4:.5 B4:1 A4:1 A4:1 B4:1 A4:2 D5:2 B4:1 B4:1 B4:2 B4:1 B4:1 B4:2 B4:1 D5:1 G4:1.5 A4:.5 B4:4 C5:1 C5:1 C5:1.5 C5:.5 C5:1 B4:1 B4:1 B4:.5 B4:.5 D5:1 D5:1 C5:1 A4:1 G4:4',
+   ch:'G:16 C:4 G:4 A7:4 D7:4 G:16 C:4 G:4 D7:4 G:4'},
+  {nm:'고요한 밤',sec:.52,tr:-3,meter:3,off:0,pat:'arp',rit:6,rep:1,
+   mel:'G4:1.5 A4:.5 G4:1 E4:3 G4:1.5 A4:.5 G4:1 E4:3 D5:2 D5:1 B4:3 C5:2 C5:1 G4:3 A4:2 A4:1 C5:1.5 B4:.5 A4:1 G4:1.5 A4:.5 G4:1 E4:3 A4:2 A4:1 C5:1.5 B4:.5 A4:1 G4:1.5 A4:.5 G4:1 E4:3 D5:2 D5:1 F5:1.5 D5:.5 B4:1 C5:3 E5:3 C5:1.5 G4:.5 E4:1 G4:1.5 F4:.5 D4:1 C4:3 R:3',
+   ch:'C:12 G7:6 C:6 F:6 C:6 F:6 C:6 G7:6 C:6 C:3 G7:3 C:6'},
+  {nm:'위 위시 유 어 메리 크리스마스',sec:.4,tr:0,meter:3,off:2,pat:'waltz',rit:3,rep:2,
+   mel:'D4:1 G4:1 G4:.5 A4:.5 G4:.5 F#4:.5 E4:1 E4:1 E4:1 A4:1 A4:.5 B4:.5 A4:.5 G4:.5 F#4:1 D4:1 D4:1 B4:1 B4:.5 C5:.5 B4:.5 A4:.5 G4:1 E4:1 D4:.5 D4:.5 E4:1 A4:1 F#4:1 G4:2',
+   ch:'R:1 G:3 C:3 A7:3 D:3 B7:3 Em:3 C:1 D7:2 G:2'},
+  {nm:'덱 더 홀스',sec:.46,tr:-2,meter:4,off:0,pat:'oom',rit:4,rep:1,
+   mel:'D5:1.5 C5:.5 B4:1 A4:1 G4:1 A4:1 B4:1 G4:1 A4:.5 B4:.5 C5:.5 A4:.5 B4:1.5 A4:.5 G4:1 F#4:1 G4:2 D5:1.5 C5:.5 B4:1 A4:1 G4:1 A4:1 B4:1 G4:1 A4:.5 B4:.5 C5:.5 A4:.5 B4:1.5 A4:.5 G4:1 F#4:1 G4:2 A4:1.5 B4:.5 C5:1 A4:1 B4:1.5 C5:.5 D5:1 A4:1 B4:.5 C#5:.5 D5:1 E5:.5 F#5:.5 G5:1 F#5:1 E5:1 D5:2 D5:1.5 C5:.5 B4:1 A4:1 G4:1 A4:1 B4:1 G4:1 E5:.5 E5:.5 E5:.5 E5:.5 D5:1.5 C5:.5 B4:1 A4:1 G4:2',
+   ch:'G:4 G:4 D7:2 G:2 C:1 D7:1 G:2 G:4 G:4 D7:2 G:2 C:1 D7:1 G:2 D:4 G:2 D:2 D:2 A7:2 D:1 A7:1 D:2 G:4 G:4 C:2 D7:2 G:1 D7:1 G:2'}];
+/* 곡을 소리 사건 목록으로: k 0 오르골 멜로디(한 옥타브 위), 1 낮은 반주(근음·5음), 2 화음, 3 방울 */
+function xcSong(o){ const ev=[], inR=(pc,lo)=>lo+((pc-lo)%12+12)%12; let b=0;
+  for(let r=0;r<o.rep;r++){ for(const tk of o.mel.split(' ')){ const [n,d]=tk.split(':'), dd=+d, pos=(b+o.off)%o.meter; if(n!=='R') ev.push({b,m:xNote(n)+o.tr+12,k:0,v:(pos===0?1.08:1)*(dd<.75?.9:1)}); b+=dd; } }
+  const len=b; b=0;
+  for(let r=0;r<o.rep;r++){ for(const tk of o.ch.split(' ')){ const [c,d]=tk.split(':'), dd=+d;
+    if(c!=='R'){ const cm=/^([A-G][#b]?)(m|7)?$/.exec(c), rt=((xNote(cm[1]+'4')+o.tr)%12+12)%12, q=cm[2]==='m'?[0,3,7]:cm[2]==='7'?[0,4,7,10]:[0,4,7];
+      const R3=inR(rt,48), F3=inR(rt+7,48), T4=inR(rt+q[1],60), F4=inR(rt+q[2],60), S4=q[3]?inR(rt+q[3],60):F4;
+      for(let k=0;k<dd-1e-6;k+=(o.pat==='arp'?.5:1)){ const bb=b+k, pos=(bb+o.off)%o.meter;
+        if(o.pat==='arp'){ const i=Math.round(pos*2), m=[R3,F3,T4,F4,T4,F3][i]; ev.push({b:bb,m,k:i===0?1:2,v:i===0?1:.8}); }
+        else if(pos===0) ev.push({b:bb,m:R3,k:1,v:1});
+        else if(o.pat==='oom'&&pos===2) ev.push({b:bb,m:F3,k:1,v:.8});
+        else { ev.push({b:bb,m:T4,k:2,v:1}); ev.push({b:bb,m:S4,k:2,v:.9}); } } }
+    b+=dd; } }
+  if(o.bells) for(let x=0;x<len-1e-6;x+=.5){ const pos=(x+o.off)%o.meter; ev.push({b:x,m:0,k:3,v:pos===1||pos===3?1.25:pos%1?.7:.9}); }
+  ev.sort((a,c)=>a.b-c.b||a.k-c.k); return {nm:o.nm,sec:o.sec,len,ev,rs:len-o.rit}; }
+function xcTime(S,b){ return b<=S.rs?b*S.sec:S.rs*S.sec+S.sec*((b-S.rs)+.16*(b-S.rs)*(b-S.rs)/Math.max(1,S.len-S.rs)); }   /* 곡 끝 몇 박은 조금씩 느려진다 */
+function xcIR(ac,sec){ const n=Math.floor(ac.sampleRate*sec), B=ac.createBuffer(2,n,ac.sampleRate);   /* 잔향: 잦아드는 잡음(조금 둔하게) */
+  for(let c=0;c<2;c++){ const d=B.getChannelData(c); let lp=0; for(let i=0;i<n;i++){ const t=i/ac.sampleRate; lp+=(Math.random()*2-1-lp)*.3; d[i]=lp*Math.exp(-t*3.3)*Math.min(1,t/.01); } } return B; }
+/* 소리 그래프: 악기 → bus → (그대로 + 잔향) → out(켜고 끄는 볼륨) → 소리 크기 다듬기 → 스피커. 시험 도구가 OfflineAudioContext로도 쓴다 */
+function xcGraph(ac,dst){ const G={ac};
+  G.pwT=ac.createPeriodicWave(new Float32Array(5),new Float32Array([0,1,.22,.06,.02]));
+  G.pwL=ac.createPeriodicWave(new Float32Array(6),new Float32Array([0,1,.42,.14,.06,.02]));
+  const nz=G.nz=ac.createBuffer(1,ac.sampleRate,ac.sampleRate), d=nz.getChannelData(0); for(let i=0;i<d.length;i++) d[i]=Math.random()*2-1;
+  G.bus=ac.createGain(); const dry=ac.createGain(), wet=ac.createGain(), cv=ac.createConvolver(); dry.gain.value=.82; wet.gain.value=.34; cv.buffer=xcIR(ac,isTouch?1.5:2.1);
+  G.out=ac.createGain(); G.out.gain.value=0; const cp=ac.createDynamicsCompressor(); cp.threshold.value=-20; cp.knee.value=12; cp.ratio.value=3; cp.attack.value=.005; cp.release.value=.25;
+  G.bus.connect(dry).connect(G.out); G.bus.connect(cv).connect(wet).connect(G.out); G.out.connect(cp).connect(dst); return G; }
+/* 악기 하나 울리기. 오르골은 빗살을 튕긴 소리라 처음에 빨리 줄고 길게 남는다(높은 음일수록 짧게), 처음 0.06초에 높은 '팅' 소리 */
+function xcPlay(G,e,t){ const ac=G.ac, f=440*Math.pow(2,(e.m-69)/12), h=(Math.random()-.5)*.012, v0=e.v*(.92+Math.random()*.16); t+=Math.max(0,h);
+  if(e.k===3){ const s=ac.createBufferSource(), fl=ac.createBiquadFilter(), g=ac.createGain(), v=.024*v0; s.buffer=G.nz; fl.type='bandpass'; fl.frequency.value=7600+Math.random()*1800; fl.Q.value=1.3;
+    g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(v,t+.003); g.gain.exponentialRampToValueAtTime(.0001,t+.11); s.connect(fl).connect(g).connect(G.bus); s.start(t,Math.random()*.8,.14); return; }
+  const o=ac.createOscillator(), g=ac.createGain(); o.frequency.value=f;
+  if(e.k===0){ const v=.16*v0, T=Math.min(2.8,Math.max(1.2,1.1+900/f)); o.setPeriodicWave(G.pwT); g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(v,t+.004); g.gain.exponentialRampToValueAtTime(v*.28,t+.16); g.gain.exponentialRampToValueAtTime(.0001,t+T); o.start(t); o.stop(t+T+.05);
+    if(f*5.4<11000){ const p=ac.createOscillator(), q=ac.createGain(); p.frequency.value=f*5.4; q.gain.setValueAtTime(0,t); q.gain.linearRampToValueAtTime(v*.13,t+.002); q.gain.exponentialRampToValueAtTime(.0001,t+.06); p.connect(q).connect(G.bus); p.start(t); p.stop(t+.08); } }
+  else { const v=(e.k===1?.085:.042)*v0, T=e.k===1?1.7:1.2; o.setPeriodicWave(G.pwL); g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(v,t+.008); g.gain.exponentialRampToValueAtTime(v*.4,t+.3); g.gain.exponentialRampToValueAtTime(.0001,t+T); o.start(t); o.stop(t+T+.05); }
+  o.connect(g).connect(G.bus); }
+/* 곡 차례대로 앞으로 1.6초까지 미리 걸어 둔다(곡 사이 2.6초 쉼). 시험 도구가 OfflineAudioContext로도 부른다 */
+function xcRun(G,P,until){ const S=P.songs; while(true){ const s=S[P.si]; if(P.ei>=s.ev.length){ P.t0+=xcTime(s,s.len)+2.6; P.si=(P.si+1)%S.length; P.ei=0; continue; }
+    const e=s.ev[P.ei], t=P.t0+xcTime(s,e.b); if(t>until) break; if(t>=G.ac.currentTime-.03) xcPlay(G,e,t); P.ei++; } }
+function xcWant(){ if(!XC.on||document.hidden||performance.now()<XC.duck) return false; if(HK.on) return true; return !started&&$('start').style.display!=='none'; }   /* 로비와 문명님 집에서만 */
+function xcEnsure(){ if(XC.ac) return true; const C=window.AudioContext||window.webkitAudioContext; if(!C) return false;
+  try{ XC.ac=new C({latencyHint:'playback'}); }catch(e){ try{ XC.ac=new C(); }catch(_){ return false; } }
+  Object.assign(XC,xcGraph(XC.ac,XC.ac.destination)); XC.songs=XC.songs||XSONG.map(xcSong); return true; }
+function xcSpot(){ const b=XC.btn; if(!b) return; const st=document.getElementById('start'), p=(document.body.classList.contains('lobby')&&st)?st:document.body; if(b.parentNode!==p) p.appendChild(b); }   /* 시작 화면에서는 단추가 글과 함께 올라가게 */
+function xcTick(){ xcSpot(); const ac=XC.ac; if(!ac) return; const want=xcWant(), vt=want?(HK.on?.75:1):0, now=ac.currentTime;
+  if(want!==XC.want||vt!==XC.vt){ XC.want=want; XC.vt=vt; const g=XC.out.gain; g.cancelScheduledValues(now); g.setValueAtTime(g.value,now); g.setTargetAtTime(vt,now,want?.6:.3); clearTimeout(XC.sus);
+    if(want){ if(ac.state!=='running') ac.resume().catch(()=>{}); } else XC.sus=setTimeout(()=>{ if(!XC.want&&XC.ac.state==='running') XC.ac.suspend().catch(()=>{}); },2000); }   /* 끌 때는 천천히 줄인 뒤 멈춰 둔다(다시 켜면 이어서) */
+  if(!want||ac.state!=='running') return; if(!XC.t0) XC.t0=now+.3; xcRun(XC,XC,now+1.6); }
+const xcGesture=()=>{ if(!XC.on||!xcEnsure()) return; if(XC.ac.state!=='running') XC.ac.resume().catch(()=>{}); setTimeout(xcTick,40); };   /* 휴대폰은 누르는 순간에만 소리를 켤 수 있다(시작 버튼이면 곧 다시 멈춤) */
+function xcInit(){ for(const ev of ['pointerup','keydown','touchend','click']) addEventListener(ev,xcGesture,true);
+  addEventListener('visibilitychange',()=>setTimeout(xcTick,30)); setInterval(xcTick,250);
+  const b=document.createElement('button'); b.type='button'; b.id='xCarol'; b.title='크리스마스 캐럴 켜기·끄기';
+  const up=()=>{ b.textContent=XC.on?'♪ 캐럴 켜짐':'♪ 캐럴 꺼짐'; b.classList.toggle('off',!XC.on); }; up();
+  b.addEventListener('click',e=>{ e.stopPropagation(); XC.on=!XC.on; try{ localStorage.setItem('civ2076_carol',XC.on?'1':'0'); }catch(_){} up(); if(XC.on&&xcEnsure()&&XC.ac.state!=='running') XC.ac.resume().catch(()=>{}); xcTick(); b.blur(); });
+  XC.btn=b; document.body.appendChild(b); xcSpot(); }
+
 /* ---- 게임 쪽 연결(기간일 때만) ---- */
 if(XMAS){
   const XGIFT=false;   /* 선물 모델(model/x_gifts.*)을 올리면 true로 바꾸고 공지 글에 「선물 상자」를 되돌린다 */
@@ -8562,7 +8687,9 @@ if(XMAS){
   { const _av=applyVisuals; applyVisuals=function(){ _av(); if(XS.lob&&started&&!HK.on){ XS.lob=0; SNOW.value=snowT; WX.fall=WX.tf; WX.gray=WX.tg; WX.blue=WX.tb; } XS.snowOn=snowT>=.3; }; }   /* 시작하는 순간 로비 눈을 그 화 날씨로 바로 맞춘다 */
   { const _lc=lobbyCam; lobbyCam=function(){ _lc(); if(started) return; if(!XS.lob){ XS.lob=1; SNOW.value=1; WX.fall=.24; WX.gray=.22; WX.blue=.3; } snowT=1; WX.tf=.24; WX.tg=.22; WX.tb=.3; XS.snowOn=true; }; }
   { const _sf=stepFlakes; stepFlakes=function(dt){ if(started) return _sf(dt); xLobbyFlakes(dt); }; }
-  { const _up=update; update=function(dt){ _up(dt); xStep(dt); }; }
+  { const _up=update; update=function(dt){ _up(dt); xStep(dt); xUiStep(dt); }; }
+  xUiInit(); xcInit();
+  { const _kt=kTune; kTune=function(){ XC.duck=performance.now()+9500; xcTick(); return _kt.apply(this,arguments); }; }   /* 문명님 집 오르골 소품을 틀면 캐럴은 잠깐 쉰다 */
 }
 /* ================= end / start screens ================= */
 function showEnd(ep){
@@ -9152,6 +9279,7 @@ window.__game={perf,renderer,SNOW,WX,scene,camera,THREE,voice:VOICE,player,cart,
 window.__e15=()=>({tub15,tubWater15,stockPot15,hotStream15,cartG:cartObj.g,groundH,terrainH,APT15,TUBB15,BATH15});   /* 점검 도구용: EP.15 욕조 장면 측정 */
 window.__e19=()=>({torch19,f19,armAssist});   /* 점검 도구용: EP.19 횃불 든 팔 측정 */
 window.__xs=()=>XS;   /* 점검 도구용: 크리스마스 꾸밈 측정 */
+window.__xc=()=>({XC,XU,XSONG,xcGraph,xcSong,xcRun,xcPlay,showEnd});   /* 점검 도구용: 캐럴·화면 눈 */
 </script>
 </body>
 </html>
