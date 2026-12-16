@@ -1339,7 +1339,7 @@ const capEl=$('caption'); let capTimer=0;
 function setCap(t){ if(t){capEl.textContent=t;capEl.classList.add('show');} else capEl.classList.remove('show'); }
 function hint(t,d){ if(seq) return; setCap(t); capTimer=d||(2+t.length*.07); }
 function toast(t){const d=document.createElement('div');d.textContent=t;$('toast').appendChild(d);setTimeout(()=>d.remove(),3600);}
-/* 음성 나레이션이 없는 화(EP.8·EP.19)에 들어올 때 화면 위쪽 가운데에 뜨는 안내. 장면 준비로 화면이 멈춘 시간은 세지 않고, 실제로 그려진 시간으로 7초 보여 준다 */
+/* 음성 나레이션이 없는 화(EP.8)에 들어올 때 화면 위쪽 가운데에 뜨는 안내. 장면 준비로 화면이 멈춘 시간은 세지 않고, 실제로 그려진 시간으로 7초 보여 준다 */
 function voiceNote(ep){ let v=$('vnote'); if(!v){ v=document.createElement('div'); v.id='vnote'; document.body.appendChild(v); }
   v.textContent='EP.'+ep+'에서 음성 나레이션은 제작자 돈 이슈로 못 만들었습니다ㅠㅠㅠ'; v.classList.add('show');
   const id=(voiceNote.id||0)+1; voiceNote.id=id; let shown=0, last=performance.now();
@@ -1379,6 +1379,9 @@ function voiceAudio(t){const src=VOICE.map.get(t);if(!src)return null;if(!VOICE.
 function unlockVoice(){const a=voiceEl();if(a.dataset.ok)return;a.dataset.ok='1';a.muted=true;a.src='voice/001.mp3';const p=a.play();if(p&&p.then)p.then(()=>{if(a.muted){a.pause();a.muted=false;}}).catch(()=>{a.muted=false;});}
 function stopVoice(){if(VOICE.cur){VOICE.cur.pause();VOICE.cur=null;}}
 function narrate(t,step){stopVoice();if(!t||!VOICE.on)return;if(!VOICE.loaded){VOICE.ready.then(()=>{if(seq&&seq.steps[seq.i]===step)narrate(t,step);});if(step)step._vd=Math.max(step._vd||0,(step.dur||0)+2.5);return;}const src=voiceAudio(t);if(!src)return;const a=voiceEl();a.muted=false;const cur=()=>VOICE.cur===a&&a.dataset.line===t&&seq&&seq.steps[seq.i]===step;a.dataset.line=t;if(step)step._vd=Math.max(step._vd||0,(step.dur||0)+2.5);a.onloadedmetadata=()=>{a.playbackRate=VOICE.rate;};a.onplaying=()=>{a.playbackRate=VOICE.rate;if(cur()&&isFinite(a.duration))step._vd=seq.t+(a.duration-a.currentTime)/VOICE.rate+.35;};a.onerror=()=>{if(cur())step._vd=0;};a.src=src;a.defaultPlaybackRate=VOICE.rate;a.playbackRate=VOICE.rate;a.volume=.95;VOICE.cur=a;const p=a.play();if(p&&p.catch)p.catch(()=>{if(cur())step._vd=0;});}
+/* 같은 자막이 이어지는 단계(한 문장을 두 컷으로 나눈 곳): 앞 단계는 목소리 끝을 기다리지 않고, 다음 단계는 처음부터 다시 틀지 않고 이어서 듣는다 */
+{ const _nr=narrate; narrate=function(t,step){ const a=VOICE.cur; if(t&&step&&seq&&a&&a.dataset.line===t&&(a.ended||!a.paused)){ step._vd=a.ended||!isFinite(a.duration)?0:seq.t+(a.duration-a.currentTime)/VOICE.rate+.35; return; }
+  _nr(t,step); const nx=step&&seq&&seq.steps[seq.i+1]; if(t&&nx&&nx.say===t&&seq.steps[seq.i]===step) Object.defineProperty(step,'_vd',{get:()=>0,set:()=>{},configurable:true}); }; }
 function preloadVoices(steps){steps.forEach(s=>{if(s.say)voiceAudio(s.say);});}
 /* ---- cutscene sequencer ---- */
 let seq=null, camOv=null, camReturn=0, shadowFocus=null;
@@ -8038,7 +8041,7 @@ const stone19Reset=()=>creek19.stones.forEach(s=>{ s.position.copy(s.userData.p0
 { const _av=applyVisuals; applyVisuals=function(){ _av(); if(SI(stage)>=SI('e19_night')){ stone19Reset(); fLine19.visible=false; if(SI(stage)<=SI('e19_herb')) minariPatch19.children.forEach(s=>s.visible=true); } }; }
 /* ---- 여는 장면: 새벽 울음소리, 서울을 빠져나오던 밤, 문 쪽으로 ---- */
 function introEP19(){ const F=$('fade');
-  bigText('EP.19<small>「이정표」</small>'); voiceNote(19); setTimeout(()=>{ if(stage==='e19_night') bigText('2079년<small>멸망 후 53년 · 초여름</small>',2800); },3600);
+  bigText('EP.19<small>「이정표」</small>'); setTimeout(()=>{ if(stage==='e19_night') bigText('2079년<small>멸망 후 53년 · 초여름</small>',2800); },3600);
   f19reset(); applyVisuals(); tod.t=tod.target=TOD.e19_night; char.root.visible=true; sleepHead.visible=false; cartInCamp19(); campBag19.visible=true; lie19On(true); fade19(0,1.2);
   play(L19([
     {cam:CA19([5.5,2.6,14],[0,1.5,1],[4.6,2.4,12.4],[0,1.4,1]),cut:true,say:"새벽 공기를 가르며, 어디선가 길고 음산한 울음소리가 희미하게 퍼져 온다.",xd:1,pose:'lie',noPack:true,fn(){ howl19(.05,.6); howl19(.035,3.4); }},
