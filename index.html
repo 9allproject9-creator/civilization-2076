@@ -9791,6 +9791,18 @@ const okI21=(x,z)=>(x>-520&&x<-245&&Math.abs(z+60)<5.5)||(x>-256&&x<-244&&z>-66&
   ||(x>639&&x<641&&z>=29&&z<232)||(x>=641&&x<652&&z>103.4&&z<104.6)||okY21(x-JIP.YACHT[0],z-JIP.YACHT[1]);
 { const _ok=okPos18; okPos18=function(p){ if(p.x<-1500&&p.z>3450){ if(inH21(p)) return okH21(p.x-JH21.O.x,p.z-JH21.O.z); if(inI21(p)) return okI21(p.x-JI21.O.x,p.z-JI21.O.z); } return _ok(p); }; }
 { const _gh=groundH; groundH=function(x,z,cy){ const P=y21.pin; if(P&&Math.hypot(x-P.x,z-P.z)<P.r) return P.y; if(x<-1500&&z>3450){ if(z<=4150) return hH21(x-JH21.O.x,z-JH21.O.z); if(z<=4850) return hI21(x-JI21.O.x,z-JI21.O.z); } return _gh(x,z,cy); }; }
+const door21in=p=>{ if(!inI21(p)||y21.mode!=='in') return false; const lx=p.x-JI21.O.x-JIP.YACHT[0], lz=p.z-JI21.O.z-JIP.YACHT[1]; return lx>-3.05&&lx<-1.6&&Math.abs(lz)<1.1; };   /* 선실 문과 계단 */
+/* 걸어 다닐 때 요트 차양이 카메라와 주인공 사이를 막으면 잠깐 안 보이게 한다(그림자는 그대로, 장면에서는 늘 보인다) */
+function awning21(walk){ const B=yH21.bimini; if(!B||!jiRoot21.visible) return; const c=camera.position, p=player.pos, X=JI21.O.x+JIP.YACHT[0]-4.08, Z=JI21.O.z+JIP.YACHT[1]; let h=false;
+  if(walk&&c.y>1.7&&Math.hypot(p.x-X,p.z-Z)<8) for(const y of [player.y+.2,player.y+1.55]){ const k=clamp((c.y-1.88)/Math.max(.01,c.y-y),0,1), x=c.x+(p.x-c.x)*k-X, z=c.z+(p.z-c.z)*k-Z; if(Math.abs(x)<1.9&&Math.abs(z)<1.7) h=true; }
+  B.material.colorWrite=B.material.depthWrite=!h; }
+/* 요트와 잔교는 좁아서, 가장자리에 닿으면 멈추지 않고 따라 미끄러진다. 선실 문과 옆 난간 틈 앞에서는 그 가운데로 비켜 준다.
+   p: 막힌 자리(고쳐서 돌려준다) · ox, oz: 걷기 전 자리 */
+function slide21(p,ox,oz){ if(!inI21(p)) return false; const X=JI21.O.x+JIP.YACHT[0], Z=JI21.O.z+JIP.YACHT[1], lx=ox-X, lz=oz-Z; if(lx<-9||lx>5||lz>2||lz<-78) return false;
+  const nx=p.x, nz=p.z, dx=nx-ox, dz=nz-oz, L=Math.hypot(dx,dz), put=(x,z)=>{ if(!okPos18({x,z})) return false; p.x=x; p.z=z; return true; }, near=(v,c,h)=>v-Math.sign(v-c)*Math.min(L,Math.abs(v-c)-h);
+  if(Math.abs(dx)>L*.35&&((dx<0&&lx<-1.4&&lx>-1.95)||(dx>0&&lx>-3&&lx<-2.3))&&(put(nx,oz)||(Math.abs(lz)>.33&&put(ox,near(oz,Z,.32))))) return true;   /* 선실 문 */
+  if(Math.abs(dz)>L*.35&&((dz<0&&lz<-.7&&lz>-1.3&&lx>-5.5&&lx<-2.5)||(dz>0&&lz<-2.1&&lz>-2.75&&Math.abs(lx+4)<1.4))&&(put(ox,nz)||(Math.abs(lx+4)>.48&&put(near(ox,X-4,.47),oz)))) return true;   /* 옆 난간 틈 */
+  return Math.abs(dx)>Math.abs(dz)?put(nx,oz)||put(ox,nz):put(ox,nz)||put(nx,oz); }
 /* 영도 정자 마루(G 지역): 마루 위에 앉고 설 수 있게 */
 { const _h=hG20; hG20=function(x,z){ const P=JGP.PAV, c=Math.cos(.3), s=Math.sin(.3), dx=x-P[0], dz=z-P[1], u=dx*c-dz*s, v=dx*s+dz*c; if(Math.abs(u)<2.3&&Math.abs(v)<2.3) return _h(P[0],P[1])+.6; return _h(x,z); }; HR20.G=(x,z)=>hG20(x,z); }
 /* 선실 · 관리동 안은 실내 */
@@ -10120,7 +10132,7 @@ const yH21={};
   { const n=new THREE.Group(); g.add(n); yH21.note=n; wb20(n,-.17,.17,0,.012,-.12,.12,std({color:0x4a3a2a,roughness:.9})); const pg=canvasTex(512,360,(q,w,h)=>{ q.fillStyle='#e8e2d2'; q.fillRect(0,0,w,h); q.fillStyle='rgba(0,0,0,.12)'; q.fillRect(w/2-2,0,4,h); q.strokeStyle='rgba(40,40,40,.55)'; q.lineWidth=2; q.beginPath(); q.arc(120,110,46,0,6.28); q.stroke(); q.beginPath(); q.moveTo(120,70); q.lineTo(132,110); q.lineTo(120,150); q.lineTo(108,110); q.closePath(); q.stroke(); for(let i=0;i<6;i++){ q.beginPath(); q.moveTo(40,200+i*22); q.lineTo(210,200+i*22); q.stroke(); } q.beginPath(); q.moveTo(320,250); q.lineTo(400,70); q.lineTo(460,250); q.closePath(); q.stroke(); });
     const p=new THREE.Mesh(new THREE.PlaneGeometry(.33,.23),std({map:pg,roughness:.9})); p.rotation.x=-Math.PI/2; p.position.y=.014; n.add(p); n.position.set(1.8,-.84,-.25); n.visible=false; }
   /* 선실 벽 · 지붕(카메라가 뚫고 나가지 않게) */
-  { const O=JI21.O, X=Y[0], Z=Y[1], cl=(x0,x1,z0,z1,y0,y1)=>{ const c={x0:O.x+X+x0,x1:O.x+X+x1,z0:O.z+Z+z0,z1:O.z+Z+z1,y0,y1,y1h:y1}; colliders.push(c); jiCols21.push(c); return c; };
+  { const O=JI21.O, X=Y[0], Z=Y[1], cl=(x0,x1,z0,z1,y0,y1)=>{ const c={x0:O.x+X+x0,x1:O.x+X+x1,z0:O.z+Z+z0,z1:O.z+Z+z1,y0,y1,y1h:y1,cam:1}; colliders.push(c); jiCols21.push(c); return c; };   /* cam: 걷는 몸은 막지 않는다. 지붕 상자가 계단에서 머리에 걸려 선실로 못 들어갔다 */
     cl(-2.6,3.4,-1.6,-1.39,-1.7,.95); cl(-2.6,3.4,1.39,1.6,-1.7,.95); cl(3.3,3.5,-1.5,1.5,-1.7,.95); cl(-2.6,3.4,-1.5,1.5,.9,1.02); cl(-2.62,-2.5,-1.4,-.43,-1.7,.95); cl(-2.62,-2.5,.43,1.4,-1.7,.95); }
   rand=_r; }
 /* 요트가 물결에 살짝 흔들린다(장면이 y21.rock을 정한다) */
@@ -10256,6 +10268,7 @@ function updateEP21(dt){
     else if(stage==='e21_city'&&inI21(P)&&lx>JIP.RAIL) S.e21_city();
     else if(stage==='e21_beach'&&inI21(P)&&lx>JIP.BEACH) S.e21_beach();
     else if(stage==='e21_marina'&&!f21.sub&&inI21(P)&&lx>JIP.ROADEND) S.e21_marina();
+    else if(stage==='e21_deck'&&inI21(P)&&lx<JIP.YACHT[0]-2.9) S.e21_deck();   /* E를 누르지 않고 걸어 나가도 이어진다 */
     else if(['e21_bridge','e21_port','e21_pier','e21_city','e21_beach'].includes(stage)&&!cart.attached&&!f21.said.cart&&d2D(P,V(cart.x,0,cart.z))>12){ f21.said.cart=1; hint('짐을 실은 리어카를 끌고 가자.',3); } }
 }
 const _updateEP3_21=updateEP3; updateEP3=function(dt){ _updateEP3_21(dt); updateEP21(dt); };
@@ -10845,7 +10858,7 @@ function update(dt){
     const ox=player.pos.x,oz=player.pos.z; { const dx=mx*sp*dt, dz=mz*sp*dt, n=Math.max(1,Math.ceil(Math.hypot(dx,dz)/.08)); for(let i=0;i<n;i++){ const px=player.pos.x, pz=player.pos.z, was=inCol(player.pos,player.y); player.pos.x+=dx/n; player.pos.z+=dz/n; collide(player.pos,.3,player.y); collide(player.pos,.3,player.y); if(!was&&inCol(player.pos,player.y)){ player.pos.x=px; player.pos.z=pz; break; } } }   /* 잘게 나눠 움직여 얇은 벽을 뚫고 나가지 않게 */
     const onBridge=player.pos.x>BR.x0&&player.pos.x<BR.x1&&player.pos.z>BR.z0&&player.pos.z<BR.z1&&player.y>1;
     if(!onBridge&&!inC19(player.pos)&&!(player.pos.x<-1500&&player.pos.z>700)&&groundH(player.pos.x,player.pos.z,player.y)<-2.45){player.pos.x=ox;player.pos.z=oz;} /* EP.17 모래톱처럼 물 위에 디딜 곳이 있으면 걷는다 */
-    if(!HK.on&&!okPos18(player.pos)){player.pos.x=ox;player.pos.z=oz;} /* 문명님 집은 맵 밖 먼 곳 */
+    if(!HK.on&&!okPos18(player.pos)&&!slide21(player.pos,ox,oz)){player.pos.x=ox;player.pos.z=oz;} /* 문명님 집은 맵 밖 먼 곳 */
     let dA=Math.atan2(mx,mz)-player.theta;while(dA>Math.PI)dA-=Math.PI*2;while(dA<-Math.PI)dA+=Math.PI*2;player.theta+=dA*Math.min(1,dt*12);
     player.speed=Math.hypot(player.pos.x-ox,player.pos.z-oz)/dt;
   } else player.speed=seq?cineWalk:0; /* 장면 안에서 걷게 할 때(cineWalk) 다리가 실제로 걷는다 */
@@ -10918,8 +10931,9 @@ function update(dt){
     char.mesh.visible=char.headMesh.visible=true; { const po=(stage==='e15_bath'&&seq.i>=3)||lieNow||!!(seq.steps[seq.i]&&seq.steps[seq.i].noPack); char.pack.visible=!po; PACKOFF.value=po?1:0; if(lieNow) char.root.visible=true; /* 누운 장면이 몸을 숨겨도 진짜 몸을 보인다 */ } /* 노천탕 욕조에 들어가 있는 동안은 가방을 벗어 둔다 */
   } else {
     const indoor=indoorShed||(typeof in19in==='function'&&in19in(player.pos))||(typeof in20in==='function'&&in20in(player.pos))||(player.pos.x>82&&player.pos.x<108&&player.pos.z>-78&&player.pos.z<-62)||(player.pos.x>-81.5&&player.pos.x<-74.5&&player.pos.z>-32&&player.pos.z<-26)||(player.pos.x>293&&player.pos.x<307&&player.pos.z>-65&&player.pos.z<-55)||(player.pos.x>45&&player.pos.x<55&&player.pos.z>-37&&player.pos.z<-29);
-    const want=HK.on?Math.min(camDist,2.3):indoor?Math.min(camDist,3.0):camDist;
-    const off=V(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch));
+    const dr21=!HK.on&&Math.sin(yaw)>.3&&door21in(player.pos), want=HK.on?Math.min(camDist,2.3):indoor||dr21?Math.min(camDist,3.0):camDist; let pt=pitch;
+    if(dr21){ camTarget.y=Math.min(camTarget.y,.55); pt=Math.min(pitch,Math.asin(clamp((.72-camTarget.y)/want,0,1))); }   /* 요트 선실에서 밖으로 나갈 때: 카메라가 지붕 위로 올라가 주인공이 지붕에 가리지 않게 */
+    const off=V(Math.sin(yaw)*Math.cos(pt),Math.sin(pt),Math.cos(yaw)*Math.cos(pt));
     ray.set(camTarget,off); ray.far=want+.3; const hits=ray.intersectObjects(occluders,false);
     let dist=want; if(hits.length) dist=Math.max(.3,Math.min(want,hits[0].distance-.22));
     camWant.copy(camTarget).addScaledVector(off,dist);
@@ -10931,7 +10945,7 @@ function update(dt){
     const close=camera.position.distanceTo(camTarget)<.75&&stage!=='wake';
     char.mesh.visible=char.headMesh.visible=!close; char.pack.visible=!close&&!lieNow; PACKOFF.value=lieNow?1:0; if(lieNow) char.root.visible=true;
   }
-  camera.lookAt(camLook); sky.position.copy(camera.position);
+  awning21(!(camOv&&seq)); camera.lookAt(camLook); sky.position.copy(camera.position);
   if(HK.on){ if(kInspCam(dt)){ camera.lookAt(camLook); sky.position.copy(camera.position); } kPortalRender(); } const fp=shadowFocus||player.pos; sun.position.copy(fp).addScaledVector(skyU.sunDir.value,120); sun.target.position.copy(fp);
   waterNormal.offset.set(time*.01,time*.006); waterU.value=time;
   // marker/compass/prompt
@@ -10946,8 +10960,8 @@ function update(dt){
     const wd=Math.min(player.pos.x<160?Math.abs(player.pos.z-streamZ(player.pos.x))-4:99,Math.abs(player.pos.x-RIVER_X)-13); setG(aWater,.14*clamp(1-wd/26,0,1)*(ins?.3:1),dt);
     const fd=player.pos.distanceTo(V(-2.2,0,5.8)),fpp=clamp(1-fd/7,0,1)*fireLevel*(ins?1:.25); setG(aFire,.06*fpp,dt); if(Math.random()<dt*14*fpp) burst(1500+Math.random()*3000,'highpass',.05+Math.random()*.12*fpp,.02+Math.random()*.05);}
 }
-function inCol(p,y){for(const c of colliders){if(y+1.7<c.y0||y+.3>c.y1)continue;if(p.x>c.x0-.12&&p.x<c.x1+.12&&p.z>c.z0-.12&&p.z<c.z1+.12)return true;}return false;}   /* 몸 가운데가 물건 속에 들어갔는지 */
-function collide(p,r,y){for(const c of colliders){if(y+1.7<c.y0||y+.3>c.y1)continue;const cx=clamp(p.x,c.x0,c.x1),cz=clamp(p.z,c.z0,c.z1),dx=p.x-cx,dz=p.z-cz,d2=dx*dx+dz*dz;
+function inCol(p,y){for(const c of colliders){if(c.cam||y+1.7<c.y0||y+.3>c.y1)continue;if(p.x>c.x0-.12&&p.x<c.x1+.12&&p.z>c.z0-.12&&p.z<c.z1+.12)return true;}return false;}   /* 몸 가운데가 물건 속에 들어갔는지 */
+function collide(p,r,y){for(const c of colliders){if(c.cam||y+1.7<c.y0||y+.3>c.y1)continue;const cx=clamp(p.x,c.x0,c.x1),cz=clamp(p.z,c.z0,c.z1),dx=p.x-cx,dz=p.z-cz,d2=dx*dx+dz*dz;
   if(d2<r*r){if(d2>1e-9){const d=Math.sqrt(d2);p.x+=dx/d*(r-d);p.z+=dz/d*(r-d);}else{const l=p.x-c.x0,rr=c.x1-p.x,t=p.z-c.z0,b=c.z1-p.z,m=Math.min(l,rr,t,b);if(m===l)p.x=c.x0-r;else if(m===rr)p.x=c.x1+r;else if(m===t)p.z=c.z0-r;else p.z=c.z1+r;}}}}
 /* ================= 주인공 3D 모델 =================
    Hyper3D(Rodin)로 만든 모델을 게임용으로 줄인 파일(model/hero.*)을 받아, 기존 뼈대에 그대로 연결한다.
