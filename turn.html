@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,interactive-widget=resizes-content">
+<meta name="robots" content="noindex">
+<title>문명: 2076</title><link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;background:#0b0b0d;color:#f3efe6;font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif;word-break:keep-all;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+#box{position:fixed;left:0;top:0;transform-origin:0 0}
+#g{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;background:#0b0b0d}
+#ask{position:absolute;inset:0;z-index:2;display:flex;padding:18px;overflow:auto;background:#121114}
+#ask[hidden]{display:none}
+#in{margin:auto;width:min(520px,100%);text-align:center}
+h1{margin:0;font-size:21px;line-height:1.45;font-weight:800}
+#two{display:flex;gap:12px;margin-top:22px}
+#two button{flex:1;min-width:0;height:176px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:16px 8px 18px;border-radius:14px;border:1px solid rgba(255,255,255,.22);background:#1d1b1f;color:inherit;font:inherit;font-size:18px;font-weight:700;cursor:pointer}
+#two button:active{background:#2c2823;border-color:#eaa55c}
+#two span{flex:1;display:flex;align-items:center;justify-content:center}
+#two i{display:block;border:3px solid #eaa55c;border-radius:9px;background:#0f0e11}
+#two .p i{width:48px;height:86px} #two .l i{width:86px;height:48px}
+p{margin:18px 0 0;font-size:14px;line-height:1.6;color:#bdb6a8}
+@media (max-height:420px){h1{font-size:19px}#two{margin-top:14px}#two button{height:140px;padding:10px 8px 12px}#two .p i{width:38px;height:68px}#two .l i{width:68px;height:38px}p{margin-top:12px}}
+</style>
+</head>
+<body>
+<div id="box"><div id="ask" hidden><div id="in">
+  <h1>세로로 하실 건가요,<br>가로로 하실 건가요?</h1>
+  <div id="two"><button class="p" id="bP" type="button"><span><i></i></span>세로로 하기</button><button class="l" id="bL" type="button"><span><i></i></span>가로로 하기</button></div>
+  <p>잘못 골라도 괜찮아요. 시작 화면의 「화면 방향 바꾸기」로 다시 고를 수 있어요.</p>
+</div></div></div>
+<script>
+/* 휴대폰 화면 방향 고르기 (2026-12-23)
+   치지직 앱처럼 세로로 고정된 앱 안에서 열면 휴대폰을 눕혀도 화면이 안 돌아간다. 그래서 들어올 때 고르게 하고, 가로를 고르면 게임을 iframe에 넣어 통째로 90도 돌린다.
+   iframe 안에서는 크기와 손가락 자리가 돌아간 그대로 계산되어 게임 코드는 바꿀 것이 없다. 브라우저가 스스로 가로로 바뀌면 돌리지 않는다.
+   세로를 고르면 이 화면을 거치지 않고 원래 주소로 간다. 주소: turn.html?p=index|plaza&s=<원래 ?뒤>&re=1(다시 고르기)#<원래 #뒤> */
+(function () {
+  var $ = function (i) { return document.getElementById(i); }, box = $('box'), ask = $('ask'), K = 'civ2076_dir', Q = new URLSearchParams(location.search), page = Q.get('p') === 'plaza' ? 'plaza.html' : './', dir = null, side = 1, typing = false, tt = 0, frame = null;
+  var get = function () { try { return sessionStorage.getItem(K); } catch (e) { return null; } }, put = function (v) { try { sessionStorage.setItem(K, v); } catch (e) { } return get() === v; };
+  var url = function (more) { var s = new URLSearchParams(Q.get('s') || ''); s.delete('turn'); if (more) s.set('turn', more); s = s.toString(); return page + (s ? '?' + s : '') + location.hash; };
+  function fit() { var W = innerWidth, H = innerHeight, r = dir === 'l' && H > W && !typing, s = box.style; s.width = (r ? H : W) + 'px'; s.height = (r ? W : H) + 'px'; s.transform = !r ? 'none' : side > 0 ? 'translateX(' + W + 'px) rotate(90deg)' : 'translateY(' + H + 'px) rotate(-90deg)'; }
+  function plain() { location.replace(url(put('p') ? '' : 'p')); }
+  function open() { ask.hidden = true; fit(); if (frame) return; frame = document.createElement('iframe'); frame.id = 'g'; frame.title = '문명: 2076'; frame.allow = 'autoplay; fullscreen; web-share; clipboard-write; encrypted-media; picture-in-picture'; frame.src = url(''); box.insertBefore(frame, ask); if (location.hash) history.replaceState(null, '', location.pathname + location.search); }
+  /* iframe 안의 게임이 부른다: 다시 고르기, 글자 쓰는 중(자판은 늘 휴대폰 방향대로 나와서 그동안은 세로로 세운다) */
+  window.TURN = { get dir() { return dir; }, ask: function () { ask.hidden = false; }, type: function (on) { clearTimeout(tt); tt = setTimeout(function () { typing = on; fit(); }, on ? 0 : 250); } };
+  $('bP').onclick = function () { if (!frame) return plain(); dir = 'p'; put('p'); open(); tell(); };
+  $('bL').onclick = function () { dir = 'l'; put('l'); open(); tell(); };
+  function tell() { try { frame.contentWindow.dispatchEvent(new Event('turned')); } catch (e) { } }
+  addEventListener('resize', fit); addEventListener('orientationchange', function () { setTimeout(fit, 300); });
+  /* 반대쪽으로 눕히면 거꾸로 보이지 않게(기울기를 알려 주는 휴대폰에서만) */
+  addEventListener('deviceorientation', function (e) { if (dir !== 'l' || e.beta == null || e.gamma == null) return; var R = Math.PI / 180, u = -Math.cos(e.beta * R) * Math.sin(e.gamma * R), n = u > .65 ? 1 : u < -.65 ? -1 : side; if (n !== side) { side = n; fit(); } });
+  if (!(matchMedia('(pointer:coarse)').matches && Math.min(screen.width, screen.height) < 600)) { location.replace(url('')); return; } /* 휴대폰이 아니면 그냥 게임으로 */
+  dir = get(); if (Q.get('re') || !dir) { dir = null; ask.hidden = false; fit(); } else if (dir === 'p') plain(); else open();
+})();
+</script>
+</body>
+</html>
