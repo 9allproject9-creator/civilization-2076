@@ -20,7 +20,7 @@ button,input{font:inherit;color:inherit} button{cursor:pointer}
 .tag p{margin:0;max-width:230px;padding:7px 12px;border-radius:12px;background:#f4efe4;color:#201a13;font-size:14px;font-weight:600;line-height:1.35;text-align:center;overflow-wrap:anywhere;user-select:text} .tag.bot p{background:#cfe8d5;color:#12291c} .tag.dev p{background:#ffd98c;color:#3a2407}
 .tag p:empty{display:none} .tag i{font-style:normal;font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px;background:rgba(12,12,14,.72);color:#ffe7b8;white-space:nowrap} .tag i:empty{display:none}
 .pill{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:8px 14px;font-size:13px;font-weight:700;white-space:nowrap}
-.pill:hover{background:rgba(40,34,28,.85)}
+.pill:hover{background:rgba(40,34,28,.85)} button.dn{background:rgba(234,165,92,.6)!important} #bOut{position:relative} .touch #bOut::after{content:"";position:absolute;inset:-14px -3px -8px -14px}
 #top{position:fixed;z-index:4;left:14px;top:14px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;max-width:calc(100vw - 28px)}
 #now{position:fixed;z-index:4;right:14px;top:14px;width:min(300px,calc(100vw - 28px));padding:10px 13px;border-radius:10px;border:1px solid var(--line);background:var(--panel);font-size:13px}
 #now b{display:block;font-size:14px;margin-top:2px} #now small{color:var(--dim)}
@@ -303,6 +303,13 @@ addEventListener('keydown', e => { if (!joined || typing()) return; if (e.ctrlKe
 { const J = $('joy'), k = J.firstElementChild, mv = e => { const r = J.getBoundingClientRect(); let x = (e.clientX - r.left - r.width / 2) / 46, y = (e.clientY - r.top - r.height / 2) / 46; const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; } joy.x = x; joy.y = y; k.style.transform = `translate(${x * 34}px,${y * 34}px)`; }; J.addEventListener('pointerdown', e => { if (typing()) document.activeElement.blur(); joy.id = e.pointerId; J.setPointerCapture(e.pointerId); mv(e); }); J.addEventListener('pointermove', e => e.pointerId === joy.id && mv(e)); const up = e => { if (e.pointerId !== joy.id) return; joy.id = null; joy.x = joy.y = 0; k.style.transform = ''; }; J.addEventListener('pointerup', up); J.addEventListener('pointercancel', up); }
 function sit() { if (!me) return; if (me.s === 3) { stand(); return; } const s = seatNear(me.x, me.z); if (!s) { toast('의자 가까이에서 앉을 수 있어요.'); return; } me.x = s.x; me.z = s.z; me.r = s.r; me.s = 3; me.emoT = 0; }
 function stand() { const a = me.r; me.s = 0; for (const k of [1, -1]) { const x = me.x + Math.sin(a) * .85 * k, z = me.z + Math.cos(a) * .85 * k; if (!solid.some(([X, Z, q]) => Math.hypot(X - x, Z - z) < q + .2)) { me.x = x; me.z = z; return; } } }
+/* 휴대폰: 조이스틱을 잡은 채 다른 손가락으로 누르면 브라우저가 click을 만들지 않는다. 손가락을 뗄 때 버튼(둘레 22px까지)이면 직접 click을 부른다(게임의 tapOn과 같음) */
+function tapOn(el){ if(!el) return; let b=null,at=-1e9; const end=()=>{ if(b) b.classList.remove('dn'); b=null; };
+  el.addEventListener('pointerdown',e=>{ if(e.pointerType!=='touch') return; const q=e.target.closest('button'); if(!q||!el.contains(q)) return; end(); b=q; q.classList.add('dn'); });
+  el.addEventListener('pointercancel',end); el.addEventListener('touchcancel',end);   /* 화면을 밀어 스크롤한 것은 누른 것이 아니다 */
+  el.addEventListener('touchend',e=>{ const q=b, t=e.changedTouches[0]; if(!q||!t) return; end(); if(e.cancelable) e.preventDefault(); const r=q.getBoundingClientRect(), m=22; if(!q.disabled&&r.width&&t.clientX>r.left-m&&t.clientX<r.right+m&&t.clientY>r.top-m&&t.clientY<r.bottom+m){ at=performance.now(); q.click(); } });
+  el.addEventListener('click',e=>{ if(e.isTrusted&&performance.now()-at<500){ e.stopImmediatePropagation(); e.preventDefault(); } },true); }   /* 혹시 브라우저도 click을 만들면 두 번 눌리지 않게 */
+for (const i of ['top', 'now', 'acts', 'emo', 'bRun', 'bHi', 'bThrow']) tapOn($(i));
 function setBig(v) { big = v; document.body.classList.toggle('big', v); $('bBig').textContent = v ? '작게 보기' : '크게 보기'; setVol(); }
 $('bBig').onclick = () => setBig(!big); $('bRun').onclick = () => { run = !run; $('bRun').classList.toggle('on', run); };
 

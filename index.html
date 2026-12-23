@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>문명: 2076</title><link rel="icon" href="data:,">
-<script>/* 크리스마스 이벤트: 한국 날짜로 12월 1~31일이면 <html>에 xmas를 붙인다(시험: 주소 끝에 ?xmas=1 켜기, ?xmas=0 끄기) */try{var q=/[?&]xmas=([01])(?:&|$)/.exec(location.search),d=new Date(Date.now()+9*3600e3).toISOString().slice(5,10);if(q?q[1]==='1':(d>='12-01'&&d<='12-31'))document.documentElement.classList.add('xmas');}catch(e){}</script>
-<style>html:not(.xmas) .xX,html.xmas #notice1k .nX,html.xmas #notice1k .n1kL li:not(.xX){display:none}#xmasTag{margin-top:3px;font-size:11px;font-weight:700;letter-spacing:.08em;color:#e2b864}</style>
+<script>/* 크리스마스 이벤트: 한국 날짜로 12월 1~31일이면 <html>에 xmas를 붙인다(시험: 주소 끝에 ?xmas=1 켜기, ?xmas=0 끄기) */try{var q=/[?&]xmas=([01])(?:&|$)/.exec(location.search),d=new Date(Date.now()+9*3600e3).toISOString().slice(5,10);if(q?q[1]==='1':(d>='12-01'&&d<='12-31'))document.documentElement.classList.add('xmas');if(sessionStorage.getItem('civ2076_goHome'))document.documentElement.classList.add('goHome');}catch(e){}</script>
+<style>html:not(.xmas) .xX,html.xmas #notice1k .nX,html.xmas #bHome1k .nX,html.xmas #notice1k .n1kL li:not(.xX):not(.xB){display:none}#xmasTag{margin-top:3px;font-size:11px;font-weight:700;letter-spacing:.08em;color:#e2b864}</style>
 <style>/* 크리스마스 화면 꾸밈(12월만, html.xmas): 눈 쌓인 버튼·카드, 짙은 빨강 버튼, 선물 상자 같은 「문명님 집 가기」, 제목 산타 모자, 지팡이 사탕 불러오기 막대, 앞쪽에 내리는 눈, 캐럴 단추.
    body.xdeco = 꾸밈이 보이는 때(로비·여름 이야기를 뺀 화·문명님 집). 엔딩 화면과 게임 중 왼쪽 위 칸은 이때만 꾸민다 */
 html.xmas #start,html.xmas body.xdeco #end{--accent:#e2b864}
@@ -35,8 +35,8 @@ html.xmas body.xdeco #quest::before{content:"";position:absolute;pointer-events:
 #xCarol{position:fixed;z-index:12;right:14px;top:14px;display:none;font-family:inherit;font-size:13px;font-weight:700;padding:7px 13px;border-radius:999px;background:rgba(12,12,14,.62);border:1px solid rgba(226,184,100,.55);color:#f6ecd8;cursor:pointer;white-space:nowrap}
 #xCarol.off{opacity:.6;border-color:rgba(255,255,255,.22)} #xCarol:hover{background:rgba(30,24,18,.75)}
 html.xmas body.lobby #xCarol,html.xmas body.home1k #xCarol{display:block} html.xmas body.lobby #xCarol{position:absolute} body.home1k #xCarol{top:52px;right:12px} body.hkInsp #xCarol{opacity:0!important;pointer-events:none} @media (max-height:520px){html.xmas #notice1k li.xCL{display:none}}
-@media (max-width:640px){html.xmas body.lobby #xCarol{top:10px;right:8px;padding:6px 10px;font-size:12px} body.home1k #xCarol{top:182px;right:22px}}
-@media (pointer:coarse){body.home1k #xCarol{top:182px;right:22px}}
+@media (max-width:640px){html.xmas body.lobby #xCarol{top:10px;right:8px;padding:6px 10px;font-size:12px} body.home1k #xCarol{top:190px;right:22px}}
+@media (pointer:coarse){body.home1k #xCarol{top:190px;right:22px} #xCarol::after{content:"";position:absolute;inset:-5px -8px -8px -14px}}
 </style>
 <meta name="description" content="문명: 멸망 후 50년 뒤 2076년 (비공식 팬 게임 · 비상업적 팬 창작물) — 3D 생존 어드벤처 EP.1 「시작」 · EP.2 「일상」 · EP.3 「낚시왕」 · EP.4 「첫 삽」 · EP.5 「월동준비」 · EP.6 「과거의 오르골」 · EP.7 「사라진 밤」 · EP.8 「석빙고」 · EP.15 「목욕재계」 · EP.16 「낯선 인연」 · EP.17 「따뜻한 밥」 · EP.18 「동쪽으로」 · EP.19 「이정표」">
 <style>
@@ -103,13 +103,17 @@ body.cine #dexTs{bottom:max(4px,calc(4.5vh - 21px))} body.lobby #dexTs{bottom:14
 @media (max-width:640px),(pointer:coarse){#fbBtn{top:150px;right:22px}}
 #fb{position:fixed;inset:0;z-index:46;display:none;align-items:center;justify-content:center;padding:16px;overflow:auto;background:rgba(4,4,6,.72)} #fb.on{display:flex}
 .fbIn{box-sizing:border-box;width:min(460px,94vw);margin:auto;background:#17181b;border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:16px 18px;color:#f3efe6;box-shadow:0 20px 60px rgba(0,0,0,.6);text-align:left}
-.fbHd{display:flex;justify-content:space-between;align-items:center;gap:12px} .fbHd h2{margin:0;font-size:20px} #fbX{font-family:inherit;font-size:13px;font-weight:600;padding:7px 12px;border-radius:8px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);color:#f3efe6;cursor:pointer}
+.fbHd{display:flex;justify-content:space-between;align-items:center;gap:12px} .fbHd h2{margin:0;font-size:20px;line-height:1.35;word-break:keep-all} #fbX{flex:none;white-space:nowrap;font-family:inherit;font-size:13px;font-weight:600;padding:7px 12px;border-radius:8px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);color:#f3efe6;cursor:pointer}
 .fbP{margin:8px 0 12px;font-size:14px;line-height:1.5;color:#d8d2c4;word-break:keep-all}
 #fbK{display:flex;flex-wrap:wrap;gap:6px} #fbK button{font-family:inherit;font-size:14px;font-weight:600;padding:7px 12px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);color:#e6e0d3;cursor:pointer} #fbK button.on{background:rgba(234,165,92,.22);border-color:#eaa55c;color:#fff}
 #fbT{display:block;box-sizing:border-box;width:100%;margin-top:12px;min-height:110px;resize:vertical;font-family:inherit;font-size:15px;line-height:1.5;padding:10px 12px;border-radius:10px;background:#0f1012;border:1px solid rgba(255,255,255,.16);color:#f3efe6;-webkit-user-select:text;user-select:text;touch-action:auto} #fbT:focus{outline:none;border-color:#eaa55c}
 .fbF{display:flex;justify-content:space-between;gap:10px;margin-top:6px;font-size:12px;color:#9a948a;word-break:keep-all} #fbN{flex:none}
 .fbB{display:flex;align-items:center;justify-content:flex-end;gap:12px;margin-top:12px} #fbM{flex:1;font-size:13px;line-height:1.45;color:#bdb6a8;word-break:keep-all} #fbM.bad{color:#f2a08f} #fbM.ok{color:#a8dc8e}
 #fbS{flex:none;font-family:inherit;font-size:15px;font-weight:700;padding:9px 22px;border-radius:999px;border:0;background:#eaa55c;color:#24170a;cursor:pointer} #fbS:disabled{opacity:.45;cursor:default}
+#fbOk,#fbRe{display:none} #fb[data-v=ok] #fbOk,#fb[data-v=re] #fbRe{display:block} #fb[data-v=ok] #fbW,#fb[data-v=re] #fbW{display:none}
+#fbOk p{margin:10px 0 0;font-size:15px;line-height:1.6;color:#e6e0d3;word-break:keep-all} #fbOk p:first-child{margin-top:14px}
+.fbR{margin-top:12px;padding:12px 14px;border-radius:10px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1)} .fbR small{display:block;font-size:12px;color:#9a948a} .fbR p{margin:3px 0 0;font-size:14px;line-height:1.55;color:#bdb6a8;white-space:pre-wrap;overflow-wrap:anywhere} .fbR .a{margin-top:10px;padding-top:10px;border-top:1px solid rgba(255,255,255,.1)} .fbR .a small{color:#eaa55c;font-weight:700} .fbR .a p{font-size:16px;color:#f3efe6;-webkit-user-select:text;user-select:text}
+#fbMy{margin-top:12px;padding:0;background:none;border:0;font-family:inherit;font-size:13px;font-weight:600;color:#eaa55c;text-decoration:underline;cursor:pointer}
 #fbHp{position:absolute;left:-9999px;top:0;width:1px;height:1px;opacity:0}
 #fade{position:fixed;inset:0;background:#000;z-index:8;pointer-events:none;opacity:1;transition:opacity 1.2s}
 #dream17{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;padding:16px;overflow:auto;background:radial-gradient(ellipse at 50% 40%,rgba(48,40,72,.6),rgba(0,0,0,.94) 72%);color:#efe8f7;text-align:center}
@@ -148,7 +152,16 @@ body:not(.loading) #loading{display:none}
 #loadbar{display:inline-block;width:130px;height:6px;margin-left:10px;border-radius:3px;background:rgba(255,255,255,.16);overflow:hidden;vertical-align:middle}
 #loadbar i{display:block;height:100%;width:0;background:var(--accent);transition:width .25s}
 body:not(.loading) #loadbar{display:none}
-body.loading #start button{opacity:.5;pointer-events:none}
+body.loading #start button{opacity:.8} body.picked #start button,body.picked #bPlaza{opacity:.45;pointer-events:none} body.picked #start button.pick{opacity:1;box-shadow:0 0 0 3px var(--accent)}
+#start button:active,#start a:active,#notice1k button:active{filter:brightness(1.3)}
+#pickMsg{position:fixed;z-index:12;left:50%;bottom:24px;transform:translateX(-50%);display:none;box-sizing:border-box;width:max-content;max-width:calc(100vw - 28px);padding:12px 18px;border-radius:12px;background:rgba(20,18,16,.96);border:1px solid rgba(255,255,255,.22);color:#f3efe6;font-size:15px;font-weight:700;line-height:1.45;text-align:center;word-break:keep-all;pointer-events:none} body.picked #pickMsg,html.goHome #pickMsg{display:block}
+html.goHome #start,html.goHome #notice1k,html.goHome #xCarol{visibility:hidden} html.goHome #fade{opacity:1!important} html.goHome #pickMsg{bottom:auto;top:46%;background:none;border:0;font-size:17px}
+#bHome1k{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:min(560px,100%);margin-top:14px;padding:12px 18px;border-radius:14px;border:2px solid #f0c060;cursor:pointer;text-align:left;font:inherit;color:#2a1a06;background:linear-gradient(110deg,#f6cf6a,#ffeab0 48%,#f0b955);box-shadow:0 6px 22px rgba(0,0,0,.35),0 0 18px rgba(240,192,96,.45);transition:transform .15s} #bHome1k b i{font-style:normal}
+#bHome1k:hover{transform:translateY(-2px)} #bHome1k b{font-size:15px;font-weight:900;letter-spacing:.01em} #bHome1k span{font-size:19px;font-weight:900}
+#bPlaza{display:block;position:relative;width:min(560px,100%);margin-top:14px;padding:18px 64px 18px 24px;border-radius:16px;border:2px solid #ffe3a8;background:linear-gradient(180deg,#f6c06c,#de8f3c);color:#2a1706;text-decoration:none;box-sizing:border-box;box-shadow:0 10px 30px rgba(0,0,0,.45);transition:filter .15s} #bPlaza:hover{filter:brightness(1.15)} #bPlaza b{display:block;font-size:28px;line-height:1.2;font-weight:900} #bPlaza span{display:block;margin-top:4px;font-size:15px;font-weight:600;color:#4d2d0e} #bPlaza i{position:absolute;right:24px;top:50%;transform:translateY(-50%);font-style:normal;font-size:26px;color:#2a1706} @media (max-width:640px),(max-height:520px){#bPlaza{padding:14px 52px 14px 18px}#bPlaza b{font-size:24px}#bPlaza span{font-size:14px}#bPlaza i{right:18px}}
+@media (max-width:640px){#bHome1k{width:100%;padding:11px 14px}#bHome1k b{font-size:13.5px}#bHome1k span{font-size:17px}}
+#bHome1k{position:relative;animation:h1kGlow 2.2s ease-in-out infinite} #bHome1k em{position:absolute;top:-9px;right:12px;font-style:normal;font-size:11px;font-weight:900;letter-spacing:.06em;padding:2px 8px;border-radius:999px;background:#e8243c;color:#fff;box-shadow:0 2px 8px rgba(0,0,0,.35)}
+@keyframes h1kGlow{0%,100%{box-shadow:0 6px 22px rgba(0,0,0,.35),0 0 12px rgba(240,192,96,.4)}50%{box-shadow:0 6px 22px rgba(0,0,0,.35),0 0 30px rgba(255,214,110,.95)}}
 @media (max-width:640px),(max-height:520px){.screen{padding:16px 12px}.screen h1{font-size:44px}.screen .btns{margin-top:16px;gap:7px}.screen button{font-size:14px;padding:9px 15px}.screen .links{margin-top:10px}.screen .links a,.screen .links button{font-size:13px;padding:8px 14px}.screen .notice{margin-top:12px;font-size:12px;padding:8px 12px}.screen .keys{margin-top:12px;font-size:12px;line-height:1.6}.screen .fan{font-size:12px}}
 @media (max-height:520px){#quest{max-width:46vw}#caption{bottom:10%;font-size:16px;padding:6px 14px;max-width:62vw}#prompt{bottom:calc(10% + 52px);font-size:13px}#joy{left:18px;bottom:18px;width:104px;height:104px}#bE{right:18px;bottom:84px;width:60px;height:60px}#bRun{right:88px;bottom:22px;width:52px;height:52px}#bVoice{top:auto;bottom:150px}}
 #bVoice{right:22px;top:58px;width:46px;height:46px;font-size:12px}#bVoice.off{opacity:.45}
@@ -164,12 +177,12 @@ body.lobby .hud,body.lobby #touch{opacity:0!important;pointer-events:none}
 .lobby .btns{justify-content:flex-start;margin-top:24px}
 .lobby .btns button{font-size:17px;padding:13px 28px;box-shadow:0 8px 26px rgba(0,0,0,.35)}
 .lobby .eplabel{margin-top:26px;font-size:12px;letter-spacing:.14em;color:var(--dim)}
-.lobby .epwrap{margin-top:10px;display:grid;grid-template-columns:1.25fr 1fr;gap:12px;align-items:stretch}
-.lobby .eps{display:grid;grid-template-columns:repeat(auto-fill,minmax(176px,1fr));gap:8px;align-content:start}
-.lobby .eps.new{display:flex;flex-direction:column;gap:10px}
+.lobby .epwrap{margin-top:10px;display:flex;flex-direction:column;gap:18px}
+.lobby .eps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}   /* 옆으로 3개씩(사용자 요청 2026-12-23) */
+.lobby .eps .ep:only-of-type{grid-column:1/-1}   /* 한 묶음에 하나뿐이면(지금은 시즌3) 한 줄을 다 쓴다 */
 .lobby .epcol{grid-column:1/-1;font-size:11px;letter-spacing:.12em;color:var(--dim);font-weight:700}
 .lobby .eps.new .epcol{color:var(--accent)}
-.lobby .ep.big{flex:1 1 0;justify-content:center;gap:6px;padding:14px 16px;border-color:rgba(234,165,92,.45);background:linear-gradient(135deg,rgba(234,165,92,.16),rgba(24,18,14,.72))}
+.lobby .ep.big{gap:5px;padding:14px 16px;border-color:rgba(234,165,92,.45);background:linear-gradient(135deg,rgba(234,165,92,.16),rgba(24,18,14,.72))}
 .lobby .ep.big i{font-size:13px}.lobby .ep.big b{font-size:21px}.lobby .ep.big span{font-size:12.5px;color:#eadcc6}
 .lobby .ep{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;padding:10px 13px;border-radius:12px;border:1px solid rgba(255,255,255,.14);background:rgba(18,18,22,.62);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);font-size:14px;transition:transform .15s,border-color .15s,background .15s}
 .lobby .ep:hover{transform:translateY(-2px);border-color:var(--accent);background:rgba(40,30,20,.72);filter:none}
@@ -184,7 +197,7 @@ body.lobby .hud,body.lobby #touch{opacity:0!important;pointer-events:none}
 .screen.lobby .notice{margin-top:16px;max-width:none}
 .lobby .keys{margin-top:12px;font-size:12px;line-height:1.7}
 .lobby .credit{margin-top:10px}
-@media (max-width:640px){.lobby{align-items:center;padding:20px 14px;background:linear-gradient(180deg,rgba(6,6,8,.55) 0%,rgba(6,6,8,.82) 38%,rgba(6,6,8,.92) 100%)}.lobby-in{margin:auto}.lobby h1{font-size:60px}.lobby .epwrap{grid-template-columns:1fr 1fr;gap:8px}.lobby .eps.old{grid-template-columns:1fr;gap:6px}.lobby .eps.old .ep{padding:7px 10px}.lobby .eps.old .ep span{display:none}.lobby .ep.big{padding:12px 12px}.lobby .ep.big b{font-size:19px}.lobby .ep.big span{font-size:12px}.lobby .btns button{flex:1 1 auto;font-size:16px;padding:12px 18px}}
+@media (max-width:640px){.lobby{align-items:center;padding:20px 14px;background:linear-gradient(180deg,rgba(6,6,8,.55) 0%,rgba(6,6,8,.82) 38%,rgba(6,6,8,.92) 100%)}.lobby-in{margin:auto}.lobby h1{font-size:60px}.lobby .epwrap{gap:14px}.lobby .eps{gap:8px 6px}.lobby .ep{padding:9px 9px}.lobby .ep b{font-size:14px;line-height:1.3;word-break:keep-all}.lobby .eps.old .ep span{display:none}.lobby .ep.big{padding:10px 9px}.lobby .ep.big b{font-size:15px}.lobby .ep.big span{font-size:11px;line-height:1.4}.lobby .ep.feat{padding:12px 14px}.lobby .ep.feat b{font-size:20px}.lobby .ep.feat span{font-size:12.5px}.lobby .btns button{flex:1 1 auto;font-size:16px;padding:12px 18px}}
 .screen .notice{margin-top:18px;max-width:min(560px,calc(100vw - 32px));padding:10px 16px;border-radius:10px;border:1px solid rgba(234,165,92,.45);background:rgba(0,0,0,.35);font-size:13px;line-height:1.65;color:#e9e0cf}
 .screen .notice b{color:var(--accent)}
 .screen .links{margin-top:14px;display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
@@ -251,16 +264,26 @@ html.xmas body.xdeco .dexT{border-color:rgba(226,184,100,.6)}
     <div class="tag">비공식 팬 게임 · 원작 유튜브 「문명」</div>
     <h1><span class="xX xTH" aria-hidden="true"><svg viewBox="0 0 100 76" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="xhR" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d8433f"/><stop offset="1" stop-color="#9c1f26"/></linearGradient><linearGradient id="xhW" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#dcd5ca"/></linearGradient><radialGradient id="xhP" cx=".38" cy=".35" r=".7"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#d4cdc2"/></radialGradient></defs><path d="M10 58C12 36 30 14 54 8C68 5 82 10 90 20C95 26 96 33 94 38C90 30 82 24 74 24C66 25 66 40 72 58Z" fill="url(#xhR)"/><path d="M74 24C66 25 66 40 72 58L62 58C58 42 61 29 74 24Z" fill="#7d1820" opacity=".55"/><rect x="4" y="52" width="76" height="17" rx="8.5" fill="url(#xhW)"/><circle cx="94" cy="44" r="9" fill="url(#xhP)"/></svg></span>문명<small>2076</small></h1>
     <div class="sub">세상이 멸망한 지 50년. 다시, 하루가 시작된다.</div>    <div class="btns"><button class="pri" id="bCont" style="display:none">▶ 이어하기</button><button class="pri" id="bNew">▶ 처음부터 시작</button><span id="loading">불러오는 중…</span><span id="loadbar"><i></i></span></div>
+    <button id="bHome1k" type="button"><em>NEW</em><b><i class="nX">🎉 문명 팬게임 방문자 1000명 돌파 기념</i><i class="xX">크리스마스 · 방문자 1000명 기념</i></b><span>문명님 집 가기 ▶</span></button>
     <a id="bPlaza" href="plaza.html"><b>광장 가기</b><span>다 같이 놀고, 이야기하고, 영화 보는 곳</span><i aria-hidden="true">▶</i></a>
     <div class="eplabel">에피소드 골라서 시작</div>
-    <div class="epwrap"><div class="eps old"><div class="epcol">EP.1 ~ EP.8</div><button class="ep" id="bEp1"><i>EP.1</i><b>「시작」</b><span>새벽, 침낭에서 눈을 뜨다</span></button><button class="ep" id="bEp2"><i>EP.2</i><b>「일상」</b><span>도토리와 냉이국, 쥐구멍 막기</span></button><button class="ep" id="bEp3"><i>EP.3</i><b>「낚시왕」</b><span>다리 위 낚싯줄과 농어 두 마리</span></button><button class="ep" id="bEp4"><i>EP.4</i><b>「첫 삽」</b><span>농사 도감을 찾아 보리를 심다</span></button><button class="ep" id="bEp5"><i>EP.5</i><b>「월동준비」</b><span>도토리묵과 장작 담벼락</span></button><button class="ep" id="bEp6"><i>EP.6</i><b>「과거의 오르골」</b><span>해안도로와 잠들어 있던 멜로디</span></button><button class="ep" id="bEp7"><i>EP.7</i><b>「사라진 밤」</b><span>폭설과 덫, 통째로 비어 버린 시간</span></button><button class="ep" id="bEp8"><i>EP.8</i><b>「석빙고」</b><span>얼음 창고를 꿈꾸며 언 비탈을 파다 · 음성 없이 자막으로 진행</span></button></div><div class="eps new"><div class="epcol">새 이야기 · EP.15 ~ EP.20</div><button class="ep big" id="bEp15"><i>EP.15</i><b>「목욕재계」</b><span>어둠을 걷어 내고, 냇가 노천탕에서 다시 일어서다</span></button><button class="ep big" id="bEp16"><i>EP.16</i><b>「낯선 인연」</b><span>사라져 가는 시간 속에 맡겨 둔 종자, 그리고 달빛 아래 낯선 흰 기둥</span></button><button class="ep big" id="bEp17"><i>EP.17</i><b>「따뜻한 밥」</b><span>흙바닥에 쓴 첫 대화, 그리고 함께 먹는 보리밥과 배추 재첩국</span></button><button class="ep big" id="bEp18"><i>EP.18</i><b>「동쪽으로」</b><span>노트로 나누는 이야기, 그리고 리어카를 끌고 떠나는 진주까지의 첫 여정</span></button><button class="ep big" id="bEp19"><i>EP.19</i><b>「이정표」</b><span>방송국에 남은 마지막 기록, 그리고 국도 냇가에서 보내는 둘째 날 밤</span></button><button class="ep big" id="bEp20"><i>EP.20</i><b>「해양 기록」</b><span>창원의 배터리 공장과 안민고개를 지나, 부산 영도의 해양 연구소에 남은 기록</span></button><div class="epcol">시즌3</div><button class="ep big feat" id="bEp21"><i>시즌3 EP.1<em>NEW</em></i><b>「잠든 항구」</b><span>안개 낀 부산항대교를 건너 광안리와 마리나로, 바다를 건널 준비를 살피다</span></button></div></div>
+    <div class="epwrap"><div class="eps old"><div class="epcol">EP.1 ~ EP.8</div><button class="ep" id="bEp1"><i>EP.1</i><b>「시작」</b><span>새벽, 침낭에서 눈을 뜨다</span></button><button class="ep" id="bEp2"><i>EP.2</i><b>「일상」</b><span>도토리와 냉이국, 쥐구멍 막기</span></button><button class="ep" id="bEp3"><i>EP.3</i><b>「낚시왕」</b><span>다리 위 낚싯줄과 농어 두 마리</span></button><button class="ep" id="bEp4"><i>EP.4</i><b>「첫 삽」</b><span>농사 도감을 찾아 보리를 심다</span></button><button class="ep" id="bEp5"><i>EP.5</i><b>「월동준비」</b><span>도토리묵과 장작 담벼락</span></button><button class="ep" id="bEp6"><i>EP.6</i><b>「과거의 오르골」</b><span>해안도로와 잠들어 있던 멜로디</span></button><button class="ep" id="bEp7"><i>EP.7</i><b>「사라진 밤」</b><span>폭설과 덫, 통째로 비어 버린 시간</span></button><button class="ep" id="bEp8"><i>EP.8</i><b>「석빙고」</b><span>얼음 창고를 꿈꾸며 언 비탈을 파다 · 음성 없이 자막으로 진행</span></button></div><div class="eps new"><div class="epcol">새 이야기 · EP.15 ~ EP.20</div><button class="ep big" id="bEp15"><i>EP.15</i><b>「목욕재계」</b><span>어둠을 걷어 내고, 냇가 노천탕에서 다시 일어서다</span></button><button class="ep big" id="bEp16"><i>EP.16</i><b>「낯선 인연」</b><span>사라져 가는 시간 속에 맡겨 둔 종자, 그리고 달빛 아래 낯선 흰 기둥</span></button><button class="ep big" id="bEp17"><i>EP.17</i><b>「따뜻한 밥」</b><span>흙바닥에 쓴 첫 대화, 그리고 함께 먹는 보리밥과 배추 재첩국</span></button><button class="ep big" id="bEp18"><i>EP.18</i><b>「동쪽으로」</b><span>노트로 나누는 이야기, 그리고 리어카를 끌고 떠나는 진주까지의 첫 여정</span></button><button class="ep big" id="bEp19"><i>EP.19</i><b>「이정표」</b><span>방송국에 남은 마지막 기록, 그리고 국도 냇가에서 보내는 둘째 날 밤</span></button><button class="ep big" id="bEp20"><i>EP.20</i><b>「해양 기록」</b><span>창원의 배터리 공장과 안민고개를 지나, 부산 영도의 해양 연구소에 남은 기록</span></button></div><div class="eps new"><div class="epcol">시즌3</div><button class="ep big feat" id="bEp21"><i>시즌3 EP.1<em>NEW</em></i><b>「잠든 항구」</b><span>안개 낀 부산항대교를 건너 광안리와 마리나로, 바다를 건널 준비를 살피다</span></button></div></div>
     <div class="links"><button id="bCredits" type="button">크레딧 영상 보기</button><a class="yt" href="https://www.youtube.com/@civilization_bk" target="_blank" rel="noopener noreferrer">▶ 원작 「문명」 채널 가기</a><a class="yt dev" id="bDev" href="https://www.youtube.com/@%EC%9B%90%EB%BB%94%EC%B9%980" target="_blank" rel="noopener noreferrer">▶ 6학년 게임 개발자 채널 가기</a></div>
     <div class="notice">유튜브 채널 「문명」 님의 이야기로, 원작자의 허락을 받아 만든 <b>비공식 팬 게임</b>입니다.<br>상업적인 목적이 없는 <b>순수한 팬 창작물</b>입니다. (무료 · 광고 없음 · 수익 없음)</div>
     <div class="keys" id="keys">WASD 이동 · Shift 달리기 · E 상호작용 · F 리어카 · Space 장면 넘기기 · M 나레이션<br>화면 클릭 후 마우스로 시점 회전</div>
     <div class="credit">나레이션 목소리: 타입캐스트(Typecast) AI 성우 「필재」 · 이야기와 설정의 모든 권리는 원작자께 있습니다.</div>
   </div>
 </div>
-<div id="notice1k" role="dialog" aria-label="업데이트 소식"><div class="n1k up"><div class="n1kD"><span class="nX">12월 17일 업데이트</span><span class="xX">크리스마스 이벤트 · 12월 31일까지</span></div><div class="n1kT"><span class="nX">이렇게 바뀌었어요</span><span class="xX">문명님 집에 크리스마스가 왔어요</span></div><ul class="n1kL"><li class="xX xCL"><b>캐럴</b>이 흘러요. 시작 화면과 문명님 집에서 오르골 캐럴이 나와요. 오른쪽 위 ♪ 단추로 끌 수 있어요.</li><li class="xX"><b>문명님 집</b>을 크리스마스로 꾸몄어요. 창가의 트리, 현관문 리스, 창밖에 내리는 눈, TV 크리스마스 특별 방송이 있어요.</li><li class="xX"><b>이야기 맵</b>에도 작은 트리와 리스를 달았어요. 눈이 쌓인 화에는 눈사람이 서 있고, 주인공은 산타 모자를 써요.</li><li class="xX">여름 이야기(EP.16의 2079년 여름부터 시즌3 EP.1까지)는 원래 모습 그대로예요.</li><li><b>시즌3 EP.1 「잠든 항구」</b>가 나왔어요. 안개 낀 부산항대교를 건너 광안리와 마리나로 가서, 바다를 건널 준비를 살펴요.</li><li><b>EP.19</b>에도 필재 목소리 나레이션이 들어갔어요. 이제 음성이 없는 화는 EP.8뿐이에요.</li><li><b>EP.20 「해양 기록」</b>이 나왔어요. 창원 산업단지와 안민고개를 지나, 부산 영도의 해양 연구소에서 바다에 얽힌 오래된 기록을 찾아요.</li><li><b>EP.19 「이정표」</b>가 나왔어요. 진주 시내의 무너진 방송국에서 마지막 기록을 찾고, 국도 냇가에서 둘째 날 밤을 보내요.</li><li><b>EP.18 「동쪽으로」</b>가 나왔어요. 흰 녀석과 노트로 이야기를 나누고, 리어카를 끌고 동쪽 진주까지 걸어가요.</li><li><b>피드백 보내기</b>가 생겼어요. 시작 화면, 게임 화면 오른쪽 위, 각 화가 끝나는 화면에서 느낀 점을 보낼 수 있어요.</li><li>새 3D 모델(문명님 집 가구, 물고기, 멧돼지)을 다 받은 뒤에 들어가서, 예전 모델이 보이지 않아요.</li><li>이어하기가 더 잘 돼요. 리어카를 잡은 채로 시작하고(EP.3 돌절구, EP.5 고사목·장작), EP.17 요리 단계에서 갯벌에 갇히던 것도 고쳤어요.</li><li>EP.15 아파트 입구 장면을 넘기면 1층에 갇히던 것을 고쳤어요.</li><li>달리거나 화면이 느릴 때 벽을 뚫고 지나가던 것, 무너진 지붕·굵은 나무·반쯤 묻힌 배 같은 물건 속으로 들어가던 것을 막았어요.</li></ul><div class="n1kS"><span class="nX">1000명 기념 「문명님 집」에도 계속 놀러 갈 수 있어요.</span><span class="xX">크리스마스로 꾸민 「문명님 집」에 놀러 가 보세요.</span></div><div class="n1kB"><button id="n1kGo" type="button">문명님 집 가기 ▶</button><button id="n1kX" type="button" class="sub">닫기</button></div></div></div><div id="fb" role="dialog" aria-label="피드백 보내기"><div class="fbIn"><div class="fbHd"><h2>피드백 보내기</h2><button id="fbX" type="button">닫기</button></div><p class="fbP">게임을 해 보고 느낀 점을 알려 주세요. 게임을 만든 사람이 하나하나 읽어 봐요.</p><div id="fbK"><button type="button" data-k="fun">재밌어요</button><button type="button" data-k="bug">버그가 있어요</button><button type="button" data-k="hard">어려워요</button><button type="button" data-k="idea">바라는 점</button><button type="button" data-k="etc">기타</button></div><textarea id="fbT" maxlength="500" placeholder="좋았던 점, 막혔던 곳, 바라는 점을 적어 주세요."></textarea><input id="fbHp" type="text" tabindex="-1" autocomplete="off" aria-hidden="true"><div class="fbF"><span>이름·전화번호·학교 같은 개인 정보는 적지 마세요.</span><span id="fbN">0/500</span></div><div class="fbB"><span id="fbM"></span><button id="fbS" type="button" disabled>보내기</button></div></div></div><div id="credits" role="dialog" aria-label="크레딧"><div class="x">닫기 ✕ (화면 클릭 · Esc)</div><div class="roll" id="roll">
+<div id="pickMsg" role="status">문명님 집으로 가는 중…</div>
+<script>/* 게임 코드를 받는 동안(느린 휴대폰은 10초 넘게) 시작 화면을 눌러도 아무 일이 없어서 여러 번 누르게 되던 것: 누른 버튼을 기억했다가 준비되면 바로 시작한다 */
+(function(){ var $=function(i){return document.getElementById(i);}, S=$('start');
+  try{ var v=JSON.parse(localStorage.getItem('civ2076_save_v3')||'null'); if(v&&v.stage&&v.stage!=='wake'){ $('bCont').style.display=''; $('bNew').classList.remove('pri'); $('bNew').textContent='처음부터 시작'; } }catch(e){}   /* 이어하기 버튼도 처음부터 제자리에 */
+  S.addEventListener('touchstart',function(){},{passive:true});
+  S.addEventListener('click',function(e){ var b=e.target.closest&&e.target.closest('button'); if(!b) return; window.__pick=b; if(window.__gameOk||window.__early||!/^(bEp|bNew|bCont|bHome1k)/.test(b.id)) return;
+    window.__early=b; b.classList.add('pick'); document.body.classList.add('picked'); $('pickMsg').textContent='게임을 불러오는 중이에요. 다 되면 바로 시작해요.';
+    try{ var a=window.__va=new Audio(); a.dataset.ok='1'; a.muted=true; a.src='voice/001.mp3'; var p=a.play(); if(p&&p.then) p.then(function(){ if(a.muted){ a.pause(); a.muted=false; } }).catch(function(){ a.muted=false; }); }catch(x){}   /* 휴대폰은 누르는 순간에만 소리를 켤 수 있어서 나레이션 칸을 미리 연다 */
+  },true); })();</script>
+<div id="notice1k" role="dialog" aria-label="업데이트 소식"><div class="n1k up"><div class="n1kD"><span class="nX">12월 23일 업데이트</span><span class="xX">크리스마스 이벤트 · 12월 31일까지</span></div><div class="n1kT"><span class="nX">이렇게 바뀌었어요</span><span class="xX">문명님 집에 크리스마스가 왔어요</span></div><ul class="n1kL"><li class="xB">보내 주신 피드백으로 <b>버튼</b>이 한 번에 눌리게 고치고, 시끄럽던 <b>물소리</b>를 줄였어요.</li><li class="xB"><b>피드백</b>을 보내면 만든 사람의 답장을 시작 화면에서 볼 수 있어요.</li><li class="xX xCL"><b>캐럴</b>이 흘러요. 시작 화면과 문명님 집에서 오르골 캐럴이 나와요. 오른쪽 위 ♪ 단추로 끌 수 있어요.</li><li class="xX"><b>문명님 집</b>을 크리스마스로 꾸몄어요. 창가의 트리, 현관문 리스, 창밖에 내리는 눈, TV 크리스마스 특별 방송이 있어요.</li><li class="xX"><b>이야기 맵</b>에도 작은 트리와 리스를 달았어요. 눈이 쌓인 화에는 눈사람이 서 있고, 주인공은 산타 모자를 써요.</li><li class="xX">여름 이야기(EP.16의 2079년 여름부터 시즌3 EP.1까지)는 원래 모습 그대로예요.</li><li><b>시즌3 EP.1 「잠든 항구」</b>가 나왔어요. 안개 낀 부산항대교를 건너 광안리와 마리나로 가서, 바다를 건널 준비를 살펴요.</li><li><b>EP.19</b>에도 필재 목소리 나레이션이 들어갔어요. 이제 음성이 없는 화는 EP.8뿐이에요.</li><li><b>EP.20 「해양 기록」</b>이 나왔어요. 창원 산업단지와 안민고개를 지나, 부산 영도의 해양 연구소에서 바다에 얽힌 오래된 기록을 찾아요.</li><li><b>EP.19 「이정표」</b>가 나왔어요. 진주 시내의 무너진 방송국에서 마지막 기록을 찾고, 국도 냇가에서 둘째 날 밤을 보내요.</li><li><b>EP.18 「동쪽으로」</b>가 나왔어요. 흰 녀석과 노트로 이야기를 나누고, 리어카를 끌고 동쪽 진주까지 걸어가요.</li><li><b>피드백 보내기</b>가 생겼어요. 시작 화면, 게임 화면 오른쪽 위, 각 화가 끝나는 화면에서 느낀 점을 보낼 수 있어요.</li><li>새 3D 모델(문명님 집 가구, 물고기, 멧돼지)을 다 받은 뒤에 들어가서, 예전 모델이 보이지 않아요.</li><li>이어하기가 더 잘 돼요. 리어카를 잡은 채로 시작하고(EP.3 돌절구, EP.5 고사목·장작), EP.17 요리 단계에서 갯벌에 갇히던 것도 고쳤어요.</li><li>EP.15 아파트 입구 장면을 넘기면 1층에 갇히던 것을 고쳤어요.</li><li>달리거나 화면이 느릴 때 벽을 뚫고 지나가던 것, 무너진 지붕·굵은 나무·반쯤 묻힌 배 같은 물건 속으로 들어가던 것을 막았어요.</li></ul><div class="n1kS"><span class="nX">1000명 기념 「문명님 집」에도 계속 놀러 갈 수 있어요.</span><span class="xX">크리스마스로 꾸민 「문명님 집」에 놀러 가 보세요.</span></div><div class="n1kB"><button id="n1kGo" type="button">문명님 집 가기 ▶</button><button id="n1kX" type="button" class="sub">닫기</button></div></div></div><div id="fb" role="dialog" aria-label="피드백 보내기"><div class="fbIn"><div class="fbHd"><h2 id="fbH">피드백 보내기</h2><button id="fbX" type="button">닫기</button></div><div id="fbOk"><p>보내 주신 글은 만든 사람이 하나하나 읽어 봐요.</p><p id="fbOkR">답장이 오면 이 기기의 시작 화면에 떠요.</p></div><div id="fbRe"></div><div id="fbW"><p class="fbP">게임을 해 보고 느낀 점을 알려 주세요. 게임을 만든 사람이 하나하나 읽어 봐요.</p><div id="fbK"><button type="button" data-k="fun">재밌어요</button><button type="button" data-k="bug">버그가 있어요</button><button type="button" data-k="hard">어려워요</button><button type="button" data-k="idea">바라는 점</button><button type="button" data-k="etc">기타</button></div><textarea id="fbT" maxlength="500" placeholder="좋았던 점, 막혔던 곳, 바라는 점을 적어 주세요."></textarea><input id="fbHp" type="text" tabindex="-1" autocomplete="off" aria-hidden="true"><div class="fbF"><span>이름·전화번호·학교 같은 개인 정보는 적지 마세요.</span><span id="fbN">0/500</span></div><div class="fbB"><span id="fbM"></span><button id="fbS" type="button" disabled>보내기</button></div><button id="fbMy" type="button" hidden>받은 답장 보기</button></div></div></div><div id="credits" role="dialog" aria-label="크레딧"><div class="x">닫기 ✕ (화면 클릭 · Esc)</div><div class="roll" id="roll">
   <h2>문명</h2><p>멸망 후 50년 뒤 · 2076년</p><p style="color:#a49c8e">(비공식 팬 게임)</p>
   <h3>원작</h3><p>유튜브 채널 「문명」</p><p>「문명2」 EP.1 「시작」 · EP.2 「일상」 · EP.3 「낚시왕」</p><p>EP.4 「첫 삽」 · EP.5 「월동준비」 · EP.6 「과거의 오르골」</p><p>EP.7 「사라진 밤」 · EP.8 「석빙고」 · EP.15 「목욕재계」</p><p>EP.16 「낯선 인연」 · EP.17 「따뜻한 밥」</p><p>EP.18 「동쪽으로」 · EP.19 「이정표」</p>
   <h3>기획 · 장면 구성</h3><p>9allproject9</p>
@@ -1306,6 +1329,7 @@ function initAudio(){if(AC)return;try{AC=new (window.AudioContext||window.webkit
   nb=AC.createBuffer(1,AC.sampleRate*3,AC.sampleRate);const d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
   const loop=(type,f,q)=>{const s=AC.createBufferSource();s.buffer=nb;s.loop=true;const fl=AC.createBiquadFilter();fl.type=type;fl.frequency.value=f;fl.Q.value=q;const g=AC.createGain();g.gain.value=0;s.connect(fl).connect(g).connect(master);s.start();return g;};
   aWind=loop('lowpass',360,.7);aWater=loop('bandpass',1100,.5);aFire=loop('lowpass',500,.6);}
+for(const ev of ['pointerup','touchend','click','keydown']) addEventListener(ev,()=>{ if(AC&&AC.state!=='running'&&!document.hidden) AC.resume().catch(()=>{}); },true);   /* 휴대폰은 누르는 순간에만 소리를 켤 수 있다: 기다렸다 시작했거나 다른 앱 때문에 멈췄으면 다음에 누를 때 켠다 */
 function burst(f0,type,vol,dur){if(!AC)return;const s=AC.createBufferSource();s.buffer=nb;const fl=AC.createBiquadFilter();fl.type=type;fl.frequency.value=f0;const g=AC.createGain();const t=AC.currentTime;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);s.connect(fl).connect(g).connect(master);s.start(t,Math.random()*2,dur+.05);}
 function squeak(){if(!AC)return;for(let k=0;k<4;k++){const o=AC.createOscillator(),g=AC.createGain();const t=AC.currentTime+k*.13+Math.random()*.05;o.type='triangle';o.frequency.setValueAtTime(2600,t);o.frequency.linearRampToValueAtTime(3600,t+.05);o.frequency.linearRampToValueAtTime(2300,t+.1);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.06,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+.11);o.connect(g).connect(master);o.start(t);o.stop(t+.12);}}
 const rustle=()=>{for(let i=0;i<5;i++)setTimeout(()=>burst(2500+Math.random()*2000,'bandpass',.08,.18),i*70);};
@@ -1390,7 +1414,7 @@ const close=(T,o={})=>()=>sideCam(player.pos,T,Object.assign({dist:.95,h:.85,loo
 /* ---- 나레이션 (타입캐스트 AI 성우 '필재', 1.2배속 재생) ---- */
 const VOICE={map:new Map(),cache:new Map(),cur:null,on:true,rate:1.2};
 VOICE.ready=fetch('voice/lines.json').then(r=>r.ok?r.json():[]).then(L=>{L.forEach((t,i)=>VOICE.map.set(t,'voice/'+String(i+1).padStart(3,'0')+'.mp3'));VOICE.loaded=true;fetch('voice/001.mp3').catch(()=>{});}).catch(()=>{VOICE.loaded=true;});
-function voiceEl(){if(!VOICE.el){const a=new Audio();a.preload='auto';a.preservesPitch=true;a.mozPreservesPitch=true;a.webkitPreservesPitch=true;VOICE.el=a;}return VOICE.el;}
+function voiceEl(){if(!VOICE.el){const a=window.__va||new Audio();a.preload='auto';a.preservesPitch=true;a.mozPreservesPitch=true;a.webkitPreservesPitch=true;VOICE.el=a;}return VOICE.el;}
 function voiceAudio(t){const src=VOICE.map.get(t);if(!src)return null;if(!VOICE.cache.has(t)){VOICE.cache.set(t,1);fetch(src).catch(()=>{});}return src;}
 function unlockVoice(){const a=voiceEl();if(a.dataset.ok)return;a.dataset.ok='1';a.muted=true;a.src='voice/001.mp3';const p=a.play();if(p&&p.then)p.then(()=>{if(a.muted){a.pause();a.muted=false;}}).catch(()=>{a.muted=false;});}
 function stopVoice(){if(VOICE.cur){VOICE.cur.pause();VOICE.cur=null;}}
@@ -5472,26 +5496,44 @@ function dexBtnUpd(){ const b=$('dexBtn'); if(b) b.innerHTML=`도감 <em>${dexGo
   <div id="dex"><div class="dexIn"><div class="dexHd"><div><h2>생존 도감</h2><div class="dexP"><span id="dexN"></span><div class="bar"><i id="dexBar"></i></div></div></div><button id="dexX" type="button">닫기 <small>B</small></button></div>
   <div id="dexTabs"></div><div class="dexBody"><div id="dexGrid"></div><div id="dexDet"></div></div></div></div>`;
   while(ui.firstChild) document.body.appendChild(ui.firstChild);
-  $('dexBtn').onclick=()=>dexOpen(true); $('dexX').onclick=()=>dexOpen(false); $('dex').onclick=e=>{ if(e.target.id==='dex') dexOpen(false); }; dexBtnUpd();
+  $('dexBtn').onclick=()=>dexOpen(true); $('dexX').onclick=()=>dexOpen(false); tapOn($('dexBtn')); tapOn($('dexX')); $('dex').onclick=e=>{ if(e.target.id==='dex') dexOpen(false); }; dexBtnUpd();
   addEventListener('keydown',e=>{ if(window.__fbOpen) return; const open=$('dex').style.display==='flex'; if(e.code==='KeyB'&&!e.repeat){ e.stopImmediatePropagation(); dexOpen(); return; } if(open){ if(e.code==='Escape') dexOpen(false); e.stopImmediatePropagation(); keys[e.code]=false; } },true);
   const lb=document.querySelector('#start .links'); if(lb){ const b=document.createElement('button'); b.type='button'; b.id='bDex'; b.textContent='생존 도감 보기'; b.onclick=()=>dexOpen(true); lb.insertBefore(b,lb.firstChild.nextSibling); } }
+/* 휴대폰에서 게임 화면 위 버튼 누르기: 조이스틱을 잡은 채 다른 손가락으로 누르면 브라우저가 click을 만들지 않고, 손가락이 조금만 밀려도 취소된다.
+   그래서 손가락을 뗄 때 버튼(둘레 26px까지)이면 직접 click을 부르고, 브라우저가 따로 만드는 click은 막는다(두 번 눌리지 않게). 마우스·키보드는 원래대로 */
+function tapOn(el){ if(!el) return; let b=null,at=-1e9; const end=()=>{ if(b) b.classList.remove('dn'); b=null; };
+  el.addEventListener('pointerdown',e=>{ if(e.pointerType!=='touch') return; const q=e.target.closest('button'); if(!q||!el.contains(q)) return; end(); b=q; q.classList.add('dn'); });
+  el.addEventListener('pointercancel',end); el.addEventListener('touchcancel',end);   /* 화면을 밀어 스크롤한 것은 누른 것이 아니다 */
+  el.addEventListener('touchend',e=>{ const q=b, t=e.changedTouches[0]; if(!q||!t) return; end(); if(e.cancelable) e.preventDefault(); const r=q.getBoundingClientRect(), m=26; if(!q.disabled&&r.width&&t.clientX>r.left-m&&t.clientX<r.right+m&&t.clientY>r.top-m&&t.clientY<r.bottom+m){ at=performance.now(); q.click(); } });
+  el.addEventListener('click',e=>{ if(e.isTrusted&&performance.now()-at<500){ e.stopImmediatePropagation(); e.preventDefault(); } },true); }   /* 혹시 브라우저도 click을 만들면 두 번 눌리지 않게 */
 /* ===== 피드백 보내기 (2026-12-02) — 클라우드플레어 워커(civ2076-feedback)로 짧은 글만 보낸다. 개인 정보는 받지 않는다 ===== */
-{ const FB_URL='https://civ2076-feedback.draw-pitch-baseball.workers.dev/feedback', FB_V='2026-12-02';
+{ const FB_URL='https://civ2076-feedback.draw-pitch-baseball.workers.dev/feedback', FB_V='2026-12-23';
   const fb=$('fb'), T=$('fbT'), S=$('fbS'), M=$('fbM'), K=$('fbK'); let kind='', busy=false;
   const coarse=()=>{ try{ return matchMedia('(pointer:coarse)').matches; }catch(e){ return false; } };
   const where=()=>{ if(document.body.classList.contains('home1k')) return {ep:'문명님 집',stage:'home'}; if(!started) return {ep:'로비',stage:''}; const st=String(stage||''), m=/^e(\d+)_|^end(\d+)/.exec(st); return {ep:m?(m[1]?'EP.'+m[1]:'EP.'+m[2]+' 끝'):'EP.1',stage:st}; };
   const upd=()=>{ $('fbN').textContent=T.value.length+'/500'; S.disabled=busy||!(kind||T.value.trim()); };
   const msg=(t,c)=>{ M.textContent=t; M.className=c||''; };
-  window.fbOpen=on=>{ if(on===undefined) on=!fb.classList.contains('on'); fb.classList.toggle('on',on); window.__fbOpen=on; if(on){ document.exitPointerLock?.(); for(const k in keys) keys[k]=false; if(!busy) msg('보낼 때 지금 하던 곳('+where().ep+')도 함께 적혀요.'); upd(); if(!coarse()) setTimeout(()=>{ try{ T.focus(); }catch(e){} },60); } else { try{ T.blur(); }catch(e){} } };
+  /* 답장 받기(2026-12-23, 사용자 요청): 처음 보낼 때 무작위 번호를 만들어 이 기기에만 적어 두고 글과 함께 보낸다. 시작 화면에 들어올 때 그 번호로 온 답장이 있는지 한 번 읽는다(보낸 적 없으면 읽지 않음) */
+  const TK='civ2076_fbTk', SEEN='civ2076_fbSeen', LS={get(k){ try{ return localStorage.getItem(k)||''; }catch(e){ return ''; } },set(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }}; let mine=[];
+  const token=()=>{ let t=LS.get(TK); if(!/^[0-9a-f]{32}$/.test(t)){ t=[...crypto.getRandomValues(new Uint8Array(16))].map(b=>b.toString(16).padStart(2,'0')).join(''); LS.set(TK,t); t=LS.get(TK); } return t; };
+  const post=async(u,o)=>{ const ac=new AbortController(), to=setTimeout(()=>ac.abort(),12000); try{ return await fetch(u,{method:'POST',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify(o),signal:ac.signal}); }catch(e){ return null; }finally{ clearTimeout(to); } };
+  const view=v=>{ fb.dataset.v=v; $('fbH').textContent=v==='ok'?'피드백 남겨주셔서 감사합니다!':v==='re'?'피드백에 답장이 왔어요':'피드백 보내기'; $('fbMy').hidden=!mine.length; };
+  const KN={fun:'재밌어요',bug:'버그가 있어요',hard:'어려워요',idea:'바라는 점',etc:'기타'}, day=t=>new Date(t).toLocaleDateString('ko-KR',{month:'long',day:'numeric'});
+  const showRe=()=>{ const R=$('fbRe'), el=(t,c,x)=>{ const e=document.createElement(t); if(c) e.className=c; if(x!==undefined) e.textContent=x; return e; }; R.textContent='';
+    for(const r of mine){ const d=el('div','fbR'), a=el('div','a'); d.append(el('small','','내가 보낸 글 · '+(KN[r.kind]||'기타')+' · '+day(r.t))); if(r.text) d.append(el('p','',r.text)); a.append(el('small','','만든 사람의 답장 · '+day(r.rt)),el('p','',r.reply)); d.append(a); R.append(d); }
+    LS.set(SEEN,String(Math.max(...mine.map(r=>r.rt)))); fbOpen(true,'re'); };
+  const loadRe=async()=>{ const t=LS.get(TK); if(!t) return; const r=await post(FB_URL+'/mine',{tk:t}), j=r&&r.ok?await r.json().catch(()=>null):null; if(!j||!Array.isArray(j.rows)||!j.rows.length) return; mine=j.rows; $('fbMy').hidden=false;
+    if(!mine.some(r=>r.rt>+LS.get(SEEN))) return;
+    const iv=setInterval(()=>{ const B=document.body.classList; if(started||!B.contains('lobby')) return clearInterval(iv); if(B.contains('picked')||document.documentElement.classList.contains('goHome')||!$('notice1k').classList.contains('off')||fb.classList.contains('on')||$('dex').style.display==='flex'||$('credits').style.display==='block') return; clearInterval(iv); showRe(); },400); };   /* 공지 창을 닫은 다음에 뜬다 */
+  window.fbOpen=(on,v)=>{ if(on===undefined) on=!fb.classList.contains('on'); fb.classList.toggle('on',on); window.__fbOpen=on; if(on) view(v||''); if(on){ document.exitPointerLock?.(); for(const k in keys) keys[k]=false; if(!busy) msg('보낼 때 지금 하던 곳('+where().ep+')도 함께 적혀요.'); upd(); if(!v&&!coarse()) setTimeout(()=>{ try{ T.focus(); }catch(e){} },60); } else { try{ T.blur(); }catch(e){} } };
   K.querySelectorAll('button').forEach(b=>b.onclick=()=>{ kind=kind===b.dataset.k?'':b.dataset.k; K.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x.dataset.k===kind)); upd(); });
-  T.addEventListener('input',upd); $('fbX').onclick=()=>fbOpen(false); fb.addEventListener('click',e=>{ if(e.target===fb) fbOpen(false); });
+  T.addEventListener('input',upd); $('fbX').onclick=()=>fbOpen(false); $('fbMy').onclick=showRe; loadRe(); fb.addEventListener('click',e=>{ if(e.target===fb) fbOpen(false); });
   addEventListener('keydown',e=>{ if(!window.__fbOpen) return; e.stopImmediatePropagation(); keys[e.code]=false; if(e.code==='Escape'){ e.preventDefault(); fbOpen(false); } },true);   /* 창이 열려 있는 동안 게임 키(Space·E·B…)는 막고, 글쓰기는 그대로 된다 */
-  S.onclick=async()=>{ if(S.disabled) return; busy=true; upd(); msg('보내는 중…'); const w=where(); let r=null;
-    try{ const ac=new AbortController(), to=setTimeout(()=>ac.abort(),12000); r=await fetch(FB_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify({kind:kind||'etc',text:T.value.trim().slice(0,500),ep:w.ep,stage:w.stage,dev:coarse()?'phone':'pc',v:FB_V,hp:$('fbHp').value}),signal:ac.signal}); clearTimeout(to); }catch(e){}
+  S.onclick=async()=>{ if(S.disabled) return; busy=true; upd(); msg('보내는 중…'); const w=where(), tk=token(), r=await post(FB_URL,{kind:kind||'etc',text:T.value.trim().slice(0,500),ep:w.ep,stage:w.stage,dev:coarse()?'phone':'pc',v:FB_V,hp:$('fbHp').value,tk});
     busy=false;
-    if(r&&r.ok){ msg('고마워요! 잘 받았어요.','ok'); T.value=''; kind=''; K.querySelectorAll('button').forEach(x=>x.classList.remove('on')); upd(); setTimeout(()=>{ if(fb.classList.contains('on')&&M.className==='ok') fbOpen(false); },1800); }
+    if(r&&r.ok){ msg(''); T.value=''; kind=''; K.querySelectorAll('button').forEach(x=>x.classList.remove('on')); upd(); try{ T.blur(); }catch(e){} $('fbOkR').hidden=!tk; view('ok'); }
     else { const j=r?await r.json().catch(()=>({})):{}; msg(r&&r.status===429?(j.error==='limit'?'오늘은 더 보낼 수 없어요. 내일 다시 보내 주세요.':'방금 보냈어요. 조금 뒤에 다시 보내 주세요.'):'보내지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.','bad'); upd(); } };
-  const gb=document.createElement('button'); gb.type='button'; gb.id='fbBtn'; gb.textContent='피드백'; gb.onclick=()=>fbOpen(true); document.body.appendChild(gb);
+  const gb=document.createElement('button'); gb.type='button'; gb.id='fbBtn'; gb.textContent='피드백'; gb.onclick=()=>fbOpen(true); document.body.appendChild(gb); tapOn(gb); tapOn($('fbX'));
   { const db=$('dexBtn'), setR=()=>{ if(db&&db.offsetWidth) document.documentElement.style.setProperty('--fbR',(14+db.offsetWidth+8)+'px'); }; setR(); try{ new ResizeObserver(setR).observe(db); }catch(e){} }   /* PC에서는 도감 버튼 바로 왼쪽에 붙는다 */
   const lb=document.querySelector('#start .links'), bd=$('bDex'); if(lb){ const b=document.createElement('button'); b.type='button'; b.id='bFb'; b.textContent='피드백 보내기'; b.onclick=()=>fbOpen(true); if(bd&&bd.parentNode===lb) lb.insertBefore(b,bd.nextSibling); else lb.appendChild(b); } }
 /* ================= 1,000명 기념 「문명님 집」 — 고층 아파트 거실에서 편집하는 문명님 · 1,000명 특별 방송 TV · 기념 소품 ================= */
@@ -5641,7 +5683,7 @@ function kHouse(){ const M=HK.M, CH=HK.CH, X0=-6.6, X1=3.4, Z0=-5.6, Z1=3.6;
   doorFrame(-6.6,-4.725,.95,true);
   { const hg=HK.door=kgrp(-6.56,0,-4.725+.465), g=kgrp(0,0,-.465,hg); const dm=new THREE.MeshStandardMaterial({color:0x4a4d52,roughness:.45,metalness:.6,envMap:envTex,envMapIntensity:.5}); kb(.05,2.08,.93,dm,0,.01,0,{parent:g}); kb(.03,.32,.14,M.black,.035,.85,-.3,{parent:g}); kb(.005,.14,.07,new THREE.MeshBasicMaterial({color:0x6fb6ff}),.052,1.05,-.3,{parent:g});
     const h=km(new THREE.BoxGeometry(.03,.04,.18),M.chrome,.05,1.0,-.3,g); kb(.012,.06,.06,M.chrome,.04,1.6,0,{parent:g}); }
-  kcol(-6.7,-6.5,-5.2,-4.25); HK.doorCol=colliders[colliders.length-1];
+  kcol(-6.7,-6.5,-5.2,-4.25); HK.doorCol=colliders[colliders.length-1]; HK.doorY0=HK.doorCol.y0;
   /* 중문(검은 알루미늄 틀 + 유리, 한 짝은 열어 둠) */
   { const fr=M.black, z0=-5.6, z1=-3.4; kb(.06,.05,z1-z0,fr,-5.4,2.25,(z0+z1)/2); kb(.06,.02,z1-z0,fr,-5.4,0,(z0+z1)/2);
     for(const [za,zb,dx] of [[-5.6,-4.48,0],[-5.58,-4.46,.05]]){ const zc=(za+zb)/2, w=zb-za; kb(.03,2.2,.03,fr,-5.4+dx,.02,za+.015); kb(.03,2.2,.03,fr,-5.4+dx,.02,zb-.015); kb(.03,.03,w,fr,-5.4+dx,.02,zc); kb(.03,.03,w,fr,-5.4+dx,2.19,zc); kb(.03,.03,w,fr,-5.4+dx,1.05,zc); const gl=kb(.008,2.15,w-.03,M.glass,-5.4+dx,.04,zc); gl.renderOrder=2; }
@@ -6127,6 +6169,7 @@ function kEnter(){ if(HK.on) return; const n=$('notice1k'); if(n) n.classList.ad
   tod.t=tod.target=1.2; updateHUD(); $('fade').style.opacity='0';
   camera.position.copy(KV(-6.3,1.6,-3.95)); camLook.copy(KV(-3,1.3,-4.2));
   const F=HK.F.ds.inner, W3=(x,y,z)=>F.localToWorld(new THREE.Vector3(x,y,z)), CW=(p,l,p2,l2)=>[W3(...p),W3(...l),p2?W3(...p2):null,l2?W3(...l2):null];
+  document.documentElement.classList.remove('goHome'); if(HK.back){ HK.back=false; pitch=.06; kDoorBeep(); hint('다시 문명님 집이에요.',3); canvas.focus(); return; }   /* 밖에서 돌아왔을 때는 소개 장면 없이 바로 */
   play([
     {cam:C(KA(-5.1,1.62,-3.95),KA(-2.6,1.3,-4.3),KA(-3.7,1.58,-3.9),KA(0,1.2,-2.4)),dur:3.4,cut:true,fn(){ kDoorBeep(); kTitle(true); }},
     {cam:C(KA(-1.9,1.6,-.5),KA(1.5,1.1,2.1),KA(-1.0,1.5,.15),KA(1.7,1.15,2.0)),dur:4.2,cut:true},
@@ -6134,7 +6177,13 @@ function kEnter(){ if(HK.on) return; const n=$('notice1k'); if(n) n.classList.ad
     {cam:C(KA(.6,1.55,.5),KA(3.3,1.45,1.55),KA(1.1,1.5,.8),KA(3.3,1.45,1.55)),dur:3.0,cut:true},
   ],()=>{ pitch=.06; hint(isTouch?'집 안을 둘러보며 반짝이는 기념 소품을 찾아보세요! 가까이 가서 E 버튼, 또는 소품을 직접 눌러도 돼요.':'집 안을 둘러보며 반짝이는 기념 소품을 찾아보세요! 가까이 가서 E, 또는 소품을 직접 클릭해도 돼요.',6); });
   setTimeout(()=>kTitle(false),9000); canvas.focus(); }
-function kExit(){ $('fade').style.opacity='1'; try{ sessionStorage.setItem('civ2076_skipNotice','1'); }catch(e){} setTimeout(()=>location.reload(),450); }
+function kExit(){ if(kExit.go) return; kExit.go=true; $('hkExit').textContent=$('hwLobby').textContent='나가는 중…'; $('fade').style.opacity='1'; try{ sessionStorage.setItem('civ2076_skipNotice','1'); }catch(e){} setTimeout(()=>location.reload(),450); }
+/* 현관문 밖 2076 세계 → 다시 문명님 집(「문명님 집으로」 버튼, 사용자 요청 2026-12-23). 나온 뒤 이야기 단계가 그대로면 그 자리에서 바로 들어가고,
+   이야기가 넘어갔으면 페이지를 새로 불러 집으로 곧장 들어간다(그동안 바뀐 맵·짐을 깨끗이 되돌리려고). 이야기는 단계마다 저장돼 있어 다시 현관문으로 나가면 이어진다 */
+function kBack(){ if(HK.on||seq||kBack.busy||kExit.go) return; kBack.busy=true; const b=$('hwHome'), f=$('fade'), tx=b.textContent; b.textContent='가는 중…'; f.style.transition='opacity .3s'; f.style.opacity='1';
+  setTimeout(()=>{ if(seq||ended||cart.attached||stage!==HK.outStage){ kExit.go=true; try{ sessionStorage.setItem('civ2076_skipNotice','1'); sessionStorage.setItem('civ2076_goHome','1'); }catch(e){} location.reload(); return; }
+    for(const a of HK.anim) a.fn(1,a.dur); HK.anim=[]; HK.door.rotation.y=0; HK.doorOpen=false; if(HK.doorCol) HK.doorCol.y0=HK.doorY0; HK.portal.visible=false; HK.doorW.visible=false; HK.prt.sh=0; occluders.push(...HK.occ);
+    document.body.classList.remove('hkWorld'); HK.back=true; kEnter(); b.textContent=tx; kBack.busy=false; setTimeout(()=>{ f.style.transition=''; },400); },340); }
 
 /* ---- 게임 쪽 연결(감싸기) ---- */
 { const _save=save; save=function(){ if(HK.on) return; _save(); }; }
@@ -6146,11 +6195,10 @@ function kExit(){ $('fade').style.opacity='1'; try{ sessionStorage.setItem('civ2
 HK.cam=v=>{ const O=HK.O; v.x=clamp(v.x,O.x-6.48,O.x+3.28); v.z=clamp(v.z,O.z-5.48,O.z+3.48); v.y=clamp(v.y,O.y+.35,O.y+HK.CH-.1); };
 /* 시작 화면 버튼·화면 요소·스타일 */
 { const st=document.createElement('style'); st.textContent=`
-#bHome1k{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:min(560px,100%);margin-top:14px;padding:12px 18px;border-radius:14px;border:2px solid #f0c060;cursor:pointer;text-align:left;font:inherit;color:#2a1a06;background:linear-gradient(110deg,#f6cf6a,#ffeab0 48%,#f0b955);box-shadow:0 6px 22px rgba(0,0,0,.35),0 0 18px rgba(240,192,96,.45);transition:transform .15s}
-#bHome1k:hover{transform:translateY(-2px)} #bHome1k b{font-size:15px;font-weight:900;letter-spacing:.01em} #bHome1k span{font-size:19px;font-weight:900}
-#bPlaza{display:block;position:relative;width:min(560px,100%);margin-top:14px;padding:18px 64px 18px 24px;border-radius:16px;border:2px solid #ffe3a8;background:linear-gradient(180deg,#f6c06c,#de8f3c);color:#2a1706;text-decoration:none;box-sizing:border-box;box-shadow:0 10px 30px rgba(0,0,0,.45);transition:filter .15s} #bPlaza:hover{filter:brightness(1.15)} #bPlaza b{display:block;font-size:28px;line-height:1.2;font-weight:900} #bPlaza span{display:block;margin-top:4px;font-size:15px;font-weight:600;color:#4d2d0e} #bPlaza i{position:absolute;right:24px;top:50%;transform:translateY(-50%);font-style:normal;font-size:26px;color:#2a1706} @media (max-width:640px),(max-height:520px){#bPlaza{padding:14px 52px 14px 18px}#bPlaza b{font-size:24px}#bPlaza span{font-size:14px}#bPlaza i{right:18px}}
-@media (max-width:640px){#bHome1k{width:100%;padding:11px 14px}#bHome1k b{font-size:13.5px}#bHome1k span{font-size:17px}}
-#hkExit{position:fixed;z-index:7;right:12px;top:12px;display:none;font-weight:700;font-size:13px;font-family:inherit;padding:7px 13px;border-radius:999px;background:rgba(12,12,14,.62);border:1px solid rgba(255,255,255,.22);color:#f3efe6;cursor:pointer}
+#hkExit,#hwBar button{font-weight:700;font-size:13px;font-family:inherit;padding:7px 13px;border-radius:999px;background:rgba(12,12,14,.62);border:1px solid rgba(255,255,255,.22);color:#f3efe6;cursor:pointer;white-space:nowrap} #hkExit{position:fixed;z-index:7;right:12px;top:12px;display:none}
+#hwBar{position:fixed;z-index:7;right:14px;top:54px;display:none;gap:8px} body.hkWorld #hwBar{display:flex} body.hkWorld.cine #hwBar{display:none} #hwBar button{position:relative} html.xmas body.xdeco #hwBar button{border-color:rgba(226,184,100,.5)}
+@media (max-width:640px),(pointer:coarse){#hkExit,#hwBar button{font-size:14px;padding:11px 16px} #hwBar{top:190px;right:22px} #hkExit::after,#hwBar button::after{content:"";position:absolute;inset:-9px -4px} #hkExit::after{inset:-10px -22px -5px -14px} #dexBtn::after,#fbBtn::after{content:"";position:absolute;inset:-4px -22px -3px -14px}}
+@media (pointer:coarse) and (max-height:520px){#hwBar{top:12px}} button.dn{background:rgba(234,165,92,.6)!important}
 body.home1k #hkExit{display:block} @media (max-width:640px){#hkExit{top:138px;right:22px}} @media (max-height:520px){#hkCard .in{padding:12px 16px 10px;max-height:92vh}#hkCard .nm{font-size:18px}#hkCard .tx{font-size:13.5px;line-height:1.55;margin-top:6px}} body.home1k.cine #hkExit{display:none} body.home1k #dexBtn{display:none!important}
 #hkDot{position:fixed;left:50%;top:50%;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;background:rgba(255,255,255,.75);box-shadow:0 0 0 2px rgba(0,0,0,.35);z-index:6;display:none;pointer-events:none}
 body.home1k.plock #hkDot{display:block} #hkDot.on{background:#ffd76a;width:14px;height:14px;margin:-7px 0 0 -7px}
@@ -6167,22 +6215,19 @@ body.home1k.plock #hkDot{display:block} #hkDot.on{background:#ffd76a;width:14px;
 #hkCard .tx{margin-top:10px;font-size:15px;line-height:1.7;white-space:pre-line;word-break:keep-all;color:#e8e1d4} #hkCard .cnt{margin-top:12px;font-size:12px;color:#a49c8e}
 #hkCard.letter .in{background:rgba(247,241,227,.96);color:#3a2f22;border-color:rgba(160,130,70,.4);border-left-color:#c9a64e;border-top-color:#c9a64e} #hkCard.letter .tx{color:#3a2f22;font-size:15.5px;line-height:1.75} #hkCard.letter .nm{color:#3a2f22} #hkCard.letter .cnt{color:#7a6a52}
 #hkCard button{margin-top:10px;font:inherit;font-size:14px;font-weight:800;padding:8px 26px;border-radius:999px;border:0;background:#f0b955;color:#2a1a06;cursor:pointer}
-#notice1k .n1kB{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px}
+#notice1k .n1kB{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px} #notice1k .n1k.up .n1kB{position:sticky;bottom:-18px;z-index:2;margin:8px -20px -16px;padding:10px 20px 16px;background:#1c1813}
 #notice1k .n1k.up{width:min(480px,92vw);max-height:88vh;overflow:auto;text-align:left;padding:22px 22px 18px;border:1px solid rgba(240,192,96,.55);background:#1c1813;animation:n1kIn .35s ease-out both} #notice1k .up .n1kD{font-size:13px;font-weight:700;color:#e2b864} #notice1k .up .n1kT{margin-top:4px;font-size:21px;color:#fff3d6} #notice1k .up .n1kS{margin-top:12px;font-size:13px}
-#notice1k .n1kL{margin:12px 0 0;padding-left:18px;font-size:14.5px;line-height:1.55;color:#ece3d0;word-break:keep-all} #notice1k .n1kL li{margin:7px 0} #notice1k .n1kL b{color:#ffd88a} #notice1k .n1kB button{margin-top:0} #notice1k button.sub{background:rgba(255,255,255,.12);color:#f3efe6;padding:10px 24px} body.loading #n1kGo{opacity:.7}
-#bHome1k{position:relative;animation:h1kGlow 2.2s ease-in-out infinite} #bHome1k em{position:absolute;top:-9px;right:12px;font-style:normal;font-size:11px;font-weight:900;letter-spacing:.06em;padding:2px 8px;border-radius:999px;background:#e8243c;color:#fff;box-shadow:0 2px 8px rgba(0,0,0,.35)}
-@keyframes h1kGlow{0%,100%{box-shadow:0 6px 22px rgba(0,0,0,.35),0 0 12px rgba(240,192,96,.4)}50%{box-shadow:0 6px 22px rgba(0,0,0,.35),0 0 30px rgba(255,214,110,.95)}}`;
+#notice1k .n1kL{margin:12px 0 0;padding-left:18px;font-size:14.5px;line-height:1.55;color:#ece3d0;word-break:keep-all} #notice1k .n1kL li{margin:7px 0} #notice1k .n1kL b{color:#ffd88a} #notice1k .n1kB button{margin-top:0} #notice1k button.sub{background:rgba(255,255,255,.12);color:#f3efe6;padding:10px 24px} body.loading #n1kGo{opacity:.7}`;
   document.head.appendChild(st);
-  const ui=document.createElement('div'); ui.innerHTML=`<button id="hkExit" type="button">로비로 나가기</button><div id="hkDot"></div><div id="hkTitle"><small>${XMAS?'방문자 1,000명 기념 · 크리스마스':'문명 팬게임 방문자 1,000명 돌파 기념'}</small><b>문명님 집</b><em>${XMAS?'메리 크리스마스':'Thank you 1,000!'}</em></div><div id="hkCard" role="dialog" aria-label="기념 소품"><div class="in"><small class="tag"></small><b class="nm"></b><div class="tx"></div><div class="cnt"></div><button type="button" id="hkCardX">닫기</button><div class="hint"></div></div></div>`;
+  const ui=document.createElement('div'); ui.innerHTML=`<button id="hkExit" type="button">로비로 나가기</button><div id="hwBar"><button id="hwHome" type="button">문명님 집으로</button><button id="hwLobby" type="button">로비로</button></div><div id="hkDot"></div><div id="hkTitle"><small>${XMAS?'방문자 1,000명 기념 · 크리스마스':'문명 팬게임 방문자 1,000명 돌파 기념'}</small><b>문명님 집</b><em>${XMAS?'메리 크리스마스':'Thank you 1,000!'}</em></div><div id="hkCard" role="dialog" aria-label="기념 소품"><div class="in"><small class="tag"></small><b class="nm"></b><div class="tx"></div><div class="cnt"></div><button type="button" id="hkCardX">닫기</button><div class="hint"></div></div></div>`;
   while(ui.firstChild) document.body.appendChild(ui.firstChild);
-  $('hkExit').onclick=kExit; $('hkCardX').onclick=kCardClose; { const c=$('hkCard'); let dn=null; c.querySelector('.hint').textContent=isTouch?'밀어서 둘러보기 · 바깥을 톡 누르면 닫혀요':'끌어서 둘러보기 · 휠로 확대 · E 또는 바깥 클릭으로 닫기';
+  $('hkExit').onclick=$('hwLobby').onclick=kExit; $('hwHome').onclick=kBack; $('hkCardX').onclick=kCardClose; for(const i of ['hkExit','hwBar','hkCardX']) tapOn($(i)); { const c=$('hkCard'); let dn=null; c.querySelector('.hint').textContent=isTouch?'밀어서 둘러보기 · 바깥을 톡 누르면 닫혀요':'끌어서 둘러보기 · 휠로 확대 · E 또는 바깥 클릭으로 닫기';
     c.addEventListener('pointerdown',e=>{ if(e.target.closest('.in')) return; dn={id:e.pointerId,x:e.clientX,y:e.clientY,lx:e.clientX,ly:e.clientY,mv:false}; try{ c.setPointerCapture(e.pointerId); }catch(_){} });
     c.addEventListener('pointermove',e=>{ if(!dn||e.pointerId!==dn.id) return; if(!dn.mv&&Math.hypot(e.clientX-dn.x,e.clientY-dn.y)<8) return; dn.mv=true; const I=HK.insp; if(I&&!I.out){ I.yo=clamp(I.yo-(e.clientX-dn.lx)*.0045,-.75,.75); I.po=clamp(I.po+(e.clientY-dn.ly)*.0035,-.3,.4); } dn.lx=e.clientX; dn.ly=e.clientY; });
     const up=e=>{ if(!dn||e.pointerId!==dn.id) return; const tap=!dn.mv; dn=null; if(tap&&e.type==='pointerup') kCardClose(); }; c.addEventListener('pointerup',up); c.addEventListener('pointercancel',up);
     c.addEventListener('wheel',e=>{ const I=HK.insp; if(!I||I.out||e.target.closest('.in')) return; e.preventDefault(); I.z=clamp(I.z*(e.deltaY>0?1.08:.93),.7,1.5); },{passive:false}); }
   addEventListener('keydown',e=>{ if(!HK.cardOpen) return; e.stopImmediatePropagation(); keys[e.code]=false; if(['Escape','KeyE','Enter','Space'].includes(e.code)){ e.preventDefault(); kCardClose(); } },true);
-  const b=document.createElement('button'); b.type='button'; b.id='bHome1k'; b.innerHTML='<em>NEW</em><b>'+(XMAS?'크리스마스 · 방문자 1000명 기념':'🎉 문명 팬게임 방문자 1000명 돌파 기념')+'</b><span>문명님 집 가기 ▶</span>'; b.onclick=()=>kGo(b.querySelector('span'));
-  const bt=document.querySelector('#start .btns'); if(bt) bt.insertAdjacentElement('afterend',b);
+  { const b=$('bHome1k'); b.onclick=()=>kGo(b.querySelector('span')); }
   /* 알림 창의 '문명님 집 가기': 캐릭터 모델을 아직 받는 중이면 다 받은 뒤 들어간다 */
   { const go=document.getElementById('n1kGo'); if(go) go.onclick=()=>kGo(go); }
   try{ if(sessionStorage.getItem('civ2076_skipNotice')){ sessionStorage.removeItem('civ2076_skipNotice'); const n=$('notice1k'); if(n) n.classList.add('off'); } }catch(e){}
@@ -6220,13 +6265,13 @@ async function kProp(P){ try{
     const par=P.parent?P.parent():HK.root; par.add(m); const id=par.userData&&par.userData.hkId; if(id) m.traverse(x=>x.userData.hkId=id);
     for(const h of P.hide()) if(h) h.visible=false; if(P.after) P.after(m); P.done=true;
   }catch(e){ console.warn('문명님 집 가구 모델을 다시 받습니다:',P.name,e); setTimeout(()=>kProp(P),2500); } }
-function kGo(lab){ if(kGo.busy||HK.on) return; kGo.busy=true; const n=$('notice1k'), fromNotice=lab&&lab.id==='n1kGo', L=K_PROPS.filter(p=>K_PROPS_ON.includes(p.name)), t0=performance.now(), txt=lab?lab.textContent:'', say=v=>{ if(lab) lab.textContent=v; };   /* 가구 로딘 모델을 다 받은 뒤 들어간다(들어간 뒤 예전 가구가 바뀌어 보이지 않게) */
-  const t=setInterval(()=>{ const late=performance.now()-t0>30000;
-    if(started||(fromNotice&&n&&n.classList.contains('off'))){ clearInterval(t); kGo.busy=false; say(txt); return; }   /* 기다리는 사이 창을 닫거나 이야기를 시작했으면 그만 */
-    if(document.body.classList.contains('loading')&&!late){ say('캐릭터 받는 중… 잠시만요'); return; }
+function kGo(lab){ if(kGo.busy||HK.on) return; kGo.busy=true; const n=$('notice1k'), fromNotice=lab&&lab.id==='n1kGo', L=K_PROPS.filter(p=>K_PROPS_ON.includes(p.name)), txt=lab?lab.textContent:'', say=v=>{ if(lab) lab.textContent=(lab.id==='pickMsg'?'문명님 집으로 가는 중이에요. ':'')+v; };   /* 가구 로딘 모델을 다 받은 뒤 들어간다(들어간 뒤 예전 가구가 바뀌어 보이지 않게) */
+  let t0=performance.now(); const f=()=>{ const late=performance.now()-t0>30000;
+    if(started||begin.wait||(fromNotice&&n&&n.classList.contains('off'))){ clearInterval(t); kGo.busy=false; say(txt); return; }   /* 기다리는 사이 창을 닫거나 이야기를 시작했으면 그만 */
+    if(!lobbyOk()){ t0=performance.now(); say('캐릭터 받는 중… '+Math.floor(modelProgress()*100)+'%'); return; }
     if(!HK.built&&!late){ say('문명님 집 준비하는 중…'); if(!kGo.b){ kGo.b=true; setTimeout(()=>{ try{ kBuild(); }catch(e){ console.warn(e); } if(HK.built&&!kLoadProps.go){ kLoadProps.go=true; L.forEach(P=>kProp(P)); } },40); } return; }
     const k=L.filter(p=>p.done).length; say('문명님 집 가구 받는 중… '+k+'/'+L.length);
-    if((k===L.length&&loadFish.done)||late){ clearInterval(t); kGo.busy=false; say(txt); kEnter(); } },150); }
+    if((k===L.length&&loadFish.done)||late){ clearInterval(t); kGo.busy=false; say(txt); kEnter(); } }, t=setInterval(f,150); f(); }
 async function kLoadProps(){ if(kLoadProps.go) return; kLoadProps.go=true; for(const P of K_PROPS){ if(!K_PROPS_ON.includes(P.name)) continue; await kProp(P); } }
 
 window.__hkProps=()=>K_PROPS.filter(p=>K_PROPS_ON.includes(p.name)).every(p=>p.done); window.__hkPropsDone=()=>K_PROPS.filter(p=>p.done).map(p=>p.name);
@@ -6555,7 +6600,7 @@ function kDoorOpen(){ if(HK.doorOpen||seq||!HK.on) return; HK.doorOpen=true; try
 /* 문턱을 넘는 순간: 집을 끄고 같은 자리·같은 눈높이의 이야기 맵으로. 카메라는 눈 → 문명님 등 뒤로 부드럽게 */
 function kCross(){ if(!HK.on) return; if(HK.cardOpen) kCardClose();
   const wp=kMapP(player.pos), ce=kMapP(camera.position), cl=kMapP(camLook);
-  HK.on=false; HK.fp=false; HK.portalOn=false; renderer.autoClear=true; HK.root.visible=false; HK.doorW.visible=true; document.body.classList.remove('home1k','hkInsp','plock'); kTitle(false);
+  HK.on=false; HK.fp=false; HK.portalOn=false; renderer.autoClear=true; HK.root.visible=false; HK.doorW.visible=true; document.body.classList.remove('home1k','hkInsp','plock'); document.body.classList.add('hkWorld'); HK.outStage=stage; kTitle(false);
   { const B=kRig(char), V0=HK.charV0; if(HK.charB0) B.forEach((b,i)=>b.position.copy(HK.charB0[i])); if(V0){ char.model.visible=V0.mv; char.mesh.material.visible=V0.mm; char.headMesh.material.visible=V0.hm; char.armOut=V0.arm; } }
   char.root.visible=true; sun.castShadow=HK.sun0; scene.fog.near=HK.fog0.n; scene.fog.far=HK.fog0.f; hemi.groundColor.setHex(HK.hemiG0);
   for(const o of HK.occ){ const i=occluders.indexOf(o); if(i>=0) occluders.splice(i,1); }
@@ -8691,7 +8736,7 @@ function xcInit(){ for(const ev of ['pointerup','keydown','touchend','click']) a
   const b=document.createElement('button'); b.type='button'; b.id='xCarol'; b.title='크리스마스 캐럴 켜기·끄기';
   const up=()=>{ b.textContent=XC.on?'♪ 캐럴 켜짐':'♪ 캐럴 꺼짐'; b.classList.toggle('off',!XC.on); }; up();
   b.addEventListener('click',e=>{ e.stopPropagation(); XC.on=!XC.on; try{ localStorage.setItem('civ2076_carol',XC.on?'1':'0'); }catch(_){} up(); if(XC.on&&xcEnsure()&&XC.ac.state!=='running') XC.ac.resume().catch(()=>{}); xcTick(); b.blur(); });
-  XC.btn=b; document.body.appendChild(b); xcSpot(); }
+  XC.btn=b; document.body.appendChild(b); tapOn(b); xcSpot(); }
 
 /* ---- 게임 쪽 연결(기간일 때만) ---- */
 if(XMAS){
@@ -10587,9 +10632,15 @@ function showEnd(ep){
   $('end').style.display='flex';
 }
 const sv=loadSave(); if(sv&&sv.stage&&sv.stage!=='wake'){ $('bCont').style.display=''; $('bNew').classList.remove('pri'); $('bNew').textContent='처음부터 시작'; const m=/^e(\d+)_|^end(\d+)/.exec(sv.stage), n=m?Math.min(21,m[1]?+m[1]:(+m[2]===8?15:+m[2]+1)):1; $('bCont').textContent='▶ 이어하기 · '+(n===21?'시즌3 EP.1':'EP.'+n); }
-function begin(mode){ if(begin.wait) return; if((loadFish.done&&loadBoar.done&&xReady())||!MODELS.ready.hero) return beginNow(mode);   /* 물고기·멧돼지 로딘 모델이 오기 전에 예전 모양이 보이지 않게, 덜 받아졌으면 잠깐 기다린다 */
-  begin.wait=true; const t0=performance.now(), el=$('loading'), bar=document.querySelector('#loadbar i'); document.body.classList.add('loading'); if(el) el.textContent=XMAS?'물고기·멧돼지·크리스마스 모델 받는 중…':'물고기·멧돼지 모델 받는 중…'; if(bar) bar.style.width='100%';
-  const t=setInterval(()=>{ if((loadFish.done&&loadBoar.done&&xReady())||performance.now()-t0>30000){ clearInterval(t); begin.wait=false; document.body.classList.remove('loading'); if(el) el.textContent='준비 완료'; beginNow(mode); } },150); }
+const lobbyOk=()=>!!(lobbyCam.shown&&MODELS.ready.hero&&MODELS.ready.stove), modelsOk=()=>loadFish.done&&loadBoar.done&&xReady();   /* 앞: 주인공·난로(꼭 기다림) / 뒤: 물고기·멧돼지·크리스마스(예전 모양이 보이지 않게, 30초까지 기다림) */
+function begin(mode){ if(begin.wait) return; if(lobbyOk()&&modelsOk()) return beginNow(mode);
+  begin.wait=true; initAudio(); unlockVoice();   /* 소리는 누르는 순간에만 켤 수 있다(휴대폰) */
+  const el=$('loading'), bar=document.querySelector('#loadbar i'), pm=$('pickMsg'), b=window.__pick, B=document.body.classList; let t0=0; B.add('loading','picked'); if(b) b.classList.add('pick');
+  const done=()=>{ clearInterval(t); begin.wait=false; B.remove('loading','picked'); if(b) b.classList.remove('pick'); if(el) el.textContent='준비 완료'; };
+  const f=()=>{ if(started) return done();
+    if(lobbyOk()&&!t0){ t0=performance.now(); B.add('loading'); if(el) el.textContent=XMAS?'물고기·멧돼지·크리스마스 모델 받는 중…':'물고기·멧돼지 모델 받는 중…'; if(bar) bar.style.width='100%'; }
+    if(pm&&el) pm.textContent=el.textContent+' 다 받으면 바로 시작해요.';
+    if(t0&&(modelsOk()||performance.now()-t0>30000)){ done(); beginNow(mode); } }, t=setInterval(f,150); f(); }
 function beginNow(mode){
   if(!begin.counted){begin.counted=true;countHit('start');} $('notice1k').classList.add('off'); /* 시작하면 기념 맵 알림 창은 닫는다 */
   initAudio(); unlockVoice(); $('start').style.display='none'; document.body.classList.remove('lobby'); started=true; ended=false;
@@ -10956,8 +11007,8 @@ function update(dt){
   const na=started&&!seq&&!($('end').style.display==='flex')?nearestAct():null;
   const pr=$('prompt'); if(na){const lb=typeof na.label==='function'?na.label():na.label;pr.innerHTML=`<b>${isTouch?'E 버튼':'[E]'}</b>${lb}`;pr.classList.add('show');}else pr.classList.remove('show');
   // audio
-  if(AC){const ins=inShed(player.pos);setG(aWind,(ins||HK.on?.012:.07)*(.8+.4*Math.sin(time*.3)),dt);
-    const wd=Math.min(player.pos.x<160?Math.abs(player.pos.z-streamZ(player.pos.x))-4:99,Math.abs(player.pos.x-RIVER_X)-13); setG(aWater,.14*clamp(1-wd/26,0,1)*(ins?.3:1),dt);
+  if(AC&&started){const ins=inShed(player.pos);setG(aWind,(ins||HK.on?.012:.07)*(.8+.4*Math.sin(time*.3)),dt);
+    const wd=Math.min(player.pos.x<160?Math.abs(player.pos.z-streamZ(player.pos.x))-4:99,Math.abs(player.pos.x-RIVER_X)-13); setG(aWater,.045*clamp(1-wd/26,0,1)*(ins?.3:1),dt);   /* 물소리: .14였는데 물가에서 계속 크게 나서 "너무 시끄러워요" 피드백(2026-12-23) */
     const fd=player.pos.distanceTo(V(-2.2,0,5.8)),fpp=clamp(1-fd/7,0,1)*fireLevel*(ins?1:.25); setG(aFire,.06*fpp,dt); if(Math.random()<dt*14*fpp) burst(1500+Math.random()*3000,'highpass',.05+Math.random()*.12*fpp,.02+Math.random()*.05);}
 }
 function inCol(p,y){for(const c of colliders){if(c.cam||y+1.7<c.y0||y+.3>c.y1)continue;if(p.x>c.x0-.12&&p.x<c.x1+.12&&p.z>c.z0-.12&&p.z<c.z1+.12)return true;}return false;}   /* 몸 가운데가 물건 속에 들어갔는지 */
@@ -11153,6 +11204,9 @@ function perfTick(){
     if(k==='shadow'&&sun.castShadow){sun.castShadow=false;break;}}
 }
 renderer.setAnimationLoop(()=>{const dt=Math.min(.05,clock.getDelta());update(dt);if(!started)lobbyCam();renderer.render(scene,camera);perfTick();});
+/* 게임 코드가 오기 전에 누른 버튼, 또는 「문명님 집으로」로 새로 불러온 것 */
+window.__gameOk=true; { const b=window.__early; if(b){ b.classList.remove('pick'); document.body.classList.remove('picked'); window.__pick=b; b.click(); } }
+if(document.documentElement.classList.contains('goHome')){ try{ sessionStorage.removeItem('civ2076_goHome'); }catch(e){} kGo($('pickMsg')); }
 window.__game={perf,renderer,SNOW,WX,scene,camera,THREE,voice:VOICE,player,cart,go,S,get stage(){return stage;},get seq(){return seq;},tp:(x,z)=>{player.pos.x=x;player.pos.z=z;player.y=groundH(x,z);player.pos.y=player.y;},acts,sticks,tied,acorns,stones,ash,char,collide,groundH,colliders,inCol,
   setYaw:(y,p)=>{yaw=y;if(p!==undefined)pitch=p;},rend:()=>renderer.render(scene,camera),lobby:()=>{lobbyCam();renderer.render(scene,camera);},begin,step:(n=1,dt=1/30)=>{for(let i=0;i<n;i++)update(dt);renderer.render(scene,camera);},skip:()=>{let g=0;while(seq&&g++<50)skipStep();},interact,door7,doorSeen:()=>doorSeen(),handIK,get time(){return time;}};
 window.__e15=()=>({tub15,tubWater15,stockPot15,hotStream15,cartG:cartObj.g,groundH,terrainH,APT15,TUBB15,BATH15});   /* 점검 도구용: EP.15 욕조 장면 측정 */
