@@ -1,4 +1,4 @@
-/* 문명: 2076 광장 – 인생네컷 배우: 문명님 캐릭터(뼈대), 흰 기둥(고무 팔), 손 모양, 포즈 */
+/* 문명: 2076 광장 – 문명네컷 배우: 문명님 캐릭터(뼈대), 흰 기둥(고무 팔), 손 모양, 포즈 */
 import * as THREE from 'three';
 import { V, clamp, lerp, ease, pgeo, sgeo, COL } from 'pz/kit';
 

@@ -61,7 +61,7 @@ body.big #tags,body.big #joy,body.big .tb,body.big #acts,body.big #emo{display:n
 @media (max-width:640px){#notice{top:150px}#top{gap:5px;flex-wrap:nowrap}#top .pill{padding:8px 10px;font-size:12px}#now{top:58px;left:14px;padding:6px 10px;width:auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap}#now small{display:none}#now b{font-size:12px;margin:0;flex:1 1 100%}#now .r{margin:0;flex:1;flex-wrap:nowrap}body.big #now{left:auto}#now button,#now a{padding:6px 9px;font-size:12px}}
 @media (max-height:520px){#now{top:14px;padding:6px 10px;width:auto;max-width:360px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}#now small{display:none}#now b{font-size:12px;margin:0;flex:1 1 100%}#now .r{margin:0;flex:1;flex-wrap:nowrap}#now button,#now a{padding:6px 9px;font-size:12px}.touch #log{bottom:66px;left:150px;width:34vw;max-height:30vh}.touch #say{left:150px;width:42vw}.touch #joy{bottom:20px}#bThrow,#bHi{bottom:20px}#bRun{bottom:92px}.touch #acts{bottom:166px}.touch #emo{bottom:90px}#notice{top:14px}.box{padding:16px 18px}}
 </style>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/","pz/kit":"./plaza-kit.js?v=1","pz/town":"./plaza-town.js?v=1","pz/actor":"./plaza-actor.js?v=1","pz/props":"./plaza-props.js?v=1","pz/studio":"./plaza-studio.js?v=1","pz/shop":"./plaza-shop.js?v=1","pz/booth":"./plaza-booth.js?v=1"}}</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/","pz/kit":"./plaza-kit.js?v=2","pz/town":"./plaza-town.js?v=2","pz/actor":"./plaza-actor.js?v=2","pz/props":"./plaza-props.js?v=2","pz/studio":"./plaza-studio.js?v=2","pz/shop":"./plaza-shop.js?v=2","pz/wall":"./plaza-wall.js?v=1","pz/booth":"./plaza-booth.js?v=2"}}</script>
 </head>
 <body>
 <div id="film"></div>
@@ -79,7 +79,7 @@ body.big #tags,body.big #joy,body.big .tb,body.big #acts,body.big #emo{display:n
 </div>
 <div id="toast" role="status"></div>
 <div class="scr" id="enter"><form class="box" id="join" autocomplete="off">
-  <h1>광장</h1><p>흰 기둥이 되어 돌아다니면서 이야기하고, 야외 영화관에서 문명 영상을 다 같이 봐요. 인생네컷 사진관도 있어요.</p>
+  <h1>광장</h1><p>흰 기둥이 되어 돌아다니면서 이야기하고, 야외 영화관에서 문명 영상을 다 같이 봐요. 문명네컷 사진관도 있어요.</p>
   <label for="name">광장에서 쓸 이름 (2~8글자)</label><div class="r"><input id="name" maxlength="8" required><button class="b" id="dice" type="button">추천</button></div>
   <div id="why" role="alert"></div><button class="b pri" id="go" type="submit">들어가기</button>
   <ul><li>진짜 이름, 학교, 사는 곳, 전화번호는 쓰지 마세요.</li><li>나쁜 말을 하는 사람은 이름을 눌러 신고하거나 안 볼 수 있어요.</li><li>채팅은 광장을 안전하게 지키려고 게임 제작자가 볼 수 있어요. 7일 뒤에 지우고, 신고된 말은 30일 뒤에 지워요.</li><li>사진관 벽에 붙인 사진과 메시지는 모두가 볼 수 있어요. 내 사진은 언제든 뗄 수 있고, 30일 뒤에는 지워져요.</li></ul>
@@ -234,7 +234,7 @@ let ac = null, snd = store.get('civ2076_plaza_snd') !== '0'; const sfx = (() => 
 
 const hidden = new Set();
 function hat(p) { if (!hatM || p.hat) return; const h = sh(new THREE.Mesh(hatM.g, hatM.mat)); const s = .86; h.scale.setScalar(s); h.position.set(0, 1.5, 0); h.rotation.x = .1; h.rotation.y = Math.PI; p.body.add(h); p.hat = h; h.visible = !p.wear?.[0]; }
-/* 인생네컷 소품(머리·얼굴·손). 누가 쓰면 그때 소품 파일을 받는다 */
+/* 문명네컷 소품(머리·얼굴·손). 누가 쓰면 그때 소품 파일을 받는다 */
 let PZ = null, pzP = null, myWear = [0, 0, 0]; const pzLoad = () => pzP ||= import('pz/props').then(m => { PZ = m; for (const o of folk()) if (o.wear) setWear(o, o.wear); }).catch(() => { pzP = null; });
 function setWear(o, w) { o.wear = w; for (const q of o.on || []) q?.removeFromParent(); o.on = []; o.wp = null; if (o.hat) o.hat.visible = !w[0]; if (!w.some(Boolean)) return; if (!PZ) { pzLoad(); return; }
   w.forEach((id, i) => { const q = PZ.prop(i, id); if (!q) return; o.on.push(q); if (i === 0) q.position.set(0, 1.55, 0); else if (i === 1) q.position.set(0, 1.325, .1585); if (i < 2) o.body.add(q); else { o.wp = q; q.position.y = -.02; q.scale.setScalar(1.1); o.hand.add(q); q.visible = !o.h; } }); }
@@ -369,7 +369,7 @@ function throwAt(nx, ny, wide) { if (!me || big || !WINTER) return; if (me.s ===
 /* 서버에 없는 사람이다. 팁은 서버 시각으로 정해서 모두에게 같은 때 같은 말이 보인다 */
 const BOT = [-3.4, 9.6], TIP = 70e3, TIPS = [
   '모닥불에 장작을 넣어 보세요. 불이 클수록 고구마가 빨리 익어요!', '고구마나 물고기를 너무 오래 구우면 새까맣게 타요. 익으면 바로 꺼내세요!', '낚시할 때 찌가 쏙 들어가면 바로 당기세요!', '낚은 물고기는 모닥불에서 구워 먹을 수 있어요.', '군고구마나 구운 물고기는 옆 사람에게 나눠 줄 수 있어요.', '낚시에서 제일 큰 물고기는 농어예요. 50cm가 넘으면 모두에게 알려 줘요!',
-  '통나무 의자에 앉아서 같이 영화 봐요. 「크게 보기」도 있어요.', TOUCH ? '「표정」 단추를 누르면 인사하고 춤도 출 수 있어요.' : '숫자 1~5를 누르면 인사, 박수, 춤, 웃기, 깜짝을 해요.', '종을 치면 광장에 있는 모두에게 들려요.', '이름이나 학교, 전화번호 같은 건 채팅에 쓰지 마세요.', '이정표를 따라가면 「인생네컷」 사진관이 있어요. 문명이랑 같이 찍어 보세요!', '사진관에서 고른 소품은 광장에서도 계속 쓰고 다닐 수 있어요.', '사진관 단체 부스에는 여덟 명까지 들어가요. 친구들을 모아 보세요!', '장터에 가면 군고구마, 어묵, 붕어빵, 호떡, 팝콘을 받을 수 있어요.', '나쁜 말을 하는 사람은 이름을 눌러서 신고할 수 있어요.',
+  '통나무 의자에 앉아서 같이 영화 봐요. 「크게 보기」도 있어요.', TOUCH ? '「표정」 단추를 누르면 인사하고 춤도 출 수 있어요.' : '숫자 1~5를 누르면 인사, 박수, 춤, 웃기, 깜짝을 해요.', '종을 치면 광장에 있는 모두에게 들려요.', '이름이나 학교, 전화번호 같은 건 채팅에 쓰지 마세요.', '이정표를 따라가면 「문명네컷」 사진관이 있어요. 문명이랑 같이 찍어 보세요!', '사진관에서 고른 소품은 광장에서도 계속 쓰고 다닐 수 있어요.', '사진관 단체 부스에는 여덟 명까지 들어가요. 친구들을 모아 보세요!', '장터에 가면 군고구마, 어묵, 붕어빵, 호떡, 팝콘을 받을 수 있어요.', '나쁜 말을 하는 사람은 이름을 눌러서 신고할 수 있어요.',
   ...(WINTER ? ['다 같이 눈덩이를 굴려서 큰 눈사람을 만들어 봐요!', '의자에 앉은 사람은 눈덩이에 안 맞아요. 쉬고 싶으면 앉으세요.'] : []), ...(XMAS ? ['트리에 가까이 가면 내 장식을 하나 달 수 있어요.'] : [])];
 const bot = addP(['bot', '문명 봇', 3, ...BOT, .25, 0, 0]); people.delete('bot'); bot.tag.classList.add('bot'); bot.tag.querySelector('b').onclick = null; { const m = pmat.clone(); m.color.set(0x8fbf9f); bot.body.traverse(q => { if (q.material === pmat) q.material = m; }); } solid.push([...BOT, .3]);
 const folk = () => [...people.values(), bot], botQ = [], greeted = new Map(); let botN = 0, tipN = null;
@@ -406,7 +406,7 @@ function animP(o, dt) { const sit = o.s === 3, mv = o.s === 1 || o.s === 2; o.sp
   if (o.spl) for (let i = o.spl.length - 1; i >= 0; i--) { const m = o.spl[i]; if ((m.userData.t -= dt) < 2) m.scale.setScalar(Math.max(.01, m.userData.t / 2)); if (m.userData.t <= 0) { m.removeFromParent(); o.spl.splice(i, 1); } }
   if (o.sayT > 0 && (o.sayT -= dt) <= 0) o.say.textContent = ''; }
 
-/* ================= 인생네컷 =================
+/* ================= 문명네컷 =================
    건물은 처음부터 있고, 촬영 화면(plaza-booth.js)은 건물 가까이 갔을 때 받는다 */
 let BT = null, btP = null; const BS = [0, 1, 2].map(b => ({ b, m: [], s: 0, o: [0, 0], ps: {} }));
 const btLoad = () => btP ||= import('pz/booth').then(m => { pzLoad(); BT = m.booth({ send, toast, store, tapOn, BS, touch: TOUCH, people, shop: SHOP, me: () => me, qual: () => qual, audio: () => snd && ac && ac.state === 'running' ? ac : null, wear: w => { myWear = [...w]; if (me) setWear(me, [...w]); }, place: (x, z, r, front) => { if (!me) return; place(x, z, r); yaw = front ? r : r + Math.PI; pitch = .16; sent = ''; } }); if (LOCAL) window.__bt = BT; }).catch(() => { setTimeout(() => { btP = null; }, 4000); });

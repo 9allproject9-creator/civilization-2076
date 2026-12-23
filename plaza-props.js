@@ -1,4 +1,4 @@
-/* 문명: 2076 광장 – 인생네컷 소품. 머리 소품의 원점은 머리 윗면 가운데, 얼굴 소품은 얼굴 앞면 가운데, 손 소품은 손바닥 가운데다.
+/* 문명: 2076 광장 – 문명네컷 소품. 머리 소품의 원점은 머리 윗면 가운데, 얼굴 소품은 얼굴 앞면 가운데, 손 소품은 손바닥 가운데다.
    한 번 만든 모양은 모두가 나눠 쓴다(여러 명이 써도 가볍다) */
 import * as THREE from 'three';
 import { V, Kit, Atlas, label, rng, potatoGeo, potatoCol, fish, sheaf } from 'pz/kit';

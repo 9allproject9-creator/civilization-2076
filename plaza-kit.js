@@ -84,7 +84,7 @@ export function cart(k, o = {}) { const w = o.c || 0x7a5a3c, f = 0x3c4248; k.box
 /* 나무 상자(과일 상자) */
 export function crate(k, x, y, z, ry, o = {}) { const w = o.w || .6, d = o.d || .42, h = o.h || .26, c = o.c || 0xb08a5c; k.at(x, y, z, ry, () => { k.box(w, .02, d, c, 0, .01, 0, { m: 'wood' }); for (const s of [-1, 1]) for (let i = 0; i < 2; i++) { k.box(w, h * .4, .018, c, 0, h * (.27 + i * .5), s * d / 2, { m: 'wood' }); k.box(.018, h * .4, d, c, s * w / 2, h * (.27 + i * .5), 0, { m: 'wood' }); } for (const a of [-1, 1]) for (const b of [-1, 1]) k.box(.03, h, .03, 0x8d6c44, a * (w / 2 - .02), h / 2, b * (d / 2 - .02), { m: 'wood' }); if (o.fill) o.fill(w, d, h); }); }
 
-/* ================= 흰 기둥: 광장과 인생네컷이 같이 쓰는 몸·목도리·색 ================= */
+/* ================= 흰 기둥: 광장과 문명네컷이 같이 쓰는 몸·목도리·색 ================= */
 export const pgeo = new RoundedBoxGeometry(.42, 1.55, .36, 4, .045); { const p = pgeo.attributes.position; for (let i = 0; i < p.count; i++) { const s = 1 - .15 * (p.getY(i) + .775) / 1.55; p.setX(i, p.getX(i) * s); p.setZ(i, p.getZ(i) * s); } pgeo.translate(0, .775, 0); pgeo.computeVertexNormals(); }
 export const sgeo = mergeGeometries([(() => { const g = new RoundedBoxGeometry(.415, .14, .36, 3, .05); g.translate(0, 1.13, 0); return g; })(), (() => { const g = new RoundedBoxGeometry(.12, .36, .05, 3, .022); g.rotateZ(.08); g.translate(.09, .95, .175); return g; })()]);
 export const COL = [0xb23a3a, 0x2f6e4a, 0x3a62a8, 0xd29a35, 0x7a4b95, 0xd06a3a, 0x3f9a9a, 0xc46a8e, 0x6b6f78, 0x8a6a45];

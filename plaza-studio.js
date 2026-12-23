@@ -1,4 +1,4 @@
-/* 문명: 2076 광장 – 인생네컷 스튜디오: 배경·조명·자리·카메라, 그리고 네컷 종이.
+/* 문명: 2076 광장 – 문명네컷 스튜디오: 배경·조명·자리·카메라, 그리고 네컷 종이.
    사진은 그림이 아니라 "만드는 정보"로 저장하고, 보는 사람 화면에서 똑같이 다시 그린다 */
 import * as THREE from 'three';
 import { V, clamp, lerp, rng, label, canvasTex, FONT } from 'pz/kit';

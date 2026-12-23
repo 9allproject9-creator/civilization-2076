@@ -1,10 +1,10 @@
-/* 문명: 2076 광장 – 인생네컷 건물. 서울 골목의 2층 상가처럼: 1층은 통유리 사진관, 2층은 보리밥집.
+/* 문명: 2076 광장 – 문명네컷 건물. 서울 골목의 2층 상가처럼: 1층은 통유리 사진관, 2층은 보리밥집.
    자리는 서버 plaza/src/booth.js의 SHOP과 같아야 한다. 건물 안 좌표는 앞(문 쪽)이 +z, 앞에서 볼 때 오른쪽이 +x */
 import * as THREE from 'three';
 import { V, clamp, lerp, rng, canvasTex, Atlas, Kit, label, mats, FONT } from 'pz/kit';
 
 /* 간판 이름. 바꾸고 싶으면 여기만 고친다 */
-export const SHOP = '인생네컷', BRANCH = '문명 광장점';
+export const SHOP = '문명네컷', BRANCH = '광장점';
 export const AT = [-22.5, -17], RY = .6, HW = 5.5, HD = 4, DOOR = [[-3.75, -.7], [-.55, -.7], [3.15, -.7]], IN = [[-3.75, -2.35], [-.55, -2.35], [3.15, -2.35]], CAP = [4, 4, 8], BOOTH = ['1번 부스', '2번 부스', '단체 부스'];
 const C = Math.cos(RY), S = Math.sin(RY);
 export const toW = (x, z) => [AT[0] + x * C + z * S, AT[1] - x * S + z * C], toL = (x, z) => { const a = x - AT[0], b = z - AT[1]; return [a * C - b * S, a * S + b * C]; };
