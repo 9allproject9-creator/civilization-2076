@@ -225,7 +225,13 @@ body.lobby .hud,body.lobby #touch{opacity:0!important;pointer-events:none}
 /* 안내 자막이 떠 있는 동안에는 [E] 안내를 자막 위로 올려 서로 겹치지 않게 */
 body:has(#caption.show) #prompt{bottom:calc(16% + 118px)}
 @media (max-width:640px){body:has(#caption.show) #prompt{bottom:calc(24% + 106px)}}
-@media (max-height:520px){body:has(#caption.show) #prompt{bottom:calc(10% + 84px)}}
+@media (max-height:520px){body:has(#caption.show) #prompt{bottom:calc(10% + 84px)} #quest{max-width:46vw} body:not(.cine) #caption{bottom:10%}}
+/* 휴대폰: 자막이 버튼에 가려지지 않게. 208px = E 버튼 위 끝(178)과 도감 알림(158+45)보다 위, 328px = 가로 화면에서 달리기 버튼 왼쪽 끝(158)의 두 배 + 틈 */
+@media (pointer:coarse) and (min-height:521px){body:not(.cine) #caption{bottom:max(16%,208px)} #prompt{bottom:max(calc(16% + 74px),190px)} body:has(#caption.show) #prompt{bottom:calc(max(16%,208px) + 118px)}}
+@media (pointer:coarse) and (min-height:521px) and (max-width:640px){body:not(.cine) #caption{bottom:max(24%,208px)} body:has(#caption.show) #prompt{bottom:calc(max(24%,208px) + 106px)}}
+@media (pointer:coarse) and (min-height:521px) and (max-height:600px){body:not(.cine) #caption{bottom:186px;font-size:16px} body:has(#caption.show) #prompt{bottom:280px} body:not(.cine) #dexTs{bottom:138px}}
+@media (pointer:coarse) and (max-height:520px){body:not(.cine) #caption{max-width:min(62vw,calc(100vw - 328px))}}
+@media (pointer:coarse) and (max-height:520px) and (max-width:600px){body:not(.cine) #caption{font-size:15px} body:has(#caption.show) #prompt{bottom:calc(10% + 108px)}}
 .screen{word-break:keep-all}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
