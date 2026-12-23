@@ -221,7 +221,7 @@ body.lobby .hud,body.lobby #touch{opacity:0!important;pointer-events:none}
 #bRun.on{background:rgba(234,165,92,.45)}
 #joy{position:fixed;z-index:6;left:26px;bottom:34px;width:120px;height:120px;border-radius:50%;background:rgba(0,0,0,.3);border:2px solid rgba(255,255,255,.25);touch-action:none}
 #joy i{position:absolute;left:50%;top:50%;width:50px;height:50px;margin:-25px 0 0 -25px;border-radius:50%;background:rgba(255,255,255,.35)}
-@media (max-width:640px){#help{display:none}#quest{padding:8px 10px}#quest .obj{font-size:13px}#compass{top:auto;bottom:calc(16% + 118px)}#caption{bottom:24%}}
+@media (max-width:640px){#help{display:none}#quest{padding:8px 10px;max-width:calc(100vw - 135px);word-break:keep-all;overflow-wrap:anywhere}#quest .ep{letter-spacing:.04em}#quest .obj{font-size:13px}#inv{font-size:11.5px;line-height:1.42}#compass{top:auto;bottom:calc(16% + 118px)}#caption{bottom:24%}}
 /* 안내 자막이 떠 있는 동안에는 [E] 안내를 자막 위로 올려 서로 겹치지 않게 */
 body:has(#caption.show) #prompt{bottom:calc(16% + 118px)}
 @media (max-width:640px){body:has(#caption.show) #prompt{bottom:calc(24% + 106px)}}
@@ -5534,7 +5534,7 @@ function tapOn(el){ if(!el) return; let b=null,at=-1e9; const end=()=>{ if(b) b.
     if(r&&r.ok){ msg(''); T.value=''; kind=''; K.querySelectorAll('button').forEach(x=>x.classList.remove('on')); upd(); try{ T.blur(); }catch(e){} $('fbOkR').hidden=!tk; view('ok'); }
     else { const j=r?await r.json().catch(()=>({})):{}; msg(r&&r.status===429?(j.error==='limit'?'오늘은 더 보낼 수 없어요. 내일 다시 보내 주세요.':'방금 보냈어요. 조금 뒤에 다시 보내 주세요.'):'보내지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.','bad'); upd(); } };
   const gb=document.createElement('button'); gb.type='button'; gb.id='fbBtn'; gb.textContent='피드백'; gb.onclick=()=>fbOpen(true); document.body.appendChild(gb); tapOn(gb); tapOn($('fbX'));
-  { const db=$('dexBtn'), setR=()=>{ if(db&&db.offsetWidth) document.documentElement.style.setProperty('--fbR',(14+db.offsetWidth+8)+'px'); }; setR(); try{ new ResizeObserver(setR).observe(db); }catch(e){} }   /* PC에서는 도감 버튼 바로 왼쪽에 붙는다 */
+  { const db=$('dexBtn'), setR=()=>{ if(db&&db.offsetWidth) document.documentElement.style.setProperty('--fbR',(14+db.offsetWidth+8)+'px'); }; setR(); try{ new ResizeObserver(setR).observe(db); const q=$('quest'); new ResizeObserver(()=>document.documentElement.style.setProperty('--qB',Math.round(q.getBoundingClientRect().bottom)+'px')).observe(q); }catch(e){} }   /* PC에서는 도감 버튼 바로 왼쪽에 붙는다 */
   const lb=document.querySelector('#start .links'), bd=$('bDex'); if(lb){ const b=document.createElement('button'); b.type='button'; b.id='bFb'; b.textContent='피드백 보내기'; b.onclick=()=>fbOpen(true); if(bd&&bd.parentNode===lb) lb.insertBefore(b,bd.nextSibling); else lb.appendChild(b); } }
 /* ================= 1,000명 기념 「문명님 집」 — 고층 아파트 거실에서 편집하는 문명님 · 1,000명 특별 방송 TV · 기념 소품 ================= */
 /* 시작 화면 「문명 팬게임 방문자 1000명 돌파 기념 문명님 집 가기」로 들어가는 특별 맵. 이야기 단계(ORDER)·이어하기 저장·도감은 건드리지 않는다.
@@ -6198,7 +6198,7 @@ HK.cam=v=>{ const O=HK.O; v.x=clamp(v.x,O.x-6.48,O.x+3.28); v.z=clamp(v.z,O.z-5.
 #hkExit,#hwBar button{font-weight:700;font-size:13px;font-family:inherit;padding:7px 13px;border-radius:999px;background:rgba(12,12,14,.62);border:1px solid rgba(255,255,255,.22);color:#f3efe6;cursor:pointer;white-space:nowrap} #hkExit{position:fixed;z-index:7;right:12px;top:12px;display:none}
 #hwBar{position:fixed;z-index:7;right:14px;top:54px;display:none;gap:8px} body.hkWorld #hwBar,body.epPlay #hwBar{display:flex} body.cine #hwBar{display:none!important} body:not(.hkWorld) #hwHome{display:none} #hwBar button{position:relative} html.xmas body.xdeco #hwBar button{border-color:rgba(226,184,100,.5)}
 @media (max-width:640px),(pointer:coarse){#hkExit,#hwBar button{font-size:14px;padding:11px 16px} #hwBar{top:190px;right:22px} #hkExit::after,#hwBar button::after{content:"";position:absolute;inset:-9px -4px} #hkExit::after{inset:-10px -22px -5px -14px} #dexBtn::after,#fbBtn::after{content:"";position:absolute;inset:-4px -22px -3px -14px}}
-@media (pointer:coarse) and (max-height:520px){#hwBar{top:12px}} button.dn{background:rgba(234,165,92,.6)!important}
+@media (max-width:640px){body.hkWorld #hwBar{top:max(190px,calc(var(--qB,0px) + 10px))}} @media (pointer:coarse) and (max-height:520px){#hwBar{top:12px}} button.dn{background:rgba(234,165,92,.6)!important}
 body.home1k #hkExit{display:block} @media (max-width:640px){#hkExit{top:138px;right:22px}} @media (max-height:520px){#hkCard .in{padding:12px 16px 10px;max-height:92vh}#hkCard .nm{font-size:18px}#hkCard .tx{font-size:13.5px;line-height:1.55;margin-top:6px}} body.home1k.cine #hkExit{display:none} body.home1k #dexBtn{display:none!important}
 #hkDot{position:fixed;left:50%;top:50%;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;background:rgba(255,255,255,.75);box-shadow:0 0 0 2px rgba(0,0,0,.35);z-index:6;display:none;pointer-events:none}
 body.home1k.plock #hkDot{display:block} #hkDot.on{background:#ffd76a;width:14px;height:14px;margin:-7px 0 0 -7px}
