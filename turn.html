@@ -33,11 +33,11 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
     box.appendChild(g); if (location.hash) history.replaceState(null, '', location.pathname + location.search); return;
   }
   /* 앱 안이면 누르지 않아도 휴대폰의 브라우저(갤럭시는 크롬, 아이폰은 사파리)로 넘겨 본다. 숨긴 칸으로 시도해서 앱이 막으면 아무 일 없이 여기서 계속한다. 제작자 열쇠(#)가 붙은 주소는 밖으로 넘기지 않는다 */
-  (function () { try { if (sessionStorage.getItem('civ2076_out')) return; sessionStorage.setItem('civ2076_out', '1'); } catch (e) { } if (location.hash) return;
+  var tried = (function () { try { if (sessionStorage.getItem('civ2076_out')) return; sessionStorage.setItem('civ2076_out', '1'); } catch (e) { } if (location.hash) return;
     var u = navigator.userAgent, q = new URLSearchParams(s), out = ''; q.delete('turn');
     if (/Android/i.test(u)) { q.set('fs', '1'); out = 'intent://' + location.host + dir + 'turn.html?p=' + page + '&s=' + encodeURIComponent(q.toString()) + '#Intent;scheme=' + location.protocol.slice(0, -1) + ';package=com.android.chrome;end'; }
     else if (/iPhone|iPod/.test(u)) { q = q.toString(); out = 'x-safari-' + location.protocol + '//' + location.host + dir + (page === 'plaza' ? 'plaza.html' : '') + (q ? '?' + q : ''); }
-    if (!out) return; var f = document.createElement('iframe'); f.id = 'out'; f.hidden = true; f.src = out; document.body.appendChild(f); })();
+    if (!out) return; var f = document.createElement('iframe'); f.id = 'out'; f.hidden = true; f.src = out; document.body.appendChild(f); return true; })();
   var now = 0, want = 0, wt = 0, typing = false, tt = 0, native = false, asked = false; /* now: 0 세로, 1 게임 위쪽이 휴대폰 오른쪽, -1 왼쪽 */
   var wide = function () { if (innerWidth <= innerHeight) return false; var o = window.orientation; return o === 90 || o === -90 || /^landscape/.test((screen.orientation || {}).type || ''); };
   function fit() { if (wide()) { native = true; now = 0; } var W = innerWidth, H = innerHeight, r = now && H > W && !typing, b = box.style; b.width = (r ? H : W) + 'px'; b.height = (r ? W : H) + 'px'; b.transform = !r ? 'none' : now > 0 ? 'translateX(' + W + 'px) rotate(90deg)' : 'translateY(' + H + 'px) rotate(-90deg)'; }
@@ -47,7 +47,9 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
   addEventListener('deviceorientation', function (e) { if (native || e.beta == null || e.gamma == null) return; var R = Math.PI / 180, u = -Math.cos(e.beta * R) * Math.sin(e.gamma * R), v = Math.sin(e.beta * R), a = Math.abs(u), b = Math.abs(v), n = a > .45 && a > b * 1.6 ? (u > 0 ? 1 : -1) : v > .35 && b > a * 1.6 ? 0 : now;
     if (n !== want) { want = n; clearTimeout(wt); wt = setTimeout(function () { if (want !== now && !native) { now = want; fit(); } }, 400); } });
   addEventListener('resize', fit); addEventListener('orientationchange', function () { fit(); setTimeout(fit, 300); });
-  var g = frame(); fit(); box.appendChild(g); if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+  /* 넘기기를 시도했으면 1초 뒤에도 이 화면이 보일 때만 게임을 받는다. 넘어갔는데 뒤에서 몇 MB를 받으면 크롬 쪽이 느려진다. 앱으로 돌아오면 받는다 */
+  var g = frame(); fit(); var start = function () { if (!g.parentNode && !(tried && document.hidden)) box.appendChild(g); };
+  if (tried) { setTimeout(start, 1000); document.addEventListener('visibilitychange', start); } else start(); if (location.hash) history.replaceState(null, '', location.pathname + location.search);
 })();
 </script>
 </body>
