@@ -267,10 +267,10 @@ html.xmas body.xdeco .dexT{border-color:rgba(226,184,100,.6)}
 </style>
 <style>/* 크리스마스 카운트다운 시계 자리(시계는 xmas-clock.js): 시작 화면은 제목 오른쪽, 좁으면 제목 아래. 게임 중에는 왼쪽 위 칸 안의 작은 시계 */
 [data-xcd]:empty{display:none!important} @media (max-width:640px){html.cdRun body.home1k #epl,html.cdDone body.home1k #epl{display:none} body.home1k #xcdQ{margin-top:0}}
-.xcdRow{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px 24px} #xcd{--h:74px} #xcd .xl{display:block;font-size:15px;margin-bottom:8px}
+.xcdRow{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:36px 24px} #xcd{--h:74px} #xcd .xl{display:block;font-size:15px;margin-bottom:8px}
 #xcdN{--h:40px;margin-top:12px} #xcdN .xl{display:block;font-size:13px;margin-bottom:6px}
 #xcdQ{display:flex;align-items:center;gap:7px;margin-top:5px;--h:20px;white-space:nowrap} #xcdQ .xl{font-size:11px;letter-spacing:.02em} #xcdQ .xr>i{margin:0 5px 2px 2px;color:#cfc4b0}
-@media (max-width:640px){.xcdRow{flex-direction:column;align-items:stretch;gap:18px} #xcd{--h:min(64px,16.1vw)} #xcd .xl{font-size:14px;margin-bottom:7px}} @media (max-width:400px){#xcdQ{--h:18px;gap:5px} #xcdQ .xl{font-size:10px;letter-spacing:0} #xcdQ .xr>i{margin:0 3px 2px 1px}} @media (max-width:345px){#xcdQ .xl{display:none}} @media (max-height:520px){#xcdQ{--h:15px;margin-top:3px} html.cdRun #xmasTag,html.cdDone #xmasTag{display:none}} @media (max-height:520px) and (max-width:700px){html.cdRun #inv,html.cdDone #inv{-webkit-line-clamp:3}} @media (max-height:520px) and (min-width:641px){#xcd{--h:54px} #xcd .xl{font-size:13px;margin-bottom:6px}}
+@media (max-width:640px){.xcdRow{flex-direction:column;align-items:stretch;gap:36px} #xcd{--h:min(64px,16.1vw)} #xcd .xl{font-size:14px;margin-bottom:7px}} @media (max-width:400px){#xcdQ{--h:18px;gap:5px} #xcdQ .xl{font-size:10px;letter-spacing:0} #xcdQ .xr>i{margin:0 3px 2px 1px}} @media (max-width:345px){#xcdQ .xl{display:none}} @media (max-height:520px){#xcdQ{--h:15px;margin-top:3px} html.cdRun #xmasTag,html.cdDone #xmasTag{display:none}} @media (max-height:520px) and (max-width:700px){html.cdRun #inv,html.cdDone #inv{-webkit-line-clamp:3}} @media (max-height:520px) and (min-width:641px){#xcd{--h:54px} #xcd .xl{font-size:13px;margin-bottom:6px}} @media (max-height:520px) and (min-width:641px) and (max-width:780px){#xcd{--h:41px}}
 </style>
 </head>
 <body class="lobby loading">
@@ -293,7 +293,7 @@ html.xmas body.xdeco .dexT{border-color:rgba(226,184,100,.6)}
   <div class="lobby-in">
     <div class="tag">비공식 팬 게임 · 원작 유튜브 「문명」</div>
     <div class="xcdRow"><div><h1><span class="xX xTH" aria-hidden="true"><svg viewBox="0 0 100 76" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="xhR" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d8433f"/><stop offset="1" stop-color="#9c1f26"/></linearGradient><linearGradient id="xhW" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#dcd5ca"/></linearGradient><radialGradient id="xhP" cx=".38" cy=".35" r=".7"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#d4cdc2"/></radialGradient></defs><path d="M10 58C12 36 30 14 54 8C68 5 82 10 90 20C95 26 96 33 94 38C90 30 82 24 74 24C66 25 66 40 72 58Z" fill="url(#xhR)"/><path d="M74 24C66 25 66 40 72 58L62 58C58 42 61 29 74 24Z" fill="#7d1820" opacity=".55"/><rect x="4" y="52" width="76" height="17" rx="8.5" fill="url(#xhW)"/><circle cx="94" cy="44" r="9" fill="url(#xhP)"/></svg></span>문명<small>2076</small></h1>
-    <div class="sub">세상이 멸망한 지 50년. 다시, 하루가 시작된다.</div></div><div id="xcd" data-xcd></div></div>    <div class="btns"><button class="pri" id="bCont" style="display:none">▶ 이어하기</button><button class="pri" id="bNew">▶ 처음부터 시작</button><span id="loading">불러오는 중…</span><span id="loadbar"><i></i></span></div>
+    <div class="sub">세상이 멸망한 지 50년. 다시, 하루가 시작된다.</div></div><div id="xcd" data-xcd data-santa></div></div>    <div class="btns"><button class="pri" id="bCont" style="display:none">▶ 이어하기</button><button class="pri" id="bNew">▶ 처음부터 시작</button><span id="loading">불러오는 중…</span><span id="loadbar"><i></i></span></div>
     <button id="bHome1k" type="button"><em>NEW</em><b><i class="nX">🎉 문명 팬게임 방문자 1000명 돌파 기념</i><i class="xX">크리스마스 · 방문자 1000명 기념</i></b><span>문명님 집 가기 ▶</span></button>
     <a id="bPlaza" href="plaza.html"><b>광장 가기</b><span>다 같이 놀고, 이야기하고, 영화 보는 곳</span><i aria-hidden="true">▶</i></a>
     <div class="eplabel">에피소드 골라서 시작</div>
@@ -304,7 +304,7 @@ html.xmas body.xdeco .dexT{border-color:rgba(226,184,100,.6)}
     <div class="credit">나레이션 목소리: 타입캐스트(Typecast) AI 성우 「필재」 · 이야기와 설정의 모든 권리는 원작자께 있습니다.</div>
   </div>
 </div>
-<script src="xmas-clock.js?v=1"></script>
+<script src="xmas-clock.js?v=2"></script>
 <div id="pickMsg" role="status">문명님 집으로 가는 중…</div>
 <script>/* 게임 코드를 받는 동안(느린 휴대폰은 10초 넘게) 시작 화면을 눌러도 아무 일이 없어서 여러 번 누르게 되던 것: 누른 버튼을 기억했다가 준비되면 바로 시작한다 */
 (function(){ var $=function(i){return document.getElementById(i);}, S=$('start');
