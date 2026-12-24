@@ -70,8 +70,15 @@ body.big #tags,body.big #joy,body.big .tb,body.big #acts,body.big #emo{display:n
 /* 크리스마스 카운트다운 시계(xmas-clock.js) 자리: 위 가운데, 좁으면 영화 칸 아래 */
 [data-xcd]:empty{display:none!important} #xcdP{position:fixed;z-index:3;left:50%;top:12px;transform:translateX(-50%);--h:32px;display:flex;align-items:center;gap:10px;white-space:nowrap;pointer-events:none} #xcdP .xl{font-size:14px;text-shadow:0 1px 3px #000} body.big #xcdP{display:none}
 @media (max-width:640px){#xcdP{left:14px;top:134px;transform:none;--h:20px;gap:7px} #xcdP .xl{font-size:12px}} @media (max-height:520px){#xcdP{left:14px;top:58px;transform:none;--h:20px;gap:7px} #xcdP .xl{font-size:12px}}
+/* OX 퀴즈 판: 퀴즈 중에는 영화 칸과 시계 자리에 놓는다 */
+#quiz{position:fixed;z-index:4;left:50%;top:60px;transform:translateX(-50%);width:min(440px,calc(100vw - 28px));padding:10px 14px 11px;border-radius:12px;border:2px solid var(--line);background:rgba(16,15,18,.9);text-align:center;pointer-events:none}
+#quiz[hidden]{display:none} #quiz small{display:block;font-size:12px;color:var(--dim)} #quiz b{display:block;font-size:17px;line-height:1.4;margin:3px 0;word-break:keep-all} #quiz p{margin:0;font-size:13px;font-weight:700;color:var(--accent)}
+#quiz[data-at=O]{border-color:#3f7fd6} #quiz[data-at=X]{border-color:#d65548}
+body.quiz #now,body.quiz #xcdP,body.big #quiz{display:none!important}
+@media (max-width:640px){#quiz{top:58px}#quiz b{font-size:15.5px}}
+@media (max-height:520px){#quiz{top:56px;width:min(420px,56vw);padding:6px 12px 7px}#quiz b{font-size:14.5px;margin:1px 0}#quiz small{font-size:11px}#quiz p{font-size:12px}}
 </style>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/","pz/kit":"./plaza-kit.js?v=2","pz/town":"./plaza-town.js?v=3","pz/actor":"./plaza-actor.js?v=2","pz/props":"./plaza-props.js?v=2","pz/studio":"./plaza-studio.js?v=2","pz/shop":"./plaza-shop.js?v=2","pz/wall":"./plaza-wall.js?v=1","pz/booth":"./plaza-booth.js?v=3","pz/sauna":"./plaza-sauna.js?v=3","pz/bath":"./plaza-bath.js?v=1"}}</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/","pz/kit":"./plaza-kit.js?v=2","pz/town":"./plaza-town.js?v=3","pz/actor":"./plaza-actor.js?v=2","pz/props":"./plaza-props.js?v=2","pz/studio":"./plaza-studio.js?v=2","pz/shop":"./plaza-shop.js?v=2","pz/wall":"./plaza-wall.js?v=1","pz/booth":"./plaza-booth.js?v=3","pz/sauna":"./plaza-sauna.js?v=3","pz/bath":"./plaza-bath.js?v=1","pz/quiz":"./plaza-quiz.js?v=1"}}</script>
 </head>
 <body>
 <div id="film"></div>
@@ -79,7 +86,8 @@ body.big #tags,body.big #joy,body.big .tb,body.big #acts,body.big #emo{display:n
 <div id="tags"></div>
 <button id="mark" type="button" hidden><i></i><b></b><span>끄기</span></button>
 <div id="ui" hidden>
-  <div id="top"><button class="pill" id="bOut" type="button">나가기</button><button class="pill" id="cnt" type="button" title="누가 있는지 보기">광장 1 · 1명</button><button class="pill" id="bSnd" type="button"></button><button class="pill" id="bDev" type="button" hidden>제작자 🔨</button></div>
+  <div id="top"><button class="pill" id="bOut" type="button">나가기</button><button class="pill" id="cnt" type="button" title="누가 있는지 보기">광장 1 · 1명</button><button class="pill" id="bSnd" type="button"></button><button class="pill" id="bQuiz" type="button" hidden>OX 퀴즈</button><button class="pill" id="bDev" type="button" hidden>제작자 🔨</button></div>
+  <div id="quiz" role="status" hidden><small></small><b></b><p></p></div>
   <div id="xcdP" data-xcd></div>
   <div id="notice" role="status"><b>공지</b><span id="noticeT"></span></div>
   <div id="now"><small>지금 다 같이 보는 중</small><b id="nowT"></b><small id="nowP"></small>
@@ -113,6 +121,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { CSS3DRenderer, CSS3DObject } from 'three/addons/renderers/CSS3DRenderer.js';
 import { pgeo, sgeo, COL } from 'pz/kit';
 import { town, STALL } from 'pz/town';
+import { quizUI } from 'pz/quiz';
 import { shop, inShop, toW, toL } from 'pz/shop';
 import { sauna, roomAt, moundH, foodMesh, sheepHat, FOOD, PRICE, MART, NAME as BATH, RY as BRY, TV as BTV, toW as bW, toL as bL } from 'pz/sauna';
 
@@ -270,8 +279,8 @@ const SPOT = [['모닥불', -14, 9], ['낚시터', 19.2, -6], ['눈사람', -19.
 const placeOf = o => { if (o.inS) return IN_S[o.inS] || '찜질방'; if (inShop(o.x, o.z)) return '문명네컷 안'; if (Math.abs(o.x) < 9 && o.z < -3 && o.z > -17) return '야외 영화관'; let b = null, d = 7; for (const s of SPOT) { const q = Math.hypot(s[1] - o.x, s[2] - o.z); if (q < d) { d = q; b = s; } } return b ? b[0] + ' 근처' : Math.hypot(o.x, o.z - 8) < 12 ? '광장 가운데' : '광장 둘레'; };
 const farOf = o => Math.round(Math.hypot(o.x - me.x, o.z - me.z));
 /* 게임 제작자가 맨 위, 그다음 나, 나머지는 들어온 차례대로 */
-function pplDraw() { if (!me) return; const L = [...people.values()].sort((a, b) => !!b.dev - !!a.dev || (b === me) - (a === me)), B = $('pplL'), key = L.map(o => o.id).join(); $('pplT').textContent = `광장 ${room}에 있는 사람 ${L.length}명`;
-  if (B.dataset.k !== key) { B.dataset.k = key; B.replaceChildren(...L.map(o => { const li = document.createElement('li'), d = document.createElement('div'), n = document.createElement('b'); li.className = o.dev ? 'dev' : ''; n.textContent = o.name + (o.dev ? ' 🔨' : '') + (o === me ? ' (나)' : ''); d.append(n, document.createElement('small')); li.append(d); if (o !== me) { const t = document.createElement('button'); t.type = 'button'; t.className = 'b'; t.onclick = () => { markId = markId === o.id ? '' : o.id; $('ppl').hidden = true; if (!TOUCH) canvas.focus(); }; li.append(t); } return li; })); }
+function pplDraw() { if (!me) return; const L = [...people.values()].sort((a, b) => !!b.dev - !!a.dev || (b === me) - (a === me)), B = $('pplL'), key = L.map(o => o.id).join() + QZ.host; $('pplT').textContent = `광장 ${room}에 있는 사람 ${L.length}명`;
+  if (B.dataset.k !== key) { B.dataset.k = key; B.replaceChildren(...L.map(o => { const li = document.createElement('li'), d = document.createElement('div'), n = document.createElement('b'); li.className = o.dev ? 'dev' : ''; n.textContent = o.name + (o.dev ? ' 🔨' : '') + (o === me ? ' (나)' : '') + (o.id === QZ.host ? ' · 방장' : ''); d.append(n, document.createElement('small')); li.append(d); if (o !== me) { const t = document.createElement('button'); t.type = 'button'; t.className = 'b'; t.onclick = () => { markId = markId === o.id ? '' : o.id; $('ppl').hidden = true; if (!TOUCH) canvas.focus(); }; li.append(t); } return li; })); }
   L.forEach((o, i) => { const li = B.children[i]; li.querySelector('small').textContent = placeOf(o) + (o === me ? '' : ` · ${farOf(o)}m`); const t = li.querySelector('button'); if (t) t.textContent = markId === o.id ? '표시 끄기' : '위치 보기'; }); }
 $('cnt').onclick = () => { if (!me) return; $('pplL').dataset.k = ''; pplDraw(); $('ppl').hidden = false; }; $('pplX').onclick = () => { $('ppl').hidden = true; if (!TOUCH) canvas.focus(); }; $('ppl').onclick = e => { if (e.target === $('ppl')) $('ppl').hidden = true; }; $('mark').onclick = () => { markId = ''; if (!TOUCH) canvas.focus(); };
 addEventListener('keydown', e => { if (e.code === 'Escape') $('ppl').hidden = $('bye').hidden = true; });
@@ -313,19 +322,21 @@ let ws = null, name = '', joined = false, tries = 0, bye = false, pingT = 0; con
 let devKey = ''; { const m = /[#&]dev=([0-9a-f]{32})/.exec(location.hash); if (m) { store.set('civ2076_plaza_dev', m[1]); history.replaceState(null, '', location.pathname + location.search); } devKey = store.get('civ2076_plaza_dev') || ''; }
 const NO = { closed: '지금은 광장이 닫혀 있어요.', full: '지금은 광장이 모두 꽉 찼어요. 조금 뒤에 다시 와 주세요.', ban: '오늘은 광장에 들어올 수 없어요.', many: '같은 인터넷에서 너무 많이 들어왔어요.' };
 const send = o => { if (ws && ws.readyState === 1) ws.send(JSON.stringify(o)); };
+const QZ = quizUI({ THREE, scene, me: () => me, bot: () => bot, get home() { return BOT; }, send, toast: t => toast(t), note: t => note(t) });
 function connect() { $('go').disabled = true; $('why').textContent = ''; try { ac ||= new (window.AudioContext || window.webkitAudioContext)(); if (ac.state !== 'running') ac.resume(); } catch (e) { } const w = ws = new WebSocket(SERVER); let no = '';
   w.onopen = () => { send({ t: 'join', name, k: ses, dev: devKey, c: myCol, w: myWear }); clearInterval(pingT); pingT = setInterval(() => w.readyState === 1 && w.send('ping'), 25e3); };
   w.onmessage = e => { if (e.data === 'pong') return; const m = JSON.parse(e.data);
     if (m.t === 'no' && joined && (m.why === 'many' || m.why === 'full')) { /* 다시 붙는 중에 자리가 없으면 조금 뒤에 또 해 본다 */ } else if (m.t === 'no') { no = NO[m.why] || '들어갈 수 없어요.'; bye = true; } else if (m.t === 'name') { bye = true; no = m.why; w.close(); }
-    else if (m.t === 'hi') { for (const id of [...people.keys()]) dropP(id); room = m.room; skew = m.now - Date.now(); m.all.forEach(addP); const keep = joined && me ? [me.x, me.z] : null; me = addP(m.me); me.tag.classList.add('me'); if (keep) [me.x, me.z] = keep; BT?.reset(); for (const q of m.bt || []) boothMsg({ ...q, a: 'b' }); setChat(m.chat); playState(m.st); tries = 0; if (!joined) enter(); else note('다시 연결됐어요.'); if (document.hidden) sendAway(); }
+    else if (m.t === 'hi') { for (const id of [...people.keys()]) dropP(id); room = m.room; skew = m.now - Date.now(); m.all.forEach(addP); const keep = joined && me ? [me.x, me.z] : null; me = addP(m.me); me.tag.classList.add('me'); if (keep) [me.x, me.z] = keep; BT?.reset(); for (const q of m.bt || []) boothMsg({ ...q, a: 'b' }); setChat(m.chat); playState(m.st); tries = 0; if (!joined) enter(); else note('다시 연결됐어요.'); if (document.hidden) sendAway(); QZ.hi(m); }
     else if (m.t === 'in') { if (!greet(addP(m.p))) note(`${m.p[1]}님이 왔어요.`); } else if (m.t === 'x') { const p = people.get(m.id); if (p) note(`${p.name}님이 나갔어요.`); dropP(m.id); }
     else if (m.t === 'm') { for (const [id, x, z, r, s] of m.p) { const p = people.get(id); if (p && p !== me) { p.tx = x; p.tz = z; p.r = r; p.ns = s; if (Math.hypot(x - p.x, z - p.z) > 6) { p.x = x; p.z = z; } } } }
     else if (m.t === 'fix') { me.x = m.x; me.z = m.z; } else if (m.t === 'c') { const p = people.get(m.id); if (p && !hidden.has(m.id)) { p.say.textContent = m.text; p.sayT = 4 + m.text.length * .09; line(p, m.text); BT?.chat(p.name, m.text); } }
     else if (m.t === 'k') boothMsg(m);
+    else if (m.t === 'host' || m.t === 'q') QZ.msg(m);
     else if (m.t === 'aw') { const p = people.get(m.id); if (p) setAway(p, m.v); } else if (['b', 'h', 'e', 'u', 'g', 'fire', 'man', 'bell', 'orn', 'film', 'fw', 'note'].includes(m.t)) playMsg(m); else if (m.t === 'say') toast(m.text); else if (m.t === 'chat') { setChat(m.on); note(m.on ? '채팅이 켜졌어요.' : '채팅이 꺼졌어요.'); } };
   w.onclose = () => { if (w !== ws) return; clearInterval(pingT); if (bye || !joined) { back(no || '광장 서버에 연결하지 못했어요. 잠시 뒤에 다시 해 주세요.'); return; } if (!document.hidden && ++tries > 40) { back('연결이 끊겼어요. 다시 들어와 주세요.'); return; } /* 몇 분은 계속 다시 해 본다. 화면이 꺼져 있던 동안은 세지 않는다 */ if (tries === 1) note('연결이 끊겨서 다시 연결하고 있어요.'); clearTimeout(reT); reT = setTimeout(connect, 1000 * clamp(tries, 1, 5)); }; }
 let reT = 0; document.addEventListener('visibilitychange', () => { if (!document.hidden && joined && !bye && ws && ws.readyState === 3) { clearTimeout(reT); connect(); } });
-function back(t) { BT?.close(); bye = false; joined = false; tries = 0; for (const id of [...people.keys()]) dropP(id); me = null; setBig(false); $('ui').hidden = true; $('ppl').hidden = true; $('bye').hidden = true; $('mark').hidden = true; markId = ''; $('enter').hidden = false; $('why').textContent = t; $('go').disabled = false; if (ytOk) yt.pauseVideo(); }
+function back(t) { QZ.reset(); BT?.close(); bye = false; joined = false; tries = 0; for (const id of [...people.keys()]) dropP(id); me = null; setBig(false); $('ui').hidden = true; $('ppl').hidden = true; $('bye').hidden = true; $('mark').hidden = true; markId = ''; $('enter').hidden = false; $('why').textContent = t; $('go').disabled = false; if (ytOk) yt.pauseVideo(); }
 function enter() { joined = true; if (!history.state?.plaza) history.pushState({ plaza: 1 }, ''); $('enter').hidden = true; $('ui').hidden = false; yaw = 0; pitch = .2; note(`광장 ${room}에 들어왔어요. ${TOUCH ? '왼쪽 동그라미로 움직이고, 물건 가까이 가면 단추가 나와요.' : `WASD로 움직이고 Shift로 달려요.${WINTER ? ' 클릭하면 눈을 던져요.' : ''}`}`); if (ytOk) yt.playVideo(); else filmStart(); filmTick(); canvas.focus(); botN = 1.2; botQ.length = 0; tipN = null; greeted.delete(me.name); greet(me); }
 const myCol = (() => { let c = store.get('civ2076_plaza_col'); if (c === null) store.set('civ2076_plaza_col', c = String(Math.floor(Math.random() * COL.length))); return +c; })();
 { const A = ['졸린', '용감한', '배고픈', '느긋한', '반짝이는', '조용한', '씩씩한', '추운', '따뜻한', '신난'], B = ['너구리', '도토리', '눈사람', '멧돼지', '농어', '보리밥', '장작', '부엉이', '돌멩이', '다람쥐']; const pick = a => a[Math.floor(Math.random() * a.length)]; $('dice').onclick = () => { let n; do n = pick(A) + pick(B); while (n.length > 8); $('name').value = n; $('why').textContent = ''; }; }
@@ -531,7 +542,7 @@ function setZone(k) { zone = k; const q = ZONE[k]; if (q) { fireL.position.set(.
 const _off = []; function draw() { if (!SAUNA.st.hide) return renderer.render(scene, camera); const keep = new Set(folk().filter(o => o.inS).map(o => o.g)); keep.add(SAUNA.G); for (const c of scene.children) if (c.visible && !c.isLight && !c.userData.keep && !keep.has(c)) { c.visible = false; _off.push(c); } moon.shadow.needsUpdate = false; renderer.render(scene, camera); for (const c of _off) c.visible = true; _off.length = 0; }
 let nextT = 0; function frame(now) { if (now < nextT - 2) return; nextT = Math.max(nextT + 1000 / 60, now - 5); const raw = clock.getDelta(), dt = Math.min(.05, raw); T += dt; if (BT && (BT.active || BT.over)) { BT.frame(raw); return; } qTick(raw); { /* 그림자는 매번 새로 그리지 않는다: 달은 두 번에 한 번(좋음은 매번) */ fN++; moon.shadow.needsUpdate = fN % (qual ? 2 : 1) === 0; } if (me) move(dt); if (me && emoQ >= 0 && !emoWait()) doEmote(emoQ);
   for (const o of people.values()) { if (o !== me) { const dx = o.tx - o.x, dz = o.tz - o.z, d = Math.hypot(dx, dz), k = Math.min(1, dt * 9); o.x += dx * k; o.z += dz * k; o.s = d > .12 ? (o.ns === 2 ? 2 : 1) : o.ns === 3 ? 3 : 0; } bathWear(o); animP(o, dt); }
-  botTick(dt); const fl = fireLv(); playTick(dt);
+  botTick(dt); QZ.tick(dt); const fl = fireLv(); playTick(dt);
   for (const s of flames) { const u = s.userData, f = (1 + fl * .75) * (.8 + .2 * Math.sin(T * 9 + u.p) + .12 * Math.sin(T * 17 + u.p * 2)); s.position.set(FIRE.x + u.x + Math.sin(T * 5 + u.p) * .04, .3, FIRE.z + u.z); s.scale.set(.95 * f, u.h * f, 1); } fireL.intensity = 19 + fl * 22 + 2.4 * Math.sin(T * 9) + 1.8 * Math.sin(T * 14.3); beam.intensity = 27 + 5 * Math.sin(T * .9) + 3 * Math.sin(T * 2.7);
   if (snow && !SAUNA.st.hide) { const p = snow.geometry.attributes.position, a = p.array; for (let i = 0; i < a.length; i += 3) { a[i + 1] -= dt * (.8 + (i % 7) * .09); a[i] += Math.sin(T * .6 + i) * dt * .22; if (a[i + 1] < 0 || (a[i + 1] < 7.9 && a[i] < -15 && a[i + 2] < -9 && inShop(a[i], a[i + 2], .15)) || (a[i + 1] < 5.6 && a[i] < -5 && a[i + 2] > 11 && a[i + 1] < moundH(...bL(a[i], a[i + 2])))) a[i + 1] = 18; for (const [k, c] of [[0, cam.x], [2, cam.z]]) { const d = a[i + k] - c; if (d > 32) a[i + k] -= 64; else if (d < -32) a[i + k] += 64; } } p.needsUpdate = true; }
   TOWN.tick(dt, me, cam); { const d = SHOP.tick(dt, cam); if (me && d < 24) btLoad(); if (me) BT?.tick(dt, d); }
