@@ -270,7 +270,7 @@ html.xmas body.xdeco .dexT{border-color:rgba(226,184,100,.6)}
 .xcdRow{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px 24px} #xcd{--h:74px} #xcd .xl{display:block;font-size:15px;margin-bottom:8px}
 #xcdN{--h:40px;margin-top:12px} #xcdN .xl{display:block;font-size:13px;margin-bottom:6px}
 #xcdQ{display:flex;align-items:center;gap:7px;margin-top:5px;--h:20px;white-space:nowrap} #xcdQ .xl{font-size:11px;letter-spacing:.02em} #xcdQ .xr>i{margin:0 5px 2px 2px;color:#cfc4b0}
-@media (max-width:640px){.xcdRow{flex-direction:column;align-items:stretch;gap:18px} #xcd{--h:min(64px,16.6vw)} #xcd .xl{font-size:14px;margin-bottom:7px}} @media (max-width:400px){#xcdQ{--h:18px;gap:5px} #xcdQ .xl{font-size:10px;letter-spacing:0} #xcdQ .xr>i{margin:0 3px 2px 1px}} @media (max-width:345px){#xcdQ .xl{display:none}} @media (max-height:520px){#xcdQ{--h:15px;margin-top:3px} html.cdRun #xmasTag,html.cdDone #xmasTag{display:none}} @media (max-height:520px) and (max-width:700px){html.cdRun #inv,html.cdDone #inv{-webkit-line-clamp:3}} @media (max-height:520px) and (min-width:641px){#xcd{--h:54px} #xcd .xl{font-size:13px;margin-bottom:6px}}
+@media (max-width:640px){.xcdRow{flex-direction:column;align-items:stretch;gap:18px} #xcd{--h:min(64px,16.1vw)} #xcd .xl{font-size:14px;margin-bottom:7px}} @media (max-width:400px){#xcdQ{--h:18px;gap:5px} #xcdQ .xl{font-size:10px;letter-spacing:0} #xcdQ .xr>i{margin:0 3px 2px 1px}} @media (max-width:345px){#xcdQ .xl{display:none}} @media (max-height:520px){#xcdQ{--h:15px;margin-top:3px} html.cdRun #xmasTag,html.cdDone #xmasTag{display:none}} @media (max-height:520px) and (max-width:700px){html.cdRun #inv,html.cdDone #inv{-webkit-line-clamp:3}} @media (max-height:520px) and (min-width:641px){#xcd{--h:54px} #xcd .xl{font-size:13px;margin-bottom:6px}}
 </style>
 </head>
 <body class="lobby loading">
@@ -2047,11 +2047,11 @@ Object.assign(S,{
     {cam:close(TG.stoveTop,{dist:1.1,h:.75}),dur:3.6,bar:'물 끓이는 중…',pose:'stand',fn(){potOnStove.visible=true;},up(k){steamK=k*.6;}},
     {cam:close(TG.stoveTop,{dist:1.0,h:.55}),dur:2.6,say:'보글보글, 물이 끓기 시작한다.',up(k){steamK=.6+k*.4;},end(){go('drink');}},
   ]); },
-  drink(){ let from; play([
+  drink(){ let from; const SIP1={f:.3,h:1.0,r:.08,y:-.007,a:.26,g:.095,gy:-.03,two:true}; play([
     {at:[TG.cup,{from:FROM.cup,d:.7},{dist:1.7,h:1.25,ly:1.15}],dur:2.6,say:'벽 나무 지지대에 걸어 둔 굴 껍데기 잔을 꺼낸다.',pose:'reach',fn(){from=cupMesh.position.clone();},up(k){if(k>.4){fly(cupMesh,from,handW(),segK(k,.4,1),.05);cupMesh.scale.setScalar(1.5-.2*segK(k,.4,1));{const q=1-segK(k,.4,1);cupMesh.rotation.set(1.3*q,-.7*q,.12*q);}}}},
     {at:[TG.stoveTop,{from:FROM.stove,d:.62},{dist:1.4,h:1.15}],dur:3.2,say:'끓인 물을 굴 껍데기에 따른다.',pose:'reach',fn(){cupMesh.position.set(-1.95,.92,5.95);cupMesh.rotation.set(0,0,0);burst(1200,'bandpass',.1,1.2);},up(k){const a=V(-2.05,1.02,5.86),b=V(-1.95,.94,5.95);handOn(potOnStove,-.135,.112,0,0);handTo(V(-1.93,.93,6.03),1);potOnStove.rotation.z=-Math.sin(segK(k,0,.25)*Math.PI/2)*.6*(k<.85?1:0);potOnStove.position.set(-2.12+Math.sin(segK(k,0,.25)*Math.PI/2)*.08*(k<.85?1:0),.87,5.82);stream.visible=k>.2&&k<.85;streamBetween(a,b);},end(){stream.visible=false;potOnStove.rotation.z=0;potOnStove.position.set(-2.12,.87,5.82);}},
-    {cam:()=>faceCam({d:1.6,h:1.5,ly:1.35}),dur:2.6,say:'따뜻한 물을 한 모금 마신다.',pose:'mouth',fn(){cupMesh.visible=false;heldShell.visible=true;player.theta+=Math.PI;handIK.forEach(K=>{K.t=-9;K.w=0;K.has=false;});}},
-    {dur:3.8,say:'목구멍을 타고 내려가는 온기가 밤새 굳어 있던 몸을 부드럽게 깨운다.',pose:'stand',end(){heldShell.visible=false;cupMesh.visible=true;cupMesh.scale.setScalar(1.5);cupMesh.position.copy(cupMesh.userData.home);cupMesh.rotation.copy(cupMesh.userData.rot);go('exit');}},
+    {cam:()=>faceCam({d:1.6,h:1.5,ly:1.35}),dur:2.6,say:'따뜻한 물을 한 모금 마신다.',pose:'stand',fn(){cupMesh.scale.setScalar(.8);player.theta+=Math.PI;handIK.forEach(K=>{K.t=-9;K.w=0;K.has=false;});},up(k){sipAt(cupMesh,segK(k,.24,.6),SIP1);}},
+    {dur:3.8,say:'목구멍을 타고 내려가는 온기가 밤새 굳어 있던 몸을 부드럽게 깨운다.',pose:'stand',up(k){sipAt(cupMesh,1-segK(k,.06,.34),SIP1);},end(){heldShell.visible=false;cupMesh.visible=true;cupMesh.scale.setScalar(1.5);cupMesh.position.copy(cupMesh.userData.home);cupMesh.rotation.copy(cupMesh.userData.rot);go('exit');}},
   ],()=>hint('채비를 마치고 밖으로 나가자.',3)); },
   kitchen(){ const src=[]; play([
     {at:[TG.kitchen,{from:FROM.kitchen,d:.85},{dist:1.9,h:1.5}],dur:2.6,bar:'주방 안쪽 수색 중…',pose:'reachLoop',fn(){kitchenBoxes.children.forEach(c=>src.push(wpos(c)));}},
@@ -10235,7 +10235,7 @@ const berry21={bush:[],spots:[[93.6,22.6],[99.4,27],[94.2,11.4],[105.4,14.6],[89
     const B=k===0?26:16, bi=new THREE.InstancedMesh(bg,bm,B); for(let i=0;i<B;i++){ const a=rand()*6.28, r=R(.05,.5); _q.identity(); _s.set(1,1.15,1); _p.set(Math.cos(a)*r,R(.1,.36)*(1-r*.5),Math.sin(a)*r); _m4.compose(_p,_q,_s); bi.setMatrixAt(i,_m4); } g.add(bi); });
   rand=_r; }
 /* 손에 쥔 딸기 한 줌 · 냄비(차 / 거북손 국) · 컵 · 땔감 다발 · 거북손 한 줌 · 무 · 배추절임 통 · 껍질 벗긴 거북손 */
-const it21={};
+const it21={}, SIP21={f:.33,l:-.05,h:.46,r:.043,y:.101,a:.85,g:.062,gy:.05};   /* SIP21: 차·국물 컵을 드는 자리와 입에 대는 모양 */
 { const _r=rand; rand=mulberry32(21600); const bm=std({color:0xb0141c,roughness:.35,emissive:0x2a0004});
   it21.berries=new THREE.Group(); for(let i=0;i<8;i++){ const b=new THREE.Mesh(new THREE.SphereGeometry(.022,8,6),bm); b.position.set(R(-.03,.03),R(0,.03),R(-.03,.03)); it21.berries.add(b); } it21.berries.visible=false; scene.add(it21.berries);
   it21.pot=makePot(.15,.13,false); scene.add(it21.pot); it21.pot.visible=false; const brt=new THREE.Mesh(new THREE.CircleGeometry(.145,22),std({color:0xc87a7a,roughness:.08,metalness:.1,transparent:true,opacity:.88})); brt.rotation.x=-Math.PI/2; brt.position.y=.1; it21.pot.add(brt); it21.broth=brt;
@@ -10421,7 +10421,7 @@ function introEP21(){
 Object.assign(S,{
   /* 멍석딸기 차 · 먼 바다 · 연구원들에게 인사 · 부산항대교로 */
   e21_tea(){ const F=fireG21(), B0=berry21.spots[0], BP=VQ20('G',B0[0],B0[1]), SE=VQ20('G',JGP.SEAT[0],JGP.SEAT[1]), thS=angTo18(SE,W20('G',160,0,120)), POT=F.clone().add(V(0,.3,0)), LAB=VQ20('G',JGP.LAB[0],JGP.LAB[1]);
-    const cupHold=(b=0)=>{ const h=atH19(.22+.08*(1-b),-.08,.82+.12*b); it21.cup.visible=true; it21.cup.position.copy(h).add(V(0,-.06,0)); it21.cup.rotation.set(0,0,0); handTo(h,1); return h; };
+    const cupHold=(b=0)=>sipAt(it21.cup,b,SIP21);
     play(L19([
     {cam:[GQ21('G',B0[0]+2.4,1.2,B0[1]+2.2),GQ21('G',B0[0]+.4,.4,B0[1]+.3),GQ21('G',B0[0]+2.2,1.15,B0[1]+2.0),GQ21('G',B0[0]+.4,.4,B0[1]+.3)],cut:true,say:"반가운 마음에 한 줌 따서, 불 위에 올린 냄비에 물과 함께 넣는다.",xd:2.4,pose:'crouch',fn(){ const p=VQ20('G',B0[0]+.95,B0[1]+.7); put7(p.x,p.z,angTo18(p,BP)); this._f=0; it21.potBer.visible=false; it21.potSoup.visible=false; it21.broth.material.color.setHex(0x8aa0a4); },
       up(k){ if(k<.45){ handTo(GQ21('G',B0[0]+.25+.08*Math.sin(seq.t*3),.28,B0[1]+.25),1); if(k>.12){ it21.berries.visible=true; it21.berries.position.copy(atH19(.3,-.1,.55)); } return; }
@@ -10430,7 +10430,7 @@ Object.assign(S,{
         const e=ease(segK(k,.55,.85)), hp=atH19(.3,-.1,.6).lerp(POT.clone().add(V(0,.25,0)),e); it21.berries.position.copy(hp); handTo(hp,1);
         if(k>.86){ it21.berries.visible=false; it21.potBer.visible=true; it21.broth.material.color.setHex(0xc87a7a); } },
       end(){ f21.sub='lit'; it21.berries.visible=false; it21.potBer.visible=true; it21.broth.material.color.setHex(0xc87a7a); }},
-    {cam:()=>faceCam({d:1.45,h:.95,ly:.78,a:.7}),cut:true,say:"따뜻하게 우러난 차를 조금씩 마시니, 굳었던 몸에 온기가 돈다.",xd:1.2,pose:'sitEat',fn(){ f21.sub='lit'; fireAt21(F,.55); it21.pot.visible=true; it21.pot.position.copy(POT); put7(SE.x,SE.z,thS); },up(){ const b=Math.max(0,Math.sin(seq.t*.9))**3; cupHold(b); steamAt17([it21.cup.position.clone().add(V(0,.14,0)),POT.clone().add(V(0,.2,0))],.45); }},
+    {cam:()=>faceCam({d:1.45,h:.95,ly:.78,a:.7}),cut:true,say:"따뜻하게 우러난 차를 조금씩 마시니, 굳었던 몸에 온기가 돈다.",xd:1.2,pose:'sitEat',fn(){ f21.sub='lit'; fireAt21(F,.55); it21.pot.visible=true; it21.pot.position.copy(POT); put7(SE.x,SE.z,thS); },up(){ cupHold(sipT(seq.t)); steamAt17([it21.cup.position.clone().add(V(0,.14,0)),POT.clone().add(V(0,.2,0))],.45); }},
     {cam:back21(1.8,.5,1.25,14,.3),cut:true,say:"잿빛 안개에 잠긴 먼 바다를 한참 동안 내려다본다.",xd:1,pose:'sitEat',up(){ cupHold(0); }},
     {cam:()=>faceCam({d:1.4,h:.9,ly:.8,a:-.55}),cut:true,say:"저 바다 너머로 나아가야 할지 밤새 고민했지만, 끝내 시원한 답은 찾지 못했다.",xd:1,pose:'sitEat',up(){ cupHold(0); steamAt17([it21.cup.position.clone().add(V(0,.14,0))],.3); }},
     {cam:()=>faceCam({d:1.9,h:1.5,ly:1.4,a:.4}),cut:true,say:"그래서 우선은 두 눈으로 직접 확인해 보기로 한다.",xd:.6,pose:'stand',fn(){ it21.cup.visible=false; const p=VQ20('G',JGP.SEAT[0]+.4,JGP.SEAT[1]-.6); put7(p.x,p.z,thS); }},
@@ -10591,9 +10591,9 @@ Object.assign(S,{
       up(k){ const t=seq.t; if(k<.45){ handTo(F.clone().add(V(.1*Math.sin(t*3),.12,.1*Math.cos(t*3))),1); if(Math.random()<.05) clack(); } else { bfTarget=Math.min(.55,(k-.45)*1.4); if(!this._s){ this._s=1; burst(900,'bandpass',.06,.3); } handTo(POT.clone().add(V(0,.22,0)),1); if(k>.7){ it21.potSoup.visible=true; it21.potSoup.children.forEach((c,i)=>c.visible=i>=13); } } },end(){ f21.sub='lit'; bfTarget=.55; }},
     {cam:[Q20('I',604.9,.85,-6.9),Q20('I',606.0,.12,-6.45),Q20('I',605.0,.82,-6.95),Q20('I',606.0,.1,-6.45)],cut:true,say:"챙겨 온 무를 얇게 썰어 넣고, 소금 대신 간을 맞춰 줄 배추절임도 조금 보태 한소끔 푹 끓인다.",xd:1.6,pose:'crouch',fn(){ f21.sub='lit'; fireAt21(F,.55); it21.board.visible=true; it21.board.position.copy(BD); it21.board.rotation.set(0,.3,0); it21.radish.visible=true; it21.radish.position.copy(BD).add(V(.05,.05,0)); it21.kimchi.visible=true; it21.kimchi.position.copy(Q20('I',605.6,0,-7.2)); const p=VQ20('I',606.3,-7.1); put7(p.x,p.z,angTo18(p,VQ20('I',606.0,-6.4))); },
       up(k){ const b=Math.abs(Math.sin(seq.t*7)), h=BD.clone().add(V(-.03,.08+.06*b,0)); it21.knife.visible=k<.6; it21.knife.position.copy(h); it21.knife.rotation.set(0,player.theta+Math.PI/2,-.2); handTo(h,1); if(k<.6&&b<.15&&Math.random()<.3) clack(); if(k>=.6){ it21.radish.visible=false; it21.knife.visible=false; it21.potSoup.children.forEach(c=>c.visible=true); handTo(POT.clone().add(V(0,.3,0)),1); steamAt17([POT.clone().add(V(0,.2,0))],.6); } }},
-    {cam:[Q20('I',607.0,.9,-6.4),Q20('I',606.6,.55,-7.2),Q20('I',606.9,.88,-6.5),Q20('I',606.6,.55,-7.2)],cut:true,say:"뜨겁게 익은 거북손을 건져 거친 껍질을 벗기자, 그 안에서 뽀얀 속살이 드러난다.",xd:1.4,pose:'crouch',fn(){ it21.board.visible=false; it21.kimchi.visible=false; },up(k){ const h=atH19(.32,-.08,.72); it21.flesh.visible=true; it21.flesh.position.copy(h); it21.flesh.rotation.set(0,0,0); it21.flesh.children[1].visible=k<.55; handTo(h,1); steamAt17([h.clone().add(V(0,.06,0)),POT.clone().add(V(0,.2,0))],.4); }},
-    {cam:()=>faceCam({d:1.4,h:.95,ly:.82,a:.6}),cut:true,say:"김을 식혀 한 입 베어 물자, 쫄깃하게 씹히는 맛과 함께 은은한 바다의 단맛이 배어 나온다.",xd:1,pose:'sitEat',fn(){ put7(SE.x,SE.z,thS); it21.flesh.children[1].visible=false; },up(k){ const b=Math.max(0,Math.sin(seq.t*1.1))**4, h=atH19(.24+.08*(1-b),-.06,.78+.16*b); it21.flesh.visible=true; it21.flesh.position.copy(h); handTo(h,1); }},
-    {cam:()=>faceCam({d:1.5,h:.95,ly:.85,a:-.6}),cut:true,say:"개운하게 우러난 국물까지 들이켜니, 차갑게 식었던 몸이 금세 따뜻하게 풀린다.",xd:1,pose:'sitEat',fn(){ it21.flesh.visible=false; it21.cupTea.material.color.setHex(0xd8d2c0); },up(){ const b=Math.max(0,Math.sin(seq.t*.9))**3, h=atH19(.22+.08*(1-b),-.08,.82+.12*b); it21.cup.visible=true; it21.cup.position.copy(h).add(V(0,-.06,0)); handTo(h,1); steamAt17([it21.cup.position.clone().add(V(0,.14,0))],.4); }},
+    {cam:[Q20('I',607.0,.9,-6.4),Q20('I',606.6,.55,-7.2),Q20('I',606.9,.88,-6.5),Q20('I',606.6,.55,-7.2)],cut:true,say:"뜨겁게 익은 거북손을 건져 거친 껍질을 벗기자, 그 안에서 뽀얀 속살이 드러난다.",xd:1.4,pose:'crouch',fn(){ it21.board.visible=false; it21.kimchi.visible=false; },up(k){ const h=atH19(.32,-.08,.72); it21.flesh.visible=true; it21.flesh.position.copy(h); it21.flesh.rotation.set(0,0,0); it21.flesh.children[1].visible=k<.55; grabAt(h,1); steamAt17([h.clone().add(V(0,.06,0)),POT.clone().add(V(0,.2,0))],.4); }},
+    {cam:()=>faceCam({d:1.4,h:.95,ly:.82,a:.6}),cut:true,say:"김을 식혀 한 입 베어 물자, 쫄깃하게 씹히는 맛과 함께 은은한 바다의 단맛이 배어 나온다.",xd:1,pose:'sitEat',fn(){ put7(SE.x,SE.z,thS); it21.flesh.children[1].visible=false; handIK[1].gt=-9; },up(k){ const b=sipT(seq.t), h=atH19(.32,-.06,.5).lerp(mouthP(.025,-.01),ease(b)); it21.flesh.visible=true; it21.flesh.position.copy(h); grabAt(h,1,true); }},
+    {cam:()=>faceCam({d:1.5,h:.95,ly:.85,a:-.6}),cut:true,say:"개운하게 우러난 국물까지 들이켜니, 차갑게 식었던 몸이 금세 따뜻하게 풀린다.",xd:1,pose:'sitEat',fn(){ it21.flesh.visible=false; it21.cupTea.material.color.setHex(0xd8d2c0); },up(){ sipAt(it21.cup,sipT(seq.t),SIP21); steamAt17([it21.cup.position.clone().add(V(0,.14,0))],.4); }},
     ]),()=>{ it21.cup.visible=false; it21.cupTea.material.color.setHex(0xc06a6a); f21.sub=''; go('e21_night'); hint('요트로 돌아가 선실 지붕에 앉아 보자.',3.5); }); },
   /* 어둠 · 선실 지붕 · 무너진 아파트와 끊어진 대교 · 크루즈선의 그림자 · 53년 */
   e21_night(){ const CR=mar21.cruise.position, roof=()=>{ y21.mode='roof'; y21.pin=null; putY21(.1,-.4,-.785); };
@@ -10808,6 +10808,17 @@ function handTo(p,i=-1){
   const K=handIK[i]; K.frame=time; K.tgt.copy(p); K.t=time; K.auto=false; return i;
 }
 function handOn(o,x=0,y=0,z=0,i=-1){o.updateWorldMatrix(true,false);return handTo(o.localToWorld(_ikw.set(x,y,z)),i);}
+/* 마시기: 월드에 놓인 잔(cup)을 b=0이면 가슴 앞에 똑바로 들고, b=1이면 얼굴 쪽 테두리를 입에 대고 기울인다. 손도 함께 잔 옆을 잡는다. up(k)에서 매번 부른다.
+   o: f·l·h 들고 있을 때 자리(앞·왼쪽·높이), r 테두리까지 반지름, y 테두리 높이, a 기울기, g 손이 닿는 옆 거리, gy 손 높이, two 두 손으로 받치기 */
+let sipV=0;
+function grabAt(p,i=1,down=false){ const K=handIK[i]; handTo(p,i); if(time-(K.gt??-9)>.3){ K.pos.copy(K.tgt); K.w=1; K.has=false; K.snap=true; } K.gt=time; if(down) K.sip=time; }   /* 이미 들고 있는 물건: 처음 부를 때 손이 바로 그 자리에 있다(뒤늦게 따라오지 않는다). down: 팔꿈치를 아래로 */
+function mouthP(out=0,up=0){ char.head.updateWorldMatrix(true,false); return char.head.localToWorld(V(0,.042+up,.209+out)); }   /* 입 자리(얼굴이 없는 둥근 머리의 앞 아래쪽). 잰 값: 높이 .04에서 앞 표면 .212, .08에서 .233 */
+function sipAt(cup,b,o){ const t=player.theta, F=V(Math.sin(t),0,Math.cos(t)), L=V(Math.cos(t),0,-Math.sin(t)), e=ease(clamp(b,0,1)), a=o.a*ease(clamp((b-.5)/.5,0,1)), ca=Math.cos(a), sa=Math.sin(a), u=V(0,ca,0).addScaledVector(F,-sa);
+  const p=player.pos.clone().addScaledVector(F,o.f).addScaledVector(L,o.l||0); p.y=player.y+o.h; const m=mouthP().addScaledVector(F,o.r*ca+o.y*sa); m.y+=o.r*sa-o.y*ca; p.lerp(m,e);
+  cup.visible=true; cup.position.copy(p); cup.quaternion.setFromAxisAngle(L.clone().negate(),a).multiply(new THREE.Quaternion().setFromAxisAngle(V(0,1,0),t));
+  p.addScaledVector(u,o.gy); { const d=time-(o.pt??-9), q=p.clone(); if(d>0&&d<.12) p.addScaledVector(q.clone().sub(o.pp).clampLength(0,d*1.2),1/(14*d)); o.pt=time; o.pp=q; }   /* 손은 목표를 조금 늦게 따라가므로 그만큼 앞을 알려 준다 */
+  grabAt(p.clone().addScaledVector(L,-o.g),1,true); if(o.two) grabAt(p.clone().addScaledVector(L,o.g),0,true); sipV=e; }
+const sipT=t=>{ t%=4.6; return t<2.4?clamp((t-.35)/1,0,1):1-clamp((t-2.6)/1,0,1); };   /* 한 모금씩 여러 번: 1초 들고, 1.3초쯤 머물고, 1초 내린다 */
 function solveArm(i,w,dt=1/60){
   const c=char,K=handIK[i],ua=c.ua[i],fa=c.fa[i],L1=fa.position.length(),L2=c.hd[i].position.length()+.07;
   const d=c.chest.worldToLocal(_ikd.copy(K.pos)).sub(ua.position); let dist=d.length(); if(dist<1e-4)return;
@@ -10815,13 +10826,14 @@ function solveArm(i,w,dt=1/60){
   _ikn.copy(d).divideScalar(dist); dist=clamp(dist,Math.abs(L1-L2)+.03,reach*.99);
   const th=Math.PI-Math.acos(clamp((L1*L1+L2*L2-dist*dist)/(2*L1*L2),-1,1)); // 팔꿈치 굽힘
   const cy=-L1-L2*Math.cos(th),cz=L2*Math.sin(th),cl=Math.hypot(cy,cz);
-  c.chest.getWorldQuaternion(_ikq3).invert().multiply(c.root.quaternion); _ikb.set(i===0?.55:-.55,-.45,-1).applyQuaternion(_ikq3); _ikb.addScaledVector(_ikn,-_ikb.dot(_ikn)); if(_ikb.lengthSq()<1e-8)_ikb.set(i===0?1:-1,0,0); _ikb.normalize(); /* 몸 기준 뒤·아래·바깥 */
+  c.chest.getWorldQuaternion(_ikq3).invert().multiply(c.root.quaternion); { const sd=i===0?1:-1, q=K.sk=(K.sk||0)+((time-(K.sip??-9)<.3?1:0)-(K.sk||0))*Math.min(1,dt*7); _ikb.set((.55-.27*q)*sd,-.45-.65*q,-1+.5*q); } _ikb.applyQuaternion(_ikq3);   /* 마실 때는 팔꿈치를 아래로 */ _ikb.addScaledVector(_ikn,-_ikb.dot(_ikn)); if(_ikb.lengthSq()<1e-8)_ikb.set(i===0?1:-1,0,0); _ikb.normalize(); /* 몸 기준 뒤·아래·바깥 */
   if(!K.has||!K.b){K.b=(K.b||new THREE.Vector3()).copy(_ikb);} else { _ikb2.copy(K.b).addScaledVector(_ikn,-K.b.dot(_ikn)); if(_ikb2.lengthSq()>1e-8){ _ikb2.normalize(); const cs=clamp(_ikb2.dot(_ikb),-1,1), ag=Math.acos(cs), mx=4*dt; /* 팔꿈치 방향은 초당 4라디안까지만 */
       if(ag>mx){ _ikx.copy(_ikb).addScaledVector(_ikb2,-cs); if(_ikx.lengthSq()<1e-8)_ikx.crossVectors(_ikn,_ikb2); _ikx.normalize(); _ikb.copy(_ikb2).multiplyScalar(Math.cos(mx)).addScaledVector(_ikx,Math.sin(mx)).normalize(); } } K.b.copy(_ikb); } // 팔꿈치가 빠지는 쪽: 뒤·아래·바깥
   _ikx.crossVectors(_ikn,_ikb); _ikm.makeBasis(_ikx,_ikn,_ikb);
   _ikl.makeBasis(_ikx.set(1,0,0),_ikd.set(0,cy/cl,cz/cl),_ikg.set(0,-cz/cl,cy/cl)); _ikm.multiply(_ikl.transpose());
   _ikq.setFromRotationMatrix(_ikm); _ikq2.copy(ua.quaternion).slerp(_ikq,w); const fx=fa.rotation.x+(-th-fa.rotation.x)*w;
   if(!K.has){K.q=K.q||new THREE.Quaternion();K.q.copy(ua.quaternion);K.fx=fa.rotation.x;K.has=true;} // 따라가기를 시작할 때는 지금 자세에서 출발
+  if(K.snap){ K.q.copy(_ikq2); K.fx=fx; K.snap=false; }
   K.q.rotateTowards(_ikq2,9*dt); K.fx+=clamp(fx-K.fx,-9*dt,9*dt); ua.quaternion.copy(K.q); fa.rotation.set(K.fx,0,0);
 }
 function animateChar(dt){
@@ -10888,6 +10900,7 @@ function animateChar(dt){
   if(pz==='thresh'){const v=thr17;T.hipsY=.86-.06*v;T.th=[-.35,.15];T.sh=[.45,.2];T.spine=.08+.5*v;T.neckX=.1+.15*v;T.ua=[-2.6+1.9*v,-2.6+1.9*v];T.fa=[-.4,-.4];T.uaZ=[-.12,.12];}
   if(pz==='pourHigh'){T.ua=[-1.25,-1.25];T.fa=[-1.0,-1.0];T.uaZ=[-.12,.12];T.spine=.04;T.neckX=.12;}
   if(pz==='chuckle'){const c=Math.abs(Math.sin(time*15))*Math.max(0,Math.sin(time*1.9));T.spine=.12+c*.08;T.neckX=.15+c*.08;}
+  if(sipV>0){ T.neckX-=.1*sipV; sipV=0; }   /* 마실 때 고개를 살짝 젖힌다 */
   // 손이 물건에 닿지 않으면 닿을 때까지 조금씩 더: 낮은 곳은 쪼그려 앉고, 그 밖에는 상체를 숙인다
   if(armAny){armAssist=clamp(armAssist+clamp(Math.abs(armOver)<.02?0:armOver*8,-1.5,2.6)*dt,0,2);armLowK+=(armLow-armLowK)*Math.min(1,dt*6);}else armAssist*=1-Math.min(1,dt*3);
   armAny=0; armOver=-1;
