@@ -67,6 +67,9 @@ body.big #tags,body.big #joy,body.big .tb,body.big #acts,body.big #emo{display:n
 .box .fan{margin-top:14px;font-size:11.5px;color:#9b9486} .box a{color:var(--dim)}
 @media (max-width:640px){#notice{top:150px}#top{gap:5px;flex-wrap:nowrap}#top .pill{padding:8px 10px;font-size:12px}#now{top:58px;left:14px;padding:6px 10px;width:auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap}#now small{display:none}#now b{font-size:12px;margin:0;flex:1 1 100%}#now .r{margin:0;flex:1;flex-wrap:nowrap}body.big #now{left:auto}#now button,#now a{padding:6px 9px;font-size:12px}}
 @media (max-height:520px){#now{top:14px;padding:6px 10px;width:auto;max-width:360px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}#now small{display:none}#now b{font-size:12px;margin:0;flex:1 1 100%}#now .r{margin:0;flex:1;flex-wrap:nowrap}#now button,#now a{padding:6px 9px;font-size:12px}.touch #log{bottom:66px;left:150px;width:34vw;max-height:30vh}.touch #say{left:150px;width:42vw}.touch #joy{bottom:20px}#bThrow,#bHi{bottom:20px}#bRun{bottom:92px}.touch #acts{bottom:166px}.touch #emo{bottom:90px}#notice{top:14px}.box{padding:16px 18px}}
+/* 크리스마스 카운트다운 시계(xmas-clock.js) 자리: 위 가운데, 좁으면 영화 칸 아래 */
+[data-xcd]:empty{display:none!important} #xcdP{position:fixed;z-index:3;left:50%;top:12px;transform:translateX(-50%);--h:32px;display:flex;align-items:center;gap:10px;white-space:nowrap;pointer-events:none} #xcdP .xl{font-size:14px;text-shadow:0 1px 3px #000} body.big #xcdP{display:none}
+@media (max-width:640px){#xcdP{left:14px;top:134px;transform:none;--h:20px;gap:7px} #xcdP .xl{font-size:12px}} @media (max-height:520px){#xcdP{left:14px;top:58px;transform:none;--h:20px;gap:7px} #xcdP .xl{font-size:12px}}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/","pz/kit":"./plaza-kit.js?v=2","pz/town":"./plaza-town.js?v=3","pz/actor":"./plaza-actor.js?v=2","pz/props":"./plaza-props.js?v=2","pz/studio":"./plaza-studio.js?v=2","pz/shop":"./plaza-shop.js?v=2","pz/wall":"./plaza-wall.js?v=1","pz/booth":"./plaza-booth.js?v=3","pz/sauna":"./plaza-sauna.js?v=3","pz/bath":"./plaza-bath.js?v=1"}}</script>
 </head>
@@ -77,6 +80,7 @@ body.big #tags,body.big #joy,body.big .tb,body.big #acts,body.big #emo{display:n
 <button id="mark" type="button" hidden><i></i><b></b><span>끄기</span></button>
 <div id="ui" hidden>
   <div id="top"><button class="pill" id="bOut" type="button">나가기</button><button class="pill" id="cnt" type="button" title="누가 있는지 보기">광장 1 · 1명</button><button class="pill" id="bSnd" type="button"></button><button class="pill" id="bDev" type="button" hidden>제작자 🔨</button></div>
+  <div id="xcdP" data-xcd></div>
   <div id="notice" role="status"><b>공지</b><span id="noticeT"></span></div>
   <div id="now"><small>지금 다 같이 보는 중</small><b id="nowT"></b><small id="nowP"></small>
     <div class="r"><button class="pill" id="play" type="button" hidden>영화 켜기</button><button class="pill" id="bBig" type="button">크게 보기</button><input id="vol" type="range" min="0" max="100" aria-label="영화 소리 크기"><a class="pill" href="https://chzzk.naver.com/79dded36cef45059deda74f7f4a1b18d" target="_blank" rel="noopener">치지직 채널</a></div></div>
@@ -86,6 +90,7 @@ body.big #tags,body.big #joy,body.big .tb,body.big #acts,body.big #emo{display:n
   <div id="joy"><i></i></div><button class="tb" id="bRun" type="button">달리기</button><button class="tb" id="bHi" type="button">표정</button><button class="tb" id="bThrow" type="button">던지기</button>
 </div>
 <div id="toast" role="status"></div>
+<script src="xmas-clock.js?v=1"></script>
 <div class="scr" id="enter"><form class="box" id="join" autocomplete="off">
   <h1>광장</h1><p>흰 기둥이 되어 돌아다니면서 이야기하고, 야외 영화관에서 문명 영상을 다 같이 봐요. 문명네컷 사진관이랑 「석빙고 24시 찜질방」도 있어요.</p>
   <label for="name">광장에서 쓸 이름 (2~8글자)</label><div class="r"><input id="name" maxlength="8" required><button class="b" id="dice" type="button">추천</button></div>
