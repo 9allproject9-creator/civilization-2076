@@ -21,7 +21,23 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
 (function () {
   var app = function(s){var u=navigator.userAgent,q=/[?&]turn=([01])/.exec(s);if(q)return q[1]==='1';if(!(matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<600)||navigator.standalone)return false;return /NAVER\(|CHZZK|KAKAOTALK|DaumApps|Instagram|FBA[NV]|Line\//i.test(u)||/Android/.test(u)&&/; wv\)|Version\/4\.0/.test(u)||/iPhone|iPod/.test(u)&&!/Version\/.*Safari\/|CriOS|FxiOS|EdgiOS|OPT\/|OPiOS|Whale/.test(u);};
   var box = document.getElementById('box'), Q = new URLSearchParams(location.search), s = Q.get('s') || '', url = (Q.get('p') === 'plaza' ? 'plaza.html' : './') + (s ? '?' + s : '') + location.hash;
-  if (!app('?' + s)) { location.replace(url); return; }
+  var dir = location.pathname.replace(/[^\/]*$/, ''), page = Q.get('p') === 'plaza' ? 'plaza' : 'index';
+  var frame = function () { var g = document.createElement('iframe'); g.id = 'g'; g.title = '문명: 2076'; g.allow = 'autoplay; fullscreen; web-share; clipboard-write; encrypted-media; picture-in-picture; accelerometer; gyroscope'; g.src = url; return g; };
+  if (!app('?' + s)) {
+    if (!/(?:^|&)fs=1(?:&|$)/.test(s)) { location.replace(url); return; }
+    /* 앱에서 크롬으로 넘어온 사람: 게임을 이 화면 안에 두고 첫 터치에 전체화면. 안에서 광장↔본편을 오가도 전체화면이 안 풀린다. 전체화면은 누르는 순간에만 켤 수 있어서 누르기 없이는 못 한다 */
+    var g = frame(), done = false; box.style.width = box.style.height = '100%';
+    var full = function (e) { var d = document.documentElement, ua = navigator.userActivation; if (ua && !ua.isActive) return; /* 브라우저가 누름을 인정하는 때에만(안쪽 화면에서는 click 때) */ if (done || e.pointerType === 'mouse' || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName) || !d.requestFullscreen) return; done = true; var p = d.requestFullscreen({ navigationUI: 'hide' }); if (p && p.catch) p.catch(function () { done = false; }); };
+    /* 게임이 다 받아지기 전부터, 안에서 다른 화면으로 옮겨 가도 듣도록 0.3초마다 다시 건다(같은 화면에는 한 번만 걸린다) */
+    setInterval(function () { try { if (!done) ['pointerup', 'touchend', 'click'].forEach(function (n) { g.contentWindow.addEventListener(n, full, true); }); } catch (e) { } }, 300);
+    box.appendChild(g); if (location.hash) history.replaceState(null, '', location.pathname + location.search); return;
+  }
+  /* 앱 안이면 누르지 않아도 휴대폰의 브라우저(갤럭시는 크롬, 아이폰은 사파리)로 넘겨 본다. 숨긴 칸으로 시도해서 앱이 막으면 아무 일 없이 여기서 계속한다. 제작자 열쇠(#)가 붙은 주소는 밖으로 넘기지 않는다 */
+  (function () { try { if (sessionStorage.getItem('civ2076_out')) return; sessionStorage.setItem('civ2076_out', '1'); } catch (e) { } if (location.hash) return;
+    var u = navigator.userAgent, q = new URLSearchParams(s), out = ''; q.delete('turn');
+    if (/Android/i.test(u)) { q.set('fs', '1'); out = 'intent://' + location.host + dir + 'turn.html?p=' + page + '&s=' + encodeURIComponent(q.toString()) + '#Intent;scheme=' + location.protocol.slice(0, -1) + ';package=com.android.chrome;end'; }
+    else if (/iPhone|iPod/.test(u)) { q = q.toString(); out = 'x-safari-' + location.protocol + '//' + location.host + dir + (page === 'plaza' ? 'plaza.html' : '') + (q ? '?' + q : ''); }
+    if (!out) return; var f = document.createElement('iframe'); f.id = 'out'; f.hidden = true; f.src = out; document.body.appendChild(f); })();
   var now = 0, want = 0, wt = 0, typing = false, tt = 0, native = false, asked = false; /* now: 0 세로, 1 게임 위쪽이 휴대폰 오른쪽, -1 왼쪽 */
   var wide = function () { if (innerWidth <= innerHeight) return false; var o = window.orientation; return o === 90 || o === -90 || /^landscape/.test((screen.orientation || {}).type || ''); };
   function fit() { if (wide()) { native = true; now = 0; } var W = innerWidth, H = innerHeight, r = now && H > W && !typing, b = box.style; b.width = (r ? H : W) + 'px'; b.height = (r ? W : H) + 'px'; b.transform = !r ? 'none' : now > 0 ? 'translateX(' + W + 'px) rotate(90deg)' : 'translateY(' + H + 'px) rotate(-90deg)'; }
@@ -31,7 +47,7 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
   addEventListener('deviceorientation', function (e) { if (native || e.beta == null || e.gamma == null) return; var R = Math.PI / 180, u = -Math.cos(e.beta * R) * Math.sin(e.gamma * R), v = Math.sin(e.beta * R), a = Math.abs(u), b = Math.abs(v), n = a > .45 && a > b * 1.6 ? (u > 0 ? 1 : -1) : v > .35 && b > a * 1.6 ? 0 : now;
     if (n !== want) { want = n; clearTimeout(wt); wt = setTimeout(function () { if (want !== now && !native) { now = want; fit(); } }, 400); } });
   addEventListener('resize', fit); addEventListener('orientationchange', function () { fit(); setTimeout(fit, 300); });
-  var g = document.createElement('iframe'); g.id = 'g'; g.title = '문명: 2076'; g.allow = 'autoplay; fullscreen; web-share; clipboard-write; encrypted-media; picture-in-picture; accelerometer; gyroscope'; g.src = url; fit(); box.appendChild(g); if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+  var g = frame(); fit(); box.appendChild(g); if (location.hash) history.replaceState(null, '', location.pathname + location.search);
 })();
 </script>
 </body>
