@@ -65,9 +65,11 @@ export class Studio { constructor(o = {}) { const R = this.R = new THREE.WebGLRe
   /* 화면 크기. 저사양에서는 작게 그려서 늘린다 */
   size(w, h, pr = 1) { if (this.sw === w && this.sh === h && this.pr === pr) return; this.sw = w; this.sh = h; this.pr = pr; this.R.setPixelRatio(pr); this.R.setSize(w, h, false); }
   draw() { this.R.render(this.S, this.cam); }
+  /* 아직 안 올린 그림을 조금씩 그래픽카드에 올린다. 다 올렸으면 false */
+  warm() { const U = this.up ||= new Set(), a = performance.now(); for (; ;) { let t = null; this.S.traverseVisible(o => { if (t || !o.isMesh) return; for (const m of [].concat(o.material)) for (const q of [m.map, m.normalMap]) if (q && !U.has(q)) { t = q; return; } }); if (!t) return false; U.add(t); this.R.initTexture(t); if (performance.now() - a > 5) return true; } }
   live(st, asp, dt) { this.t += dt; this.set(st, asp, Math.min(.9, dt * 11)); this.draw(); }
   /* 컷 하나를 찍어서 캔버스로 */
-  shot(st, w, h) { const o = [this.sw, this.sh, this.pr], cp = this.cp?.clone(), ct = this.ct?.clone(); this.size(w, h, 1); this.set(st, w / h, 1); this.draw(); const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(this.el, 0, 0); if (o[0]) this.size(...o); if (cp) { this.cp.copy(cp); this.ct.copy(ct); } return c; } }
+  shot(st, w, h, keep) { /* keep: 뒤이어 또 찍으니 화면 크기를 되돌리지 않는다 */ const o = [this.sw, this.sh, this.pr], cp = this.cp?.clone(), ct = this.ct?.clone(); this.size(w, h, 1); this.set(st, w / h, 1); this.draw(); const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(this.el, 0, 0); if (o[0] && !keep) this.size(...o); if (cp) { this.cp.copy(cp); this.ct.copy(ct); } return c; } }
 const _v = V(), _t = V();
 
 /* ================= 네컷 만들기 =================
