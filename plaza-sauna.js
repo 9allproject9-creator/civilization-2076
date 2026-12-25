@@ -1,17 +1,17 @@
-/* 문명: 2076 광장 – 석빙고 24시 찜질방(자리, 겉모습, 부딪힘, 카메라, 먹을 것 모양). 안쪽은 plaza-bath.js.
-   좌표는 문 쪽이 +z. 매점 자리 MART는 서버 plaza/src/play.js의 P.mart와 같아야 한다 */
+/* 문명: 2076 광장 – 석빙고 24시 찜질방(자리, 겉모습, 부딪힘, 카메라, 먹을 것 모양). 방의 자리와 크기는 plaza-map.js, 안쪽은 plaza-spa.js 와 plaza-spa-*.js.
+   좌표는 문 쪽이 +z */
 import * as THREE from 'three';
 import { V, clamp, lerp, rng, canvasTex, Atlas, Kit, label } from 'pz/kit';
+import { AT, RY, toW, toL, Z0, Z1, MARTL, DOOR, roomL, hold, freeL } from 'pz/map';
+export { AT, RY, toW, toL, HX, Z0, Z1, vault, TV, ROOM, LIGHT, HEAR, route, midOf } from 'pz/map';
 
 /* 이름은 여기만 바꾸면 간판·이정표·안내에 모두 바뀐다 */
-export const NAME = '석빙고 24시 찜질방';
-export const AT = [-16.2, 22.3], RY = 2.513, HX = 4.7, Z0 = -6.6, Z1 = 6.2, KC = [5.3, -2.9], KR = 2.45, KI = 2.05, ICE = [-7.5, -4.9, -4.9, -1], SALT = [4.9, 7.5, .6, 4], GAP = { ice: [-3.9, -2.7], salt: [1.7, 2.9] }, KD = [-.8, .6], TV = { x: -.9, y: 2.02, z: -6.44, w: 3 };
-const C = Math.cos(RY), S = Math.sin(RY), HP = Math.PI / 2, both = f => { for (const s of [-1, 1]) f(s); };
-export const toW = (x, z) => [AT[0] + x * C + z * S, AT[1] - x * S + z * C], toL = (x, z) => { const a = x - AT[0], b = z - AT[1]; return [a * C - b * S, a * S + b * C]; };
-export const MART = toW(-3.9, 1.7), vault = x => 2.5 + 1.9 * Math.sqrt(Math.max(0, 1 - (x / HX) ** 2)), domeY = d => 1 + 1.9 * Math.sqrt(Math.max(0, 1 - (d / KR) ** 2));
-/* 어느 방인지: hall 큰 방, kiln 불가마, salt 소금방, ice 얼음방, 밖이면 빈 글 */
-export function roomL(a, b) { if (Math.hypot(a - KC[0], b - KC[1]) < 2.3) return 'kiln'; if (a < -4.8 && a > ICE[0] && b > ICE[2] && b < ICE[3]) return 'ice'; if (a > 4.8 && a < SALT[1] && b > SALT[2] && b < SALT[3]) return 'salt'; return Math.abs(a) <= 4.8 && b > Z0 && b < Z1 + .25 ? 'hall' : ''; }
-export const roomAt = (x, z) => (Math.hypot(x - AT[0], z - AT[1]) > 11 ? '' : roomL(...toL(x, z)));
+export const NAME = '석빙고 24시 찜질방', MART = toW(...MARTL);
+const HP = Math.PI / 2, C = Math.cos(RY), S = Math.sin(RY), both = f => { for (const s of [-1, 1]) f(s); };
+/* 어느 방인지(찜질방 좌표). 벽 속이면 가장 가까운 방. 밖이면 빈 글 */
+const roomIn = (a, b, k) => { const r = roomL(a, b, k || undefined); if (r || b > -8.4) return r; const p = hold(a, b); return roomL(p[0], p[1]); };
+/* 광장 좌표로 묻는다. k는 지난번에 있던 방(먼저 본다). 사람마다 매 장면 부르니 배열을 만들지 않는다 */
+export function roomAt(x, z, k) { const u = x - AT[0], w = z - AT[1], b = u * S + w * C; if (b > Z1 + .25 || b < -37.5) return ''; const a = u * C - w * S; return a < -17.5 || a > 23.2 ? '' : roomIn(a, b, k); }
 
 /* ---- 둔덕 높이. 앞쪽은 돌벽 꼭대기로 내려온다 ---- */
 const A = 9, B = 8.8, PW = 2.8, PZ = 5, FZ = 6.6, wallTop = x => { const a = Math.abs(x) - 2.3; return a < 0 ? 4.6 : 4.3 - a * a * .09; };
@@ -34,7 +34,7 @@ export const FOOD = ['식혜', '구운 계란', '닭꼬치', '라면', '바나�
   k => { k.cone(.034, .1, 0xd9a052, 0, .05, 0, { r: [Math.PI, 0, 0], n: 12, m: 'wood' }); k.cyl(.036, .034, .016, 0xcf9444, 0, .104, 0, { n: 12, m: 'wood' }); for (let i = 0; i < 4; i++) k.ring(.027 - i * .0065, .0135 - i * .0015, 0xfdf3e2, 0, .12 + i * .017, 0, { r: [HP, 0, 0], n: 14, k: 7, m: 'lit' }); k.cone(.012, .03, 0xfdf3e2, 0, .196, 0, { n: 8, m: 'lit' }); }];
 const FC = new Map(); export function foodMesh(i) { if (!FEED[i]) return new THREE.Group(); if (!FC.has(i)) { const k = new Kit(false), g = new THREE.Group(); FEED[i](k); k.build(g); FC.set(i, g); } return FC.get(i).clone(); }
 /* 양머리 수건: 찜질방 안에서 저절로 쓴다. 원점은 머리 윗면 가운데 */
-let YH = null; export function sheepHat() { if (!YH) { const k = new Kit(false), c = 0xf1e3c6, d = 0xe2cfa9; YH = new THREE.Group(); k.box(.385, .13, .34, c, 0, -.03, 0, { m: 'cloth', bev: .05, seg: 2 }); k.box(.395, .035, .35, d, 0, -.085, 0, { m: 'cloth', bev: .015 }); k.tube([[-.19, .0, .05], [-.06, .045, .1], [.08, .04, .08], [.19, .0, .0]], .014, d, { m: 'cloth', k: 12, n: 6 }); both(s => { k.ball(.062, c, s * .2, -.03, 0, { m: 'cloth', n: 12, s: [.62, 1, 1] }); for (let i = 0; i < 3; i++) k.ring(.056 - i * .018, .0135, i % 2 ? d : c, s * (.218 + i * .009), -.03, 0, { r: [0, HP, 0], n: 16, k: 6, m: 'cloth' }); k.ball(.011, 0xd0b88c, s * .246, -.03, 0, { m: 'cloth', n: 6 }); }); k.build(YH); } return YH.clone(); }
+let YH = null; export function sheepHat() { if (!YH) { const k = new Kit(false), c = 0xf1e3c6, d = 0xe2cfa9; YH = new THREE.Group(); k.box(.385, .13, .34, c, 0, -.03, 0, { m: 'cloth', bev: .05 }); k.box(.395, .035, .35, d, 0, -.085, 0, { m: 'cloth', bev: .015 }); k.tube([[-.19, .0, .05], [-.06, .045, .1], [.08, .04, .08], [.19, .0, .0]], .014, d, { m: 'cloth', k: 7, n: 4 }); both(s => { k.ball(.062, c, s * .2, -.03, 0, { m: 'cloth', n: 9, k: 6, s: [.62, 1, 1] }); for (let i = 0; i < 3; i++) k.ring(.056 - i * .018, .0135, i % 2 ? d : c, s * (.218 + i * .009), -.03, 0, { r: [0, HP, 0], n: [13, 10, 8][i], k: 4, m: 'cloth' }); k.ball(.011, 0xd0b88c, s * .246, -.03, 0, { m: 'cloth', n: 5, k: 3 }); }); k.build(YH); } return YH.clone(); }
 
 /* ================= 겉모습 ================= */
 export function sauna(X) { const { scene, solid, boxes, seats, WINTER: W, XMAS, TOUCH } = X, G = new THREE.Group(); G.position.set(AT[0], 0, AT[1]); G.rotation.y = RY; scene.add(G);
@@ -59,31 +59,31 @@ export function sauna(X) { const { scene, solid, boxes, seats, WINTER: W, XMAS, 
   k.build(out); D.build(tiny, { shadow: false }); G.traverse(m => { if (m !== G) { m.matrixAutoUpdate = false; m.updateMatrix(); } });
 
   /* ================= 부딪힘 ================= */
-  const bx = (x, z, hw, hd, h = 5, ry = 0) => { const [a, b] = toW(x, z); boxes.push({ x: a, z: b, ry: RY + ry, hw, hd, h }); }, wall = (x0, x1, z0, z1, h = 5) => bx((x0 + x1) / 2, (z0 + z1) / 2, (x1 - x0) / 2, (z1 - z0) / 2, h), dot = (x, z, q) => solid.push([...toW(x, z), q]);
-  both(s => { wall(Math.min(s * 1.05, s * 8.4), Math.max(s * 1.05, s * 8.4), Z1, FZ + .5); wall(Math.min(s * 2.12, s * 2.58), Math.max(s * 2.12, s * 2.58), FZ + .4, FZ + 2.95, 1.4); }); wall(-8.9, ICE[0], -4.6, 6.6); wall(SALT[1], 8.9, -4.6, 6.6); wall(-6.4, 6.4, -8.5, Z0); wall(-8.3, -HX, -6.8, ICE[2]); wall(5.6, 8.3, -6.8, -5.2); wall(HX, 5.7, -6.8, -5.1);
-  wall(ICE[0], -HX, ICE[3], -.3); wall(-4.9, -HX, ICE[2], GAP.ice[0]); wall(-4.9, -HX, GAP.ice[1], ICE[3]); wall(ICE[0], -HX, 3.7, Z1); wall(ICE[0], -4.25, -.3, 3.7, 1.1); wall(HX, SALT[1], -.45, SALT[2]); wall(HX, 4.9, SALT[2], GAP.salt[0]); wall(HX, 4.9, GAP.salt[1], SALT[3]); wall(HX, SALT[1], SALT[3], Z1);
-  /* 불가마 둥근 벽: 문 자리만 비운다 */ { const d0 = Math.atan2(KD[1], KD[0]), q = (KR + KI) / 2; for (let i = 0; i < 30; i++) { const a = i / 30 * 6.2832, e = Math.atan2(Math.sin(a - d0), Math.cos(a - d0)); if (Math.abs(e) > .4) dot(KC[0] + Math.cos(a) * q, KC[1] + Math.sin(a) * q, .24); } for (const s of [-1, 1]) dot(KC[0] + Math.cos(d0 + s * .36) * q, KC[1] + Math.sin(d0 + s * .36) * q, .2); }
-  bx(0, 4.15, 1.35, .3, 2.3); /* 신발장 */ bx(3.05, FZ + 1.5, .48, .22, 2.4); bx(-3.1, FZ + 1.75, .38, .28, 1.1); bx(-4.6, FZ + 1.15, .33, .25, 1.4); bx(5.3, FZ + .95, .75, .4, .8);
+  /* 바깥: 둔덕 전체를 막고 문 자리만 비운다. 안쪽 벽은 방 지도(hold)가 막고, 안쪽 물건은 inner 에 따로 모은다. 그래서 안에 있을 때는 광장 물건과 견주지 않는다 */
+  const inner = { boxes: [], solid: [] }, put = (B, x, z, hw, hd, h, ry) => { const [a, b] = toW(x, z); B.push({ x: a, z: b, ry: RY + ry, hw, hd, h }); }, bx = (x, z, hw, hd, h = 5, ry = 0) => put(boxes, x, z, hw, hd, h, ry), wall = (x0, x1, z0, z1, h = 5) => bx((x0 + x1) / 2, (z0 + z1) / 2, (x1 - x0) / 2, (z1 - z0) / 2, h);
+  both(s => { wall(Math.min(s * 1.05, s * 8.4), Math.max(s * 1.05, s * 8.4), Z1, FZ + .5); wall(Math.min(s * 2.12, s * 2.58), Math.max(s * 2.12, s * 2.58), FZ + .4, FZ + 2.95, 1.4); }); wall(-8.9, 8.9, -4.6, 6); wall(-8.3, 8.3, -6.8, -4.6); wall(-6.4, 6.4, -8.5, -6.8);
+  bx(3.05, FZ + 1.5, .48, .22, 2.4); bx(-3.1, FZ + 1.75, .38, .28, 1.1); bx(-4.6, FZ + 1.15, .33, .25, 1.4); bx(5.3, FZ + .95, .75, .4, .8);
 
   /* ================= 안쪽: 가까이 오면 조금씩 만든다 ================= */
-  let IN = null, steps = null, cur = null, loading = 0; /* ms만큼만 만들고 다음 장면으로 넘긴다(느린 기기에서 멈칫하지 않게) */ const work = ms => { const t = performance.now(); while (steps?.length || cur) { if (!cur) { const q = steps.shift()(); if (q?.next) cur = q; } else if (cur.next().done) cur = null; if (performance.now() - t > ms) return; } }; const st = { room: '', hide: false }, _p = V(), _f = new THREE.Frustum(), _m = new THREE.Matrix4();
-  const load = () => { if (loading) return; loading = 1; import('pz/bath').then(m => { IN = m.bath({ G, warm: X.warm, solid, boxes, seats, bx, dot, WINTER: W, XMAS, TOUCH, pmat: X.pmat, pgeo: X.pgeo }); steps = [...IN.steps]; }).catch(() => { setTimeout(() => { loading = 0; }, 4000); }); };
-  /* 카메라에서 문밖이 보이는가: 문의 여러 점으로 선을 그어 신발장에 가리는지 본다 */
-  function doorSeen(cam, a, b, R) { if (R && R !== 'hall') return false; /* 작은 방에서는 바깥문이 안 보인다 */ cam.updateMatrixWorld(); _f.setFromProjectionMatrix(_m.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)); for (const x of [-1, -.5, 0, .5, 1]) for (const y of [.1, 1.2, 2.3]) { const [wx, wz] = toW(x, FZ); if (!_f.containsPoint(_p.set(wx, y, wz))) continue; if (b < 4.15) { const t = (4.15 - b) / (FZ - b), q = a + (x - a) * t, h = cam.position.y + (y - cam.position.y) * t; if (Math.abs(q) < 1.31 && h < 2.7) continue; } return true; } return false; }
-  return { G, st, get ready() { return !!IN && !steps.length && !cur; }, get inn() { return IN; }, load, doorSeen,
-    /* 다 만들 때까지 한 번에 */ rush() { work(1e9); }, work,
-    /* 매 프레임. people: 사람들 */
-    tick(dt, cam, me, folk, qual) { const [a, b] = toL(cam.position.x, cam.position.z), d = Math.hypot(a, b - FZ), R = roomL(a, b); if (me && d < 30) load(); work(me && roomAt(me.x, me.z) ? 40 : 3);
-      tiny.visible = d < [30, 26, 20, 15][qual]; out.visible = !R || b > 4.4; if (IN) IN.tick(dt, { a, b, d, R, seen: R || (b > FZ - .4 && d < 24 && Math.abs(a) < (b - FZ) * 2.2 + 1.6), folk, qual, toL }); st.hide = !!R && !!IN && !doorSeen(cam, a, b, R); if (!st.hide) out.visible = true; return d; },
-    /* 카메라 자리 v를 벽 안쪽으로. me 자리에서 뻗어 나가다 막히면 멈춘다 */
-    /* 안에서 카메라가 있어도 되는 자리인가(벽·불가마·신발장 속이면 거짓). 문으로는 드나든다 */
-    free(wx, h, wz) { const [x, z] = toL(wx, wz), g = Math.abs(x); if (h < .3) return false; const u = x - KC[0], w = z - KC[1], d = Math.hypot(u, w), al = u * KD[0] + w * KD[1];
-      if ((g > 4.3 && g < 5.3 && Math.abs(z - (x < 0 ? -3.3 : 2.3)) < .32 && h < 1.7) || (al > 1.6 && al < 2.9 && Math.abs(w * KD[0] - u * KD[1]) < .32 && h < 1.7) || (g < .95 && z >= 5.9 && z < 8.8 && h < 2.2)) return true;
-      if (d < 1.82) return h < (1 + 1.9 * Math.sqrt(1 - (d / KI) ** 2)) * .9 - .15;
-      for (const e of [ICE, SALT]) if (x > e[0] + .2 && x < e[1] - .2 && z > e[2] + .2 && z < e[3] - .2 && d > KR) return h < 2.25;
-      if ([-5.2, -2.4, .4, 3.2, 5.7].some(r => Math.abs(z - r) < .45) && (h > 2.15 + 1.8 * Math.sqrt(Math.max(0, 1 - (x / 4.6) ** 2)) || (g > 4.05 && h > 1.8))) return false; /* 돌 아치와 벽등 */
-      return g < 4.45 && z > -6.3 && z < 6 && h < vault(x) - .25 && !(d < KR + .2 && h < domeY(Math.max(0, d - .2)) + .12) && !(g < 1.55 && Math.abs(z - 4.15) < .5 && h < 2.5); },
-    cam(me, v, y) { const [a, b] = toL(me.x, me.z), R = roomAt(me.x, me.z); let [p, q] = toL(v.x, v.z); if (!R) { if (Math.hypot(a, b) > 24) return; for (let t = .1; t <= 1.001; t += .05) { const x = a + (p - a) * t, z = b + (q - b) * t, h = y + (v.y - y) * t, wing = Math.abs(Math.abs(x) - 2.35) < .4 && z > FZ && z < FZ + 3 && h < 1.6, f = z > FZ - .1 && z < FZ + .75 && Math.abs(x) < 8.4 && h < wallTop(x) + .3; if (h < moundH(x, z) + .25 || wing || f) { const k = Math.max(.1, t - .1); v.set(me.x + (v.x - me.x) * k, y + (v.y - y) * k, me.z + (v.z - me.z) * k); return; } } return; }
-      if (R === 'kiln') { const x = p - KC[0], z = q - KC[1], l = Math.hypot(x, z), m = Math.min(1, 1.7 / (l || 1)); p = KC[0] + x * m; q = KC[1] + z * m; v.y = clamp(v.y, .5, (1 + 1.9 * Math.sqrt(1 - (Math.min(l, 1.75) / KI) ** 2)) * .9 - .28); } else if (R === 'ice' || R === 'salt') { const e = R === 'ice' ? ICE : SALT; p = clamp(p, e[0] + .25, e[1] - .25); q = clamp(q, e[2] + .25, e[3] - .25); v.y = clamp(v.y, .5, 2.15); }
-      else { p = clamp(p, -4.4, 4.4); q = clamp(q, -6.25, 5.95); v.y = clamp(v.y, .5, vault(p) - .3); const vy = v.y; for (let t = .08; t <= 1.001; t += .04) { const x = a + (p - a) * t, z = b + (q - b) * t, h = y + (vy - y) * t, c = Math.hypot(x - KC[0], z - KC[1]); if ((c < KR + .22 && h < domeY(Math.max(0, c - .2)) + .15) || (Math.abs(x) < 1.55 && Math.abs(z - 4.15) < .5 && h < 2.5)) { const k = Math.max(.06, t - .07); p = a + (p - a) * k; q = b + (q - b) * k; v.y = y + (vy - y) * k; break; } } }
-      const [x, z] = toW(p, q); v.x = x; v.z = z; } }; }
+  let IN = null, loading = 0, R = '', rest = 0; const st = { room: '', hide: false, wait: false }, _p = V(), _f = new THREE.Frustum(), _m = new THREE.Matrix4(), _w = new THREE.Matrix4();
+  const load = () => { if (loading) return; loading = 1; import('pz/spa').then(m => { IN = m.spa({ G, warm: X.warm, bx: (x, z, hw, hd, h = 1, ry = 0) => put(inner.boxes, x, z, hw, hd, h, ry), dot: (x, z, q) => inner.solid.push([...toW(x, z), q]), seats, XMAS, TOUCH, pmat: X.pmat, pgeo: X.pgeo }); }).catch(() => { setTimeout(() => { loading = 0; }, 4000); }); };
+  /* ms만큼만 만들고 다음 장면으로 넘긴다(느린 기기에서 멈칫하지 않게). k부터 가까운 차례로 */
+  const work = (ms, k = 'lobby') => { if (!IN) return; const t = performance.now(); while (IN.step(k)) if (performance.now() - t > ms) return; };
+  /* 카메라에서 문밖이 보이는가: 문의 여러 점으로 선을 그어 신발장에 가리는지 본다(a, b는 카메라 자리) */
+  function doorSeen(cam, a, b) { _f.setFromProjectionMatrix(_m.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)); for (const x of [-1, -.5, 0, .5, 1]) for (const y of [.1, 1.2, 2.3]) { _p.set(AT[0] + x * C + FZ * S, y, AT[1] - x * S + FZ * C); if (!_f.containsPoint(_p)) continue; if (b < 4.15) { const t = (4.15 - b) / (FZ - b), q = a + (x - a) * t, h = cam.position.y + (y - cam.position.y) * t; if (Math.abs(q) < 1.31 && h < 2.24) continue; } return true; } return false; }
+  const isOpen = i => IN ? IN.open(i) : !DOOR[i].gate; let camO = null; const O = { M: _w.elements, from: '', a: 0, b: 0, out: () => O.from ? doorSeen(camO, O.a, O.b) : O.b > FZ - .4 && O.d < 24 && Math.abs(O.a) < (O.b - FZ) * 2.2 + 1.6, toL };
+  return { G, st, inner, isOpen, get ready() { return !!IN && IN.ready; }, get inn() { return IN; }, load, work, /* 다 만들 때까지 한 번에(시험용) */ rush() { work(1e9); }, get spots() { return IN ? IN.spots : []; },
+    /* 매 프레임. folk: 사람들(첫째가 나), q: 서버 시각·소리·도장 */
+    tick(dt, cam, me, folk, qual, q) { const u = cam.position.x - AT[0], w = cam.position.z - AT[1], a = u * C - w * S, b = u * S + w * C, d = Math.hypot(a, b - FZ), mine = me?.inS || ''; if (me && (mine || d < 30)) load();
+      /* 카메라가 있는 방. 내가 밖이면 카메라가 둔덕 뒤로 넘어가도 광장으로 본다 */ R = mine && b < Z1 + .25 ? roomIn(a, b, R || mine) || mine : '';
+      /* 밖에서는 큰 홀까지만 미리 만든다. 한 조각이 오래 걸리면 그 세 배만큼 쉬어서 화면이 안 끊긴다. 들어와 있는데 덜 됐으면 서두른다 */ if (IN && !IN.ready) { const t = performance.now(), need = mine && !(IN.built(R || mine) && IN.built(mine)); if (need) work(24, R || mine); else if (t > rest && (mine || !IN.built('hall'))) { work(mine ? 5 : 3, R || mine || 'lobby'); rest = performance.now(); rest += (rest - t) * (mine ? 1 : 3); } }
+      if (IN) { camO = cam; _w.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); O.from = R; O.a = a; O.b = b; O.d = d; O.folk = folk; O.qual = qual; O.off = !R && d > 34; if (q) { O.now = q.now; O.stamps = q.stamps; O.song = q.song; O.also = q.also; O.door = q.door; } IN.tick(dt, O); }
+      st.room = R; st.hide = !!R && !IN?.vis.has(''); st.wait = !!mine && !IN?.built(R || mine); out.visible = !st.hide; tiny.visible = d < [30, 26, 20, 15][qual]; return d; },
+    /* 방 k가 지금 보이는가. x, y를 주면 화면에서 그 방이 보이는 네모 안인지도 본다(-1~1) */
+    sees(k, x, y) { if (!k && !R) return true; const v = IN?.vis.get(k); return !!v && (x === undefined || (x >= v[0] && x <= v[2] && y >= v[1] && y <= v[3])); },
+    /* 안에 있는 사람을 방과 문 안에 붙잡아 둔다(광장 좌표). lim: 로비 뒤로는 못 가게 */
+    hold(x, z, lim) { const u = x - AT[0], w = z - AT[1]; let b = u * S + w * C; if (lim) b = Math.max(b, Z0 + .3); const p = hold(u * C - w * S, b); return toW(p[0], p[1]); },
+    /* 안에서 카메라가 있어도 되는 자리인가(벽·불가마·신발장 속이면 거짓). 열린 문으로는 드나든다 */
+    free(wx, h, wz) { const u = wx - AT[0], w = wz - AT[1]; return freeL(u * C - w * S, h, u * S + w * C, isOpen); },
+    /* 밖에 있을 때 카메라 자리 v가 둔덕에 파묻히지 않게. me 자리에서 뻗어 나가다 막히면 멈춘다 */
+    cam(me, v, y) { const [a, b] = toL(me.x, me.z), [p, q] = toL(v.x, v.z); if (Math.hypot(a, b) > 24) return; for (let t = .1; t <= 1.001; t += .05) { const x = a + (p - a) * t, z = b + (q - b) * t, h = y + (v.y - y) * t, wing = Math.abs(Math.abs(x) - 2.35) < .4 && z > FZ && z < FZ + 3 && h < 1.6, f = z > FZ - .1 && z < FZ + .75 && Math.abs(x) < 8.4 && h < wallTop(x) + .3; if (h < moundH(x, z) + .25 || wing || f) { const k = Math.max(.1, t - .1); v.set(me.x + (v.x - me.x) * k, y + (v.y - y) * k, me.z + (v.z - me.z) * k); return; } } } }; }

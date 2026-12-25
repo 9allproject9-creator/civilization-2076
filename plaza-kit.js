@@ -31,7 +31,23 @@ export class Atlas {
 /* 간판 글씨: 굵고 둥글게. 자리에 맞춰 글자 크기를 줄인다 */
 export function label(g, t, x, y, max, px, o = {}) { let s = px; g.textAlign = o.align || 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; do { g.font = `${o.w || 800} ${s}px ${FONT}`; } while (g.measureText(t).width > max && (s -= 2) > 8); if (o.edge) { g.strokeStyle = o.edge; g.lineWidth = s * (o.ew || .16); g.strokeText(t, x, y); } g.fillStyle = o.c || '#f6ead2'; if (o.fat) { g.strokeStyle = o.c || '#f6ead2'; g.lineWidth = s * o.fat; g.strokeText(t, x, y); } g.fillText(t, x, y); return s; }
 
-const _c = new THREE.Color(), _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Euler(), _p = V(), _s = V(), SNOW = new THREE.Color(0xe9eff8);
+/* 모서리를 깎은 상자. 깎은 띠가 이웃한 두 면의 빛을 이어서 둥글어 보인다. 정점 24개·면 44개라서 RoundedBox(정점 324개·면 108개)보다 훨씬 가볍다.
+   꼭짓점 번호: 면(축 a, 쪽 s)마다 네 개. q는 그 꼭짓점이 놓인 귀퉁이의 부호 */
+const cornerOf = (a, q) => (a * 2 + (q[a] > 0)) * 4 + (q[(a + 1) % 3] > 0) + 2 * (q[(a + 2) % 3] > 0);
+const CUT = (() => {
+  const at = i => { const a = i >> 3, s = i >> 2 & 1, p = [0, 0, 0]; p[a] = s ? 3 : -3; p[(a + 1) % 3] = i & 1 ? 2 : -2; p[(a + 2) % 3] = i & 2 ? 2 : -2; return p; }, I = [];
+  /* 세 점을 바깥에서 볼 때 반시계 방향으로 넣는다 */
+  const tri = (i, j, k) => { const [a, b, c] = [i, j, k].map(at), u = b.map((v, n) => v - a[n]), w = c.map((v, n) => v - a[n]), n = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]]; n[0] * (a[0] + b[0] + c[0]) + n[1] * (a[1] + b[1] + c[1]) + n[2] * (a[2] + b[2] + c[2]) > 0 ? I.push(i, j, k) : I.push(i, k, j); };
+  const S = [-1, 1]; for (let f = 0; f < 6; f++) { tri(f * 4, f * 4 + 1, f * 4 + 3); tri(f * 4, f * 4 + 3, f * 4 + 2); }
+  for (let c = 0; c < 3; c++) { const a = (c + 1) % 3, b = (c + 2) % 3; for (const s of S) for (const t of S) { const q = e => { const p = []; p[a] = s; p[b] = t; p[c] = e; return p; }, [i, j, k, l] = [cornerOf(a, q(-1)), cornerOf(a, q(1)), cornerOf(b, q(1)), cornerOf(b, q(-1))]; tri(i, j, k); tri(i, k, l); } }
+  for (const x of S) for (const y of S) for (const z of S) tri(cornerOf(0, [x, y, z]), cornerOf(1, [x, y, z]), cornerOf(2, [x, y, z]));
+  return new Uint16Array(I); })();
+export function cutBox(w, h, d, b) {
+  b = Math.min(b, w / 2, h / 2, d / 2) * .8; const H = [w / 2, h / 2, d / 2], P = new Float32Array(72), N = new Float32Array(72), g = new THREE.BufferGeometry();
+  for (let i = 0; i < 24; i++) { const a = i >> 3, u = (a + 1) % 3, v = (a + 2) % 3, s = i >> 2 & 1 ? 1 : -1; P[i * 3 + a] = s * H[a]; P[i * 3 + u] = (i & 1 ? 1 : -1) * (H[u] - b); P[i * 3 + v] = (i & 2 ? 1 : -1) * (H[v] - b); N[i * 3 + a] = s; }
+  g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(N, 3)); g.setIndex(new THREE.BufferAttribute(CUT, 1)); return g; }
+
+const _k = new THREE.Color(), _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Euler(), _p = V(), _s = V(), SNOW = new THREE.Color(0xe9eff8);
 /* ---- 도형 모음 ---- */
 export class Kit {
   constructor(winter) { this.W = winter; this.L = new Map(); this.M = new THREE.Matrix4(); this.st = []; }
@@ -40,12 +56,15 @@ export class Kit {
   rot(x, y, z, rx, ry, rz, fn) { this.st.push(this.M.clone()); this.M.multiply(_m.compose(_p.set(x, y, z), _q.setFromEuler(_e.set(rx, ry, rz)), _s.set(1, 1, 1))); fn(); this.M.copy(this.st.pop()); return this; }
   /* c: 색 또는 (x,y,z,ny)=>색. o: m 재질, r 회전, s 크기, snow 윗면에 눈(0~1), ao 아래쪽을 어둡게, uv 결 크기 */
   geo(g, c, x = 0, y = 0, z = 0, o = {}) { const m = o.m || 'matte'; if (!g.index) { const n = g.attributes.position.count, I = n > 65535 ? new Uint32Array(n) : new Uint16Array(n); for (let i = 0; i < n; i++) I[i] = i; g.setIndex(new THREE.BufferAttribute(I, 1)); }
-    if (o.s) { const s = Array.isArray(o.s) ? o.s : [o.s, o.s, o.s]; g.scale(...s); } g.computeBoundingBox(); const b = g.boundingBox, H = b.max.y - b.min.y || 1, P = g.attributes.position, N = g.attributes.normal, n = P.count, U = new Float32Array(n * 2), K = new Float32Array(n * 3), d = [b.max.x - b.min.x, H, b.max.z - b.min.z], long = d.indexOf(Math.max(...d)), u = o.uv || 1;
-    const T = _m.compose(_p.set(x, y, z), o.r ? _q.setFromEuler(_e.set(...o.r)) : _q.identity(), _s.set(1, 1, 1)).premultiply(this.M).clone(), wn = V();
-    if (!o.keepUV) { for (let i = 0; i < n; i++) { const v = [P.getX(i), P.getY(i), P.getZ(i)], a = [Math.abs(N.getX(i)), Math.abs(N.getY(i)), Math.abs(N.getZ(i))], ax = a.indexOf(Math.max(...a)); let p = (ax + 1) % 3, q = (ax + 2) % 3; if (p === long) [p, q] = [q, p]; U[i * 2] = v[p] * u + x; U[i * 2 + 1] = v[q] * u * .5 + z; } g.setAttribute('uv', new THREE.BufferAttribute(U, 2)); }
-    for (let i = 0; i < n; i++) { const ly = P.getY(i); _c.set(typeof c === 'function' ? c(P.getX(i), ly, P.getZ(i), N.getY(i)) : c); if (o.ao) _c.multiplyScalar(1 - o.ao * (1 - (ly - b.min.y) / H)); if (this.W && o.snow) { wn.set(N.getX(i), N.getY(i), N.getZ(i)).transformDirection(T); if (wn.y > .55) _c.lerp(SNOW, o.snow); } _c.toArray(K, i * 3); }
+    if (o.s) { const s = Array.isArray(o.s) ? o.s : [o.s, o.s, o.s]; g.scale(...s); }
+    /* 물건이 많아서 여기가 만드는 시간의 대부분이다: 점마다 배열을 새로 만들지 않고 색도 한 번만 푼다 */
+    const P = g.attributes.position.array, N = g.attributes.normal.array, n = P.length / 3, K = new Float32Array(n * 3), lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9]; for (let i = 0; i < P.length; i += 3) for (let k = 0; k < 3; k++) { const v = P[i + k]; if (v < lo[k]) lo[k] = v; if (v > hi[k]) hi[k] = v; }
+    const H = hi[1] - lo[1] || 1, dx = hi[0] - lo[0], dz = hi[2] - lo[2], long = dx >= H && dx >= dz ? 0 : H >= dz ? 1 : 2, u = o.uv || 1, T = _m.compose(_p.set(x, y, z), o.r ? _q.setFromEuler(_e.set(...o.r)) : _q.identity(), _s.set(1, 1, 1)).premultiply(this.M).clone();
+    if (!o.keepUV) { const U = new Float32Array(n * 2); for (let i = 0, j = 0; j < P.length; i += 2, j += 3) { const a = Math.abs(N[j]), b = Math.abs(N[j + 1]), e = Math.abs(N[j + 2]), ax = a >= b && a >= e ? 0 : b >= e ? 1 : 2; let p = (ax + 1) % 3, q = (ax + 2) % 3; if (p === long) { const t = p; p = q; q = t; } U[i] = P[j + p] * u + x; U[i + 1] = P[j + q] * u * .5 + z; } g.setAttribute('uv', new THREE.BufferAttribute(U, 2)); }
+    const fn = typeof c === 'function', sn = this.W && o.snow, E = T.elements; if (!fn) _k.set(c); for (let i = 0; i < P.length; i += 3) { const ly = P[i + 1]; if (fn) _k.set(c(P[i], ly, P[i + 2], N[i + 1])); let R = _k.r, G = _k.g, B = _k.b; if (o.ao) { const q = 1 - o.ao * (1 - (ly - lo[1]) / H); R *= q; G *= q; B *= q; }
+      if (sn) { const a = N[i], b = N[i + 1], e = N[i + 2], X = E[0] * a + E[4] * b + E[8] * e, Y = E[1] * a + E[5] * b + E[9] * e, Z = E[2] * a + E[6] * b + E[10] * e; if (Y > .55 * Math.sqrt(X * X + Y * Y + Z * Z)) { R += (SNOW.r - R) * o.snow; G += (SNOW.g - G) * o.snow; B += (SNOW.b - B) * o.snow; } } K[i] = R; K[i + 1] = G; K[i + 2] = B; }
     g.setAttribute('color', new THREE.BufferAttribute(K, 3)); for (const k of Object.keys(g.attributes)) if (!['position', 'normal', 'uv', 'color'].includes(k)) g.deleteAttribute(k); g.morphAttributes = {}; g.applyMatrix4(T); if (!this.L.has(m)) this.L.set(m, []); this.L.get(m).push(g); return this; }
-  box(w, h, d, c, x, y, z, o = {}) { return this.geo(o.bev ? new RoundedBoxGeometry(w, h, d, o.seg || 1, o.bev) : new THREE.BoxGeometry(w, h, d), c, x, y, z, o); }
+  box(w, h, d, c, x, y, z, o = {}) { return this.geo(o.bev ? o.seg > 1 ? new RoundedBoxGeometry(w, h, d, o.seg, o.bev) : cutBox(w, h, d, o.bev) : new THREE.BoxGeometry(w, h, d), c, x, y, z, o); }
   cyl(r1, r2, h, c, x, y, z, o = {}) { return this.geo(new THREE.CylinderGeometry(r1, r2, h, o.n || 12, 1, !!o.open), c, x, y, z, o); }
   ball(r, c, x, y, z, o = {}) { return this.geo(new THREE.SphereGeometry(r, o.n || 12, o.k || Math.max(6, Math.round((o.n || 12) * .7))), c, x, y, z, o); }
   cone(r, h, c, x, y, z, o = {}) { return this.geo(new THREE.ConeGeometry(r, h, o.n || 12), c, x, y, z, o); }
