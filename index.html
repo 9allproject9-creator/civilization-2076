@@ -4022,6 +4022,7 @@ function step15(C,x,z){ const d=Math.hypot(x-C.x,z-C.z)||1, s=clamp(d-.36,0,.55)
 function move15(o,a,z,kk,C,half,up,h){ if(kk<=0) return; if(kk>=1){ o.position.copy(z); return; }
   player.pose=(kk<.5?a:z).y<.3?'pickup':'reachLoop';
   const L=left15(), at=p=>p.clone().add(V(0,up,0));
+  if(kk<.17) for(let i=0;i<2;i++){ handIK[i].t=-9; handIK[i].pos.copy(handFK[i]); }   /* 다음 것을 가지러 돌 때 손이 방금 놓은 자리(몸 뒤)를 향하지 않게 */
   if(kk<.34){ step15(C,a.x,a.z); if(kk>.17){ if(half){ handTo(at(a).addScaledVector(L,half),0); handTo(at(a).addScaledVector(L,-half),1); } else handTo(at(a),1); } return; }
   const u=(kk-.34)/.66, mid=front15(.42,h); o.position.copy(u<.45?a.clone().lerp(mid,ease(u/.45)):mid.lerp(z,ease((u-.45)/.55))); if(u<.3) step15(C,a.x,a.z); else step15(C,z.x,z.z);
   if(half){ grabAt(at(o.position).addScaledVector(L,half),0); grabAt(at(o.position).addScaledVector(L,-half),1); } else grabAt(at(o.position),1); }
@@ -4066,6 +4067,7 @@ function load15(k){ const B=BATH15, t=Math.min(3,Math.floor(k*4)), u=k*4-t;
   if(u<.3&&t>0) walk16(t<3?[Dp(t-1),Pk]:[Dp(2),side,Pk],u,0,.3,.9);
   if(u>=.3&&u<.5){ cineWalk=0; if(u<.4) turn15(B.x+.85,t<3?B.z+3:B.z+2.62,.25); else turn15(Dp(t).x,B.z,.2); }
   if(u>=.5&&u<.76) walk16(t<3?[Pk,Dp(t)]:[Pk,side,Dp(3)],u,.5,.76,.9); if(u>=.76){ cineWalk=0; turn15(t<3?pile15(t).x:B.x+1.5,t<3?pile15(t).z:B.z+.5,.2); }
+  if(u<.22&&t>0) for(let i=0;i<2;i++){ handIK[i].t=-9; handIK[i].pos.copy(handFK[i]); }
   const lift=ease(segK(u,.36,.5)), down=ease(segK(u,.76,.92));
   stones15.forEach((s,i)=>{ const n=ORD15[i], c=n-6; s.visible=true;
     if(c<0||c<t||(c===t&&u>=.92)){ s.position.copy(pile15(n)); s.rotation.set(0,0,0); return; }
@@ -4077,7 +4079,7 @@ function load15(k){ const B=BATH15, t=Math.min(3,Math.floor(k*4)), u=k*4-t;
   if(t<3||u<=.36){ w.position.set(B.x+1.0,.47,B.z+2.62); w.visible=true; } else if(u>=.86){ w.position.set(B.x+1.5,0,B.z+.5); w.visible=true; } else w.visible=false;
   logsHeld.visible=t===3&&u>.36&&u<.86;
   if(t===3&&u>.26&&u<=.36) handTo(V(B.x+1.14,.62,B.z+2.62),1);
-  if(t===3&&u>.76&&u<.92) handTo(V(B.x+1.48,.16,B.z+.58),1); }
+  if(t===3&&u>.76){ player.pose='crouch'; if(u<.92){ const q=V(B.x+1.48,.16,B.z+.58), L=left15(); handTo(q.clone().addScaledVector(L,.14),0); handTo(q.addScaledVector(L,-.14),1); } } }
 /* 돌 잡기: 긴 축이 몸 좌우면 양 끝, 앞뒤면 양 옆 */
 function grip15(s){ const L=left15(), ry=s.rotation.y; if(Math.abs(Math.cos(ry)*L.x-Math.sin(ry)*L.z)>.6) hands15(s,.2,.13); else { s.updateWorldMatrix(true,false); const p=s.localToWorld(V(0,.13,.11)), q=s.localToWorld(V(0,.13,-.11)), isL=(p.x-q.x)*L.x+(p.z-q.z)*L.z>=0; grabAt(isL?p:q,0); grabAt(isL?q:p,1); } }
 /* 쌓기: 옆에 둔 돌을 두 손으로 들어 'ㄷ'자 자리에 */
@@ -4247,7 +4249,7 @@ Object.assign(S,{
   ],()=>hint('집 앞 냇가로 가서 짐을 내려놓자.',3.5)); },
   e15_creekset(){ const B=BATH15; let src=[]; play([
     {cam:C([B.x+3.4,2.1,B.z+3.4],[B.x+.8,.4,B.z+.8],[B.x+3,2,B.z+3],[B.x+.8,.4,B.z+.8]),cut:true,dur:8.4,say:'냇가에 짐을 내려놓고, 리어카로 마당을 오가며 석빙고를 짓고 남은 경계석 조각과 마른 장작을 실어 나른다.',pose:'reachLoop',fn(){if(cart.attached)detachCart();cart.x=B.x+.85;cart.z=B.z+2.35;cart.yaw=0;cart.y=groundH(cart.x,cart.z,0);cart.pitch=0;placeCart();put7(B.x+.85,B.z+1.6,0);setPar15(tub15,scene,V(B.x+2.7,-.08,B.z+1.55),.3);setPar15(stockPot15,scene,V(B.x-1.2,0,B.z+1.1));load15(0);},up(k){load15(k);},end(){logsHeld.visible=false;cineWalk=0;}},
-    {cam:C([B.x+1.9,1.45,B.z+1.5],[B.x+.1,.25,B.z],[B.x+1.8,1.4,B.z+1.5],[B.x+.1,.25,B.z]),cut:true,dur:9,say:'경계석들을 ㄷ자 모양으로 튼튼하게 쌓아 올려, 작은 아궁이를 만든다.',pose:'crouch',fn(){put7(B.x+.34,B.z+.52,Math.PI);},up(k){stack15(k);if(Math.random()<.04)clack();},end(){cineWalk=0;}},
+    {cam:C([B.x+1.9,1.45,B.z+1.5],[B.x+.1,.25,B.z],[B.x+1.8,1.4,B.z+1.5],[B.x+.1,.25,B.z]),cut:true,dur:9,say:'경계석들을 ㄷ자 모양으로 튼튼하게 쌓아 올려, 작은 아궁이를 만든다.',pose:'crouch',fn(){put7(B.x+.34,B.z+.52,Math.PI);handIK.forEach(K=>{K.t=-9;K.w=0;K.has=false;});},up(k){stack15(k);if(Math.random()<.04)clack();},end(){cineWalk=0;}},
     {cam:C([B.x+2.6,1.6,B.z+1.8],[B.x+.1,.7,B.z],[B.x+2.4,1.55,B.z+1.6],[B.x,.75,B.z]),cut:true,dur:9,say:'무거운 통이 기울지 않게 수평을 맞춰 육수통을 올리고, 냇물을 퍼다 가득 채운다.',pose:'reachLoop',fn(){furnace15.visible=true;fire15.forEach(f=>f.visible=false);coal15.visible=false;furnace15.children.slice(1,4).forEach(l=>l.visible=false);put7(B.x-1.2,B.z+1.62,Math.PI);},up(k){potOn15(k);},end(){pailBack15();cineWalk=0;}},
     {cam:C([B.x+3.6,1.6,B.z-1.5],[B.x+1.5,.45,B.z+1.6],[B.x+3.4,1.55,B.z-1.5],[B.x+1.2,.4,B.z+.4]),cut:true,dur:6.4,say:'밸브가 향하는 바로 옆자리에는, 깨끗이 닦아 낸 욕조를 나란히 놓는다.',pose:'hold',fn(){put7(B.x+1.4,B.z+1.05,Math.PI);},up(k){const u=segK(k,.1,.8),e=ease(u),P0=V(B.x+2.7,-.08,B.z+1.55);setPar15(tub15,scene,P0.clone().lerp(TUBB15,e),.3*(1-e));tub15.position.y=.28*ease(clamp(Math.min(u,1-u)/.15,0,1))+TUBB15.y*e+P0.y*(1-e);   /* 냇가 자리는 흙길 판(.035) 위 */const p=tub15.position;put7(p.x,p.z+.8,Math.PI);
         cineWalk=(u>0&&u<1)?P0.distanceTo(TUBB15)*(u<.5?4*u:4*(1-u))/(.7*6.4):0;   /* 든 채로 실제로 걷는다 */
@@ -11171,6 +11173,8 @@ const lerpTo=(o,k,v,f)=>{o[k]+=(v-o[k])*f;};
    handFK: 자세(FK)가 정한 손 위치. handIK[i].pos: 손이 가야 할 곳. 닿지 않으면 닿을 때까지 숙이거나 쪼그려 앉는다(armAssist). */
 const handFK=[new THREE.Vector3(),new THREE.Vector3()], handIK=[0,1].map(()=>({pos:new THREE.Vector3(),tgt:new THREE.Vector3(),t:-9,on:0,w:0,frame:-1})); // tgt: 손이 가야 할 곳, pos: 그곳을 부드럽게 따라가는 실제 목표, t: 마지막으로 지정된 시각
 let armAssist=0,armOver=-1,armAny=0,armLow=0,armLowK=0;
+/* 쪼그려도 손이 모자라는 컷만 상체를 더 숙인다(단계 이름: 컷 번호). 모든 컷에 하면 머리가 물건에 들어가거나 몸이 가구에 밀려나므로, 확인한 컷만 넣는다. 장면의 컷을 넣고 빼면 번호도 고친다 */
+const BENDCUT={food:[0],shop:[1],e2_acorns:[0],e2_stones:[0],e2_plug:[0,1],e2_potato:[0],e2_dishes:[1],e3_trap:[0],e5_fix:[3],e6_cook:[0],e7_fish:[0,3],e7_roots:[0],e7_stackin:[2],e7_stove:[1],e7_trap:[1],e7_store:[0,1],e8_check:[0,1],e16_seal:[2],e17_field:[0],e17_yard:[0],e17_soak:[2],e18_camp:[2],e19_fire:[0],e19_herb:[2],e19_crab:[3],e20_fire:[0],e20_meal:[0],e21_wood:[2],e21_meal:[0,1]};
 const _ikq3=new THREE.Quaternion(),_ikb2=new THREE.Vector3(),_ikc=new THREE.Vector3(),_ikd=new THREE.Vector3(),_ikn=new THREE.Vector3(),_ikb=new THREE.Vector3(),_ikx=new THREE.Vector3(),_ikg=new THREE.Vector3(),_ikm=new THREE.Matrix4(),_ikl=new THREE.Matrix4(),_ikq=new THREE.Quaternion(),_ikq2=new THREE.Quaternion(),_ikw=new THREE.Vector3();
 function carry(o,a,b){
   if(o.parent!==scene)o.getWorldPosition(_ikw);else _ikw.copy(o.position);
@@ -11336,7 +11340,7 @@ function animateChar(dt){
    if(!can&&T.hipsY>.4)T.hipsY-=Math.min(.1,T.hipsY-.4)*clamp(armAssist,0,1)*armLowK;
    if(sq>0){T.hipsY+=(.48-T.hipsY)*sq;T.th[0]+=(-1.45-T.th[0])*sq;T.th[1]+=(-1.25-T.th[1])*sq;T.sh[0]+=(1.45-T.sh[0])*sq;T.sh[1]+=(1.6-T.sh[1])*sq;T.spine+=.4*sq;}
    T.spine+=ln; if(pz==='sitHigh'&&(handIK[0].on||handIK[1].on)) T.neckX=Math.max(T.neckX,.28); /* 책상에서 손을 쓰면 손을 내려다본다 */
-   const low=/^(crouch|rub)$/.test(pz)||sq>.3, cap=pz==='rinse'?1.3:pz==='lift'||pz==='pickup'||pz==='leanin'?1.1:/^(saw|mow|dig|swing|thresh|shovel)$/.test(pz)?.72:low?.66:/^(sit|sitEat|sitHold|sitHigh|sitEatHigh)$/.test(pz)?.36:pz==='doze'?.4:.46;
+   const low=/^(crouch|rub)$/.test(pz)||sq>.3, cap=pz==='rinse'?1.3:pz==='lift'||pz==='pickup'||pz==='leanin'?1.1:/^(saw|mow|dig|swing|thresh|shovel)$/.test(pz)?.72:low?.66+(seq&&BENDCUT[stage]?.includes(seq.i)?.4*clamp(armAssist-.4,0,1)*armLowK:0):/^(sit|sitEat|sitHold|sitHigh|sitEatHigh)$/.test(pz)?.36:pz==='doze'?.4:.46;
    if(!/^(kneel|grope|slump|hug|sob|shy|sigh)$/.test(pz)){T.spine=Math.min(T.spine,cap); T.neckX=Math.min(T.neckX,pz==='doze'?.6:pz==='sitHold'?.36:low?.22:.28);}}
   lerpTo(c.hips.position,'y',T.hipsY,f); lerpTo(c.spine.rotation,'x',T.spine,f); lerpTo(c.neck.rotation,'x',T.neckX,f); lerpTo(c.neck.rotation,'z',T.neckZ,f);
   for(let i=0;i<2;i++){lerpTo(c.th[i].rotation,'x',T.th[i],moving?1:f);lerpTo(c.sh[i].rotation,'x',T.sh[i],moving?1:f);
