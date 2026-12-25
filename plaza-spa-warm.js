@@ -39,7 +39,7 @@ const pad = (k, c, x, z) => k.box(.46, .07, .46, (X, Y, Z, ny) => ny > .5 ? c : 
 /* 바닥에 눕힌 그림 */
 const lay = (t, e, w, d, x, y, z, ry = 0, kind = 'mat') => t.k.at(x, y, z, ry, () => t.k.pic(t.A, e, w, d, 0, 0, 0, { m: kind, r: [-HP, 0, 0] }));
 /* 이미 자리를 잡은 칸에 이어서 그린다(큰 그림을 여러 조각으로 나눠 그릴 때) */
-const more = (t, e, f) => { const g = t.A.g, [x, y, w, h] = e.px; g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip(); g.translate(x, y); f(g, w, h); g.restore(); };
+const more = (t, e, f) => t.A.more(e.px, f);
 /* 목침: 납작한 받침 위의 둥근 통나무 반쪽. 단면 하나를 길게 뽑아 만든다(두 덩이를 포개면 옆면이 같은 자리에서 깜박인다). 안 보이는 밑면은 없다 */
 const pil = (t, x, z, ry, y) => { const P = [], N = [], C = [], I = [], L = .17, n = 7, A = [], W = 0xb98850, B = 0xa87842, E = 0xc4965c, f = (nx, ny, nz, c, ...v) => { const j = P.length / 3; for (const p of v) { P.push(...p); N.push(nx, ny, nz); C.push(c); } for (let i = 1; i < v.length - 1; i++) I.push(j, j + i, j + i + 1); };
   for (let i = 0; i <= n; i++) { const a = lerp(-.0588, Math.PI + .0588, i / n), c = Math.cos(a), q = Math.sin(a), Y = .055 + q * .085, Z = c * .085; A.push([Y, Z]); P.push(-L, Y, Z, L, Y, Z); N.push(0, q, c, 0, q, c); C.push(W, W); if (i) { const j = i * 2; I.push(j - 2, j - 1, j + 1, j - 2, j + 1, j); } }
@@ -50,7 +50,7 @@ const pil = (t, x, z, ry, y) => { const P = [], N = [], C = [], I = [], L = .17,
 const bed = (t, e, x, z, dx, dz, c) => { const { k } = t, X = d => x + dx * d, Z = d => z + dz * d, ry = Math.atan2(-dx, -dz); k.box(Math.abs(dx) * 1.66 + Math.abs(dz) * .64, .022, Math.abs(dz) * 1.66 + Math.abs(dx) * .64, c, X(.89), .036, Z(.89), { m: 'cloth' }); lay(t, e, .62, 1.64, X(.89), .05, Z(.89), ry); t.shade(X(.89), Z(.89), .95, 2.05, .028, ry); pil(t, X(.31), Z(.31), ry, .045); t.seat(X(1.62), Z(1.62), dx, dz, { y: .245, lie: 1.455, n: '눕기' }); };
 
 /* ================= 소금방: 분홍 소금 벽돌과 소금 자갈 ================= */
-const salt = { sheet: 512, amb: 0x5c4a50, *make(t) { const { k } = t, [x0, x1, z0, z1] = t.r, cx = 10.55, Q = rng(52), WO = 0x707162;
+const salt = { sheet: [512, 496], amb: 0x5c4a50, *make(t) { const { k } = t, [x0, x1, z0, z1] = t.r, cx = 10.55, Q = rng(52), WO = 0x707162;
   t.lamp(cx, 2, -11.5, 0xffe2de, .8); for (const [x, z] of [[8.95, -9.95], [12.15, -9.95], [8.95, -13.05], [12.15, -13.05]]) t.lamp(x, .45, z, 0xffa078, .75); t.lamp(cx, 1.8, -10.1, 0xfff0ec, .3); t.lamp(cx, .45, -9.95, 0xffa078, .55);
   yield* t.shell({ wall: ['salt', 1.2, 0xd6d4e8], floor: ['pebble', .9, 0xe2d2d8], ceil: ['salt', 1.2, 0xc4c2da], frame: WO });
   yield; /* 안내문과 둥근 등판 간판 */ t.note(['소금은 먹는 게', '아니에요'], 'cream', 11.98, 1.5, z0 + .025, 0, .74, .525); yield; t.note(['나갈 때 등을', '톡톡 털어요'], 'white', 9.12, 1.5, z0 + .025, 0, .74, .525);
@@ -69,7 +69,7 @@ const salt = { sheet: 512, amb: 0x5c4a50, *make(t) { const { k } = t, [x0, x1, z
   /* 천장 등 */ k.cyl(.2, .2, .05, WO, cx, 2.575, -11.4, { n: 18, m: 'wood' }); k.cyl(.165, .165, .02, 0xfff0dc, cx, 2.545, -11.4, { n: 18, m: 'glow' }); } };
 
 /* ================= 황토방: 짚 섞인 붉은 흙벽과 통나무 서까래 ================= */
-const clay = { sheet: 512, amb: 0x5c5450, *make(t) { const { k } = t, [x0, x1, z0, z1] = t.r, cx = 15.25, cz = -11.5, Q = rng(53), CL = 0xb2a0a6, BR = 0xdcd4e0, LOG = 0x726457, DK = 0x62554c;
+const clay = { sheet: [512, 400], amb: 0x5c5450, *make(t) { const { k } = t, [x0, x1, z0, z1] = t.r, cx = 15.25, cz = -11.5, Q = rng(53), CL = 0xb2a0a6, BR = 0xdcd4e0, LOG = 0x726457, DK = 0x62554c;
   t.lamp(cx, 1.95, cz, 0xffe8d2, 1.35); t.lamp(13.34, 1.25, -11.3, 0xffb87c, .9); t.lamp(13, 1.3, -11.3, 0xffb87c, .9); t.lamp(cx, 1.55, -9.8, 0xfff0dc, .45); t.lamp(16.6, 1, -12.7, 0xffdcb8, .3);
   yield* t.shell({ low: ['brick', 1.8, BR, .225], wall: ['clay', 1.8, CL], floor: ['straw', 1.3, 0xd8dcec], ceil: ['clay', 1.8, 0x96888e], frame: DK, skip: (ax, at) => ax === 'x' && at < 14 });
   yield; /* 안내문 둘과 문살 창 */ t.note(['황토방 45℃', '천천히 땀 빼기'], ['#e8d6a8', '#5a3a22'], cx + 1.36, 1.62, z1 - .025, Math.PI, .68, .48); yield; t.note(['한 번에 15분', '목침 베고 쉬기'], ['#c6ae88', '#6b3020'], cx - 1.36, 1.62, z1 - .025, Math.PI, .68, .48); yield;
@@ -98,7 +98,7 @@ function logs(t, L, ends, n = 7, two = 0) { const P = [], N = [], U = [], I = []
     const ring = (f, s, cap) => { const b = P.length / 3; for (let j = 0; j < n; j++) { const a = j / n * 6.2832 + x * 9 + y * 7, c = Math.cos(a), q = Math.sin(a), X = U_.x * c + V_.x * q, Y = U_.y * c + V_.y * q, Z = U_.z * c + V_.z * q; P.push(x + D.x * len * f + X * r, y + D.y * len * f + Y * r, z + D.z * len * f + Z * r); cap ? N.push(D.x * cap, D.y * cap, D.z * cap) : N.push(X, Y, Z); U.push(uc + us * c * s, vc + vs * q * s); } return b; };
     const b0 = ring(0, 1.04, 0), b1 = ring(1, 1, 0); for (let j = 0; j < n; j++) { const q = (j + 1) % n; I.push(b0 + j, b0 + q, b1 + q, b0 + j, b1 + q, b1 + j); } const c1 = ring(1, 1, 1); for (let j = 1; j < n - 1; j++) I.push(c1, c1 + j, c1 + j + 1); if (two) { const c0 = ring(0, 1, -1); for (let j = 1; j < n - 1; j++) I.push(c0, c0 + j + 1, c0 + j); } }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setIndex(I); t.k.geo(g, 0xffffff, 0, 0, 0, { m: '@mat', keepUV: true }); }
-const coal = { sheet: 768, amb: 0x70747e, *make(t) { const { k } = t, [x0, x1, z0, z1] = t.r, cz = -16.1, Q = rng(54), W1 = 0x6a5648, W2 = 0x57473c;
+const coal = { sheet: [768, 568], amb: 0x70747e, *make(t) { const { k } = t, [x0, x1, z0, z1] = t.r, cz = -16.1, Q = rng(54), W1 = 0x6a5648, W2 = 0x57473c;
   t.lamp(21.5, 1.7, cz, 0xa9c8ec, 1.9); t.lamp(21.75, .4, -14.5, 0xffc48c, .9); t.lamp(19.2, 2.1, cz, 0xa9c0de, 1.1);
   yield* t.shell({ wall: ['plank', 1.6, 0x786458], floor: ['plank', 1.5, 0x8c7a74], frame: W2, skip: () => true }); t.flat('plank', x0, x1, z0, z1, t.h, -1, 1.6, 0x5c5048, .75); /* 어두운 천장은 성글게 나눠도 된다 */
   yield; /* 숯 벽 그림 */ const R = rng(31), spot = []; for (let j = 0; j < 11; j++) for (let i = 0; i < 14; i++) spot.push([i * 38 + (j % 2) * 19 + R.r(-5, 5), j * 36 + 8 + R.r(-5, 5), R.r(15, 22)]); const wall = t.A.put(500, 380, (g, w, h) => { g.fillStyle = '#080708'; g.fillRect(0, 0, w, h); for (let i = 0; i < 220; i++) { g.fillStyle = `rgba(120,116,118,${R.r(.1, .4)})`; g.beginPath(); g.arc(R.r(0, w), R.r(0, h), R.r(2, 6), 0, 7); g.fill(); } }); for (let i = 0; i < spot.length; i += 39) { yield; more(t, wall, g => { for (const [x, y, r] of spot.slice(i, i + 39)) ember(g, x, y, r, R); }); }
@@ -125,7 +125,7 @@ function fish(k, L, c, x, y, z, r, f = 1) { k.rot(x, y, z, ...r, () => { const g
 /* 냉각관: L의 [z, y]를 차례로 잇는 한 줄기 관. 위쪽에는 서리가 도톰하게 앉고 아래쪽은 차가운 쇠가 비친다 */
 function coil(k, x, L, r, n, Q) { const P = [], N = [], I = [], m = L.length; for (let i = 0; i < m; i++) { const a = L[Math.max(0, i - 1)], b = L[Math.min(m - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, tz = (b[0] - a[0]) / l, ty = (b[1] - a[1]) / l, f = Q.r(.25, .75); for (let j = 0; j < n; j++) { const c = Math.cos((j + .5) / n * 6.2832), q = Math.sin((j + .5) / n * 6.2832), ny = q * tz, nz = -q * ty, e = r * (1 + Math.max(0, ny) * f); P.push(x + c * e, L[i][1] + ny * e, L[i][0] + nz * e); N.push(c, ny, nz); if (i < m - 1) { const A = i * n + j, B = i * n + (j + 1) % n; I.push(A, B, B + n, A, B + n, A + n); } } }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setIndex(I); k.geo(g, (X, Y, Z, ny) => mix(0x4c7189, 0xfbfeff, .42 + ny * .8), 0, 0, 0, { m: 'shine' }); }
-const ice = { sheet: 640, amb: 0x748ea4, *make(t) { const { k } = t, [x0, x1, z0, z1] = t.r, cz = -20.6, Q = rng(51), IC = 0xe4f6ff;
+const ice = { sheet: [640, 608], amb: 0x748ea4, *make(t) { const { k } = t, [x0, x1, z0, z1] = t.r, cz = -20.6, Q = rng(51), IC = 0xe4f6ff;
   t.lamp(20.2, 2.3, -21.6, 0xe6f6ff, 1.7); t.lamp(20.2, 2.3, -19.6, 0xe6f6ff, 1.5); t.lamp(21.6, .4, cz, 0x6fc4ff, .8); t.lamp(19.7, 1.3, -18.5, 0xcdeeff, .6);
   /* 얼음 속을 들여다보는 칸 */ const A0 = 18.75, A1 = 20.75, B0 = .8, B1 = 1.74; yield* t.shell({ wall: ['ice', 1.5], floor: ['ice', 1.2, 0xc4d8e4], frame: 0x8a7058, skip: (ax, at) => ax === 'z' && at > -19 }); t.flat('ice', x0, x1, z0, z1, t.h, -1, 1.5, 0xffffff, .75);
   t.wallX('ice', z1, x0, A0, 0, t.h, -1, 1.5, 0xffffff, .45); t.wallX('ice', z1, A1, x1, 0, t.h, -1, 1.5, 0xffffff, .45); t.wallX('ice', z1, A0, A1, 0, B0, -1, 1.5, 0xffffff, .45); t.wallX('ice', z1, A0, A1, B1, t.h, -1, 1.5, 0xffffff, .45);

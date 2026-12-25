@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { V, Kit, Atlas, label, rng, potatoGeo, potatoCol, fish, sheaf } from 'pz/kit';
 
-let AT = null; const atlas = () => AT ||= new Atlas(1024), T2 = Math.PI * 2, HP = Math.PI / 2;
+let AT = null; const atlas = () => AT ||= new Atlas(1024, 512), T2 = Math.PI * 2, HP = Math.PI / 2;
 /* 머리띠: 네모난 머리 위에 걸친다 */
 const band = (k, c) => { k.box(.372, .016, .032, c, 0, .008, 0, { m: 'cloth', bev: .006 }); for (const s of [-1, 1]) k.box(.014, .12, .032, c, s * .184, -.05, 0, { m: 'cloth', bev: .005 }); };
 const starPts = (r, q = .45, n = 5) => Array.from({ length: n * 2 }, (_, i) => { const a = HP + i * Math.PI / n, d = i % 2 ? r * q : r; return [Math.cos(a) * d, Math.sin(a) * d]; });

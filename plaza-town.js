@@ -9,7 +9,7 @@ export const STALL = { sweet: [15.2, -17.6, -.2], fishs: [20.7, -16.3, -.42], bu
 
 export function town(X) {
   const { scene, solid, boxes, WINTER: W, XMAS, TOUCH, glow, pgeo, pmat, model, bench } = X, r = rng(2076), up = V(0, 1, 0), ticks = [];
-  const FAR = [], REED = []; const A = new Atlas(2048), bulbs = [], steam = [], m4 = new THREE.Matrix4(), q4 = new THREE.Quaternion(), col = new THREE.Color();
+  const FAR = [], REED = []; const A = new Atlas(2048, 744).once(), bulbs = [], steam = [], m4 = new THREE.Matrix4(), q4 = new THREE.Quaternion(), col = new THREE.Color();
   const box = (x, z, ry, hw, hd, h = 2) => boxes.push({ x, z, ry, hw, hd, h });
   const inst = (g, mat, list, o = {}) => { const im = new THREE.InstancedMesh(g, twin(mat, list.some(t => t.c !== undefined) ? 1 : 0), list.length); list.forEach((t, i) => { im.setMatrixAt(i, m4.compose(V(t.x, t.y || 0, t.z), t.q || q4.setFromAxisAngle(up, t.r || 0), V(t.s || 1, t.sy || t.s || 1, t.sz || t.s || 1))); if (t.c !== undefined) im.setColorAt(i, col.set(t.c)); }); im.computeBoundingSphere(); im.castShadow = o.shadow !== false; im.receiveShadow = true; scene.add(im); return im; };
   /* 둘레에 많은 것은 방향별로 나눠 놓는다: 보고 있는 쪽만 그린다 */

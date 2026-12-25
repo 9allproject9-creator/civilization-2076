@@ -23,15 +23,31 @@ export function mats() {
 /* 여러 개를 한 번에 그리는 묶음(InstancedMesh)과 낱개가 같은 재질을 쓰면 매 장면 셰이더를 다시 찾느라 느리다. 묶음에는 똑같은 짝을 준다(tint: 묶음 안에서 색이 다 다르면 1) */
 const TWIN = new Map(); export function twin(m, tint = 0) { const k = m.uuid + tint; let t = TWIN.get(k); if (!t) { t = m.clone(); for (const n of ['onBeforeCompile', 'customProgramCacheKey']) if (Object.prototype.hasOwnProperty.call(m, n)) t[n] = m[n]; TWIN.set(k, t); } return t; }
 
-/* ---- 글씨와 그림을 한 장에 모으는 판 ---- */
+/* ---- 글씨와 그림을 한 장에 모으는 판 ----
+   size는 가로, H는 세로다(그림이 들어가는 만큼만 잡으면 그래픽 메모리가 준다). q는 실제 그림 크기(휴대폰은 조금 작게).
+   once()를 부른 판은 그래픽카드에 올린 뒤 원본 그림을 비운다(휴대폰은 원본도 그래픽 메모리를 쓴다). 새로 그릴 것이 생기거나 그래픽이 끊겼다 돌아오면 처음부터 다시 그린다.
+   그림 하나를 두 화면(광장과 촬영실)이 같이 쓰는 판에는 once()를 부르지 않는다 */
+export const BOARDS = new Set();
+/* 다 올린 판을 하나씩 비운다(1초에 한 번 부른다) */
+export function tidy() { const n = performance.now(); for (const b of BOARDS) if (b.up && !b.off && n - b.at > 4000) { b.c.width = b.c.height = 1; b.off = true; return; } }
+/* 그래픽이 끊겼을 때(올린 그림이 사라졌으니 다시 올리기 전에는 비우지 않는다)와 돌아왔을 때 부른다 */
+export function lost() { for (const b of BOARDS) b.up = false; }
+export function redraw() { for (const b of BOARDS) if (b.off) b.back(); }
 export class Atlas {
-  constructor(size = 2048) { this.c = document.createElement('canvas'); this.c.width = this.c.height = size; this.g = this.c.getContext('2d'); this.S = size; this.x = this.y = this.h = 0; this.t = new THREE.CanvasTexture(this.c); this.t.colorSpace = THREE.SRGBColorSpace; this.t.anisotropy = 8;
+  constructor(size = 2048, H = size, q = 1) { this.c = document.createElement('canvas'); this._g = this.c.getContext('2d'); this.S = size; this.T = H; this.q = q; this.L = []; this.at = 0; this.up = this.off = false; this.clean(); this.x = this.y = this.h = 0; this.t = new THREE.CanvasTexture(this.c); this.t.colorSpace = THREE.SRGBColorSpace; this.t.anisotropy = 8; this.t.onUpdate = () => { this.up = true; };
     this.mat = new THREE.MeshLambertMaterial({ map: this.t, emissive: 0xffffff, emissiveMap: this.t, emissiveIntensity: .24 }); this.lamp = new THREE.MeshLambertMaterial({ map: this.t, emissive: 0xffffff, emissiveMap: this.t, emissiveIntensity: .8 }); this.cut = new THREE.MeshLambertMaterial({ map: this.t, transparent: true, depthWrite: false, emissive: 0xffffff, emissiveMap: this.t, emissiveIntensity: .5 }); }
+  clean() { this.c.width = Math.round(this.S * this.q); this.c.height = Math.round(this.T * this.q); if (this.q !== 1) this._g.scale(this.q, this.q); }
+  once() { BOARDS.add(this); return this; }
+  dirty() { this.t.needsUpdate = true; this.up = false; this.at = performance.now(); }
+  paint([x, y, w, h], f) { const g = this._g; g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip(); g.translate(x, y); f(g, w, h); g.restore(); }
+  /* 이미 잡은 자리(px)에 덧그린다 */
+  more(r, f) { if (this.off) this.back(); this.L.push([r, f]); this.paint(r, f); this.dirty(); }
+  back() { this.off = false; this.clean(); for (const l of this.L) this.paint(...l); this.dirty(); }
   /* w×h 자리에 그림을 그리고 그 자리의 좌표를 돌려준다 */
-  put(w, h, draw) { const p = 4; if (this.x + w + p > this.S) { this.x = 0; this.y += this.h + p; this.h = 0; } if (this.y + h > this.S) { console.warn('그림판이 꽉 찼어요', w, h); this.x = this.y = 0; } const x = this.x, y = this.y, g = this.g; this.x += w + p; this.h = Math.max(this.h, h); g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip(); g.translate(x, y); draw(g, w, h); g.restore(); this.t.needsUpdate = true; return { u0: x / this.S, u1: (x + w) / this.S, v0: 1 - (y + h) / this.S, v1: 1 - y / this.S, px: [x, y, w, h] }; }
+  put(w, h, draw) { const p = 4; if (this.x + w + p > this.S) { this.x = 0; this.y += this.h + p; this.h = 0; } if (this.y + h > this.T) { console.warn('그림판이 꽉 찼어요', w, h); this.x = this.y = 0; } const x = this.x, y = this.y, px = [x, y, w, h]; this.x += w + p; this.h = Math.max(this.h, h); this.more(px, draw); return { u0: x / this.S, u1: (x + w) / this.S, v0: 1 - (y + h) / this.T, v1: 1 - y / this.T, px }; }
 }
-/* 빈 곳을 찾아 빽빽하게 채우는 판. 다 그린 뒤 한 번만 그래픽카드에 올린다. q는 실제 그림 크기(휴대폰은 조금 작게) */
-export class Sheet extends Atlas { constructor(n, q = 1) { super(n); if (q !== 1) { this.c.width = this.c.height = Math.round(n * q); this.g.scale(q, q); } }
+/* 빈 곳을 찾아 빽빽하게 채우는 판. 다 그린 뒤 한 번만 그래픽카드에 올린다 */
+export class Sheet extends Atlas {
   put(w, h, draw) { const q = 8, n = Math.floor(this.S / q), H = this.H ||= new Uint16Array(n), W = Math.ceil((w + 4) / q); let bx = -1, by = 1e9; for (let x = 0; x + W <= n; x++) { let m = 0; for (let i = 0; i < W; i++) m = Math.max(m, H[x + i]); if (m < by) { by = m; bx = x; } } H.fill(by + h + 4, bx, bx + W); this.x = bx * q; this.y = by; this.h = 0; return super.put(w, h, draw); } }
 /* 간판 글씨: 굵고 둥글게. 자리에 맞춰 글자 크기를 줄인다 */
 export function label(g, t, x, y, max, px, o = {}) { let s = px; g.textAlign = o.align || 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; do { g.font = `${o.w || 800} ${s}px ${FONT}`; } while (g.measureText(t).width > max && (s -= 2) > 8); if (o.edge) { g.strokeStyle = o.edge; g.lineWidth = s * (o.ew || .16); g.strokeText(t, x, y); } g.fillStyle = o.c || '#f6ead2'; if (o.fat) { g.strokeStyle = o.c || '#f6ead2'; g.lineWidth = s * o.fat; g.strokeText(t, x, y); } g.fillText(t, x, y); return s; }

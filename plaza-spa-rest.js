@@ -21,7 +21,7 @@ function slip(t, x, y, z, ry, c, gap = .065) { const { D } = t; D.at(x, y, z, ry
 /* 따로 그리는 물건의 밝기: 그 자리에서 (a,b,c) 쪽을 보는 면이 받는 불빛(굽기와 같은 셈). 돌려주는 배열은 늘 같은 것이다 */
 function litOf(t) { const A = new THREE.Color(t.amb), o = [0, 0, 0]; return (x, y, z, a, b, c) => { const up = .84 + .16 * b; let R = A.r * up, G = A.g * up, B = A.b * up; for (const l of t.lamps) { const u = l[0] - x, v = l[1] - y, w = l[2] - z, d = u * u + v * v + w * w, e = Math.max(0, (a * u + b * v + c * w) / Math.sqrt(d + 1e-4) * .82 + .18) / (1 + .34 * d); R += l[3] * e; G += l[4] * e; B += l[5] * e; } o[0] = R; o[1] = G; o[2] = B; return o; }; }
 /* 글씨가 많은 그림은 자리를 먼저 잡고 여러 조각으로 나눠 그린다(화면이 멈칫하지 않게) */
-function* paint(t, w, h, F) { const r = t.A.put(w, h, F[0]), [x, y] = r.px, g = t.A.g; for (const f of F.slice(1)) { yield; g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip(); g.translate(x, y); f(g, w, h); g.restore(); } return r; }
+function* paint(t, w, h, F) { const r = t.A.put(w, h, F[0]); for (const f of F.slice(1)) { yield; t.A.more(r.px, f); } return r; }
 /* 흰 기둥 그림(안내판에 그린다) */
 const post = (g, x, y, w, h) => { g.fillStyle = '#f6f1e6'; g.beginPath(); g.roundRect(x, y, w, h, Math.min(w, h) * .18); g.fill(); g.strokeStyle = '#8d8474'; g.lineWidth = 2.5; g.stroke(); };
 
@@ -56,7 +56,7 @@ const FOLD = (() => { const P = [], K = [], I = [], W = .335, D = .225, c = .045
 /* 천장의 별자리: 북두칠성, 북극성, 카시오페이아. [가로, 세로, 크기] */
 const STAR = [[0, 0, 1], [1.3, .75, 1], [2.1, .7, 1.1], [3.2, .55, .8], [3.55, -.35, 1], [5, -.2, 1], [5.1, .95, 1.15], [5.6, 6.7, 1.2], [3.4, 9.6, .9], [4.2, 10.5, 1], [5, 9.9, 1.1], [5.9, 10.7, 1], [6.6, 9.9, .9]];
 
-const sleep = { sheet: 1024, amb: 0x54586e, *make(t) { const { k, D } = t, [X0, X1, Q0, Q1] = t.r, H = t.h;
+const sleep = { sheet: [1024, 584], amb: 0x54586e, *make(t) { const { k, D } = t, [X0, X1, Q0, Q1] = t.r, H = t.h;
   /* 불빛: 토굴 안 등 여섯, 발치등 넷, 벽등 셋, 문 앞, 달, 천장의 푸른 밤빛 */
   const FOOT = [[-10.82, -33.05], [-10.82, -29.45], [-9.18, -34.85], [-9.18, -31.25]];
   for (const z of CAVE) t.lamp(-15.7, 1.15, z, 0xffb564, 1); for (const [x, z] of FOOT) t.lamp(x, .35, z, 0xffb560, .85); t.lamp(-5.1, 2.1, -28.3, 0xffc489, .95); t.lamp(-5.1, 2.1, -34.3, 0xffc489, .95); t.lamp(-10.4, 2.1, -26, 0xffc489, .9); t.lamp(-6.6, 2.2, -26.2, 0xffc489, .42); t.lamp(-10, 2.2, -36, 0xd6dcff, .85); for (const x of [-12.2, -7]) t.lamp(x, 3.1, -31, 0x94a2e2, .85);
@@ -136,7 +136,7 @@ function chair(t, x, z, ry, n) { const { k, D } = t, [c, d, e, f] = SKIN[n], C =
   D.at(x, 0, z, ry, () => D.at(.35, .682, .24, .16, () => { D.box(.066, .03, .15, 0x4d5057, 0, .015, 0, { bev: .011 }); D.box(.044, .005, .036, 0xa9b8a8, 0, .031, -.042, { m: 'lit' }); for (let i = 0; i < 4; i++) D.box(.015, .007, .015, i ? 0xcfc6b2 : 0xa8553f, (i % 2 ? 1 : -1) * .013, .0315, i < 2 ? .004 : .034); }));
   const [a, b] = at(.12), [p, q] = at(-.14); t.seat(a, b, N, C, { y: .36, lie: .5, buzz: 1, m: 1.5, n: '안마 받기' }); t.shade(x, z, 1.3, 2, .03, ry); t.solid(p, q, .43, .78, 1.1, ry); }
 
-const rest = { sheet: 1024, amb: 0x74644f, *make(t) { const { k, D } = t, [X0, X1, Q0, Q1] = t.r;
+const rest = { sheet: [1024, 888], amb: 0x74644f, *make(t) { const { k, D } = t, [X0, X1, Q0, Q1] = t.r;
   for (const x of [-2.4, .5]) t.lamp(x, 2.45, -34.1, 0xffdcae, 1.1); both(s => t.lamp(-1 + s * 1.95, 1.95, -36.2, 0xffa860, .85)); t.lamp(-2.55, 1, -33, 0xa8dcec, .35);
   yield* t.shell({ low: ['plank', 1.3, 0xa07c58, 1], wall: ['clay', 2.2, 0xe8d8b8], floor: ['plank', .84, 0x9a805f], ceil: ['plank', 1.6, 0x8c6c4a], trim: 0x5d4532, frame: 0x4a3222 });
   yield; for (const [x, n] of [[-2.63, 0], [-1.7, 1], [-.3, 1], [.63, 0]]) { chair(t, x, -35.55, 0, n); yield; } chair(t, X0 + 1.05, -33.76, HP, 1); yield; chair(t, X1 - 1.05, -33.76, -HP, 0);

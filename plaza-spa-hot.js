@@ -113,7 +113,7 @@ function* stampBoard(t, x, y, z) { const { k, D } = t, W = 640, H = 400, q = t.T
   D.at(x, y - .69, z, Math.PI, () => { D.lathe([[.045, 0], [.045, .03], [.018, .045], [.016, .085], [.03, .11], [0, .13]], 0x9a7450, -.14, 0, .1, { n: 8 }); D.box(.13, .03, .1, 0x35302e, .12, .015, .1); D.box(.1, .006, .074, 0xb9262f, .12, .031, .1); });
   let now = 0, w = 0; t.tick((dt, o) => { if ((w -= dt) > 0) return; w = .3; let b = 0; if (o.stamps) for (let i = 0; i < 10; i++) if (o.stamps.has(STAMPS[i][0])) b |= 1 << i; if (b === now) return; for (let i = 0; i < 10; i++) if ((b ^ now) >> i & 1) cell(i, b >> i & 1); now = b; tx.needsUpdate = true; }); }
 
-const yard = { sheet: 1024, amb: 0x6c665f, *make(t) { const { k, D } = t, [X0, X1, Q0, Q1] = t.r, H = t.h, on = (x, z, a, f) => k.at(x, 0, z, a, () => D.at(x, 0, z, a, f));
+const yard = { sheet: [1024, 760], amb: 0x6c665f, *make(t) { const { k, D } = t, [X0, X1, Q0, Q1] = t.r, H = t.h, on = (x, z, a, f) => k.at(x, 0, z, a, () => D.at(x, 0, z, a, f));
   /* 불빛: 한지 등 셋, 숯불, 불가마 문, 벽등 넷. 주황빛은 숯불과 불가마 문 앞에서만 세다 */
   const LM = [[10.6, 3.05, -21.5], [15.2, 3.05, -21.5], [12.9, 3.05, -15.9]], SC = [[X0, 2.3, -19.95, HP], [X1, 2.45, -18.35, -HP], [X0, 2.3, -14.55, HP], [X1, 2.3, -22.6, -HP]];
   for (const [x, y, z] of LM) t.lamp(x, y, z, SOFT, 1.4); t.lamp(HX, .8, HZ, FIRE, .85); t.lamp(CX, 1.3, -22.6, FIRE, .7); for (const [x, y, z, a] of SC) t.lamp(x + Math.sin(a) * .4, y, z, WARM, .55);
@@ -167,7 +167,7 @@ const BRICK = RGB(.44, 1, 2.9), SOOT = 0x0d0806, KW = 0x868c96, KW2 = 0xf4e4cc; 
 const brickC = (x, y, z) => { const s = lerp(1.35, .4, sm(.3, 2.5, y)) * lerp(.62, 1, sm(CZ + 2, CZ - 1, z)), g = .4 * Math.exp(-(((x - CX) / .8) ** 4)) * sm(-27.9, -28.4, z) * sm(.7, 1.2, y) * (1 - sm(1.7, 2.8, y)); return _c.copy(BRICK).multiplyScalar(s * (1 - g)); };
 const strawC = (x, y, z) => _c.setRGB(.66, 1, 2.35).multiplyScalar(lerp(1.15, .74, sm(CZ + .8, -27.7, z)));
 
-const kiln = { sheet: 512, amb: 0x4a3f38, *make(t) { const { k, D } = t, WG = .62, ZO = -23.47, FZ = -28.25; /* WG 문 구멍 절반, ZO 문짝 자리, FZ 화구 앞면 */
+const kiln = { sheet: [512, 360], amb: 0x4a3f38, *make(t) { const { k, D } = t, WG = .62, ZO = -23.47, FZ = -28.25; /* WG 문 구멍 절반, ZO 문짝 자리, FZ 화구 앞면 */
   t.lamp(CX, .5, FZ + .4, 0xff9850, 2.6); t.lamp(CX, 1.5, CZ + .4, 0xffd0a0, .3); t.lamp(CX, 2.05, CZ + 1.75, 0xffd0a0, .4);
   /* 벽돌 벽과 둥근 천장. 문 구멍 가장자리에 점이 오게 나눈다 */ const F5 = Math.asin((1.95 / .9 - 1.1) / 2.2), nv = 11, half = 18, f = j => j < 4 ? 0 : j < 6 ? (j - 3) / 2 * F5 : lerp(F5, 1.41, (j - 5) / (nv - 5)), y = j => j < 4 ? j * .33 : .9 * (1.1 + 2.2 * Math.sin(f(j))), d = j => Math.cos(f(j)) * KI, ga = j => Math.asin(WG / d(Math.min(j, 5))), nu = half * 2 + 4, ang = (i, j) => { const g = ga(j); return i <= 2 ? i / 2 * g : i >= nu - 2 ? Math.PI * 2 - (nu - i) / 2 * g : lerp(g, Math.PI * 2 - g, (i - 2) / (nu - 4)); }, id = (u, n) => Math.round(u * n);
   k.geo(t.grid(nu, nv, (u, v) => { const j = id(v, nv), a = -ang(id(u, nu), j); return [CX + Math.sin(a) * d(j), y(j), CZ + Math.cos(a) * d(j)]; }, (u, v) => { const j = id(v, nv), q = f(j); return [-ang(id(u, nu), j) / Math.PI / 2 * 13, j < 4 ? j * .33 / .9 : 1.1 + (1.98 * q + .42 * q ** 3) / .9]; }, (u, v) => { const i = Math.floor(u * nu), j = Math.floor(v * nv); return j < 5 && (i < 2 || i >= nu - 2); }), brickC, 0, 0, 0, { m: '#brick', keepUV: true });

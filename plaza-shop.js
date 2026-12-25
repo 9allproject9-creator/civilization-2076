@@ -15,7 +15,7 @@ export const inShop = (x, z, m = 0) => { const [a, b] = toL(x, z); return Math.a
 export const MIRROR = toW(-6.6, -3), WALL = toW(6.5, 0);
 
 export function shop(X) { const { scene, boxes, seats, WINTER, XMAS } = X, G = new THREE.Group(), inner = new THREE.Group(), far = new THREE.Group(); G.position.set(AT[0], 0, AT[1]); G.rotation.y = RY; scene.add(G); G.add(inner, far);
-  const A = new Atlas(1536), k = new Kit(WINTER), T = new Kit(WINTER), I = new Kit(false), D = new Kit(false), HP = Math.PI / 2, both = f => { for (const s of [-1, 1]) f(s); };
+  const A = new Atlas(1536, 1016).once(), k = new Kit(WINTER), T = new Kit(WINTER), I = new Kit(false), D = new Kit(false), HP = Math.PI / 2, both = f => { for (const s of [-1, 1]) f(s); };
   const INK = 0x1d1c1f, YEL = 0xf2c230, BRICK = 0xb98a6a, DARK = 0x2b2c31, ALU = 0x3a3b41;
 
   /* ================= 바깥 ================= */
@@ -58,7 +58,7 @@ export function shop(X) { const { scene, boxes, seats, WINTER, XMAS } = X, G = n
   /* ================= 안쪽 =================
      네컷 사진관처럼: 뒤쪽 가운데는 색이 다른 부스 세 칸, 왼쪽 구석은 꾸미는 곳, 오른쪽 구석은 무인 안내기, 양옆은 사진 벽, 창가는 기다리는 의자와 사진 자르는 탁자.
      빛은 만들 때 정점 색에 구워 둔다. 물건이 많아도 불빛 계산이 없어서 가볍고, 밤에 밖에서 봐도 환하다 */
-  const P = new Sheet(1024), HUE = [0xe2ad2e, 0x74aed2, 0xb02c3a], HX_ = ['#e2ad2e', '#74aed2', '#b02c3a'], WHITE = 0xfaf5ec, PINK = 0xdfa899, OAK = 0xe3bd90, OAK2 = 0xd3a878, TRIM = 0xfbf7ef, BLACK = '#1d1c1f';
+  const P = new Sheet(1024, 856).once(), HUE = [0xe2ad2e, 0x74aed2, 0xb02c3a], HX_ = ['#e2ad2e', '#74aed2', '#b02c3a'], WHITE = 0xfaf5ec, PINK = 0xdfa899, OAK = 0xe3bd90, OAK2 = 0xd3a878, TRIM = 0xfbf7ef, BLACK = '#1d1c1f';
   /* 등불 [x, 높이, z, 색, 세기]: 천장 줄조명 다섯, 거울 전구, 오른쪽 구석, 부스 안 셋 */
   const LAMPS = [...[-6.4, -3.2, 0, 3.2, 6.4].map(x => [x, 2.9, 1.2, 0xffeeda, .5]), [-6.75, 1.7, -2.9, 0xffd49a, .3], [6.4, 2.5, -2.5, 0xffeeda, .3], ...DOOR.map(d => [d[0], 1.9, -2.5, 0xfff6ea, .62])].map(([x, y, z, c, s]) => { const q = new THREE.Color(c); return [x, y, z, q.r * s, q.g * s, q.b * s]; }), AMB = new THREE.Color(0x98918a);
   const MT = mats(), base = o => new THREE.MeshBasicMaterial({ vertexColors: true, fog: false, ...o }), tileT = canvasTex(256, 256, (g, w, h) => { const r = rng(31); for (let y = 0; y < 2; y++) for (let x = 0; x < 2; x++) { g.fillStyle = (x + y) % 2 ? '#e4c9b6' : '#f5ece0'; g.fillRect(x * 128, y * 128, 128, 128); for (let i = 0; i < 26; i++) { g.fillStyle = r() < .5 ? 'rgba(150,110,86,.05)' : 'rgba(255,255,255,.12)'; g.beginPath(); g.ellipse(x * 128 + r.r(14, 114), y * 128 + r.r(14, 114), r.r(4, 13), r.r(3, 9), 0, 0, 7); g.fill(); } g.strokeStyle = 'rgba(120,86,66,.28)'; g.lineWidth = 2; g.strokeRect(x * 128 + 1, y * 128 + 1, 126, 126); } }, { rep: 1, an: 8 });

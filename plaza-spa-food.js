@@ -22,7 +22,7 @@ const lit = (t, G, c, x, y, z, o = {}) => { const r = (t.dots ||= {})[c] ||= t.A
 /* 큰 것(k)과 작은 것(D)을 같은 자리에서 만든다 */
 const put = (t, x, y, z, ry, f, s = 1) => t.k.at(x, y, z, ry, () => t.D.at(x, y, z, ry, f, s), s);
 /* 그린 자리에 덧그린다: 큰 그림을 여러 조각으로 나눌 때 */
-const more = (t, r, f) => { const g = t.A.g, [x, y, w, h] = r.px; g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip(); g.translate(x, y); f(g, w, h); g.restore(); };
+const more = (t, r, f) => t.A.more(r.px, f);
 /* 옅은 김: 밝은 물이나 벽 앞에서도 하얗게 날아가지 않게, 그림판에 그린 흐린 덩이(점점 옅어지는 여덟 칸)를 띄운다. L은 [x, y, z, 크기]. 자리와 그림 좌표만 고쳐 쓴다 */
 function mist(t, L, M = 4) { const F = t.A.put(160, 80, (g, w, h) => { g.clearRect(0, 0, w, h); for (let i = 0; i < 8; i++) { const x = i % 4 * 40 + 20, y = (i >> 2) * 40 + 20, q = g.createRadialGradient(x, y, 0, x, y, 19), a = (i + 1) / 8 * .5; q.addColorStop(0, `rgba(255,255,255,${a})`); q.addColorStop(.45, `rgba(255,255,255,${a * .55})`); q.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = q; g.fillRect(x - 20, y - 20, 40, 40); } }), N = L.length * M, P = new Float32Array(N * 12), U = new Float32Array(N * 8), I = new Uint16Array(N * 6), du = (F.u1 - F.u0) / 4, dv = (F.v1 - F.v0) / 2; for (let i = 0; i < N; i++) for (let j = 0; j < 6; j++) I[i * 6 + j] = i * 4 + [0, 1, 2, 0, 2, 3][j];
   const g = new THREE.BufferGeometry(), ap = new THREE.BufferAttribute(P, 3), au = new THREE.BufferAttribute(U, 2); ap.usage = au.usage = THREE.DynamicDrawUsage; g.setAttribute('position', ap); g.setAttribute('uv', au); g.setIndex(new THREE.BufferAttribute(I, 1)); const m = new THREE.Mesh(g, t.S.cut); m.frustumCulled = m.matrixAutoUpdate = false; m.renderOrder = 4; t.R.g.add(m);
@@ -79,7 +79,7 @@ const skewer = (D, x, y, z, ry) => D.at(x, y, z, ry, () => { D.box(.3, .008, .00
 
 /* ================= 매점과 식당 ================= */
 const BX = -13.62, B0 = -15.9, B1 = -11.9, CX = -13.52, CY = .98, MINT = 0xcfe4d4, CREAM = 0xf5dca4, TX = [-14.75, -12.34], TZ = -10.2, SX = [-12.5, -10.1], SZ = -17.62, FL = .1;
-const dine = { sheet: 1536, amb: 0x847a6b, *make(t) { const { k, D } = t, [x0, x1, z0, z1] = t.r, H = t.h, pc = (...a) => t.pic(...a), ps = (q, w, h, f, ...a) => t.pic(Math.round(w * q), Math.round(h * q), g => { g.scale(q, q); f(g, w, h); }, ...a);
+const dine = { sheet: [1536, 1408], amb: 0x847a6b, *make(t) { const { k, D } = t, [x0, x1, z0, z1] = t.r, H = t.h, pc = (...a) => t.pic(...a), ps = (q, w, h, f, ...a) => t.pic(Math.round(w * q), Math.round(h * q), g => { g.scale(q, q); f(g, w, h); }, ...a);
   /* 불빛: 길 위 네모 등, 상과 식탁 위 한지 등, 불 켜진 메뉴판, 매점 안 */
   for (const z of [-15.7, -12.2]) t.lamp(-10.9, 2.95, z, DAY, 1.45); for (const x of TX) t.lamp(x, 2.3, TZ, SOFT, .95); for (const x of SX) t.lamp(x, 2.3, SZ, SOFT, .95); t.lamp(-12.6, 2.1, -13.9, DAY, .55); for (const z of [-15, -12.9]) t.lamp(-15.1, 2.2, z, 0xfff4e0, .7);
   t.flat('tile', x0, x1, z0, z1, .02, 1, 2.4, 0xffffff, .8); t.flat('tile', x1, -8.2, -16.6, -11.2, .02, 1, 2.4, 0xffffff, .8);
@@ -211,7 +211,7 @@ function pool(t, S, sx, sy, W = []) {
   const g = new THREE.BufferGeometry(), au = new THREE.BufferAttribute(U, 2), ac = new THREE.BufferAttribute(C, 3); au.usage = ac.usage = THREE.DynamicDrawUsage; g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('uv', au); g.setAttribute('color', ac); g.setIndex(new THREE.BufferAttribute(I, 1)); const w = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map: canvasTex(256, 256, waterArt, { rep: 1 }), vertexColors: true, fog: false })); w.position.set(FX, WL, FZ); w.updateMatrix(); w.matrixAutoUpdate = false; t.R.g.add(w); on[S.length] = 1; let f = 0;
   t.tick((dt, o, T) => { if (o.qual > 1 && ++f % 2) return; for (let j = 0; j < S.length; j++) on[j] = S[j].who ? 1 : 0; for (let i = 0; i < m; i++) { const x = P[i * 3], z = P[i * 3 + 2], a = Math.sin(x * 2.2 + T * 1.05 + z * 1.4), b = Math.sin(z * 4.6 - T * 1.4 + x * 1.1); let p = a * .012 + b * .007, q = Math.sin(x * 3 - T * 1.15 + z * 2) * .012, l = 1 + .06 * a + .05 * b; for (let j = 0; j < N; j++) { if (!on[j]) continue; const d = R[i * N + j]; if (d > 1.05) continue; const e = 1.05 - d, r = Math.sin(d * 11 - T * 4.2) * e * e; p += r * .016; l += r * .2; } U[i * 2] = U0[i * 2] + p; U[i * 2 + 1] = U0[i * 2 + 1] + q; l *= L[i]; C[i * 3] = l; C[i * 3 + 1] = l * 1.04; C[i * 3 + 2] = l * 1.03; } const v = T * 1.3 % 1; for (let i = m; i < n; i++) U[i * 2 + 1] = U0[i * 2 + 1] + v; au.needsUpdate = ac.needsUpdate = true; }); }
 
-const foot = { sheet: 1024, amb: 0x858a88, *make(t) { const { k, D } = t, [x0, x1, z0, z1] = t.r, H = t.h;
+const foot = { sheet: [1024, 960], amb: 0x858a88, *make(t) { const { k, D } = t, [x0, x1, z0, z1] = t.r, H = t.h;
   /* 불빛: 탕 위 창호지 등 둘, 억새 창에서 드는 하늘빛, 앞뒤 벽 쪽 */
   both(s => both(a => t.lamp(FX + a * 1.1, 2.5, FZ + s * 1.1, 0xfff4e2, .88))); t.lamp(-15.7, 1.9, FZ, 0xcfe8f4, .85); for (const z of [-19.7, -24.1]) t.lamp(-12.5, 2.35, z, 0xffefd6, 1.15); t.lamp(-9.4, 2.1, FZ, 0xfff0da, .5);
   t.tileG = t.A.put(208, 208, aqua); t.flat('tile', x0, x1, z0, z1, .02, 1, 2.4, new THREE.Color(.84, 1.12, 1.6), .9); k.box(.2, .03, 1.8, HE, -8.3, .021, FZ, WD);

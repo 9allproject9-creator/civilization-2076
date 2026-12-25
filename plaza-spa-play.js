@@ -34,9 +34,9 @@ function boxLamp(t, x, y, z, top, w = .56, h = .3) { const { k } = t; k.box(w, h
 /* 만화 책장: 네 칸 × 여섯 단. 진짜 제목 없이 색 띠만 있다(옛 신발장 뒤에 있던 책장을 그대로 옮겼다) */
 const shelfArt = (g, w, h) => { const Q = rng(71); g.fillStyle = '#2c1a10'; g.fillRect(0, 0, w, h); for (let y = 0; y < 6; y++) { const Y = (y + 1) * 112; for (let s = 0; s < 4; s++) { let x = 10 + s * 219; const X1 = x + 202, c = `hsl(${Q.pick([8, 24, 42, 130, 200, 215, 340])},${Q.r(22, 58)}%,${Q.r(38, 74)}%)`; let c2 = c, n = 0; while (x < X1 - 10) { const u = Q.r(8, 13), e = Q.r(82, 92); if (n++ > 8 && Q() < .3) { c2 = `hsl(${Q.r(0, 360) | 0},${Q.r(15, 50)}%,${Q.r(40, 80)}%)`; n = 0; } if (Q() < .03) { x += 22; continue; } g.fillStyle = c2; g.fillRect(x, Y - 6 - e, u - 1, e); g.fillStyle = 'rgba(255,255,255,.75)'; g.fillRect(x + 1.5, Y - e * .82, u - 4, e * .34); g.fillStyle = 'rgba(20,12,8,.55)'; g.fillRect(x + u / 2 - 1, Y - e * .78, 1.6, e * .24); g.fillStyle = '#c8322c'; g.fillRect(x + 1.5, Y - 20, u - 4, 5); x += u; } } } };
 /* 그림에서 네모 하나를 오려 낸 것(다시 붙일 때 쓴다). 책장 그림의 c번째 칸은 bin */
-const snip = (A, G, x, y, w, h) => ({ u0: (G.px[0] + x) / A.S, u1: (G.px[0] + x + w) / A.S, v0: 1 - (G.px[1] + y + h) / A.S, v1: 1 - (G.px[1] + y) / A.S }), bin = (A, G, c) => snip(A, G, (c % 4) * 219 + 7, (c >> 2) * 112 + 5, 206, 101);
+const snip = (A, G, x, y, w, h) => ({ u0: (G.px[0] + x) / A.S, u1: (G.px[0] + x + w) / A.S, v0: 1 - (G.px[1] + y + h) / A.T, v1: 1 - (G.px[1] + y) / A.T }), bin = (A, G, c) => snip(A, G, (c % 4) * 219 + 7, (c >> 2) * 112 + 5, 206, 101);
 /* 이미 자리를 잡은 그림 G 위에 이어서 그린다. 큰 그림을 몇 조각으로 나눠 그릴 때 쓴다 */
-const over = (A, G, f) => { const g = A.g; g.save(); g.translate(G.px[0], G.px[1]); f(g, G.px[2], G.px[3]); g.restore(); A.t.needsUpdate = true; };
+const over = (A, G, f) => A.more(G.px, f);
 /* 흰 기둥: 발밑이 (x,y), 키 s. hat 양머리, c 목도리, a 기울기 */
 const man = (g, x, y, s, o = {}) => { g.save(); g.translate(x, y); g.rotate(o.a || 0); g.scale(s / 100, s / 100); g.fillStyle = '#f7f1e4'; g.strokeStyle = 'rgba(60,40,28,.75)'; g.lineWidth = 3; g.beginPath(); g.moveTo(-17, 0); g.lineTo(-14, -97); g.quadraticCurveTo(0, -102, 14, -97); g.lineTo(17, 0); g.closePath(); g.fill(); g.stroke(); if (o.c) { g.fillStyle = o.c; g.fillRect(-17, -74, 34, 11); } g.fillStyle = '#2a2622'; both(q => { g.beginPath(); g.arc(q * 6, -85, 2.4, 0, 7); g.fill(); }); if (o.hat) { g.fillStyle = '#f1dfb6'; g.strokeStyle = '#b99a62'; g.beginPath(); g.roundRect(-18, -111, 36, 16, 6); g.fill(); g.stroke(); both(q => { g.beginPath(); g.arc(q * 22, -102, 9, 0, 7); g.fill(); g.stroke(); g.beginPath(); g.arc(q * 22, -102, 4, 0, 7); g.stroke(); }); } g.restore(); };
 const wedge = (g, c, x, y, rx, ry) => { g.fillStyle = c; g.beginPath(); g.ellipse(x, y, rx, ry, 0, Math.PI, 0); g.fill(); };
@@ -80,7 +80,7 @@ function arcade(t, x, z, c, G, S) { const { k, D, A } = t; k.at(x, 0, z, 0, () =
 const stool = (t, x, z, c, h = .3) => { const { k } = t; k.cyl(.215, .205, .075, c, x, h - .0375, z, { n: 16, m: 'cloth', uv: 9 }); k.cyl(.03, .03, h - .1, 0x9a9da3, x, h / 2 - .02, z, { n: 6, m: 'metal', open: true }); k.cyl(.14, .17, .03, 0x3a3c40, x, .035, z, { n: 12, m: 'metal' }); t.shade(x, z, .74, .74, .032); t.post(x, z, .19, .4); };
 
 /* ================= 놀이방 ================= */
-const play = { sheet: 1280, amb: 0x8a7a68, *make(t) { const { k, D, A } = t, [X0, X1, Z0, Z1] = t.r, H = t.h, PL = ['plank', 1.3, 0xa87c54], CY = ['clay', 2.2, 0xf4e6ca];
+const play = { sheet: [1280, 1208], amb: 0x8a7a68, *make(t) { const { k, D, A } = t, [X0, X1, Z0, Z1] = t.r, H = t.h, PL = ['plank', 1.3, 0xa87c54], CY = ['clay', 2.2, 0xf4e6ca];
   /* 불빛: 한지 등 셋, 책장 앞, 벙커 칸마다 작은 등, 오락기 화면, 창 */
   const LP = [[-1.95, -28.8], [1.75, -28.8], [5.3, -29.4]]; for (const [x, z] of LP) t.lamp(x, 2.7, z, SOFT, 2.3); for (const z of [-30.6, -27]) t.lamp(-3.2, 2.5, z, SOFT, .8); t.lamp(-2.4, 2.5, -26.3, SOFT, .6); for (let i = 0; i < 4; i++) t.lamp(.1475 + i * 1.235, 1.3, -25.85, 0xffd08a, .4); t.lamp(2.4, 1.3, -30.8, 0xb8d8d0, .35); t.lamp(6.9, 2.1, -29.4, 0xffe2ae, .5); t.lamp(6.2, 2.4, -26.5, SOFT, .8); t.lamp(-2.87, 2.1, -31, SOFT, .45);
   /* 껍데기. 책장과 벙커가 가리는 왼쪽 벽과 앞벽은 보이는 곳만 따로 만든다 */
@@ -175,7 +175,7 @@ const tamb = (k, x, y, z, ry, c) => k.at(x, y, z, ry, () => { k.cyl(.11, .11, .0
 /* 벽등: 벽에서 방 안쪽(+z)으로 나온다 */
 const wallLamp = (k, x, y, z, ry) => k.at(x, y, z, ry, () => { k.box(.19, .28, .035, 0x3a2617, 0, 0, .018, { m: 'wood', bev: .01 }); k.box(.12, .19, .09, 0xffc98a, 0, 0, .08, { m: 'glow' }); both(s => slab(k, 'fudlr', .16, .024, .13, 0x3a2617, 0, s * .105, .08)); });
 
-const song = { sheet: 768, amb: 0x66565f, *make(t) { const { k, D, A } = t, [X0, X1, Z0, Z1] = t.r, H = t.h, CX = 5.1, ST = .08;
+const song = { sheet: [768, 528], amb: 0x66565f, *make(t) { const { k, D, A } = t, [X0, X1, Z0, Z1] = t.r, H = t.h, CX = 5.1, ST = .08;
   /* 불빛: 천장 조명, 화면, 벽등 둘, 옅은 색 조명 둘 */ t.lamp(CX, 2.5, -34.2, SOFT, 1.6); t.lamp(CX, 1.6, -35.6, 0x9fb8dc, .8); both(s => t.lamp(CX + s * 2.15, 1.95, -33.35, 0xffc890, .75)); t.lamp(3.6, 2.5, -35.4, 0xe8a8c4, .5); t.lamp(6.6, 2.5, -35.4, 0xa8bce8, .5);
   yield* t.shell({ wall: ['grit', 1.1, 0x46303c], floor: ['grit', .7, 0x54495a], ceil: ['grit', .4, 0x5c4b55], frame: DK, skip: () => true });
   yield; /* 방음판 벽: 소파와 화면에 가리는 아래쪽은 짙은 판 하나로 */ const F0 = A.put(128, 128, foamArt), LO = .58, HI = 2.5, CL = { m: 'cloth', uv: 6 }, wall = (x, z, ry, L, n) => k.at(x, 0, z, ry, () => { for (let j = 0; j < 4; j++) for (let i = 0; i < n; i++) k.pic(A, F0, L / n, .48, -L / 2 + (i + .5) * L / n, LO + (j + .5) * .48, 0, { m: 'mat' }); slab(k, 'f', L, LO, .02, 0x54424d, 0, LO / 2, -.01, CL); slab(k, 'f', L, H - HI, .02, 0x57454f, 0, (H + HI) / 2, -.01, CL); slab(k, 'fud', L, .05, .035, 0x7a5638, 0, HI, .0175); slab(k, 'fu', L, .1, .025, 0x5e4230, 0, .05, .0125); });

@@ -79,7 +79,7 @@ export function spa(X) {
   const flat = (k, m, x0, x1, z0, z1, y, up, u = 2.4, c = 0xffffff, s = .5) => k.geo(grid(cut(x0, x1, s), cut(z0, z1, s), (a, b) => [lerp(x0, x1, a), y, up > 0 ? lerp(z1, z0, b) : lerp(z0, z1, b)], (a, b, p) => [p[0] / u, p[2] / u]), c, 0, 0, 0, { m: '#' + m, keepUV: true });
 
   /* ---- 방 하나를 만들 때 쓰는 도구 상자. k는 큰 것, D는 작은 것(멀거나 느린 기기에서는 숨긴다) ---- */
-  function tools(name) { const R = RM[name], o = SRC[name], A = new Sheet(o.sheet || 512, TOUCH ? .75 : 1), S = { A, mat: basic({ map: A.t }), cut: new THREE.MeshBasicMaterial({ map: A.t, fog: false, transparent: true, depthWrite: false }) }, k = new Kit(false), D = new Kit(false), [x0, x1, z0, z1] = ROOM[name].r; let sr = null;
+  function tools(name) { const R = RM[name], o = SRC[name], [SW, SH = SW] = [].concat(o.sheet || 512), A = new Sheet(SW, SH, TOUCH ? .75 : 1).once(), S = { A, mat: basic({ map: A.t }), cut: new THREE.MeshBasicMaterial({ map: A.t, fog: false, transparent: true, depthWrite: false }) }, k = new Kit(false), D = new Kit(false), [x0, x1, z0, z1] = ROOM[name].r; let sr = null; A.n = name;
     const t = { name, R, S, A, k, D, r: ROOM[name].r, h: ROOM[name].h, amb: o.amb ?? 0x8a7a6b, lamps: [], flatAO: 1, XMAS, TOUCH, pmat, pgeo, THREE, Kit, grid, surf, art, tick: f => R.tick.push(f), hole: m => { api.hole = m; }, steam: (x, y, z, s) => R.steam.push([V(x, y, z), s]),
       /* 등불: 자리, 색, 세기. 굽기 전에 모두 넣는다 */ lamp(x, y, z, c, s) { const q = new THREE.Color(c); t.lamps.push([x, y, z, q.r * s, q.g * s, q.b * s]); },
       wallZ: (m, ...a) => wallZ(k, m, ...a), wallX: (m, ...a) => wallX(k, m, ...a), flat: (m, ...a) => flat(k, m, ...a),
