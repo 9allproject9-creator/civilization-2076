@@ -47,7 +47,7 @@ export function town(X) {
     const g = mergeGeometries([new THREE.CylinderGeometry(1, 1.06, .05, 7, 1, true), new THREE.CircleGeometry(1, 7).rotateX(-Math.PI / 2).rotateY(Math.PI / 2).translate(0, .025, 0)]); inst(g, new THREE.MeshLambertMaterial({ map: mats().matte.map }), S, { shadow: false }); }
 
   /* ================= 전구 줄 ================= */
-  const wire = new THREE.LineBasicMaterial({ color: 0x15130f }); function lights(a, b, sag = .7, step = .95) { const P = V(...a), Q = V(...b), n = Math.max(3, Math.round(P.distanceTo(Q) / step)), L = []; for (let i = 0; i <= n; i++) { const t = i / n, v = P.clone().lerp(Q, t); v.y -= Math.sin(t * Math.PI) * sag; L.push(v); if (i && i < n) bulbs.push(v.clone().add(V(0, -.09, 0))); } scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(L), wire)); }
+  const wire = new THREE.LineBasicMaterial({ color: 0x15130f }), wires = []; function lights(a, b, sag = .7, step = .95) { const P = V(...a), Q = V(...b), n = Math.max(3, Math.round(P.distanceTo(Q) / step)), L = []; for (let i = 0; i <= n; i++) { const t = i / n, v = P.clone().lerp(Q, t); v.y -= Math.sin(t * Math.PI) * sag; L.push(v); if (i && i < n) bulbs.push(v.clone().add(V(0, -.09, 0))); if (i) wires.push(L[i - 1], v); } }
   const K = new Kit(W), post = (x, z, h) => { K.cyl(.07, .1, h, 0x4a382a, x, h / 2, z, { m: 'wood', n: 8, ao: .2 }); if (W) K.ball(.1, 0xe9eff8, x, h, z, { n: 8, s: [1, .5, 1] }); solid.push([x, z, .2]); };
   { const P = [[12.2, -20.4, 4.4], [29.2, -17.4, 4.4], [12.4, -12, 4], [28.7, -7.2, 4]]; P.forEach(p => post(...p)); const t = i => [P[i][0], P[i][2] - .08, P[i][1]]; lights(t(0), t(1), 1); lights(t(0), t(3), 1.1); lights(t(1), t(2), 1.1); lights(t(2), [10.8, 4.2, -4], .5); lights(t(3), t(1), .7); lights(t(0), t(2), .5); }
   /* 가는 길 등불 */
@@ -170,6 +170,7 @@ export function town(X) {
   /* ================= 마무리: 전구, 김 ================= */
   /* 구역: 장터, 연못·트리, 모닥불, 보리밭·장독대, 석빙고, 배, 입구, 가운데 */
   const { small } = K.zoned(scene, [[20, -17], [16, 6], [-14, 9], [-27, 6], [-8, 22], [19, 23], [0, 27], [0, 3]]);
+  scene.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(wires), wire));
   { const im = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(.056, 0), new THREE.MeshBasicMaterial({ color: 0xffdca0, toneMapped: false }), bulbs.length); bulbs.forEach((p, i) => im.setMatrixAt(i, m4.makeTranslation(p.x, p.y, p.z))); im.computeBoundingSphere(); scene.add(im); scene.add(new THREE.Points(new THREE.BufferGeometry().setFromPoints(bulbs), new THREE.PointsMaterial({ map: glow, color: 0xffb765, size: .85, transparent: true, opacity: .42, depthWrite: false, blending: THREE.AdditiveBlending }))); }
   const N = 5, sp = new Float32Array(steam.length * N * 3), sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.BufferAttribute(sp, 3)); const sc = new Float32Array(steam.length * N * 3); sg.setAttribute('color', new THREE.BufferAttribute(sc, 3)); const sm = new THREE.Points(sg, new THREE.PointsMaterial({ map: glow, size: .75, vertexColors: true, transparent: true, opacity: .5, depthWrite: false, blending: THREE.AdditiveBlending })); sm.frustumCulled = false; scene.add(sm);
   /* 화질 단계(0 좋음 ~ 3 가벼움)와 거리에 따라 작은 것을 숨긴다 */
