@@ -3,6 +3,7 @@
    사람의 메시(o.body 아래)는 그대로 두고 카메라가 안 보는 층으로만 옮긴다. 그래서 옷을 입히고, 색을 바꾸고, 숨기는 코드는 예전처럼 그 메시를 고치면 된다.
    그리기 직전에 gather가 자리와 색을 모은다. 자리(matrixWorld)는 부르는 쪽에서 먼저 계산해 둔다 */
 import * as THREE from 'three';
+import { twin } from 'pz/kit';
 
 const OFF = 5;
 
@@ -43,7 +44,7 @@ export function crowd({ scene, body, scarf, arm, skin, cloth, max = 24 }) {
   };
   const sm = plain(skin); slot('body', body, sm, max, 1); slot('arm', arm, sm, max * 2, 1); slot('scarf', scarf, plain(cloth), max, 1);
   /* 메시 하나를 묶음에 넣는다. 자리가 모자라면 그 메시는 원래대로 따로 그려진다 */
-  const pair = (k, far, geo, mat) => { geo.computeBoundingBox(); const s = geo.boundingBox.getSize(new THREE.Vector3()); slot(k, geo, mat, max); slot(far, lite(geo, Math.max(s.x, s.y, s.z) / 10), mat, max); };
+  const pair = (k, far, geo, mat) => { geo.computeBoundingBox(); const s = geo.boundingBox.getSize(new THREE.Vector3()); mat = twin(mat); slot(k, geo, mat, max); slot(far, lite(geo, Math.max(s.x, s.y, s.z) / 10), mat, max); };
   const put = (q, m) => {
     if (!q || !m.visible) return; const i = q.count; if (i >= q.instanceMatrix.count) { if (m.layers.mask !== 1) m.layers.set(0); return; }
     if (m.layers.mask === 1) m.layers.set(OFF); q.instanceMatrix.array.set(m.matrixWorld.elements, i * 16); if (q.instanceColor) m.material.color.toArray(q.instanceColor.array, i * 3); q.count = i + 1;
@@ -53,6 +54,8 @@ export function crowd({ scene, body, scarf, arm, skin, cloth, max = 24 }) {
     /* 산타 모자(가까이, 멀리)와 양머리는 나중에 알려 준다 */
     hat(geo, mat) { pair('hat', 'hatFar', geo, mat); },
     sheep(m) { pair('sheep', 'sheepFar', m.geometry, m.material); },
+    /* 화면에서 많이 벗어난 사람은 이번 장면에서 통째로 뺀다(자리 계산도 안 한다). 그림자가 들어올 만큼은 남긴다. 숨긴 것은 off에 담아 준다 */
+    cut(list, cam, off) { F.setFromProjectionMatrix(M.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)); for (const o of list) if (o.g.visible) { B.center.set(o.x, o.g.position.y + .9, o.z); B.radius = 3.3; if (!F.intersectsSphere(B)) { o.g.visible = false; off.push(o.g); } } },
     /* far보다 먼 모자는 면이 적은 것으로. 그림자를 다시 그리는 장면(sh)에서는 화면 밖이라도 그림자가 화면에 들어올 만큼 가까우면 넣는다 */
     gather(list, cam, far, sh) {
       for (const k in S) S[k].count = 0; F.setFromProjectionMatrix(M.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse));

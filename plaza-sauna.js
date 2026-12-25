@@ -70,7 +70,7 @@ export function sauna(X) { const { scene, solid, boxes, seats, WINTER: W, XMAS, 
   /* ms만큼만 만들고 다음 장면으로 넘긴다(느린 기기에서 멈칫하지 않게). k부터 가까운 차례로 */
   const work = (ms, k = 'lobby') => { if (!IN) return; const t = performance.now(); while (IN.step(k)) if (performance.now() - t > ms) return; };
   /* 카메라에서 문밖이 보이는가: 문의 여러 점으로 선을 그어 신발장에 가리는지 본다(a, b는 카메라 자리) */
-  function doorSeen(cam, a, b) { _f.setFromProjectionMatrix(_m.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)); for (const x of [-1, -.5, 0, .5, 1]) for (const y of [.1, 1.2, 2.3]) { _p.set(AT[0] + x * C + FZ * S, y, AT[1] - x * S + FZ * C); if (!_f.containsPoint(_p)) continue; if (b < 4.15) { const t = (4.15 - b) / (FZ - b), q = a + (x - a) * t, h = cam.position.y + (y - cam.position.y) * t; if (Math.abs(q) < 1.31 && h < 2.24) continue; } return true; } return false; }
+  function doorSeen(cam, a, b) { _f.setFromProjectionMatrix(_m.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)); for (const x of [-1, -.5, 0, .5, 1]) for (const y of [.1, 1.2, 2.3]) { _p.set(AT[0] + x * C + FZ * S, y, AT[1] - x * S + FZ * C); if (!_f.containsPoint(_p)) continue; if (b < 4.15) { const t = (4.15 - b) / (FZ - b), q = a + (x - a) * t, h = cam.position.y + (y - cam.position.y) * t; /* 신발장과 그 위에 걸린 간판에 가린다 */ if (Math.abs(q) < 1.31 && h < 2.7) continue; } return true; } return false; }
   const isOpen = i => IN ? IN.open(i) : !DOOR[i].gate; let camO = null; const O = { M: _w.elements, from: '', a: 0, b: 0, out: () => O.from ? doorSeen(camO, O.a, O.b) : O.b > FZ - .4 && O.d < 24 && Math.abs(O.a) < (O.b - FZ) * 2.2 + 1.6, toL };
   return { G, st, inner, isOpen, get ready() { return !!IN && IN.ready; }, get inn() { return IN; }, load, work, /* 다 만들 때까지 한 번에(시험용) */ rush() { work(1e9); }, get spots() { return IN ? IN.spots : []; },
     /* 매 프레임. folk: 사람들(첫째가 나), q: 서버 시각·소리·도장 */
@@ -78,7 +78,7 @@ export function sauna(X) { const { scene, solid, boxes, seats, WINTER: W, XMAS, 
       /* 카메라가 있는 방. 내가 밖이면 카메라가 둔덕 뒤로 넘어가도 광장으로 본다 */ R = mine && b < Z1 + .25 ? roomIn(a, b, R || mine) || mine : '';
       /* 밖에서는 큰 홀까지만 미리 만든다. 한 조각이 오래 걸리면 그 세 배만큼 쉬어서 화면이 안 끊긴다. 들어와 있는데 덜 됐으면 서두른다 */ if (IN && !IN.ready) { const t = performance.now(), need = mine && !(IN.built(R || mine) && IN.built(mine)); if (need) work(24, R || mine); else if (t > rest && (mine || !IN.built('hall'))) { work(mine ? 5 : 3, R || mine || 'lobby'); rest = performance.now(); rest += (rest - t) * (mine ? 1 : 3); } }
       if (IN) { camO = cam; _w.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); O.from = R; O.a = a; O.b = b; O.d = d; O.folk = folk; O.qual = qual; O.off = !R && d > 34; if (q) { O.now = q.now; O.stamps = q.stamps; O.song = q.song; O.also = q.also; O.door = q.door; } IN.tick(dt, O); }
-      st.room = R; st.hide = !!R && !IN?.vis.has(''); st.wait = !!mine && !IN?.built(R || mine); out.visible = !st.hide; tiny.visible = d < [30, 26, 20, 15][qual]; return d; },
+      st.room = R; st.hide = !!R && !IN?.vis.has(''); /* 안에서 문틈으로 바깥이 조금만 보이면 그 틈의 네모(-1~1) */ { const v = R && mine && IN?.vis.get(''); st.slit = v && (v[2] - v[0]) * (v[3] - v[1]) < .5 ? v : null; } st.wait = !!mine && !IN?.built(R || mine); out.visible = !st.hide; tiny.visible = d < [30, 26, 20, 15][qual]; return d; },
     /* 방 k가 지금 보이는가. x, y를 주면 화면에서 그 방이 보이는 네모 안인지도 본다(-1~1) */
     sees(k, x, y) { if (!k && !R) return true; const v = IN?.vis.get(k); return !!v && (x === undefined || (x >= v[0] && x <= v[2] && y >= v[1] && y <= v[3])); },
     /* 안에 있는 사람을 방과 문 안에 붙잡아 둔다(광장 좌표). lim: 로비 뒤로는 못 가게 */

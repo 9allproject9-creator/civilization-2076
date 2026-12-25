@@ -18,8 +18,10 @@ export function mats() {
   const S = o => new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .92, ...o }), F = o => new THREE.MeshLambertMaterial({ vertexColors: true, ...o }); /* 반짝이지 않는 것은 계산이 가벼운 재질로(저사양) */
   /* 불빛을 받아 스스로 조금 밝은 재질: 정점 색만큼 빛난다 */
   const lit = (o, k) => { const m = F(o); m.emissive.set(0xffffff); m.emissiveIntensity = k; m.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n  totalEmissiveRadiance*=diffuseColor.rgb;'); }; m.customProgramCacheKey = () => 'lit'; return m; };
-  return M = { wood: F({ map: wood }), matte: F({ map: grit }), shine: S({ roughness: .32, metalness: .08 }), metal: S({ roughness: .42, metalness: .22 }), cloth: lit({ map: grit, side: THREE.DoubleSide }, .3), lit: lit({ map: grit }, .5), bright: lit({}, .85), glow: new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false }), glass: new THREE.MeshStandardMaterial({ color: 0xcfe2ee, transparent: true, opacity: .13, roughness: .05, metalness: .2, depthWrite: false, side: THREE.DoubleSide }) };
+  return M = { wood: F({ map: wood }), matte: F({ map: grit }), shine: S({ roughness: .32, metalness: .08 }), metal: S({ roughness: .42, metalness: .22 }), cloth: lit({ map: grit, side: THREE.DoubleSide }, .3), lit: lit({ map: grit }, .5), bright: lit({}, .85), glow: new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false }), glass: new THREE.MeshStandardMaterial({ color: 0xcfe2ee, transparent: true, opacity: .13, roughness: .05, metalness: .2, depthWrite: false, side: THREE.DoubleSide, forceSinglePass: true }) };
 }
+/* 여러 개를 한 번에 그리는 묶음(InstancedMesh)과 낱개가 같은 재질을 쓰면 매 장면 셰이더를 다시 찾느라 느리다. 묶음에는 똑같은 짝을 준다(tint: 묶음 안에서 색이 다 다르면 1) */
+const TWIN = new Map(); export function twin(m, tint = 0) { const k = m.uuid + tint; let t = TWIN.get(k); if (!t) { t = m.clone(); for (const n of ['onBeforeCompile', 'customProgramCacheKey']) if (Object.prototype.hasOwnProperty.call(m, n)) t[n] = m[n]; TWIN.set(k, t); } return t; }
 
 /* ---- 글씨와 그림을 한 장에 모으는 판 ---- */
 export class Atlas {
