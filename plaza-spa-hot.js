@@ -3,7 +3,7 @@
    등불이 노래서 물건을 보이고 싶은 색 그대로 칠하면 온통 주황색이 된다. 그래서 바탕색은 덜 노랗게(돌은 조금 푸르게) 곱해 둔다 */
 import * as THREE from 'three';
 import { lerp, clamp, rng, label, cutBox, potatoGeo } from 'pz/kit';
-import { DOOR, KC, KR, KI, wallsOf, doorsOf } from 'pz/map';
+import { DOOR, KC, KR, KI, domeY, wallsOf, doorsOf } from 'pz/map';
 
 const HP = Math.PI / 2, both = f => { for (const s of [-1, 1]) f(s); }, WD = { m: 'wood' }, RGB = (r, g, b) => new THREE.Color(r, g, b), _c = new THREE.Color(), UP = new THREE.Vector3(0, 1, 0), [CX, CZ] = KC;
 const sm = (a, b, v) => { const q = clamp((v - a) / (b - a), 0, 1); return q * q * (3 - 2 * q); };
@@ -119,7 +119,7 @@ const yard = { sheet: 1024, amb: 0x6c665f, *make(t) { const { k, D } = t, [X0, X
   for (const [x, y, z] of LM) t.lamp(x, y, z, SOFT, 1.4); t.lamp(HX, .8, HZ, FIRE, .85); t.lamp(CX, 1.3, -22.6, FIRE, .7); for (const [x, y, z, a] of SC) t.lamp(x + Math.sin(a) * .4, y, z, WARM, .55);
 
   /* 벽: 아래는 회갈색 돌, 위는 미색 황토 */ for (const [ax, at, a, b, y0, dir] of wallsOf('yard')) { if (ax === 'z' && at === Q0) continue; const W = ax === 'x' ? t.wallZ : t.wallX; if (y0 < LOW) { W('stone', at, a, b, y0, LOW, dir, 2.2, ROCK, .8); ax === 'x' ? k.box(.06, .08, b - a, W1, at + dir * .03, LOW, (a + b) / 2, WD) : k.box(b - a, .08, .06, W1, (a + b) / 2, LOW, at + dir * .03, WD); } W('clay', at, a, b, Math.max(y0, LOW), H, dir, 2.2, wallC, .8); yield; }
-  /* 뒷벽: 돔에 가리는 가운데 아래만 비운다 */ both(s => { const e = CX + s * 2.3, w = CX + s * 2.95, m = s < 0 ? [X0, e] : [e, X1], n = s < 0 ? [X0, w] : [w, X1]; t.wallX('clay', Q0, ...m, LOW, H, 1, 2.2, wallC, .7); t.wallX('stone', Q0, ...n, 0, LOW, 1, 2.2, ROCK, .7); k.box(n[1] - n[0], .08, .06, W1, (n[0] + n[1]) / 2, LOW, Q0 + .03, WD); }); t.wallX('clay', Q0, CX - 2.3, CX + 2.3, 2.2, H, 1, 2.2, wallC, .8);
+  /* 뒷벽: 돔에 가리는 가운데 아래만 비운다 */ both(s => { const w = CX + s * 2.95, n = s < 0 ? [X0, w] : [w, X1]; t.wallX('clay', Q0, ...n, LOW, H, 1, 2.2, wallC, .7); t.wallX('stone', Q0, ...n, 0, LOW, 1, 2.2, ROCK, .7); k.box(n[1] - n[0], .08, .06, W1, (n[0] + n[1]) / 2, LOW, Q0 + .03, WD); }); /* 가운데는 돔 껍질 속에서 끝난다(더 내려오면 불가마 안에서 보인다) */ t.wallX('clay', Q0, CX - 2.95, CX + 2.95, x => domeY(Math.hypot(x - CX, Q0 - CZ)) - .22, H, 1, 2.2, wallC, .4);
   yield; /* 바닥은 넓적돌. 돔 속은 비운다 */ k.geo(t.grid(14, 18, (a, b) => [lerp(X0, X1, a), .02, lerp(Q1, Q0, b)], (a, b, p) => [p[0] / 2.4, p[2] / 2.4], (u, v) => { const x = lerp(X0, X1, u) - CX, z = lerp(Q1, Q0, v) - CZ; return Math.hypot(x, z) < 2.6 && !(Math.abs(x) < 1 && z > 2.1); }), floorC, 0, 0, 0, { m: '#stone', keepUV: true }); t.flat('plank', X0, X1, Q0, Q1, H, -1, 1.6, CEIL, 1.3);
   yield; /* 문 두께: 벽 속 옆면과 위 */ for (const i of doorsOf('yard')) { const d = DOOR[i]; if (d.b === 'kiln') continue; const X = d.ax === 'x', dir = (X ? CX : -20) > d.at ? 1 : -1, w = d.at + dir * d.d, lo = Math.min(d.at, w), hi = Math.max(d.at, w), [a, b] = d.p; for (const [p, q] of [[a, 1], [b, -1]]) (X ? t.wallX : t.wallZ)('stone', p, lo, hi, 0, d.h, q, 2.2, ROCK); X ? (t.flat('stone', lo, hi, a, b, d.h, -1, 2.2, ROCK), t.flat('stone', lo, hi, a, b, .02, 1, 2.4, FLOOR)) : (t.flat('stone', a, b, lo, hi, d.h, -1, 2.2, ROCK), t.flat('stone', a, b, lo, hi, .02, 1, 2.4, FLOOR)); }
 

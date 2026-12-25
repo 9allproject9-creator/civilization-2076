@@ -113,7 +113,7 @@ export const midOf = i => { const d = DOOR[i], c = (d.p[0] + d.p[1]) / 2; return
 /* ---- 지금 보이는 방: 카메라가 있는 방에서 시작해, 열린 문이 화면에 비치는 네모를 좁혀 가며 옆방으로 넘어간다 ---- */
 const PT = DOOR.map(d => { const L = d.ax === 'x' ? [[d.at, d.p[0]], [d.at, d.p[1]]] : [[d.p[0], d.at], [d.p[1], d.at]]; const [[a, b], [e, f]] = L.map(p => toW(...p)); return [[a, 0, b], [a, d.h, b], [e, d.h, f], [e, 0, f]]; });
 /* 문이 화면에서 차지하는 네모(-1~1). 카메라 뒤로 넘어간 부분은 잘라 낸다. 모두 뒤에 있으면 null */
-const NEAR = .06;
+const NEAR = .005; /* 크게 하면 카메라가 문 바로 앞에 멈췄을 때 옆방이 빈다 */
 function rectOf(M, i) {
   const Q = PT[i].map(([x, y, z]) => [M[0] * x + M[4] * y + M[8] * z + M[12], M[1] * x + M[5] * y + M[9] * z + M[13], M[3] * x + M[7] * y + M[11] * z + M[15]]); let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
   const add = (u, v, w) => { x0 = Math.min(x0, u / w); x1 = Math.max(x1, u / w); y0 = Math.min(y0, v / w); y1 = Math.max(y1, v / w); };

@@ -2,7 +2,7 @@
    좌표는 문 쪽이 +z */
 import * as THREE from 'three';
 import { V, clamp, lerp, rng, canvasTex, Atlas, Kit, label } from 'pz/kit';
-import { AT, RY, toW, toL, Z0, Z1, MARTL, DOOR, roomL, hold, freeL } from 'pz/map';
+import { AT, RY, toW, toL, Z0, Z1, KC, domeY, MARTL, DOOR, roomL, hold, freeL } from 'pz/map';
 export { AT, RY, toW, toL, HX, Z0, Z1, vault, TV, ROOM, LIGHT, HEAR, route, midOf, floorAt } from 'pz/map';
 
 /* 이름은 여기만 바꾸면 간판·이정표·안내에 모두 바뀐다 */
@@ -75,7 +75,7 @@ export function sauna(X) { const { scene, solid, boxes, seats, WINTER: W, XMAS, 
   return { G, st, inner, isOpen, get ready() { return !!IN && IN.ready; }, get inn() { return IN; }, load, work, /* 다 만들 때까지 한 번에(시험용) */ rush() { work(1e9); }, get spots() { return IN ? IN.spots : []; },
     /* 매 프레임. folk: 사람들(첫째가 나), q: 서버 시각·소리·도장 */
     tick(dt, cam, me, folk, qual, q) { const u = cam.position.x - AT[0], w = cam.position.z - AT[1], a = u * C - w * S, b = u * S + w * C, d = Math.hypot(a, b - FZ), mine = me?.inS || ''; if (me && (mine || d < 30)) load();
-      /* 카메라가 있는 방. 내가 밖이면 카메라가 둔덕 뒤로 넘어가도 광장으로 본다 */ R = mine && b < Z1 + .25 ? roomIn(a, b, R || mine) || mine : '';
+      /* 카메라가 있는 방. 내가 밖이면 카메라가 둔덕 뒤로 넘어가도 광장으로 본다 */ R = mine && b < Z1 + .25 ? roomIn(a, b, R || mine) || mine : ''; /* 불가마 지붕 위는 마당이다 */ if (R === 'kiln' && cam.position.y > domeY(Math.hypot(a - KC[0], b - KC[1])) + .05) R = 'yard';
       /* 밖에서는 큰 홀까지만 미리 만든다. 한 조각이 오래 걸리면 그 세 배만큼 쉬어서 화면이 안 끊긴다. 들어와 있는데 덜 됐으면 서두른다 */ if (IN && !IN.ready) { const t = performance.now(), need = mine && !(IN.built(R || mine) && IN.built(mine)); if (need) work(24, R || mine); else if (t > rest && (mine || !IN.built('hall'))) { work(mine ? 5 : 3, R || mine || 'lobby'); rest = performance.now(); rest += (rest - t) * (mine ? 1 : 3); } }
       if (IN) { camO = cam; _w.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); O.from = R; O.a = a; O.b = b; O.d = d; O.folk = folk; O.qual = qual; O.off = !R && d > 34; if (q) { O.now = q.now; O.stamps = q.stamps; O.song = q.song; O.also = q.also; O.door = q.door; } IN.tick(dt, O); }
       st.room = R; st.hide = !!R && !IN?.vis.has(''); /* 안에서 문틈으로 바깥이 조금만 보이면 그 틈의 네모(-1~1) */ { const v = R && mine && IN?.vis.get(''); st.slit = v && (v[2] - v[0]) * (v[3] - v[1]) < .5 ? v : null; } st.wait = !!mine && !IN?.built(R || mine); out.visible = !st.hide; tiny.visible = d < [30, 26, 20, 15][qual]; return d; },
