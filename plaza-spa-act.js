@@ -23,12 +23,13 @@ export function score(s) { if (s.L) return s; let at = 0; s.L = []; for (const q
 const hash = t => { let h = 7; for (const c of String(t)) h = (h * 31 + c.codePointAt(0)) >>> 0; return h; };
 
 const CSS = `.spa h2{display:flex;align-items:baseline;gap:10px}.spa h2 small{font-size:13px;font-weight:700;color:var(--accent)}
-.spa-st{display:grid;grid-template-columns:repeat(5,1fr);gap:10px 6px;margin-top:14px;padding:16px 10px 14px;border-radius:8px;background:#f1e4c8}
-.spa-st i{font-style:normal;justify-self:center;width:62px;height:62px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;color:#a8977a;border:2px dashed #c9b792}
+.spa-st{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px 6px;margin-top:14px;padding:16px 10px 14px;border-radius:8px;background:#f1e4c8}
+.spa-st i{font-style:normal;justify-self:center;width:100%;max-width:62px;aspect-ratio:1;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;color:#a8977a;border:2px dashed #c9b792}
 .spa-st i.on{color:#b9262f;border:3px double #b9262f;background:rgba(185,38,47,.07);transform:rotate(-9deg)}.spa-st i.on:nth-child(3n){transform:rotate(6deg)}
 .spa-sg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}.spa-sg .b{padding:12px 4px;font-size:14px}.spa .go{margin-top:14px}.spa .go .b{flex:1}
 .spa-cv{display:block;width:100%;margin-top:12px;border-radius:8px;background:#24150d;touch-action:none}.spa .go .pri{width:auto;margin:0;font-size:15px}
-@media (max-width:400px){.spa-st i{width:52px;height:52px;font-size:12.5px}.spa-sg{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:400px){.spa-st i{font-size:12.5px}.spa-sg{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:340px){.spa-st i{font-size:10.5px}}
 @media (max-height:520px){.spa{padding:12px 16px}.spa h2{font-size:17px}.spa p{margin-top:4px;font-size:13px}.spa-st{margin-top:8px;padding:8px;gap:6px}.spa-st i{width:50px;height:50px;font-size:12.5px}.spa-sg{margin-top:8px;gap:6px}.spa-sg .b{padding:9px 4px}.spa .go{margin-top:8px}.spa .go .b{padding:9px 14px}.spa.gm p{display:none}.spa.gm{width:auto}.spa.gm .spa-cv{width:calc((100vh - 160px)*1.7778);margin-top:8px}}`;
 
 export function spaAct(X) { const { SAUNA, store, sfx, toast, touch, pmat, spark, FXS, FXG } = X;
@@ -61,8 +62,8 @@ export function spaAct(X) { const { SAUNA, store, sfx, toast, touch, pmat, spark
   /* ================= 노래방 ================= 마이크 자리에 앉은 사람이 고른 곡(o.sg = [번호, 고른 서버 시각])을 같은 방 사람들이 함께 듣는다 */
   let S = null, bus = null; const LOUD = { song: 1, play: .22, hall: .05, rest: .05 };
   function busOf(ac) { if (bus?.ac === ac) return bus; const g = ac.createGain(), l = ac.createBiquadFilter(); g.gain.value = 0; l.type = 'lowpass'; l.frequency.value = 3200; g.connect(l).connect(ac.destination); return bus = { ac, g, v: -1 }; }
-  function voice(B, f, t, d, v, ty) { const { ac } = B, o = ac.createOscillator(), g = ac.createGain(), n = Math.max(t, ac.currentTime + .005); o.type = ty; o.frequency.value = f; g.gain.setValueAtTime(0, n); g.gain.linearRampToValueAtTime(v, n + .014); g.gain.setTargetAtTime(v * .5, n + .03, .2); g.gain.setTargetAtTime(0, n + d * .9, .045); o.connect(g).connect(B.g); o.start(n); o.stop(n + d + .28); }
-  function songTick() { let by = null; for (const o of X.folk()) { if (!o.sg) continue; if (o.s !== 3) { o.sg = 0; continue; } if (o.inS === 'song' && SONGS[o.sg[0]] && (!by || o.sg[1] > by.sg[1])) by = o; }
+  function voice(B, f, t, d, v, ty) { if (t < B.ac.currentTime - .1) return; /* 이미 지난 음은 버린다 */ const { ac } = B, o = ac.createOscillator(), g = ac.createGain(), n = Math.max(t, ac.currentTime + .005); o.type = ty; o.frequency.value = f; g.gain.setValueAtTime(0, n); g.gain.linearRampToValueAtTime(v, n + .014); g.gain.setTargetAtTime(v * .5, n + .03, .2); g.gain.setTargetAtTime(0, n + d * .9, .045); o.connect(g).connect(B.g); o.start(n); o.stop(n + d + .28); }
+  function songTick() { let by = null; for (const o of X.folk()) { if (!o.sg) continue; if (o.s !== 3) { /* 남은 소식(ns)으로 지운다. 화면을 가렸다 돌아오면 아직 자리로 미끄러지는 중일 수 있다 */ if (o === X.me()) o.sg = 0; continue; } if (o.inS === 'song' && SONGS[o.sg[0]] && (!by || o.sg[1] > by.sg[1])) by = o; }
     if (!by) { if (S) { S = null; A.song = null; } if (bus && bus.v !== 0) { bus.v = 0; bus.g.gain.setTargetAtTime(0, bus.ac.currentTime, .08); } return; }
     const id = by.id + by.sg.join(); if (S?.id !== id) { const s = score(SONGS[by.sg[0]]); S = { id, s, at: by.sg[1], by, i: 0, b: 0, c: 0, t0: null }; A.song = { n: s.n, u: 0, beat: 0, sc: 0, by: by.name, lead: 1 }; }
     const s = S.s, p = (X.now() - S.at) / 1000 - LEAD, q = A.song; q.u = clamp(p / s.len, 0, 1); q.lead = p < 0 ? 1 : 0; q.beat = p / (s.u * (s.p || 1)); if (p >= s.len) q.sc = 70 + hash(S.id) % 31; if (p > s.len + SHOW) { by.sg = 0; return; }
