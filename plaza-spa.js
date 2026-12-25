@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { V, clamp, lerp, rng, canvasTex, Sheet, Kit, label, mats } from 'pz/kit';
-import { ROOM, DOOR, RY, toW, wallsOf, doorsOf, tall, look } from 'pz/map';
+import { ROOM, DOOR, RY, toW, wallsOf, doorsOf, tall, look, floorAt } from 'pz/map';
 import { stone, FEED } from 'pz/sauna';
 import * as HALL from 'pz/spa-hall';
 import * as HOT from 'pz/spa-hot';
@@ -125,7 +125,7 @@ export function spa(X) {
 
   /* ---- 사람 발밑 그늘 ---- */
   const fg = new THREE.PlaneGeometry(.86, .8); fg.rotateX(-HP); const feet = new THREE.InstancedMesh(fg, new THREE.MeshBasicMaterial({ map: canvasTex(64, 64, g => { const q = g.createRadialGradient(32, 32, 9, 32, 32, 31); q.addColorStop(0, 'rgba(24,12,6,.62)'); q.addColorStop(.6, 'rgba(24,12,6,.3)'); q.addColorStop(1, 'rgba(24,12,6,0)'); g.fillStyle = q; g.fillRect(0, 0, 64, 64); }), transparent: true, depthWrite: false, fog: false }), 24); feet.count = 0; feet.frustumCulled = false; feet.renderOrder = 3; G.add(feet);
-  function feetTick(o) { let i = 0; for (const f of o.folk) { if (i >= 24 || !f.inS || !vis.has(f.inS) || f.li > .5) continue; const [a, b] = o.toL(f.x, f.z); feet.setMatrixAt(i++, _m.makeTranslation(a, f.y > .2 ? f.y + .012 : .045, b)); } feet.count = i; if (i) feet.instanceMatrix.needsUpdate = true; }
+  function feetTick(o) { let i = 0; for (const f of o.folk) { if (i >= 24 || !f.inS || !vis.has(f.inS) || f.li > .5) continue; const [a, b] = o.toL(f.x, f.z), up = f.y > .15 && f.s === 3; /* 의자에 앉으면 의자 밖으로 뜨지 않게 작은 그늘 */ _m.makeTranslation(a, up ? f.y + .012 : floorAt(f.inS, f.x, f.z) + .045, b); _m.elements[0] = _m.elements[10] = up ? .62 : 1; feet.setMatrixAt(i++, _m); } feet.count = i; if (i) feet.instanceMatrix.needsUpdate = true; }
 
   const api = { hole: null, spots, rooms: RM, vis, amt, groups: Object.fromEntries(KEYS.map(k => [k, RM[k].g])),
     /* 한 조각 만들기. 다 만들었으면 거짓 */ step(from) { if (!cur) { const k = next(from); if (!k) return false; cur = run(k); api.now = k; } if (cur.next().done) cur = null; return true; }, get ready() { return !cur && !next('lobby'); }, built: k => !!RM[k]?.done, open: i => amt[i] > .55,

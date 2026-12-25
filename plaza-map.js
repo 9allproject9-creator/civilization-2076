@@ -48,8 +48,8 @@ export const DOOR = [
   { a: 'play', b: 'song', ax: 'z', at: -32.2, d: .2, p: [4.5, 5.7], h: 2.05, gate: 1 },
   { a: 'play', b: 'rest', ax: 'z', at: -32.2, d: .2, p: [-1.8, .2], h: 2.2 },
 ];
-/* 바닥보다 조금 높은 곳(노래방 무대): 방마다 [x0, x1, z0, z1, 높이]. 물건 모양은 plaza-spa-play.js 의 무대와 같아야 한다 */
-export const STEP = { song: [4, 6.2, -36.6, -33.98, .08] }, floorAt = (n, x, z) => { const s = STEP[n]; if (!s) return 0; const [a, b] = toL(x, z); return a > s[0] && a < s[1] && b > s[2] && b < s[3] ? s[4] : 0; };
+/* 바닥보다 조금 높은 곳(노래방 무대, 매점 마루): 방마다 [x0, x1, z0, z1, 높이]. plaza-spa-play.js 의 무대, plaza-spa-food.js 의 마루와 같아야 한다 */
+export const STEP = { song: [4, 6.2, -36.6, -33.98, .08], dine: [-16.4, -8.4, -18.4, -16.78, .1] }, floorAt = (n, x, z) => { const s = STEP[n]; if (!s) return 0; const [a, b] = toL(x, z); return a > s[0] && a < s[1] && b > s[2] && b < s[3] ? s[4] : 0; };
 /* 큰 티비 화면(놓이는 벽은 +z를 본다)과 매점 계산대 앞 */
 export const TV = { x: -.3, y: 2.3, z: -24.9, w: 4.2 }, MARTL = [-12.7, -13.9];
 /* 방마다 티비 소리가 들리는 크기. 멀고 조용해야 하는 방일수록 작다 */
@@ -57,9 +57,9 @@ export const HEAR = { lobby: .4, pass: .6, hall: 1, dine: .5, foot: .4, yard: .4
 /* 방마다 사람을 비추는 불빛: [자리 x, 높이, z, 색, 거리, 세기, 위쪽 빛, 아래쪽 빛, 세기, 달빛] */
 export const LIGHT = {
   lobby: [0, 3.3, -.3, 0xffdcae, 14, 30, 0xfff0d8, 0xb08a64, 1.7, .15], pass: [0, 2.4, -8, 0xffd2a0, 12, 16, 0xffecd0, 0xb08a64, 1.6, .1], hall: [0, 3.4, -17, 0xffdcae, 20, 46, 0xfff0d8, 0xb08a64, 1.75, .12],
-  dine: [-12.2, 2.8, -13.9, 0xfff0d2, 14, 26, 0xfff4e2, 0xc8a87e, 1.9, .1], foot: [-12.4, 2.7, -21.9, 0xffe6c4, 12, 18, 0xf6f0e2, 0xa8b8a8, 1.8, .1], yard: [12.9, 3.4, -18.6, 0xffc48a, 16, 32, 0xffe6c8, 0xa87850, 1.6, .1],
+  dine: [-12.2, 2.8, -13.9, 0xfff0d2, 14, 26, 0xfff4e2, 0xc8a87e, 1.9, .1], foot: [-12.4, 2.7, -21.9, 0xffe6c4, 12, 18, 0xfaf4e6, 0xc6c4b2, 1.9, .1], yard: [12.9, 3.4, -18.6, 0xffc48a, 16, 32, 0xffe6c8, 0xa87850, 1.6, .1],
   salt: [10.55, 2, -11.5, 0xffb08a, 8, 12, 0xffdccb, 0xffb59a, 1.8, .05], clay: [15.25, 2, -11.5, 0xffb468, 8, 12, 0xffd8ac, 0xc88a54, 1.6, .05], coal: [20, 2, -16.1, 0xa8c0d8, 8, 8, 0xb4c4d6, 0x54504c, 1.35, .05], ice: [20, 2, -20.6, 0xc8ecff, 8, 10, 0xd8f0ff, 0xa8cce0, 1.9, .05],
-  kiln: [KC[0], 1.2, KC[1] - .6, 0xff7a2a, 7, 16, 0xffc08a, 0xff8a4a, 1.3, .05], sleep: [-10.5, 1.6, -31, 0xffc98a, 14, 12, 0xb8b4c8, 0x7a6a60, 1.05, .05], play: [1.7, 2.7, -28.7, 0xffe8c8, 14, 24, 0xfff2e0, 0xb89a78, 1.85, .1], song: [5.1, 2.2, -34.5, 0xffd0b0, 9, 12, 0xe8d0dc, 0x8a6a74, 1.5, .05], rest: [-1, 2.3, -34.5, 0xffdcae, 10, 14, 0xffecd4, 0xb08a64, 1.6, .1],
+  kiln: [KC[0], 1.2, KC[1] - .6, 0xff7a2a, 7, 16, 0xffc08a, 0xff8a4a, 1.3, .05], sleep: [-10.5, 2.6, -31, 0xffc98a, 14, 13, 0xb8b4c8, 0x7a6a60, 1.05, .05], play: [1.7, 2.7, -28.7, 0xffe8c8, 14, 24, 0xfff2e0, 0xb89a78, 1.85, .1], song: [5.1, 2.2, -34.5, 0xffd0b0, 9, 12, 0xe8d0dc, 0x8a6a74, 1.5, .05], rest: [-1, 2.3, -34.5, 0xffdcae, 10, 14, 0xffecd4, 0xb08a64, 1.6, .1],
 };
 const KEYS = Object.keys(ROOM), OF = Object.fromEntries(KEYS.map(k => [k, DOOR.map((d, i) => d.a === k || d.b === k ? i : -1).filter(i => i >= 0)]));
 export const doorsOf = k => OF[k];

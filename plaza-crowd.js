@@ -8,7 +8,7 @@ const OFF = 5;
 
 /* 멀리서 보는 모양: 가까운 꼭짓점을 한 점으로 모아 면을 줄인다. s는 모으는 칸의 크기 */
 export function lite(g, s) {
-  const P = g.attributes.position, U = g.attributes.uv, I = g.index, cell = new Map(), of = new Int32Array(P.count), C = [];
+  const P = g.attributes.position, U = g.attributes.uv, K = g.attributes.color, I = g.index, cell = new Map(), of = new Int32Array(P.count), C = [];
   for (let i = 0; i < P.count; i++) {
     const p = [P.getX(i), P.getY(i), P.getZ(i)], k = p.map(v => Math.round(v / s)).join(); let c = cell.get(k);
     if (c === undefined) { c = C.length; cell.set(k, c); C.push({ p: new THREE.Vector3(), n: new THREE.Vector3(), w: 0 }); }
@@ -23,13 +23,13 @@ export function lite(g, s) {
     a.subVectors(C[q[1]].p, C[q[0]].p).cross(b.subVectors(C[q[2]].p, C[q[0]].p)); for (const c of q) C[c].n.add(a);
   }
   /* 그림 자리(uv)가 많이 다른 꼭짓점은 따로 둔다. 자리와 법선은 같아서 틈이 안 생긴다 */
-  const pos = [], nor = [], uv = [], ix = [], at = new Map();
+  const pos = [], nor = [], uv = [], col = [], ix = [], at = new Map();
   for (const v of T) for (const i of v) {
     const k = of[i] + ',' + Math.round(U.getX(i) * 8) + ',' + Math.round(U.getY(i) * 8); let q = at.get(k);
-    if (q === undefined) { q = pos.length / 3; at.set(k, q); const c = C[of[i]]; b.copy(c.n).normalize(); pos.push(c.p.x, c.p.y, c.p.z); nor.push(b.x, b.y, b.z); uv.push(U.getX(i), U.getY(i)); }
+    if (q === undefined) { q = pos.length / 3; at.set(k, q); const c = C[of[i]]; b.copy(c.n).normalize(); pos.push(c.p.x, c.p.y, c.p.z); nor.push(b.x, b.y, b.z); uv.push(U.getX(i), U.getY(i)); if (K) col.push(K.getX(i), K.getY(i), K.getZ(i)); }
     ix.push(q);
   }
-  const o = new THREE.BufferGeometry(); for (const [k, L, n] of [['position', pos, 3], ['normal', nor, 3], ['uv', uv, 2]]) o.setAttribute(k, new THREE.Float32BufferAttribute(L, n)); o.setIndex(ix); return o;
+  const o = new THREE.BufferGeometry(); for (const [k, L, n] of [['position', pos, 3], ['normal', nor, 3], ['uv', uv, 2], ['color', col, 3]]) if (L.length) o.setAttribute(k, new THREE.Float32BufferAttribute(L, n)); o.setIndex(ix); return o;
 }
 
 /* 사람들. body·scarf·arm은 모양, skin·cloth는 재질(색만 다른 재질은 흰색 재질 하나에 사람마다 색을 곱해서 그린다), max는 한꺼번에 모을 사람 수 */
@@ -43,6 +43,7 @@ export function crowd({ scene, body, scarf, arm, skin, cloth, max = 24 }) {
   };
   const sm = plain(skin); slot('body', body, sm, max, 1); slot('arm', arm, sm, max * 2, 1); slot('scarf', scarf, plain(cloth), max, 1);
   /* 메시 하나를 묶음에 넣는다. 자리가 모자라면 그 메시는 원래대로 따로 그려진다 */
+  const pair = (k, far, geo, mat) => { geo.computeBoundingBox(); const s = geo.boundingBox.getSize(new THREE.Vector3()); slot(k, geo, mat, max); slot(far, lite(geo, Math.max(s.x, s.y, s.z) / 10), mat, max); };
   const put = (q, m) => {
     if (!q || !m.visible) return; const i = q.count; if (i >= q.instanceMatrix.count) { if (m.layers.mask !== 1) m.layers.set(0); return; }
     if (m.layers.mask === 1) m.layers.set(OFF); q.instanceMatrix.array.set(m.matrixWorld.elements, i * 16); if (q.instanceColor) m.material.color.toArray(q.instanceColor.array, i * 3); q.count = i + 1;
@@ -50,14 +51,14 @@ export function crowd({ scene, body, scarf, arm, skin, cloth, max = 24 }) {
   return {
     G, S,
     /* 산타 모자(가까이, 멀리)와 양머리는 나중에 알려 준다 */
-    hat(geo, mat) { geo.computeBoundingBox(); const s = geo.boundingBox.getSize(new THREE.Vector3()); slot('hat', geo, mat, max); slot('far', lite(geo, Math.max(s.x, s.y, s.z) / 10), mat, max); },
-    sheep(m) { slot('sheep', m.geometry, m.material, max); },
+    hat(geo, mat) { pair('hat', 'hatFar', geo, mat); },
+    sheep(m) { pair('sheep', 'sheepFar', m.geometry, m.material); },
     /* far보다 먼 모자는 면이 적은 것으로. 그림자를 다시 그리는 장면(sh)에서는 화면 밖이라도 그림자가 화면에 들어올 만큼 가까우면 넣는다 */
     gather(list, cam, far, sh) {
       for (const k in S) S[k].count = 0; F.setFromProjectionMatrix(M.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse));
       for (const o of list) {
         if (!o.g.visible) continue; B.center.set(o.x, o.g.position.y + .9, o.z); B.radius = 1.9; const on = F.intersectsSphere(B); B.radius = 3.2; if (!on && !(sh && F.intersectsSphere(B))) continue; const [b, c] = o.body.children;
-        put(S.body, b); put(S.scarf, c); put(S.arm, o.arms[0].a); put(S.arm, o.arms[1].a); if (o.hat) put(!on || B.center.distanceTo(cam.position) > far ? S.far : S.hat, o.hat); if (o.yh?.visible) put(S.sheep, o.yh.children[0]);
+        put(S.body, b); put(S.scarf, c); put(S.arm, o.arms[0].a); put(S.arm, o.arms[1].a); const f = !on || B.center.distanceTo(cam.position) > far; if (o.hat) put(f ? S.hatFar : S.hat, o.hat); if (o.yh?.visible) put(f ? S.sheepFar : S.sheep, o.yh.children[0]);
       }
       for (const k in S) { const q = S[k]; q.visible = q.count > 0; if (!q.visible) continue; q.instanceMatrix.needsUpdate = true; if (q.instanceColor) q.instanceColor.needsUpdate = true; }
     },
