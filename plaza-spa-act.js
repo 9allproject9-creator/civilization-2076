@@ -1,4 +1,4 @@
-/* 문명: 2076 광장 – 찜질방에서 할 수 있는 것: 찜질 도장판, 오락기(장작 받기), 노래방 반주, 뜨거운 방에서 붉어지는 몸과 땀, 얼음방 입김.
+/* 문명: 2076 광장 – 찜질방에서 할 수 있는 것: 찜질 도장판, 오락기(장작 받기), 노래방 반주, 뜨거운 방에서 붉어지는 몸과 땀.
    찜질방에 처음 들어갈 때 받는다. 다른 사람과 같이 보는 것은 노래(o.sg)뿐이고 나머지는 내 화면에서만 센다 */
 import { clamp, COL } from 'pz/kit';
 
@@ -45,19 +45,17 @@ export function spaAct(X) { const { SAUNA, store, sfx, toast, touch, pmat, spark
   function load() { day = today(); A.stamps.clear(); try { const q = JSON.parse(store.get(KEY) || 'null'); if (q?.d === day) for (const k of q.s) if (STAMPS.some(s => s[0] === k)) A.stamps.add(k); } catch (e) { } } load();
   function stampTick(dt) { const r = X.me()?.inS || ''; if (r !== inR) { inR = r; inT = 0; } if (!r) return; inT += dt; if ((chkT += dt) < .5) return; chkT = 0; if (today() !== day) load(); const s = STAMPS.find(q => q[0] === r); if (!s || A.stamps.has(r) || inT < s[2]) return;
     A.stamps.add(r); store.set(KEY, JSON.stringify({ d: day, s: [...A.stamps] })); sfx.stamp(); const n = A.stamps.size, all = n === STAMPS.length; toast(all ? '오늘 찜질방을 다 돌았어요!' : `${s[1]} 도장을 받았어요. (${n}/${STAMPS.length})`); if (win?.stamp) A.show('stamp'); if (all) party(X.me()); }
-  /* 다 모으면 머리 위로 반짝이가 조금 */
-  function party(o) { for (let i = 0; i < 26; i++) { const a = i * 2.4, v = 1 + Math.random() * 1.6; spark(FXG, o.x, o.y + 1.7, o.z, Math.cos(a) * v * .6, 2.2 + Math.random(), Math.sin(a) * v * .6, 1.1, [[1, .75, .35], [1, .45, .35], [.95, .9, .8]][i % 3]); } }
+  /* 다 모으면 머리 위로 작은 색종이가 조금 */
+  function party(o) { for (let i = 0; i < 26; i++) { const a = i * 2.4, v = 1 + Math.random() * 1.6; spark(FXS, o.x, o.y + 1.6, o.z, Math.cos(a) * v * .7, 2.8 + Math.random() * 1.2, Math.sin(a) * v * .7, 1.2, [[.85, .36, .3], [.93, .72, .3], [.42, .62, .5], [.38, .52, .72], [.96, .92, .84]][i % 5]); } }
   function stampWin() { const n = A.stamps.size, h = mk('h2', '', '찜질 도장판'), g = mk('div', 'spa-st'), r = mk('div', 'r go'); h.append(mk('small', '', `${n}/${STAMPS.length}`)); for (const [k, s] of STAMPS) g.append(mk('i', A.stamps.has(k) ? 'on' : '', s)); r.append(btn('닫기', A.close)); box.append(h, mk('p', '', n === STAMPS.length ? '오늘 찜질방을 다 돌았어요! 내일 또 모을 수 있어요.' : '방에 들어가서 10초쯤 있으면 도장이 찍혀요. 날마다 새로 시작해요.'), g, r); return { stamp: 1 }; }
 
   /* ================= 뜨거운 방에 있으면 몸이 붉어지고 땀이 난다 ================= */
   const HOT = { kiln: 1 / 20, salt: 1 / 34, clay: 1 / 34 }, COOL = { ice: 1 / 7, coal: 1 / 22 }, SKIN = [pmat, ...[0xf4ddd0, 0xf3c8b8, 0xeeae9c].map(c => { const m = pmat.clone(); m.color.set(c); return m; })]; let bodyT = 0;
   const seen = (o, d = 13) => { const m = X.me(); return m && o.g.visible && Math.hypot(o.x - m.x, o.z - m.z) < d; };
-  function bodies(dt) { if ((bodyT += dt) < .2) return; const e = bodyT; bodyT = 0; for (const o of X.folk()) { const r = o.inS || '', up = HOT[r]; if (o.heat > 0 || up) { o.heat = clamp((o.heat || 0) + e * (up || -(COOL[r] || (r ? 1 / 50 : 1 / 20))), 0, 1); const h = o.heat, was = o.skin || 0, s = h > .82 ? 3 : h > .48 ? 2 : h > .2 ? 1 : 0; if (s !== was && (s > was || h < [0, .14, .42, .76][was])) paint(o, s); if (up && h > .4 && X.qual() < 3 && Math.random() < e * h * 1.1 && seen(o)) sweat(o); }
-      if (r === 'ice' && X.qual() < 3) { if ((o.brT = (o.brT || Math.random() * 3) - e) < 0) { o.brT = 2.6 + Math.random() * 1.6; if (seen(o)) breath(o); } } } }
+  function bodies(dt) { if ((bodyT += dt) < .2) return; const e = bodyT; bodyT = 0; for (const o of X.folk()) { const r = o.inS || '', up = HOT[r]; if (o.heat > 0 || up) { o.heat = clamp((o.heat || 0) + e * (up || -(COOL[r] || (r ? 1 / 50 : 1 / 20))), 0, 1); const h = o.heat, was = o.skin || 0, s = h > .82 ? 3 : h > .48 ? 2 : h > .2 ? 1 : 0; if (s !== was && (s > was || h < [0, .14, .42, .76][was])) paint(o, s); if (up && h > .4 && X.qual() < 3 && Math.random() < e * h * 1.1 && seen(o)) sweat(o); } } }
   function paint(o, s) { const m = SKIN[s], q = SKIN[o.skin || 0]; o.skin = s; for (const b of [o.body.children[0], ...o.arms.map(a => a.a)]) if (b?.material === q) b.material = m; }
-  /* 머리 높이: 누운 사람은 낮다 */ const head = o => o.li > .5 ? null : o.y + 1.42;
+  /* 머리 높이: 앉으면 몸이 조금 낮아진다. 누운 사람은 빼놓는다 */ const head = o => o.li > .5 ? null : o.g.position.y + 1.42 * o.body.scale.y;
   function sweat(o) { const y = head(o); if (y === null) return; const a = o.g.rotation.y + (Math.random() - .5) * 1.6; spark(FXS, o.x + Math.sin(a) * .2, y - Math.random() * .25, o.z + Math.cos(a) * .2, Math.sin(a) * .25, .25, Math.cos(a) * .25, .75, [.72, .86, .98]); }
-  function breath(o) { const y = head(o); if (y === null) return; const a = o.g.rotation.y, s = Math.sin(a), c = Math.cos(a); for (let i = 0; i < 4; i++) spark(FXG, o.x + s * (.28 + i * .05), y - .06, o.z + c * (.28 + i * .05), s * (.5 + i * .16), .55 + Math.random() * .2, c * (.5 + i * .16), .95, [.1, .115, .13]); }
 
   /* ================= 노래방 ================= 마이크 자리에 앉은 사람이 고른 곡(o.sg = [번호, 고른 서버 시각])을 같은 방 사람들이 함께 듣는다 */
   let S = null, bus = null; const LOUD = { song: 1, play: .22, hall: .05, rest: .05 };
