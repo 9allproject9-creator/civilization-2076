@@ -28,6 +28,9 @@ export class Atlas {
   /* w×h 자리에 그림을 그리고 그 자리의 좌표를 돌려준다 */
   put(w, h, draw) { const p = 4; if (this.x + w + p > this.S) { this.x = 0; this.y += this.h + p; this.h = 0; } if (this.y + h > this.S) { console.warn('그림판이 꽉 찼어요', w, h); this.x = this.y = 0; } const x = this.x, y = this.y, g = this.g; this.x += w + p; this.h = Math.max(this.h, h); g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip(); g.translate(x, y); draw(g, w, h); g.restore(); this.t.needsUpdate = true; return { u0: x / this.S, u1: (x + w) / this.S, v0: 1 - (y + h) / this.S, v1: 1 - y / this.S, px: [x, y, w, h] }; }
 }
+/* 빈 곳을 찾아 빽빽하게 채우는 판. 다 그린 뒤 한 번만 그래픽카드에 올린다. q는 실제 그림 크기(휴대폰은 조금 작게) */
+export class Sheet extends Atlas { constructor(n, q = 1) { super(n); if (q !== 1) { this.c.width = this.c.height = Math.round(n * q); this.g.scale(q, q); } }
+  put(w, h, draw) { const q = 8, n = Math.floor(this.S / q), H = this.H ||= new Uint16Array(n), W = Math.ceil((w + 4) / q); let bx = -1, by = 1e9; for (let x = 0; x + W <= n; x++) { let m = 0; for (let i = 0; i < W; i++) m = Math.max(m, H[x + i]); if (m < by) { by = m; bx = x; } } H.fill(by + h + 4, bx, bx + W); this.x = bx * q; this.y = by; this.h = 0; return super.put(w, h, draw); } }
 /* 간판 글씨: 굵고 둥글게. 자리에 맞춰 글자 크기를 줄인다 */
 export function label(g, t, x, y, max, px, o = {}) { let s = px; g.textAlign = o.align || 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; do { g.font = `${o.w || 800} ${s}px ${FONT}`; } while (g.measureText(t).width > max && (s -= 2) > 8); if (o.edge) { g.strokeStyle = o.edge; g.lineWidth = s * (o.ew || .16); g.strokeText(t, x, y); } g.fillStyle = o.c || '#f6ead2'; if (o.fat) { g.strokeStyle = o.c || '#f6ead2'; g.lineWidth = s * o.fat; g.strokeText(t, x, y); } g.fillText(t, x, y); return s; }
 
