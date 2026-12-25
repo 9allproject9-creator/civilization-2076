@@ -2,7 +2,7 @@
    작은 도형을 색칠해서 한 덩어리로 합친다. 물건이 수백 개여도 그리는 횟수는 재질 수만큼만 늘어난다(휴대폰에서 렉이 안 걸리게). */
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 
 export const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), clamp = (v, a, b) => Math.min(b, Math.max(a, v)), lerp = (a, b, k) => a + (b - a) * k, ease = k => k * k * (3 - 2 * k);
 export const FONT = 'Pretendard,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif';
@@ -109,4 +109,8 @@ export function crate(k, x, y, z, ry, o = {}) { const w = o.w || .6, d = o.d || 
 /* ================= 흰 기둥: 광장과 문명네컷이 같이 쓰는 몸·목도리·색 ================= */
 export const pgeo = new RoundedBoxGeometry(.42, 1.55, .36, 4, .045); { const p = pgeo.attributes.position; for (let i = 0; i < p.count; i++) { const s = 1 - .15 * (p.getY(i) + .775) / 1.55; p.setX(i, p.getX(i) * s); p.setZ(i, p.getZ(i) * s); } pgeo.translate(0, .775, 0); pgeo.computeVertexNormals(); }
 export const sgeo = mergeGeometries([(() => { const g = new RoundedBoxGeometry(.415, .14, .36, 3, .05); g.translate(0, 1.13, 0); return g; })(), (() => { const g = new RoundedBoxGeometry(.12, .36, .05, 3, .022); g.rotateZ(.08); g.translate(.09, .95, .175); return g; })()]);
+/* 광장에서 걸어 다니는 사람은 같은 모양을 면만 1/3로 줄여 쓴다(사람이 많은 찜질방에서 렉이 안 걸리게). 크게 찍는 문명네컷 부스는 위의 것을 쓴다 */
+const soft = (w, h, d, n, r) => { const g = new RoundedBoxGeometry(w, h, d, n, r); g.deleteAttribute('uv'); return mergeVertices(g, 1e-5); };
+export const pgeoL = soft(.42, 1.55, .36, 2, .045); { const p = pgeoL.attributes.position, n = pgeoL.attributes.normal, D = -.15 / 1.55, v = V(); for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), s = 1 + D * (p.getY(i) + .775); v.set(n.getX(i) / s, 0, n.getZ(i) / s); v.y = n.getY(i) - D * (x * v.x + z * v.z); v.normalize(); n.setXYZ(i, v.x, v.y, v.z); p.setX(i, x * s); p.setZ(i, z * s); } pgeoL.translate(0, .775, 0); }
+export const sgeoL = mergeGeometries([soft(.415, .14, .36, 2, .05).translate(0, 1.13, 0), soft(.12, .36, .05, 1, .022).rotateZ(.08).translate(.09, .95, .175)]);
 export const COL = [0xb23a3a, 0x2f6e4a, 0x3a62a8, 0xd29a35, 0x7a4b95, 0xd06a3a, 0x3f9a9a, 0xc46a8e, 0x6b6f78, 0x8a6a45];
