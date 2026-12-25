@@ -48,6 +48,8 @@ export const DOOR = [
   { a: 'play', b: 'song', ax: 'z', at: -32.2, d: .2, p: [4.5, 5.7], h: 2.05, gate: 1 },
   { a: 'play', b: 'rest', ax: 'z', at: -32.2, d: .2, p: [-1.8, .2], h: 2.2 },
 ];
+/* 바닥보다 조금 높은 곳(노래방 무대): 방마다 [x0, x1, z0, z1, 높이]. 물건 모양은 plaza-spa-play.js 의 무대와 같아야 한다 */
+export const STEP = { song: [4, 6.2, -36.6, -33.98, .08] }, floorAt = (n, x, z) => { const s = STEP[n]; if (!s) return 0; const [a, b] = toL(x, z); return a > s[0] && a < s[1] && b > s[2] && b < s[3] ? s[4] : 0; };
 /* 큰 티비 화면(놓이는 벽은 +z를 본다)과 매점 계산대 앞 */
 export const TV = { x: -.3, y: 2.3, z: -24.9, w: 4.2 }, MARTL = [-12.7, -13.9];
 /* 방마다 티비 소리가 들리는 크기. 멀고 조용해야 하는 방일수록 작다 */

@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { V, clamp, lerp, rng, canvasTex, Atlas, Kit, label } from 'pz/kit';
 import { AT, RY, toW, toL, Z0, Z1, MARTL, DOOR, roomL, hold, freeL } from 'pz/map';
-export { AT, RY, toW, toL, HX, Z0, Z1, vault, TV, ROOM, LIGHT, HEAR, route, midOf } from 'pz/map';
+export { AT, RY, toW, toL, HX, Z0, Z1, vault, TV, ROOM, LIGHT, HEAR, route, midOf, floorAt } from 'pz/map';
 
 /* 이름은 여기만 바꾸면 간판·이정표·안내에 모두 바뀐다 */
 export const NAME = '석빙고 24시 찜질방', MART = toW(...MARTL);
