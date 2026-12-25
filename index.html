@@ -11672,7 +11672,11 @@ async function loadFish(){
 }
 /* 방문 수 세기: 공개 사이트에 접속하면 외부 집계 서비스(abacus)에 "1 올림" 신호만 보낸다.
    이름·주소 같은 정보는 보내지 않고, 실패해도 게임에는 영향이 없다. visit=접속 횟수, people=이 브라우저로 처음 온 사람, start=게임을 시작한 횟수, d날짜=그날 접속 횟수, dev=개발자 채널 버튼을 누른 횟수 */
-const countHit=k=>{try{if(!/github.io$/.test(location.hostname))return;fetch('https://abacus.jasoncameron.dev/hit/c2076-81737659e238/'+k,{mode:'no-cors',keepalive:true}).catch(()=>{});}catch(e){}};
+/* 내 브라우저는 방문 수에서 뺀다: 주소 끝에 ?nocount=1 을 붙여 한 번 열면 그 브라우저는 계속 세지 않는다(?nocount=0 이면 다시 센다). 주소에서는 지워서, 주소를 복사해 나눠도 다른 사람은 세어진다 */
+const NOCOUNT=(()=>{const m=/[?&]nocount=([01])(?:&|$)/.exec(location.search),q=m&&m[1];let on=q==='1';try{if(q==='1')localStorage.setItem('civ2076_nocount','1');else if(q==='0')localStorage.removeItem('civ2076_nocount');else on=localStorage.getItem('civ2076_nocount')==='1';}catch(e){}
+  if(q){try{const u=new URL(location.href);u.searchParams.delete('nocount');history.replaceState(history.state,'',u.pathname+u.search+u.hash);}catch(e){} setTimeout(()=>alert(on?'이제 이 브라우저로 들어오면 방문 수에 안 들어가요.':'이제 이 브라우저도 방문 수에 들어가요.'),500);}
+  return on;})();
+const countHit=k=>{try{if(NOCOUNT||!/github.io$/.test(location.hostname))return;fetch('https://abacus.jasoncameron.dev/hit/c2076-81737659e238/'+k,{mode:'no-cors',keepalive:true}).catch(()=>{});}catch(e){}};
 try{countHit('visit');countHit('d'+new Date(Date.now()+9*3600e3).toISOString().slice(0,10));if(!localStorage.getItem('civ2076_seen')){localStorage.setItem('civ2076_seen','1');countHit('people');}}catch(e){} /* live=지금 접속 중인 사람 세기: 게임 화면이 보이는 동안 30초마다 1 올린다(다른 탭·앱으로 가 있으면 보내지 않음). 보기 화면은 1분 동안 오른 만큼 ÷2로 지금 있는 사람 수를 어림한다. 30초는 보기 화면의 LIVE_EVERY와 같아야 한다. */ {let liveAt=0;const livePing=()=>{try{if(document.visibilityState!=='visible')return;const t=Date.now();if(t-liveAt<29000)return;liveAt=t;countHit('live');}catch(e){}};livePing();setInterval(livePing,5000);document.addEventListener('visibilitychange',livePing);}
 {const b=document.getElementById('bDev');if(b)b.addEventListener('click',()=>countHit('dev'));} // dev=개발자 채널 버튼을 누른 횟수
 snowInit(); loadHero(); loadStove(); applyVisuals(); updateHUD(); placeCart(); applyTOD(0); camera.position.set(9,3.5,27); camLook.set(0,1.5,9);
