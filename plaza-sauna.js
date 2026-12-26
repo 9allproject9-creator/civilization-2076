@@ -1,7 +1,7 @@
 /* 문명: 2076 광장 – 석빙고 24시 찜질방(자리, 겉모습, 부딪힘, 카메라, 먹을 것 모양). 방의 자리와 크기는 plaza-map.js, 안쪽은 plaza-spa.js 와 plaza-spa-*.js.
    좌표는 문 쪽이 +z */
 import * as THREE from 'three';
-import { V, clamp, lerp, rng, canvasTex, Atlas, Kit, label } from 'pz/kit';
+import { V, clamp, lerp, rng, canvasTex, Atlas, Kit, label, dead } from 'pz/kit';
 import { AT, RY, toW, toL, Z0, Z1, KC, domeY, MARTL, DOOR, roomL, hold, freeL } from 'pz/map';
 export { AT, RY, toW, toL, HX, Z0, Z1, vault, TV, ROOM, LIGHT, HEAR, route, midOf, floorAt } from 'pz/map';
 
@@ -68,7 +68,7 @@ export function sauna(X) { const { scene, solid, boxes, seats, WINTER: W, XMAS, 
   let IN = null, loading = 0, R = '', rest = 0; const st = { room: '', hide: false, wait: false }, _p = V(), _f = new THREE.Frustum(), _m = new THREE.Matrix4(), _w = new THREE.Matrix4();
   const load = () => { if (loading) return; loading = 1; import('pz/spa').then(m => { IN = m.spa({ G, warm: X.warm, bx: (x, z, hw, hd, h = 1, ry = 0) => put(inner.boxes, x, z, hw, hd, h, ry), dot: (x, z, q) => inner.solid.push([...toW(x, z), q]), seats, XMAS, TOUCH, pmat: X.pmat, pgeo: X.pgeo }); }).catch(() => { setTimeout(() => { loading = 0; }, 4000); }); };
   /* ms만큼만 만들고 다음 장면으로 넘긴다(느린 기기에서 멈칫하지 않게). k부터 가까운 차례로 */
-  const work = (ms, k = 'lobby') => { if (!IN) return; const t = performance.now(); while (IN.step(k)) if (performance.now() - t > ms) return; };
+  const work = (ms, k = 'lobby') => { if (!IN || dead) return; const t = performance.now(); while (IN.step(k)) if (performance.now() - t > ms) return; };
   /* 카메라에서 문밖이 보이는가: 문의 여러 점으로 선을 그어 신발장에 가리는지 본다(a, b는 카메라 자리) */
   function doorSeen(cam, a, b) { _f.setFromProjectionMatrix(_m.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)); for (const x of [-1, -.5, 0, .5, 1]) for (const y of [.1, 1.2, 2.3]) { _p.set(AT[0] + x * C + FZ * S, y, AT[1] - x * S + FZ * C); if (!_f.containsPoint(_p)) continue; if (b < 4.15) { const t = (4.15 - b) / (FZ - b), q = a + (x - a) * t, h = cam.position.y + (y - cam.position.y) * t; /* 신발장과 그 위에 걸린 간판에 가린다 */ if (Math.abs(q) < 1.31 && h < 2.7) continue; } return true; } return false; }
   const isOpen = i => IN ? IN.open(i) : !DOOR[i].gate; let camO = null; const O = { M: _w.elements, from: '', a: 0, b: 0, out: () => O.from ? O.from === 'lobby' && doorSeen(camO, O.a, O.b) : O.b > FZ - .4 && O.d < 24 && Math.abs(O.a) < (O.b - FZ) * 2.2 + 1.6, toL };

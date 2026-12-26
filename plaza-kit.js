@@ -7,7 +7,11 @@ import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometr
 export const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), clamp = (v, a, b) => Math.min(b, Math.max(a, v)), lerp = (a, b, k) => a + (b - a) * k, ease = k => k * k * (3 - 2 * k);
 export const FONT = 'Pretendard,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif';
 export function rng(s) { const f = () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; f.r = (a, b) => a + (b - a) * f(); f.pick = a => a[Math.floor(f() * a.length)]; return f; }
-export function canvasTex(w, h, draw, o = {}) { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); if (!o.data) t.colorSpace = THREE.SRGBColorSpace; if (o.rep) { t.wrapS = t.wrapT = THREE.RepeatWrapping; } t.anisotropy = o.an || 4; return t; }
+/* ---- 그래픽이 끊겼다 돌아올 때 ----
+   휴대폰에서 다른 앱에 다녀오거나 메모리가 모자라면 그래픽이 끊긴다. 그때 그래픽카드에 올린 그림뿐 아니라 캔버스에 그려 둔 원본도 지워질 수 있다(그대로 두면 까맣게 보인다).
+   그래서 캔버스로 만든 그림은 다시 그리는 법을 적어 두었다가 돌아오면 다시 그린다. keepArt(그림, 그리기(붓, 너비, 높이)). canvasTex와 판(Atlas)은 저절로 적힌다 */
+const ART = []; export const keepArt = (t, f) => { ART.push({ t, f }); return t; };
+export function canvasTex(w, h, draw, o = {}) { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = keepArt(new THREE.CanvasTexture(c), draw); if (!o.data) t.colorSpace = THREE.SRGBColorSpace; if (o.rep) { t.wrapS = t.wrapT = THREE.RepeatWrapping; } t.anisotropy = o.an || 4; return t; }
 
 /* ---- 재질: 모두 정점 색을 쓰고, 결 그림(회색)을 곱한다 ---- */
 let M = null;
@@ -29,15 +33,18 @@ const TWIN = new Map(); export function twin(m, tint = 0) { const k = m.uuid + t
    그림 하나를 두 화면(광장과 촬영실)이 같이 쓰는 판에는 once()를 부르지 않는다 */
 export const BOARDS = new Set();
 /* 다 올린 판을 하나씩 비운다(1초에 한 번 부른다) */
-export function tidy() { const n = performance.now(); for (const b of BOARDS) if (b.up && !b.off && n - b.at > 4000) { b.c.width = b.c.height = 1; b.off = true; return; } }
-/* 그래픽이 끊겼을 때(올린 그림이 사라졌으니 다시 올리기 전에는 비우지 않는다)와 돌아왔을 때 부른다 */
-export function lost() { for (const b of BOARDS) b.up = false; }
-export function redraw() { for (const b of BOARDS) if (b.off) b.back(); }
+export function tidy() { if (dead) return; if (sore) return mend(); const n = performance.now(); for (const b of BOARDS) if (b.one && b.up && !b.off && n - b.at > 4000) { b.c.width = b.c.height = 1; b.off = true; return; } }
+/* 그래픽이 끊겼을 때와 돌아왔을 때 부른다. 끊긴 동안(dead)에는 새로 만들거나 올리지 않는다 */
+export let dead = false; let sore = false; const gone = g => !!g.isContextLost?.();
+export function lost() { dead = true; for (const b of BOARDS) b.up = false; }
+export function redraw() { dead = false; for (const b of BOARDS) b.bad = true; for (const a of ART) a.bad = true; mend(); }
+/* 캔버스는 조금 늦게 돌아오기도 한다. 그때는 표시를 남겨 두었다가 tidy가 다시 부른다 */
+function mend() { sore = false; for (const b of BOARDS) if (b.bad) { b.back(); if (b.bad = gone(b._g)) sore = true; } for (const a of ART) if (a.bad) { const c = a.t.image, g = c.getContext('2d'); c.width = c.width; a.f(g, c.width, c.height); a.t.needsUpdate = true; if (a.bad = gone(g)) sore = true; } }
 export class Atlas {
-  constructor(size = 2048, H = size, q = 1) { this.c = document.createElement('canvas'); this._g = this.c.getContext('2d'); this.S = size; this.T = H; this.q = q; this.L = []; this.at = 0; this.up = this.off = false; this.clean(); this.x = this.y = this.h = 0; this.t = new THREE.CanvasTexture(this.c); this.t.colorSpace = THREE.SRGBColorSpace; this.t.anisotropy = 8; this.t.onUpdate = () => { this.up = true; };
+  constructor(size = 2048, H = size, q = 1) { this.c = document.createElement('canvas'); this._g = this.c.getContext('2d'); this.S = size; this.T = H; this.q = q; this.L = []; this.at = 0; this.up = this.off = this.one = false; BOARDS.add(this); this.clean(); this.x = this.y = this.h = 0; this.t = new THREE.CanvasTexture(this.c); this.t.colorSpace = THREE.SRGBColorSpace; this.t.anisotropy = 8; this.t.onUpdate = () => { this.up = true; };
     this.mat = new THREE.MeshLambertMaterial({ map: this.t, emissive: 0xffffff, emissiveMap: this.t, emissiveIntensity: .24 }); this.lamp = new THREE.MeshLambertMaterial({ map: this.t, emissive: 0xffffff, emissiveMap: this.t, emissiveIntensity: .8 }); this.cut = new THREE.MeshLambertMaterial({ map: this.t, transparent: true, depthWrite: false, emissive: 0xffffff, emissiveMap: this.t, emissiveIntensity: .5 }); }
   clean() { this.c.width = Math.round(this.S * this.q); this.c.height = Math.round(this.T * this.q); if (this.q !== 1) this._g.scale(this.q, this.q); }
-  once() { BOARDS.add(this); return this; }
+  once() { this.one = true; return this; }
   dirty() { this.t.needsUpdate = true; this.up = false; this.at = performance.now(); }
   paint([x, y, w, h], f) { const g = this._g; g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip(); g.translate(x, y); f(g, w, h); g.restore(); }
   /* 이미 잡은 자리(px)에 덧그린다 */

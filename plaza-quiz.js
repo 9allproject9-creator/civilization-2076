@@ -1,9 +1,10 @@
 /* 광장 OX 퀴즈 화면: 방장의 시작 단추, 문제 판, 바닥의 O·X 자리. 진행과 판정은 서버(quiz.js)가 한다 */
+import { keepArt } from 'pz/kit';
 const QZ = { O: [-3.6, 9], X: [3.6, 9], r: 2.7 }, MC = [0, 9], COL = { O: '#3f7fd6', X: '#d65548' }; // 서버 quiz.js의 Z와 같아야 한다
 export function quizUI(o) { const { THREE, scene, me, bot, send, toast, note } = o;
   const $ = i => document.getElementById(i), btn = $('bQuiz'), box = $('quiz'), [head, title, sub] = box.children;
   let host = '', q = null, until = 0, hideT = 0, sure = 0, marks = null, last = '';
-  const tex = draw => { const c = document.createElement('canvas'); c.width = c.height = 256; draw(c.getContext('2d')); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; };
+  const tex = draw => { const c = document.createElement('canvas'); c.width = c.height = 256; draw(c.getContext('2d')); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return keepArt(t, draw); };
   const letter = (g, k, size, col) => { g.fillStyle = col; g.font = `900 ${size}px system-ui, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(k, 128, 134); };
   /* 동그라미는 처음 퀴즈를 할 때 만든다. 바닥 글자와, 멀리서도 보이게 위에 뜬 글자 */
   function build() { marks = new THREE.Group(); for (const k of ['O', 'X']) { const [x, z] = QZ[k];

@@ -1,7 +1,7 @@
 /* 문명: 2076 광장 – 찜질방 놀이방(만화 책장, 벙커 칸, 오락기, 윷놀이, 베개 놀이터)과 노래방.
    방 하나는 { sheet 그림판 크기, amb 바탕빛, *make(t) } 이고, t는 plaza-spa.js 의 도구 상자다. 오래 걸리는 곳마다 yield를 넣어 화면이 멈칫하지 않게 한다 */
 import * as THREE from 'three';
-import { clamp, lerp, rng, label, canvasTex, FONT } from 'pz/kit';
+import { clamp, lerp, rng, label, canvasTex, keepArt, FONT } from 'pz/kit';
 
 const HP = Math.PI / 2, both = f => { for (const s of [-1, 1]) f(s); }, SOFT = 0xffe0b4, WD = { m: 'wood' }, DK = 0x4a3222, MD = 0x7a563a, LT = 0x9a6e42;
 /* 차분한 다섯 색: 벽돌, 이끼, 남, 겨자, 가지 */
@@ -149,7 +149,7 @@ function* screen(t, M, x, y, z, sw) { const W = 512, H = 288, c = document.creat
     else if (k === 'S') { head(s.n, s.by); big(s.sc + '점', 108, 104, GO); big(CHEER.find(q => s.sc >= q[0])[1], 182, 32, CR); trio(0, 1); }
     else { head(s.n, s.by); trio(Math.floor(s.beat)); if (L) { const { px, R } = L; let left = f * L.all, p = 0; while (p + 2 < R.length && left >= R[p][1] + R[p + 1][1]) { left -= R[p][1] + R[p + 1][1]; p += 2; } const two = p + 1 < R.length; g.font = '800 ' + px + 'px ' + FONT; g.textAlign = 'left'; g.textBaseline = 'middle'; g.lineJoin = 'round'; for (let i = p; i < p + 2 && i < R.length; i++) { const [q, w] = R[i], X = (W - w) / 2, Y = two ? 126 + (i - p - .5) * px * 1.32 : 126, u = clamp(left, 0, w); left -= w; g.strokeStyle = INK; g.lineWidth = px * .2; g.strokeText(q, X, Y); g.fillStyle = CR; g.fillText(q, X, Y); if (u > 0) { g.save(); g.beginPath(); g.rect(X - 4, Y - px, u + 4, px * 2); g.clip(); g.fillStyle = GO; g.fillText(q, X, Y); g.restore(); } } } else big('채팅으로 노래해 보세요', 126, 28, DIM);
       g.fillStyle = 'rgba(12,12,28,.6)'; g.beginPath(); g.roundRect(18, 270, W - 36, 8, 4); g.fill(); g.fillStyle = GO; g.beginPath(); g.roundRect(18, 270, Math.max(8, (W - 36) * s.u), 8, 4); g.fill(); } tx.needsUpdate = true; };
-  let wait = 0, key = 'A', said = '', sayT = 0, at = 0, L = null; paint('A');
+  let wait = 0, key = 'A', said = '', sayT = 0, at = 0, L = null; paint('A'); keepArt(tx, () => { b.width = W; nightArt(b.getContext('2d'), W, H); g.drawImage(b, 0, 0); key = ''; });
   t.tick((dt, o, T) => { if ((wait -= dt) > 0) return; wait = .13; const s = o.song, p = M[0].who, r = M[1].who; let k, f = 0, id;
     if (!s) id = k = p || r ? 'B' : 'A'; else if (s.sc > 0) { k = 'S'; id = k + s.n + s.by + s.sc; } else if (s.lead) { k = 'L'; id = k + s.n + s.by; }
     else { k = 'P'; const w = p?.name === s.by ? p : r?.name === s.by ? r : null, c = w && w.sayT > 0 ? w.say.textContent : '', q = c === '!' ? '' : c; if (q !== said || (w && w.sayT > sayT + .3)) { said = q; at = T; L = q.trim() ? lyric(g, q, W - 48) : null; } sayT = w ? w.sayT : 0; /* 말한 글자를 왼쪽부터 노랗게 채운다. 말풍선이 사라지기 전에 다 찬다 */ if (L) f = Math.min(1, Math.round((T - at) / (.9 + .1 * said.length) * 80) / 80); id = k + s.n + s.by + said + f + '|' + Math.floor(s.beat); }
