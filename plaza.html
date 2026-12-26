@@ -49,7 +49,7 @@ button,input{font:inherit;color:inherit} button{cursor:pointer}
 .touch .tb{display:flex;align-items:center;justify-content:center;width:62px;height:62px;border-radius:50%;background:rgba(0,0,0,.45);border:2px solid rgba(255,255,255,.32);font-size:13px;font-weight:800;padding:0}
 #bThrow{right:18px;bottom:84px} #bHi{right:90px;bottom:84px} #bRun{right:18px;bottom:156px} #bJump{right:90px;bottom:156px} #bRun.on{background:rgba(234,165,92,.5)}
 #bOff{position:fixed;z-index:4;right:14px;bottom:58px;background:rgba(12,12,14,.8)} body.big #bOff{display:none} body.worn.touch #bOff{right:18px;bottom:228px} body.worn.touch #acts{bottom:272px}
-.touch #log{bottom:204px;max-height:20vh;width:min(250px,56vw);font-size:13px} .touch #acts{left:auto;right:14px;bottom:232px;transform:none;flex-direction:column;align-items:flex-end} .touch #emo{display:none;right:162px;bottom:84px;flex-direction:column} .touch #emo.on{display:flex}
+.touch #log{bottom:204px;max-height:20vh;width:min(250px,56vw,calc(100vw - 172px));font-size:13px} .touch #acts{left:auto;right:14px;bottom:232px;transform:none;flex-direction:column;align-items:flex-end} .touch #emo{display:none;right:162px;bottom:84px;flex-direction:column} .touch #emo.on{display:flex}
 body.big #tags,body.big #joy,body.big .tb,body.big #acts,body.big #emo{display:none!important} body.big.touch #log{bottom:66px} body.big #film{z-index:2;pointer-events:auto} body.big #top,body.big #now small,body.big #now b,body.big #now a{display:none} body.big #now{width:auto;opacity:.45;transition:opacity .2s;padding:6px 10px} body.big #now:hover,body.big.touch #now{opacity:.9} body.big #now .r{margin:0}
 .scr{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(6,8,14,.62);overflow:auto;touch-action:var(--ty,pan-y)}
 .scr[hidden]{display:none}
@@ -66,10 +66,16 @@ body.big #tags,body.big #joy,body.big .tb,body.big #acts,body.big #emo{display:n
 .box ul{margin:14px 0 0;padding:12px 14px 12px 30px;border-radius:10px;background:rgba(255,255,255,.05);font-size:13px;line-height:1.6;color:#d9cfbe}
 .mt{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:16px}.mt .b{display:flex;flex-direction:column;align-items:center;gap:3px;padding:11px 4px;white-space:nowrap}.mt s{font-size:11.5px;opacity:.6;font-weight:500}@media (max-width:640px) and (min-height:421px){.mt{grid-template-columns:repeat(2,1fr)}}
 .box .fan{margin-top:14px;font-size:11.5px;color:#9b9486} .box a{color:var(--dim)}
-@media (max-width:640px){#notice{top:150px}#top{gap:5px;flex-wrap:nowrap}#top .pill{padding:8px 10px;font-size:12px}#now{top:58px;left:14px;padding:6px 10px;width:auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap}#now small{display:none}#now b{font-size:12px;margin:0;flex:1 1 100%}#now .r{margin:0;flex:1;flex-wrap:nowrap}body.big #now{left:auto}#now button,#now a{padding:6px 9px;font-size:12px}}
+@media (max-width:640px){#notice{top:150px}#top{gap:8px 5px}#top .pill{padding:8px 10px;font-size:12px}#now{top:58px;left:14px;padding:6px 10px;width:auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap}#now small{display:none}#now b{font-size:12px;margin:0;flex:1 1 100%}#now .r{margin:0;flex:1;flex-wrap:nowrap}body.big #now{left:auto}#now button,#now a{padding:6px 9px;font-size:12px}}
 /* 피드백 단추: 좁은 화면에서는 윗줄에서 내려 따로 둔다 */ #bFb.on{background:rgba(234,165,92,.5)} @media (max-width:860px),(max-height:520px){#top #bFb{position:fixed;left:14px;top:58px;padding:7px 12px;font-size:12px}.xmas #top #bFb{top:86px}} @media (max-width:640px){#top #bFb,.xmas #top #bFb{left:auto;right:14px;top:128px}}
 @media (max-width:345px){#top{left:8px;gap:4px;max-width:calc(100vw - 16px)}#top .pill{padding:8px 7px}}
 @media (max-height:520px){#now{top:14px;padding:6px 10px;width:auto;max-width:360px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}#now small{display:none}#now b{font-size:12px;margin:0;flex:1 1 100%}#now .r{margin:0;flex:1;flex-wrap:nowrap}#now button,#now a{padding:6px 9px;font-size:12px}.touch #log{bottom:66px;left:150px;width:34vw;max-height:30vh}.touch #say{left:150px;width:42vw}.touch #joy{bottom:20px}#bThrow,#bHi{bottom:20px}#bRun,#bJump{bottom:92px}.touch #acts{bottom:166px}body.worn.touch #bOff{right:162px;bottom:105px}body.worn.touch #acts{bottom:166px}.touch #emo.on~#bOff{display:none}.touch #emo{bottom:90px}#notice{top:14px}.box{padding:16px 18px}}
+@media (max-height:520px) and (min-width:560px){body.worn.touch #log{width:min(30vw,calc(100vw - 420px))}}
+@media (max-height:520px) and (max-width:559px){.touch #say:focus-within~.tb,.touch #say:focus-within~#bOff,.touch #say:focus-within~#acts{visibility:hidden}}
+/* 휴대폰(좁거나 낮은 화면)에서는 채팅을 작게: 화면과 내 캐릭터를 덜 가리게. 지난 말은 위로 밀면 보인다 */
+@media (max-width:559px),(max-height:520px){.touch #log{max-height:14vh;font-size:12px;gap:2px} .touch #log div{padding:1px 8px;background:rgba(8,9,13,.3)} .touch #say input{padding:8px 13px} .touch #say button{padding:0 13px}}
+@media (max-height:520px){.touch #log{bottom:62px;max-height:22vh}}
+@media (max-height:520px) and (min-width:560px){.touch #log{width:30vw} .touch #say{width:34vw}}
 /* 크리스마스 카운트다운 시계(xmas-clock.js) 자리: 위 가운데, 좁으면 영화 칸 아래 */
 [data-xcd]:empty{display:none!important} #xcdP{position:fixed;z-index:3;left:50%;top:12px;transform:translateX(-50%);--h:32px;display:flex;align-items:center;gap:10px;white-space:nowrap;pointer-events:none} #xcdP .xl{font-size:14px;text-shadow:0 1px 3px #000} body.big #xcdP{display:none}
 @media (max-width:640px){#xcdP{left:14px;top:134px;transform:none;--h:20px;gap:7px} #xcdP .xl{font-size:12px}} @media (max-height:520px){#xcdP{left:14px;top:58px;transform:none;--h:20px;gap:7px} #xcdP .xl{font-size:12px}}
@@ -80,6 +86,11 @@ body.big #tags,body.big #joy,body.big .tb,body.big #acts,body.big #emo{display:n
 body.quiz #now,body.quiz #xcdP,body.big #quiz{display:none!important}
 @media (max-width:640px){#quiz{top:58px}#quiz b{font-size:15.5px}}
 @media (max-height:520px){#quiz{top:56px;width:min(420px,56vw);padding:6px 12px 7px}#quiz b{font-size:14.5px;margin:1px 0}#quiz small{font-size:11px}#quiz p{font-size:12px}}
+/* 윗줄 단추와 영화 칸이 한 줄에 못 들어가면 영화 칸과 시계를 아래로(fitTop). 윗줄이 두 줄이면 퀴즈 판도 그만큼 내린다 */
+body.nowdown #now{top:calc(var(--topB) + 10px);left:14px} body.nowdown #xcdP{left:14px;top:calc(var(--nowB) + 4px);transform:none}
+#quiz{margin-top:max(0px,calc(var(--topB,48px) - 48px))}
+/* 영화 칸이 내려오면 피드백 단추는 빈 오른쪽으로(좁은 화면은 영화 칸 아래로) */
+@media (max-width:860px),(max-height:520px){body.nowdown #top #bFb,.xmas body.nowdown #top #bFb{left:auto;right:14px;top:calc(var(--topB) + 10px)}} @media (max-width:640px){body.nowdown #top #bFb,.xmas body.nowdown #top #bFb{top:calc(var(--nowB) + 8px)}}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/","pz/kit":"./plaza-kit.js?v=3","pz/town":"./plaza-town.js?v=5","pz/actor":"./plaza-actor.js?v=3","pz/props":"./plaza-props.js?v=3","pz/studio":"./plaza-studio.js?v=3","pz/shop":"./plaza-shop.js?v=4","pz/wall":"./plaza-wall.js?v=2","pz/booth":"./plaza-booth.js?v=7","pz/crowd":"./plaza-crowd.js?v=1","pz/map":"./plaza-map.js?v=1","pz/sauna":"./plaza-sauna.js?v=4","pz/spa":"./plaza-spa.js?v=1","pz/spa-hall":"./plaza-spa-hall.js?v=1","pz/spa-hot":"./plaza-spa-hot.js?v=1","pz/spa-warm":"./plaza-spa-warm.js?v=1","pz/spa-food":"./plaza-spa-food.js?v=1","pz/spa-rest":"./plaza-spa-rest.js?v=1","pz/spa-play":"./plaza-spa-play.js?v=1","pz/spa-act":"./plaza-spa-act.js?v=1","pz/quiz":"./plaza-quiz.js?v=2","pz/fb":"./plaza-fb.js?v=1"}}</script>
 </head>
@@ -305,7 +316,7 @@ addEventListener('keydown', e => { if (e.code === 'Escape') $('ppl').hidden = $(
 function markTick() { const M = $('mark'), now = performance.now(); if (!$('ppl').hidden && now - pplAt > 500) { pplAt = now; pplDraw(); } if (!markId) { M.hidden = true; return; } const o = people.get(markId); if (!me || !o || o === me) { if (me && !o) toast('그 사람은 나갔어요.'); markId = ''; M.hidden = true; return; }
   const far = Math.hypot(o.x - me.x, o.z - me.z); if (far < 2.2 && (o.inS || '') === (me.inS || '')) { toast(`${o.name}님 옆에 왔어요.`); markId = ''; M.hidden = true; return; } if (big) { M.hidden = true; return; } M.hidden = false; const tx = `${o.name}${o.dev ? ' 🔨' : ''} · ${placeOf(o)} · ${Math.round(far)}m`; if (M._t !== tx) { M._t = tx; M.children[1].textContent = tx; }
   const W = innerWidth, H = innerHeight, w = M.offsetWidth / 2, h = M.offsetHeight / 2; /* 다른 방에 있으면 그리로 가는 다음 문을 가리킨다 */ const dn = (o.inS || '') !== (me.inS || '') ? route(me.inS || '', o.inS || '') : -1, dp = dn >= 0 ? bW(...midOf(dn)) : null; (dp ? _v.set(dp[0], 1.9, dp[1]) : _v.set(o.x, o.y + 2.35, o.z)).applyMatrix4(camera.matrixWorldInverse); const back = _v.z > -.2; let x, y; if (back) { x = _v.x < 0 ? -9 : 9; y = 0; } else { _v.applyMatrix4(camera.projectionMatrix); x = _v.x; y = _v.y; }
-  const px = (x + 1) / 2 * W, py = (1 - y) / 2 * H, top = H < 520 ? 92 : 128, X = clamp(px, w + 10, W - w - 10), Y = clamp(py - 22, top, H - (H < 520 ? 120 : 210)), a = Math.atan2(py - Y, px - X); M.style.transform = `translate(${(X - w).toFixed(1)}px,${(Y - h).toFixed(1)}px)`; M.children[0].style.transform = `rotate(${a.toFixed(2)}rad)`; }
+  const px = (x + 1) / 2 * W, py = (1 - y) / 2 * H, X = clamp(px, w + 10, W - w - 10), nr = document.body.classList.contains('nowdown') && $('now').getBoundingClientRect(), base = H < 520 ? 92 : 128, top = nr && X - w < nr.right ? Math.max(base, nr.bottom + h + 6) : base, Y = clamp(py - 22, top, H - (H < 520 ? 120 : 210)), a = Math.atan2(py - Y, px - X); M.style.transform = `translate(${(X - w).toFixed(1)}px,${(Y - h).toFixed(1)}px)`; M.children[0].style.transform = `rotate(${a.toFixed(2)}rad)`; }
 /* 네모난 물건: 안으로 들어왔으면 가까운 옆면으로 밀어낸 자리를 준다 */
 function boxOut(x, z, m = .2, B = boxes) { for (const b of B) { const dx = x - b.x, dz = z - b.z; if (dx * dx + dz * dz > (b.hw + b.hd + m) ** 2) continue; const c = Math.cos(b.ry), s = Math.sin(b.ry), lx = dx * c - dz * s, lz = dx * s + dz * c, px = b.hw + m - Math.abs(lx), pz = b.hd + m - Math.abs(lz); if (px <= 0 || pz <= 0) continue; let nx = lx, nz = lz; if (px < pz) nx = Math.sign(lx || 1) * (b.hw + m); else nz = Math.sign(lz || 1) * (b.hd + m); x = b.x + nx * c + nz * s; z = b.z - nx * s + nz * c; } return [x, z]; }
 const inBox = (x, y, z, B = boxes, m = 0) => B.some(b => { if (y > b.h) return false; const dx = x - b.x, dz = z - b.z, c = Math.cos(b.ry), s = Math.sin(b.ry); return Math.abs(dx * c - dz * s) < b.hw + m && Math.abs(dx * s + dz * c) < b.hd + m; });
@@ -406,6 +417,14 @@ let wornOn = false; function wornBtn() { const on = !!me?.wear?.some(Boolean); i
 $('bOff').onclick = () => { if (!me) return; myWear = [0, 0, 0]; setWear(me, [0, 0, 0]); send({ t: 'k', a: 'wear', w: [0, 0, 0] }); wornBtn(); toast('소품을 벗었어요.'); if (!TOUCH) canvas.focus(); };
 function setBig(v) { big = v; document.body.classList.toggle('big', v); $('bBig').textContent = v ? '작게 보기' : '크게 보기'; setVol(); }
 $('bBig').onclick = () => setBig(!big); $('bRun').onclick = () => { run = !run; $('bRun').classList.toggle('on', run); };
+/* 윗줄(방장·제작자 단추까지)과 영화 칸이 겹치면 nowdown: 화면 크기나 단추·영화 제목이 바뀔 때마다 다시 잰다 */
+function fitTop() {
+  const B = document.body, S = document.documentElement.style, N = $('now'); B.classList.remove('nowdown');
+  const t = $('top').getBoundingClientRect(); S.setProperty('--topB', t.bottom + 'px');
+  if (big || !N.offsetWidth) return; const n = N.getBoundingClientRect(); if (n.top >= t.bottom + 4 || n.left >= t.right + 8) return;
+  B.classList.add('nowdown'); S.setProperty('--nowB', N.getBoundingClientRect().bottom + 'px');
+}
+{ const R = new ResizeObserver(() => requestAnimationFrame(fitTop)); R.observe($('top')); R.observe($('now')); } addEventListener('resize', fitTop);
 
 /* ================= 손에 든 것 ================= */
 const fishC = [0xa9bcc6, 0x8a7a4a, 0x8fa0a6, 0x3c2f26], FISH_N = ['빙어', '붕어', '농어', '낡은 장화'], BURN = 8, burnC = new THREE.Color(0x120f0e), foodN = (h, k) => h === 9 ? (k >= 10 ? '탄 ' : '구운 ') + FISH_N[k % 10] : h === 10 ? SNACK[k] || '간식' : k === 1 ? '탄 고구마' : '군고구마'; const G = {};
