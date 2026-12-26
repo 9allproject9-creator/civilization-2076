@@ -2,6 +2,7 @@
    찜질방에 처음 들어갈 때 받는다. 다른 사람과 같이 보는 것은 노래(o.sg)뿐이고 나머지는 내 화면에서만 센다 */
 import { clamp, COL, mats } from 'pz/kit';
 import { floorAt } from 'pz/map';
+import { arrange, synth, lines, sung, LEAD } from 'pz/song';
 
 /* ================= 도장판 ================= [방, 이름, 그 방에 있어야 하는 초] */
 export const STAMPS = [['kiln', '불가마', 10], ['salt', '소금방', 10], ['clay', '황토방', 10], ['coal', '숯방', 10], ['ice', '얼음방', 8], ['foot', '족욕탕', 8], ['sleep', '수면방', 8], ['rest', '안마방', 8], ['play', '놀이방', 8], ['song', '노래방', 8]];
@@ -18,7 +19,7 @@ export const SONGS = [
   { n: '환희의 송가', u: .46, b: 4, c: 'C G C G C G C C G C G G C G C C', t: 'E E F G G F E D C C D E E*1.5 D*.5 D*2 E E F G G F E D C C D E D*1.5 C*.5 C*2 D D E C D E*.5 F*.5 E C D E*.5 F*.5 E D C D G3*2 E E F G G F E D C C D E D*1.5 C*.5 C*2' },
   { n: '클레멘타인', u: .52, b: 3, c: 'C C C C G G C G C C C C G G C G C', t: '-*2 C*.75 C*.25 C G3 E*.75 E*.25 E C C*.75 E*.25 G G F*.75 E*.25 D*2 D*.75 E*.25 F F E*.75 D*.25 E C C*.75 E*.25 D G3 B3*.75 D*.25 C*2 C*.75 C*.25 C G3 E*.75 E*.25 E C C*.75 E*.25 G G F*.75 E*.25 D*2 D*.75 E*.25 F F E*.75 D*.25 E C C*.75 E*.25 D G3 B3*.75 D*.25 C*3' },
   { n: '오! 수재너', u: .36, b: 4, c: 'C C C C G C C G C F F C G C C G C', t: '-*3 C*.5 D*.5 E G G*1.5 A*.5 G E C*1.5 D*.5 E E D C D*3 C*.5 D*.5 E G G*1.5 A*.5 G E C*1.5 D*.5 E E D D C*4 F*2 F*2 A A*2 A G G E C D*3 C*.5 D*.5 E G G*1.5 A*.5 G E C*1.5 D*.5 E E D D C*4' }];
-const SEMI = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }, CHORD = { C: [0, 4, 7], F: [5, 9, 12], G: [7, 11, 14] }, hz = m => 440 * 2 ** ((m - 69) / 12), LEAD = 1.6, SHOW = 6;
+const SEMI = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }, SHOW = 6;
 /* 글로 적은 가락을 [시작 박, 길이, 음 번호]로 풀어 둔다 */
 export function score(s) { if (s.L) return s; let at = 0; s.L = []; for (const q of s.t.split(' ')) { const m = /^([A-G-])(\d?)(?:\*([\d.]+))?$/.exec(q), d = +(m[3] || 1); if (m[1] !== '-') s.L.push([at, d, 12 * (+(m[2] || 4) + 1) + SEMI[m[1]]]); at += d; } s.beats = at; s.len = at * s.u; s.C = s.c.split(' '); return s; }
 const hash = t => { let h = 7; for (const c of String(t)) h = (h * 31 + c.codePointAt(0)) >>> 0; return h; };
@@ -68,20 +69,18 @@ export function spaAct(X) { const { SAUNA, store, sfx, toast, touch, pmat, spark
 
   /* ================= 노래방 ================= 마이크 자리에 앉은 사람이 고른 곡(o.sg = [번호, 고른 서버 시각])을 같은 방 사람들이 함께 듣는다 */
   let S = null, bus = null; const LOUD = { song: 1, play: .22, hall: .05, rest: .05 };
-  function busOf(ac) { if (bus?.ac === ac) return bus; const g = ac.createGain(), l = ac.createBiquadFilter(); g.gain.value = 0; l.type = 'lowpass'; l.frequency.value = 3200; g.connect(l).connect(ac.destination); return bus = { ac, g, v: -1 }; }
-  function voice(B, f, t, d, v, ty) { if (t < B.ac.currentTime - .1) return; /* 이미 지난 음은 버린다 */ const { ac } = B, o = ac.createOscillator(), g = ac.createGain(), n = Math.max(t, ac.currentTime + .005); o.type = ty; o.frequency.value = f; g.gain.setValueAtTime(0, n); g.gain.linearRampToValueAtTime(v, n + .014); g.gain.setTargetAtTime(v * .5, n + .03, .2); g.gain.setTargetAtTime(0, n + d * .9, .045); o.connect(g).connect(B.g); o.start(n); o.stop(n + d + .28); }
+  function busOf(ac) { if (bus?.ac === ac) return bus; const g = ac.createGain(); g.gain.value = 0; g.connect(ac.destination); return bus = { ac, g, v: -1, play: synth(ac, g) }; }
   function songTick() { let by = null; for (const o of X.folk()) { if (!o.sg) continue; if (o.s !== 3) { /* 남은 소식(ns)으로 지운다. 화면을 가렸다 돌아오면 아직 자리로 미끄러지는 중일 수 있다 */ if (o === X.me()) o.sg = 0; continue; } if (o.inS === 'song' && SONGS[o.sg[0]] && (!by || o.sg[1] > by.sg[1])) by = o; }
     if (!by) { if (S) { S = null; A.song = null; } if (bus && bus.v !== 0) { bus.v = 0; bus.g.gain.setTargetAtTime(0, bus.ac.currentTime, .08); } return; }
     /* 나중에 고른 노래가 나오면 먼저 것은 버린다. 안 그러면 나중 노래가 끝난 뒤 먼저 것이 중간부터 다시 나온다 */ for (const o of X.folk()) if (o !== by && o.sg && o.sg[1] < by.sg[1]) o.sg = 0;
-    const id = by.id + by.sg.join(); if (S?.id !== id) { const s = score(SONGS[by.sg[0]]); S = { id, s, at: by.sg[1], by, i: 0, b: 0, c: 0, t0: null }; A.song = { n: s.n, u: 0, beat: 0, sc: 0, by: by.name, lead: 1 }; }
-    const s = S.s, p = (X.now() - S.at) / 1000 - LEAD, q = A.song; q.u = clamp(p / s.len, 0, 1); q.lead = p < 0 ? 1 : 0; q.beat = p / (s.u * (s.p || 1)); if (p >= s.len) q.sc = 70 + hash(S.id) % 31; if (p > s.len + SHOW) { by.sg = 0; return; }
+    const id = by.id + by.sg.join(); if (S?.id !== id) { const k = by.sg[0], s = score(SONGS[k]), arr = arrange(s, k); S = { id, s, arr, W: lines(s.L, k), len: s.beats * arr.u, at: by.sg[1], by, i: 0, t0: null }; A.song = { n: s.n, u: 0, beat: 0, sc: 0, by: by.name, lead: 1, L: '', N: '', f: 0, wait: 0 }; }
+    const s = S.s, u = S.arr.u, p = (X.now() - S.at) / 1000 - LEAD, q = A.song; q.u = clamp(p / S.len, 0, 1); q.lead = p < 0 ? 1 : 0; q.beat = p / (u * (s.p || 1)); if (p >= S.len) q.sc = 70 + hash(S.id) % 31; if (p > S.len + SHOW) { by.sg = 0; return; }
+    /* 화면에 띄울 가사: 지금 줄과 다음 줄, 얼마나 불렀는지 */ { const b = p / u; let k = S.W.findIndex(l => b < l.end - .001); if (k < 0) k = S.W.length - 1; const ln = S.W[k]; q.L = ln.text; q.f = sung(ln, b); q.N = S.W[k + 1]?.text || ''; q.wait = Math.max(0, (ln.t0 - b) * u); }
     /* 소리: .35초 앞까지만 미리 예약한다. 탭을 가렸다 돌아오면 지난 음은 건너뛴다 */
-    const ac = X.audio(), v = LOUD[X.me()?.inS] || 0; if (!ac || !v) { if (bus && bus.v) { bus.v = 0; bus.g.gain.setTargetAtTime(0, bus.ac.currentTime, .08); } S.t0 = null; return; } const B = busOf(ac); if (B.v !== v) { B.v = v; B.g.gain.setTargetAtTime(v, ac.currentTime, .06); }
-    const t0 = ac.currentTime - p; if (S.t0 === null || Math.abs(t0 - S.t0) > .12) { S.t0 = t0; while (S.i < s.L.length && s.L[S.i][0] * s.u < p - .02) S.i++; S.b = Math.max(0, Math.ceil(p / (s.u * (s.p || 1)) - .02)); }
-    const end = p + .35, P = s.p || 1, N = Math.round(s.b / P); while (S.c < 3 && S.c * .4 - 1.2 < end) { const t = S.c++ * .4 - 1.2; if (t >= p - .02) voice(B, 1320, S.t0 + t, .05, .05, 'sine'); }
-    for (; S.i < s.L.length && s.L[S.i][0] * s.u < end; S.i++) { const [a, d, m] = s.L[S.i]; voice(B, hz(m), S.t0 + a * s.u, d * s.u, .13, 'triangle'); voice(B, hz(m + 12), S.t0 + a * s.u, d * s.u * .7, .018, 'sine'); }
-    for (; S.b * P < s.beats && S.b * P * s.u < end; S.b++) { const bar = Math.floor(S.b / N), k = S.b % N, C = CHORD[s.C[Math.min(bar, s.C.length - 1)]], t = S.t0 + S.b * P * s.u, d = P * s.u; if (!k || N === 4 && k === 2) voice(B, hz(48 + C[0] - (k ? 5 : 0)), t, d * .9, .1, 'sine'); else for (const c of C) voice(B, hz(60 + c), t, Math.min(.22, d * .6), .022, 'triangle'); } }
-  function songWin() { const h = mk('h2', '', '노래 고르기'), g = mk('div', 'spa-sg'), r = mk('div', 'r go'); SONGS.forEach((s, i) => g.append(btn(s.n, () => { A.close(); X.sing(i); }))); r.append(btn('닫기', A.close)); if (X.me()?.sg) r.prepend(btn('노래 멈추기', () => { A.close(); X.sing(-1); })); box.append(h, mk('p', '', '고른 노래의 반주가 노래방에 나와요. 채팅으로 노랫말을 따라 불러 보세요!'), g, r); }
+    const ac = X.audio(), v = (LOUD[X.me()?.inS] || 0) * .8; if (!ac || !v) { if (bus && bus.v) { bus.v = 0; bus.g.gain.setTargetAtTime(0, bus.ac.currentTime, .08); } S.t0 = null; return; } const B = busOf(ac); if (B.v !== v) { B.v = v; B.g.gain.setTargetAtTime(v, ac.currentTime, .06); }
+    const E = S.arr.ev, t0 = ac.currentTime - p; if (S.t0 === null || Math.abs(t0 - S.t0) > .12) { S.t0 = t0; S.i = 0; while (S.i < E.length && E[S.i][0] < p - .02) S.i++; }
+    for (const end = p + .35; S.i < E.length && E[S.i][0] < end; S.i++) { const [t, k, f, d, vv] = E[S.i]; B.play(k, S.t0 + t, f, d, vv); } }
+  function songWin() { const h = mk('h2', '', '노래 고르기'), g = mk('div', 'spa-sg'), r = mk('div', 'r go'); SONGS.forEach((s, i) => g.append(btn(s.n, () => { A.close(); X.sing(i); }))); r.append(btn('닫기', A.close)); if (X.me()?.sg) r.prepend(btn('노래 멈추기', () => { A.close(); X.sing(-1); })); box.append(h, mk('p', '', '고른 노래의 신나는 반주가 나오고, 화면에 가사가 떠요. 노란색을 따라 같이 불러요!'), g, r); }
 
   /* ================= 오락기: 장작 받기 ================= */
   function gameWin() { const W = 480, H = 270, FL = 250, T = 40, cv = mk('canvas', 'spa-cv'), g = cv.getContext('2d'), h = mk('h2', '', '장작 받기'), r = mk('div', 'r go'), go = btn('시작', () => start(), 'b pri'), BEST = 'civ2076_plaza_log', FT = '"Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif'; cv.width = W * 2; cv.height = H * 2; box.classList.add('gm'); r.append(go, btn('그만하기', A.close)); box.append(h, mk('p', '', touch ? '화면을 손가락으로 밀어서 떨어지는 장작을 받으세요. 얼음은 피해야 해요!' : '방향키나 A, D로 움직여서 떨어지는 장작을 받으세요. 얼음은 피해야 해요!'), cv, r);
