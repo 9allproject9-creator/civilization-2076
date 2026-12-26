@@ -499,7 +499,7 @@ const btLoad = () => btP ||= import('pz/booth').then(m => { pzLoad(); BT = m.boo
 function boothMsg(m) { if (m.a === 'b') { BS[m.b] = m; SHOP.set(m.b, m.m, m.s); } if (m.a === 'wear') { const p = people.get(m.id); if (p) { setWear(p, m.w); if (p === me) myWear = m.w; } } BT?.msg(m); }
 
 /* ================= 찜질방 놀거리 ================= (도장판, 오락기, 노래방 반주, 붉어진 몸은 plaza-spa-act.js. 찜질방에 들어가면 받는다) */
-let ACT = null, actP = null; const actLoad = () => actP ||= import('pz/spa-act').then(m => { ACT = m.spaAct({ THREE, toast, note, sfx, store, tapOn, SAUNA, touch: TOUCH, pmat, me: () => me, folk, sing: k => { send({ t: 'i', a: 'song', k }); if (sv < 2 && me) me.sg = k < 0 ? 0 : [k, Date.now() + skew]; }, now: () => Date.now() + skew, audio: () => snd && ac && ac.state === 'running' ? ac : null, spark, FXS, FXG, qual: () => qual, focus: () => { letGo(); if (!TOUCH) canvas.focus(); } }); if (LOCAL) window.__act = ACT; }).catch(() => { setTimeout(() => { actP = null; }, 4000); });
+let ACT = null, actP = null; const actLoad = () => actP ||= import('pz/spa-act').then(m => { ACT = m.spaAct({ THREE, scene, toast, note, sfx, store, tapOn, SAUNA, touch: TOUCH, pmat, me: () => me, folk, sing: k => { send({ t: 'i', a: 'song', k }); if (sv < 2 && me) me.sg = k < 0 ? 0 : [k, Date.now() + skew]; }, now: () => Date.now() + skew, audio: () => snd && ac && ac.state === 'running' ? ac : null, spark, FXS, qual: () => qual, focus: () => { letGo(); if (!TOUCH) canvas.focus(); } }); if (LOCAL) window.__act = ACT; }).catch(() => { setTimeout(() => { actP = null; }, 4000); });
 
 /* ================= 할 수 있는 일 단추 (E, F) ================= */
 const SNACK = ['군고구마', '어묵', '붕어빵', '호떡', '팝콘', ...FOOD], sitN = () => seatNear(me.x, me.z)?.n || '앉기'; /* 5번부터는 찜질방 매점 */

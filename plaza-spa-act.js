@@ -1,6 +1,6 @@
 /* 문명: 2076 광장 – 찜질방에서 할 수 있는 것: 찜질 도장판, 오락기(장작 받기), 노래방 반주, 뜨거운 방에서 붉어지는 몸과 땀.
    찜질방에 처음 들어갈 때 받는다. 다른 사람과 같이 보는 것은 노래(o.sg)뿐이고 나머지는 내 화면에서만 센다 */
-import { clamp, COL } from 'pz/kit';
+import { clamp, COL, mats } from 'pz/kit';
 
 /* ================= 도장판 ================= [방, 이름, 그 방에 있어야 하는 초] */
 export const STAMPS = [['kiln', '불가마', 10], ['salt', '소금방', 10], ['clay', '황토방', 10], ['coal', '숯방', 10], ['ice', '얼음방', 8], ['foot', '족욕탕', 8], ['sleep', '수면방', 8], ['rest', '안마방', 8], ['play', '놀이방', 8], ['song', '노래방', 8]];
@@ -32,12 +32,12 @@ const CSS = `.spa h2{display:flex;align-items:baseline;gap:10px}.spa h2 small{fo
 @media (max-width:340px){.spa-st i{font-size:10.5px}}
 @media (max-height:520px){.spa{padding:12px 16px}.spa h2{font-size:17px}.spa p{margin-top:4px;font-size:13px}.spa-st{margin-top:8px;padding:8px;gap:6px}.spa-st i{width:50px;height:50px;font-size:12.5px}.spa-sg{margin-top:8px;gap:6px}.spa-sg .b{padding:9px 4px}.spa .go{margin-top:8px}.spa .go .b{padding:9px 14px}.spa.gm p{display:none}.spa.gm{width:auto}.spa.gm .spa-cv{width:calc((100vh - 160px)*1.7778);margin-top:8px}}`;
 
-export function spaAct(X) { const { SAUNA, store, sfx, toast, touch, pmat, spark, FXS, FXG } = X;
+export function spaAct(X) { const { SAUNA, store, sfx, toast, touch, pmat, spark, FXS, THREE } = X;
   const mk = (t, c, s) => { const e = document.createElement(t); if (c) e.className = c; if (s) e.textContent = s; return e; }, btn = (s, f, c = 'b') => { const e = mk('button', c, s); e.type = 'button'; e.onclick = () => { e.blur(); f(); }; return e; };
   document.head.append(mk('style', '', CSS)); const scr = mk('div', 'scr'), box = mk('div', 'box spa'); scr.hidden = true; scr.id = 'spaW'; scr.append(box); document.body.append(scr); X.tapOn(box); let win = null;
   const A = { open: false, stamps: new Set(), song: null, show(k) { const f = WIN[k]; if (!f) return; X.focus(); win = null; box.className = 'box spa'; box.replaceChildren(); scr.hidden = false; A.open = true; win = f() || {}; }, close() { if (!A.open) return; scr.hidden = true; A.open = false; win = null; box.replaceChildren(); X.focus(); },
     key(e, down) { if (down && e.code === 'Escape') return A.close(); win?.key?.(e, down); if (/^Arrow|^Space$|^Enter$/.test(e.code)) e.preventDefault(); },
-    tick(dt) { stampTick(dt); bodies(dt); songTick(); win?.tick?.(dt); } };
+    tick(dt) { stampTick(dt); fall(dt); bodies(dt); songTick(); win?.tick?.(dt); } };
   const WIN = { stamp: stampWin, game: gameWin, song: songWin };
 
   /* ================= 도장 ================= */
@@ -45,8 +45,15 @@ export function spaAct(X) { const { SAUNA, store, sfx, toast, touch, pmat, spark
   function load() { day = today(); A.stamps.clear(); try { const q = JSON.parse(store.get(KEY) || 'null'); if (q?.d === day) for (const k of q.s) if (STAMPS.some(s => s[0] === k)) A.stamps.add(k); } catch (e) { } } load();
   function stampTick(dt) { const r = X.me()?.inS || ''; if (r !== inR) { inR = r; inT = 0; } if (!r) return; inT += dt; if ((chkT += dt) < .5) return; chkT = 0; if (today() !== day) load(); const s = STAMPS.find(q => q[0] === r); if (!s || A.stamps.has(r) || inT < s[2]) return;
     A.stamps.add(r); store.set(KEY, JSON.stringify({ d: day, s: [...A.stamps] })); sfx.stamp(); const n = A.stamps.size, all = n === STAMPS.length; toast(all ? '오늘 찜질방을 다 돌았어요!' : `${s[1]} 도장을 받았어요. (${n}/${STAMPS.length})`); if (win?.stamp) A.show('stamp'); if (all) party(X.me()); }
-  /* 다 모으면 머리 위로 작은 색종이가 조금 */
-  function party(o) { for (let i = 0; i < 26; i++) { const a = i * 2.4, v = 1 + Math.random() * 1.6; spark(FXS, o.x, o.y + 1.6, o.z, Math.cos(a) * v * .7, 2.8 + Math.random() * 1.2, Math.sin(a) * v * .7, 1.2, [[.85, .36, .3], [.93, .72, .3], [.42, .62, .5], [.38, .52, .72], [.96, .92, .84]][i % 5]); } }
+  /* 다 모으면 머리 위에서 작은 색종이가 팔랑거리며 떨어져 바닥에 눕는다. 떨어지는 동안에만 있고 한 번에 그린다 */ let conf = null;
+  function party(o) { const N = 40, L = [], C = [0xc2473c, 0xe0ae4a, 0x5f9a78, 0x4f78a8, 0xf3ead6].map(h => new THREE.Color(h)), P = new Float32Array(N * 12), K = new Float32Array(N * 12), I = new Uint16Array(N * 12), top = (head(o) ?? o.g.position.y + .5) + .22;
+    for (let i = 0; i < N; i++) { const a = i * 2.4, v = .4 + Math.random() * 1.3; for (let j = 0; j < 12; j++) { if (j < 4) C[i % 5].toArray(K, i * 12 + j * 3); I[i * 12 + j] = i * 4 + [0, 1, 2, 0, 2, 3, 2, 1, 0, 3, 2, 0][j]; } L.push({ x: o.x + Math.cos(a) * .08, y: top, z: o.z + Math.sin(a) * .08, u: Math.cos(a) * v, v: 1.9 + Math.random() * 1.5, w: Math.sin(a) * v, r: Math.random() * 6.3, q: Math.random() * 6.3, k: 5 + Math.random() * 6, s: .034 + Math.random() * .016 }); }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('color', new THREE.BufferAttribute(K, 3)); g.setIndex(new THREE.BufferAttribute(I, 1)); const m = new THREE.Mesh(g, mats().glow); m.frustumCulled = false; m.userData.keep = 1; clean(); X.scene.add(m); conf = { m, L, t: 0 }; fall(0); }
+  function clean() { if (!conf) return; conf.m.removeFromParent(); conf.m.geometry.dispose(); conf = null; }
+  function fall(dt) { if (!conf) return; const t = conf.t += dt; if (t > 4.6) return clean(); const at = conf.m.geometry.attributes.position, A = at.array, D = Math.exp(-1.7 * dt), e = Math.min(1, (4.6 - t) / .7);
+    conf.L.forEach((c, i) => { const flat = c.y <= .04; if (!flat) { c.u *= D; c.w *= D; c.v = Math.max(-1.05, c.v * D - 5 * dt); c.q += c.k * dt; c.r += .8 * dt; const f = Math.sin(c.q) * .3; c.x += (c.u + Math.cos(c.r) * f) * dt; c.z += (c.w + Math.sin(c.r) * f) * dt; c.y = Math.max(.04, c.y + c.v * dt); }
+      const s = c.s * e, l = s * 1.5, h = flat ? 1 : Math.cos(c.q), ux = Math.cos(c.r) * s, uz = Math.sin(c.r) * s, vx = -Math.sin(c.r) * h * l, vy = flat ? 0 : Math.sin(c.q) * l, vz = Math.cos(c.r) * h * l; for (let j = 0; j < 4; j++) { const a = j === 1 || j === 2 ? 1 : -1, b = j > 1 ? 1 : -1, p = i * 12 + j * 3; A[p] = c.x + a * ux + b * vx; A[p + 1] = c.y + b * vy; A[p + 2] = c.z + a * uz + b * vz; } });
+    at.needsUpdate = true; }
   function stampWin() { const n = A.stamps.size, h = mk('h2', '', '찜질 도장판'), g = mk('div', 'spa-st'), r = mk('div', 'r go'); h.append(mk('small', '', `${n}/${STAMPS.length}`)); for (const [k, s] of STAMPS) g.append(mk('i', A.stamps.has(k) ? 'on' : '', s)); r.append(btn('닫기', A.close)); box.append(h, mk('p', '', n === STAMPS.length ? '오늘 찜질방을 다 돌았어요! 내일 또 모을 수 있어요.' : '방에 들어가서 10초쯤 있으면 도장이 찍혀요. 날마다 새로 시작해요.'), g, r); return { stamp: 1 }; }
 
   /* ================= 뜨거운 방에 있으면 몸이 붉어지고 땀이 난다 ================= */
