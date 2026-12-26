@@ -34,7 +34,7 @@ export function lite(g, s) {
 }
 
 /* 사람들. body·scarf·arm은 모양, skin·cloth는 재질(색만 다른 재질은 흰색 재질 하나에 사람마다 색을 곱해서 그린다), max는 한꺼번에 모을 사람 수 */
-export function crowd({ scene, body, scarf, arm, skin, cloth, max = 24 }) {
+export function crowd({ scene, body, scarf, arm, skin, cloth, max = 44 }) {
   const G = new THREE.Group(), S = {}, F = new THREE.Frustum(), M = new THREE.Matrix4(), B = new THREE.Sphere();
   G.userData.keep = 3; scene.add(G);
   const plain = m => { const q = m.clone(); q.color.set(0xffffff); return q; };
