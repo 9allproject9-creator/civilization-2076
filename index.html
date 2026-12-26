@@ -342,6 +342,7 @@ import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { lean } from './lean.js?v=1';
 
 const $ = id => document.getElementById(id);
 const XMAS=document.documentElement.classList.contains('xmas');   /* 크리스마스 이벤트 기간(머리의 날짜 스크립트가 정함) */
@@ -6520,7 +6521,7 @@ function kEnter(){ if(HK.on) return; const n=$('notice1k'); if(n) n.classList.ad
   HK.sun0=sun.castShadow; HK.fog0={n:scene.fog.near,f:scene.fog.far}; HK.hemiG0=hemi.groundColor.getHex();   /* 이야기 맵으로 나갈 때 되돌릴 값 */
   initAudio(); $('start').style.display='none'; document.body.classList.remove('lobby'); document.body.classList.add('home1k');
   if(!HK.built) kBuild(); kLoadProps();
-  HK.on=true; HK.root.visible=true; try{ renderer.compileAsync&&renderer.compileAsync(HK.root,camera,scene).catch(()=>{}); }catch(e){}   /* 집 재질을 미리 준비(처음 보는 곳에서 멈칫하지 않게, 기다리지 않음) */ started=true; ended=false; stage='home1k';
+  HK.on=true; HK.root.visible=true; try{ LEAN.warm(HK.root).catch(()=>{}); }catch(e){}   /* 집 재질을 미리 준비(처음 보는 곳에서 멈칫하지 않게, 기다리지 않음) */ started=true; ended=false; stage='home1k';
   SNOW.value=0; if(typeof SPRING!=='undefined') SPRING.value=0; Object.assign(WX,{gray:0,fall:0,blue:0,tg:0,tf:0,tb:0}); sun.castShadow=false;
   char.root.visible=false; HK.fp=true; sleepHead.visible=false; lieNow=false;   /* 집 안은 1인칭(사용자 요청: 내 눈으로 보듯) */ player.pos.copy(KV(-6.05,-.08,-3.95)); player.y=player.pos.y; player.theta=Math.PI/2; player.pose='stand'; yaw=-Math.PI/2; pitch=.22;
   tod.t=tod.target=1.2; updateHUD(); $('fade').style.opacity='0';
@@ -6942,7 +6943,7 @@ function kPortalRender(){ const P=HK.prt; if(!HK.portalOn||!P){ renderer.autoCle
   HK.root.visible=false; HK.doorW.visible=true; sky.position.copy(c.position); sky.scale.setScalar(Math.min(1,(c.far-20)/1000)); HK.todRaw(HK.wTod); scene.fog.near=HK.fog0.n; scene.fog.far=HK.fog0.f; hemi.groundColor.setHex(HK.hemiG0); renderer.shadowMap.autoUpdate=false;
   /* 해 그림자를 켠 채로 그린다(로비에서 이미 준비된 셰이더 그대로 → 처음 열 때 다시 준비하느라 멈추지 않음). 그림자 지도는 문 앞 기준으로 처음 한 번만 */
   sun.castShadow=HK.sun0; if(!P.sh){ const D=kDW(); sun.position.copy(D).addScaledVector(skyU.sunDir.value,120); sun.target.position.copy(D); sun.target.updateMatrixWorld(); renderer.shadowMap.needsUpdate=true; P.sh=1; }
-  renderer.autoClear=false; renderer.setRenderTarget(null); renderer.clear(); renderer.setScissor(sx,sy,sw,sh); renderer.setScissorTest(true); renderer.render(scene,c); renderer.setScissorTest(false); renderer.clearDepth(); sun.castShadow=false;
+  renderer.autoClear=false; renderer.setRenderTarget(null); renderer.clear(); renderer.setScissor(sx,sy,sw,sh); renderer.setScissorTest(true); LEAN.draw(c,true); renderer.setScissorTest(false); renderer.clearDepth(); sun.castShadow=false;
   renderer.shadowMap.autoUpdate=su; applyTOD(tod.t); scene.fog.near=fn; scene.fog.far=ff; hemi.groundColor.setHex(hg); sky.position.copy(sp); sky.scale.setScalar(1); HK.root.visible=hv; }
 /* 문을 열 때(아직 집 안): 이야기를 어디서부터 할지 정하고 이야기 맵 모습을 맞춘다 — 이어하기 기록이 있으면 그 이야기, 없으면 EP.1 '채비를 마치고 밖으로 나서기' 다음(리어카 방수포 들춰 보기) */
 function kWorldPrep(){ const sv=loadSave(); let st='tarp', has=false;
@@ -8899,7 +8900,7 @@ function xBuildStory(T,W,S,H){ const g=new THREE.Group(); g.visible=false;
   colliders.push(XS.cT,XS.cS); scene.add(g); XS.g=g; }
 async function xLoadStory(){ if(XS.go) return; XS.go=true;
   try{ const L=await Promise.all(['x_tree','x_wreath','x_snowman','x_hat'].map(xModel)); xBuildStory(...L);
-    try{ if(renderer.compileAsync) await Promise.all([renderer.compileAsync(XS.g,camera,scene),renderer.compileAsync(XS.hat,camera,scene)]); }catch(e){}   /* 처음 보일 때 멈칫하지 않게 셰이더를 미리 */
+    try{ await Promise.all([LEAN.warm(XS.g),LEAN.warm(XS.hat)]); }catch(e){}   /* 처음 보일 때 멈칫하지 않게 셰이더를 미리 */
     XS.ready=true; }
   catch(e){ console.warn('크리스마스 장식을 만들지 못했어요:',e); }
   XS.done=true; }
@@ -11543,7 +11544,7 @@ async function fetchModelPair(name,need){ for(let i=0;;i++){ const [meta,buf]=aw
     let ok=false; try{ ok=buf.byteLength>=need(meta); }catch(e){} if(ok) return [meta,buf];
     console.warn(name+'.bin 크기가 맞지 않아 다시 받습니다.'); MODELS.got[name+'.bin']=0; MODELS.lastFail=performance.now(); await waitMs(1500); } }
 function modelReady(k){ MODELS.ready[k]=true; modelUI(); lobbyReady(); if(MODELS.ready.hero&&MODELS.ready.stove){ loadBoar(); loadFish(); } }
-function lobbyReady(){ if(lobbyCam.shown&&MODELS.ready.hero&&MODELS.ready.stove) document.body.classList.remove('loading'); }
+function lobbyReady(){ if(lobbyCam.shown&&MODELS.ready.hero&&MODELS.ready.stove){ document.body.classList.remove('loading'); if(!lobbyReady.w){ lobbyReady.w=1; setTimeout(()=>LEAN.warm().catch(e=>console.warn('셰이더 미리 만들기',e)),300); } } }   /* 셰이더는 첫 화면에서 미리 만들어 둔다(새 장소에 갈 때 몇 초씩 멈추지 않게) */
 async function loadHero(){
   if(char.model||loadHero.busy) return; loadHero.busy=true;
   try{
@@ -11684,26 +11685,32 @@ function lobbyCam(){ const a=.55+time*.035, r=17+Math.sin(time*.05)*2.5; camera.
 /* 느린 기기 보호: 게임 중 2초 평균이 두 번 연속 27fps 아래면 그리는 해상도를 한 단계 낮춘다(처음의 절반 조금 넘게까지).
    계속 느리면 풀 수를 줄이고 해 그림자를 끈다. 빠른 기기에서는 아무 일도 하지 않고, 한 번 낮춘 것은 다시 올리지 않는다(오르내리며 끊기지 않게). */
 const perf={pr:renderer.getPixelRatio(),min:Math.max(.7,renderer.getPixelRatio()*.55),t:performance.now(),n:0,acc:0,slow:0,since:0,level:0};
+/* 느린 기기 보호: 그림자를 두 장면에 한 번 → 해상도 → 풀 수 → 해 그림자 끄기 → … 차례로 한 단계씩 낮춘다. 낮춘 단계는 기기에 적어 두고, 다음에는 한 단계만 되돌린 채 시작한다(처음부터 부드럽게) */
+const PERF_ACTS=['sh2','pr','pr','grass','shadow','pr','grass'], PERF_KEY='civ2076_perf', PERF_OFF=/[?&]perf=0/.test(location.search);
+function perfDown(){ if(grassIM&&!perf.g0)perf.g0=grassIM.count;
+  while(perf.level<PERF_ACTS.length){const k=PERF_ACTS[perf.level++];
+    if(k==='sh2'&&LEAN.every<2){LEAN.every=2;return;}
+    if(k==='pr'&&perf.pr>perf.min+.01){perf.pr=Math.max(perf.min,perf.pr*.82);renderer.setPixelRatio(perf.pr);return;}
+    if(k==='grass'&&grassIM&&grassIM.count>perf.g0*.3){grassIM.count=Math.floor(grassIM.count*.6);return;}
+    if(k==='shadow'&&sun.castShadow){sun.castShadow=false;return;}} }
 function perfTick(){
   const now=performance.now(),d=now-perf.t; perf.t=now;
-  if(!started||ended||d>250||document.hidden){perf.acc=0;perf.n=0;if(!started)perf.since=now;return;} // 멈췄다 돌아온 프레임·시작 전은 세지 않는다
-  if(now-perf.since<4000)return; // 시작 직후(셰이더 준비 등)는 세지 않는다
-  perf.acc+=d; perf.n++; if(perf.acc<2000)return;
+  if(PERF_OFF||!started||ended||d>1500||document.hidden){perf.acc=0;perf.n=0;if(!started)perf.since=now;return;} // 멈췄다 돌아온 프레임·시작 전은 세지 않는다
+  if(now-perf.since<3000)return; // 시작 직후(셰이더 준비 등)는 세지 않는다
+  perf.acc+=d; perf.n++; if(perf.acc<1500)return;
   const fps=perf.n*1000/perf.acc; perf.acc=0; perf.n=0; perf.fps=fps;
-  if(fps>=27)return;
-  // 낮추는 순서: 해상도 → 풀 수 줄이기 → 해 그림자 끄기 → 해상도 → 풀 → 해상도… (가장 무거운 것이 풀(삼각형 수십만 개)과 그림자라서)
-  const acts=['pr','grass','shadow','pr','grass','pr','pr']; if(grassIM&&!perf.g0)perf.g0=grassIM.count;
-  while(perf.level<acts.length){const k=acts[perf.level++];
-    if(k==='pr'&&perf.pr>perf.min+.01){perf.pr=Math.max(perf.min,perf.pr*.82);renderer.setPixelRatio(perf.pr);break;}
-    if(k==='grass'&&grassIM&&grassIM.count>perf.g0*.3){grassIM.count=Math.floor(grassIM.count*.6);break;}
-    if(k==='shadow'&&sun.castShadow){sun.castShadow=false;break;}}
+  if(fps>=27||perf.level>=PERF_ACTS.length)return;
+  perfDown(); if(fps<14)perfDown(); try{localStorage.setItem(PERF_KEY,JSON.stringify({l:perf.level,t:Date.now()}));}catch(e){}
 }
-renderer.setAnimationLoop(()=>{const dt=Math.min(.05,clock.getDelta());update(dt);if(!started)lobbyCam();renderer.render(scene,camera);perfTick();});
+/* 그리기는 lean.js가 맡는다: 화면에 영향이 없는 것만 빼고 그린다 */
+const LEAN=lean({renderer,scene,camera,sun,canvas,ground:terrainH});
+if(!PERF_OFF)try{const v=JSON.parse(localStorage.getItem(PERF_KEY)||'null');if(v&&v.l>1&&Date.now()-v.t<2592e6)for(let i=0;i<20&&perf.level<Math.min(v.l,PERF_ACTS.length)-1;i++)perfDown();}catch(e){}
+renderer.setAnimationLoop(()=>{const dt=Math.min(.05,clock.getDelta());update(dt);if(!started)lobbyCam();LEAN.draw();perfTick();});
 /* 게임 코드가 오기 전에 누른 버튼, 또는 「문명님 집으로」로 새로 불러온 것 */
 window.__gameOk=true; { const b=window.__early; if(b){ b.classList.remove('pick'); document.body.classList.remove('picked'); window.__pick=b; b.click(); } }
 if(document.documentElement.classList.contains('goHome')){ try{ sessionStorage.removeItem('civ2076_goHome'); }catch(e){} kGo($('pickMsg')); }
 window.__game={perf,renderer,SNOW,WX,scene,camera,THREE,voice:VOICE,player,cart,go,S,get stage(){return stage;},get seq(){return seq;},tp:(x,z)=>{player.pos.x=x;player.pos.z=z;player.y=groundH(x,z);player.pos.y=player.y;},acts,sticks,tied,acorns,stones,ash,char,collide,groundH,colliders,inCol,
-  setYaw:(y,p)=>{yaw=y;if(p!==undefined)pitch=p;},rend:()=>renderer.render(scene,camera),lobby:()=>{lobbyCam();renderer.render(scene,camera);},begin,step:(n=1,dt=1/30)=>{for(let i=0;i<n;i++)update(dt);renderer.render(scene,camera);},skip:()=>{let g=0;while(seq&&g++<50)skipStep();},interact,door7,doorSeen:()=>doorSeen(),handIK,get time(){return time;}};
+  setYaw:(y,p)=>{yaw=y;if(p!==undefined)pitch=p;},lean:LEAN,rend:()=>LEAN.draw(),lobby:()=>{lobbyCam();LEAN.draw();},begin,step:(n=1,dt=1/30)=>{for(let i=0;i<n;i++)update(dt);LEAN.draw();},skip:()=>{let g=0;while(seq&&g++<50)skipStep();},interact,door7,doorSeen:()=>doorSeen(),handIK,get time(){return time;}};
 window.__e15=()=>({tub15,tubWater15,stockPot15,hotStream15,cartG:cartObj.g,groundH,terrainH,APT15,TUBB15,BATH15});   /* 점검 도구용: EP.15 욕조 장면 측정 */
 window.__e19=()=>({torch19,f19,armAssist});   /* 점검 도구용: EP.19 횃불 든 팔 측정 */
 window.__xs=()=>XS;   /* 점검 도구용: 크리스마스 꾸밈 측정 */
