@@ -84,7 +84,7 @@ body.big #tags,body.big #joy,body.big .tb,body.big #acts,body.big #emo{display:n
 #quiz[hidden]{display:none} #quiz small{display:block;font-size:12px;color:var(--dim)} #quiz b{display:block;font-size:17px;line-height:1.4;margin:3px 0;word-break:keep-all} #quiz p{margin:0;font-size:13px;font-weight:700;color:var(--accent)}
 #quiz[data-at=O]{border-color:#3f7fd6} #quiz[data-at=X]{border-color:#d65548}
 body.quiz #now,body.quiz #xcdP,body.big #quiz{display:none!important}
-@media (max-width:640px){#quiz{top:58px}#quiz b{font-size:15.5px}}
+@media (max-width:640px){#quiz{top:58px}#quiz b{font-size:15.5px}body.quiz #top #bFb{display:none}}
 @media (max-height:520px){#quiz{top:56px;width:min(420px,56vw);padding:6px 12px 7px}#quiz b{font-size:14.5px;margin:1px 0}#quiz small{font-size:11px}#quiz p{font-size:12px}}
 /* 윗줄 단추와 영화 칸이 한 줄에 못 들어가면 영화 칸과 시계를 아래로(fitTop). 윗줄이 두 줄이면 퀴즈 판도 그만큼 내린다 */
 body.nowdown #now{top:calc(var(--topB) + 10px);left:14px} body.nowdown #xcdP{left:14px;top:calc(var(--nowB) + 4px);transform:none}
@@ -348,7 +348,8 @@ function setVol() { if (!ytOk) return; const S = tvOn ? TVC : SC, d = me && !big
 setInterval(() => { if (me) { filmTick(); setVol(); } }, 1000);
 
 /* ================= 연결 ================= */
-let ws = null, sv = 2, name = '', joined = false, tries = 0, bye = false, pingT = 0; const ses = [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, '0')).join('');
+let ws = null, sv = 2, name = '', joined = false, tries = 0, bye = false, pingT = 0; /* 번호표: 같은 창에서 새로 열어도 같은 값 — 서버가 예전의 나를 알아보고 치운 뒤 들여보낸다 */
+const ses = (() => { try { const k = sessionStorage.getItem('civ2076_plaza_ses'); if (/^[0-9a-f]{32}$/.test(k)) return k; } catch (e) { } const s = [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, '0')).join(''); try { sessionStorage.setItem('civ2076_plaza_ses', s); } catch (e) { } return s; })();
 let devKey = ''; { const m = /[#&]dev=([0-9a-f]{32})/.exec(location.hash); if (m) { store.set('civ2076_plaza_dev', m[1]); history.replaceState(null, '', location.pathname + location.search); } devKey = store.get('civ2076_plaza_dev') || ''; }
 const NO = { closed: '지금은 광장이 닫혀 있어요.', full: '지금은 광장이 모두 꽉 찼어요. 조금 뒤에 다시 와 주세요.', ban: '오늘은 광장에 들어올 수 없어요.', many: '같은 인터넷에서 너무 많이 들어왔어요.' };
 const send = o => { if (!ws || ws.readyState !== 1) return; if (me && !['m', 'join', 'rm'].includes(o.t)) sendPos(true); /* 무엇을 하기 바로 전에는 지금 자리부터 알린다 */ ws.send(JSON.stringify(o)); };
@@ -364,8 +365,10 @@ function connect() { $('go').disabled = true; $('why').textContent = ''; try { a
     else if (m.t === 'k') boothMsg(m); else if (m.t === 'rm') rmGot(m);
     else if (m.t === 'host' || m.t === 'q') QZ.msg(m);
     else if (m.t === 'j') { const p = people.get(m.id); if (p && p !== me) jumpStart(p); } else if (m.t === 'aw') { const p = people.get(m.id); if (p) setAway(p, m.v); } else if (['b', 'h', 'e', 'u', 'g', 'sg', 'fire', 'man', 'bell', 'orn', 'film', 'fw', 'note'].includes(m.t)) playMsg(m); else if (m.t === 'say') toast(m.text); else if (m.t === 'chat') { setChat(m.on); note(m.on ? '채팅이 켜졌어요.' : '채팅이 꺼졌어요.'); } };
-  w.onclose = () => { if (w !== ws) return; clearInterval(pingT); if (bye || !joined) { back(no || '광장 서버에 연결하지 못했어요. 잠시 뒤에 다시 해 주세요.'); return; } if (!document.hidden && ++tries > 40) { back('연결이 끊겼어요. 다시 들어와 주세요.'); return; } /* 몇 분은 계속 다시 해 본다. 화면이 꺼져 있던 동안은 세지 않는다 */ if (tries === 1) note('연결이 끊겨서 다시 연결하고 있어요.'); clearTimeout(reT); reT = setTimeout(connect, 1000 * clamp(tries, 1, 5)); }; }
-let reT = 0; document.addEventListener('visibilitychange', () => { if (!document.hidden && joined && !bye && ws && ws.readyState === 3) { clearTimeout(reT); connect(); } });
+  w.onclose = e => { if (w !== ws) return; clearInterval(pingT); if (e.code === 4002 && joined) { bye = true; no = '다른 창에서 다시 들어와서 이 창은 나왔어요.'; } if (bye || !joined) { back(no || '광장 서버에 연결하지 못했어요. 잠시 뒤에 다시 해 주세요.'); return; } if (!document.hidden && ++tries > 40) { back('연결이 끊겼어요. 다시 들어와 주세요.'); return; } /* 몇 분은 계속 다시 해 본다. 화면이 꺼져 있던 동안은 세지 않는다 */ if (tries === 1) note('연결이 끊겨서 다시 연결하고 있어요.'); clearTimeout(reT); reT = setTimeout(connect, 1000 * clamp(tries, 1, 5)); }; }
+let reT = 0;
+/* 새로고침·창 닫기·다른 주소로 갈 때 바로 나간다(예전의 내가 광장에 남지 않게). 뒤로 돌아오면 onclose가 다시 잇는다 */
+addEventListener('pagehide', () => { if (ws) ws.close(); }); document.addEventListener('visibilitychange', () => { if (!document.hidden && joined && !bye && ws && ws.readyState === 3) { clearTimeout(reT); connect(); } });
 function back(t) { RM = null; rmWant = goRoom = 0; QZ.reset(); BT?.close(); bye = false; joined = false; tries = 0; for (const id of [...people.keys()]) dropP(id); if (me?.inS) { cam.set(0, 6, 22); look.set(0, 3, 0); } me = null; ACT?.close(); setBig(false); $('ui').hidden = true; $('ppl').hidden = true; $('bye').hidden = true; $('mark').hidden = true; markId = ''; $('enter').hidden = false; $('why').textContent = t; $('go').disabled = false; if (ytOk) yt.pauseVideo(); }
 function enter() { joined = true; if (!history.state?.plaza) history.pushState({ plaza: 1 }, ''); $('enter').hidden = true; $('ui').hidden = false; yaw = 0; pitch = .2; note(`${room > 1 ? `광장 1이 꽉 차서 광장 ${room}에 들어왔어요. 친구가 다른 광장에 있으면 위쪽 「광장 ${room}」 단추를 눌러 옮겨 가세요.` : '광장 1에 들어왔어요.'} ${TOUCH ? '왼쪽 동그라미로 움직이고, 물건 가까이 가면 단추가 나와요.' : `WASD로 움직이고 Shift로 달려요. 스페이스바를 누르면 점프해요.${WINTER ? ' 클릭하면 눈을 던져요.' : ''}`}`); if (ytOk) yt.playVideo(); else filmStart(); filmTick(); canvas.focus(); botN = 1.2; botQ.length = 0; tipN = null; greeted.delete(me.name); greet(me); }
 const myCol = (() => { let c = store.get('civ2076_plaza_col'); if (c === null) store.set('civ2076_plaza_col', c = String(Math.floor(Math.random() * COL.length))); return +c; })();
@@ -593,10 +596,10 @@ function qTick(raw) { if (me?.inS && !SAUNA.ready) { slowT = fastT = 0; return; 
 
 /* ================= 매 프레임 ================= */
 let T = 0; const cam = V(0, 6, 22), look = V(0, 3, 0), _v = V(0, 0, 0), clock = new THREE.Clock();
-/* 내 자리 알리기. 곧게 걷는 동안은 받는 쪽이 이어 걸을 수 있으니 1초에 한 번만, 돌거나 멈추거나 벽에 막히면 바로 보낸다(광장에 혼자면 더 드물게). 무료 서버는 하루에 받는 신호 수가 정해져 있다 */
+/* 내 자리 알리기. 곧게 걷는 동안은 받는 쪽이 이어 걸을 수 있으니 1초에 한 번만, 돌거나 멈추거나 벽에 막히면 바로 보낸다(광장에 혼자면 더 드물게). 무료 서버는 하루에 받는 신호 수가 정해져 있다. 서버가 자리로 판정하는 때(눈덩이·낚시·퀴즈)는 자주 보낸다 */
 const P0 = { x: 0, z: 0, r: 0, s: 0, u: 0, w: 0 }, NOW_H = [1, 5, 6, 8]; let vX = 0, vZ = 0, vS = 0, vT = 0;
 function sendPos(must) { const now = performance.now(), el = (now - sentT) / 1000, alone = people.size < 2; if (!must && el < (people.size > 20 ? .27 : .18)) return; const k = [me.x.toFixed(2), me.z.toFixed(2), me.r.toFixed(2), me.s].join(); if (k === sent) return;
-  if (!must && sv >= 2 && el < (alone ? 2.5 : 1) && !NOW_H.includes(me.h)) { if (alone) return; const dr = me.r - P0.r; if (me.s === P0.s && Math.abs(Math.atan2(Math.sin(dr), Math.cos(dr))) < .3 && Math.hypot(P0.x + P0.u * el - me.x, P0.z + P0.w * el - me.z) < .2) return; }
+  if (!must && sv >= 2 && el < (alone ? 2.5 : 1) && !NOW_H.includes(me.h) && !document.body.classList.contains('quiz')) { if (alone) return; const dr = me.r - P0.r; if (me.s === P0.s && Math.abs(Math.atan2(Math.sin(dr), Math.cos(dr))) < .3 && Math.hypot(P0.x + P0.u * el - me.x, P0.z + P0.w * el - me.z) < .2) return; }
   const go = me.s === 1 || me.s === 2; sent = k; sentT = now; P0.x = me.x; P0.z = me.z; P0.r = me.r; P0.s = me.s; P0.u = go ? +vX.toFixed(1) : 0; P0.w = go ? +vZ.toFixed(1) : 0;
   send({ t: 'm', x: +me.x.toFixed(2), z: +me.z.toFixed(2), r: +Math.atan2(Math.sin(me.r), Math.cos(me.r)).toFixed(2), s: me.s, ...(P0.u || P0.w ? { u: P0.u, w: P0.w } : {}) }); }
 function move(dt) { const x0 = me.x, z0 = me.z; let ix = joy.x, iz = -joy.y; if (!typing()) { if (keys.KeyW || keys.ArrowUp) iz++; if (keys.KeyS || keys.ArrowDown) iz--; if (keys.KeyA || keys.ArrowLeft) ix--; if (keys.KeyD || keys.ArrowRight) ix++; } const l = Math.min(1, Math.hypot(ix, iz));
