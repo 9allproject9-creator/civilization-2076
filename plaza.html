@@ -622,7 +622,7 @@ function qTick(raw) { if (me?.inS && !SAUNA.ready) { slowT = fastT = 0; return; 
 let T = 0; const cam = V(0, 6, 22), look = V(0, 3, 0), _v = V(0, 0, 0), clock = new THREE.Clock();
 /* 내 자리 알리기. 곧게 걷는 동안은 받는 쪽이 이어 걸을 수 있으니 1초에 한 번만, 돌거나 멈추거나 벽에 막히면 바로 보낸다(광장에 혼자면 더 드물게). 무료 서버는 하루에 받는 신호 수가 정해져 있다. 서버가 자리로 판정하는 때(눈덩이·낚시·퀴즈)는 자주 보낸다 */
 const P0 = { x: 0, z: 0, r: 0, s: 0, u: 0, w: 0 }, NOW_H = [1, 5, 6, 8]; let vX = 0, vZ = 0, vS = 0, vT = 0;
-function sendPos(must) { const now = performance.now(), el = (now - sentT) / 1000, alone = people.size < 2; if (!must && el < (people.size > 20 ? .27 : .18)) return; const k = [me.x.toFixed(2), me.z.toFixed(2), me.r.toFixed(2), me.s].join(); if (k === sent) return;
+function sendPos(must) { const now = performance.now(), el = (now - sentT) / 1000, alone = people.size < 2; if (!must && el < (people.size > 40 ? .36 : people.size > 20 ? .27 : .18)) return; const k = [me.x.toFixed(2), me.z.toFixed(2), me.r.toFixed(2), me.s].join(); if (k === sent) return;
   if (!must && sv >= 2 && el < (alone ? 2.5 : 1) && !NOW_H.includes(me.h) && !document.body.classList.contains('quiz')) { if (alone) return; const dr = me.r - P0.r; if (me.s === P0.s && Math.abs(Math.atan2(Math.sin(dr), Math.cos(dr))) < .3 && Math.hypot(P0.x + P0.u * el - me.x, P0.z + P0.w * el - me.z) < .2) return; }
   const go = me.s === 1 || me.s === 2; sent = k; sentT = now; P0.x = me.x; P0.z = me.z; P0.r = me.r; P0.s = me.s; P0.u = go ? +vX.toFixed(1) : 0; P0.w = go ? +vZ.toFixed(1) : 0;
   send({ t: 'm', x: +me.x.toFixed(2), z: +me.z.toFixed(2), r: +Math.atan2(Math.sin(me.r), Math.cos(me.r)).toFixed(2), s: me.s, ...(P0.u || P0.w ? { u: P0.u, w: P0.w } : {}) }); }
