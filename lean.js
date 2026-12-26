@@ -16,7 +16,7 @@ let SOFT = false;
   /* 그림자를 끌 때 셰이더를 통째로 새로 만들지 않게: 반지름이 음수면 그늘을 보지 않고 바로 「밝음」 */ const q = 'shadowmap_pars_fragment', h = 'float shadowRadius, vec4 shadowCoord ) {\n\t\tfloat shadow = 1.0;'; if (C[q].split(h).length === 2) { C[q] = C[q].replace(h, h + '\n\t\tif ( shadowRadius < 0.0 ) return shadow;'); SOFT = true; } }
 
 const UNIT = 12, SLOT = 12;
-class Meta { constructor() { this.v = 0; this.pv = -1; this.par = null; this.px = this.py = this.pz = this.qx = this.qy = this.qz = this.qw = this.sx = this.sy = this.sz = NaN; this.n = -1; this.iv = -1; this.ic = -1; this.g = null; this.gv = -1; this.kind = 0; this.ok = false; this.still = 0; this.need = 4; this.x = this.y = this.z = this.r = 0; this.cast = false; this.cut = null; this.sg = 0; this.bt = null; this.bad = 0; this.seen = -1; } }
+class Meta { constructor() { this.v = 0; this.pv = -1; this.par = null; this.px = this.py = this.pz = this.qx = this.qy = this.qz = this.qw = this.sx = this.sy = this.sz = NaN; this.n = -1; this.iv = -1; this.ic = -1; this.g = null; this.gv = -1; this.kind = 0; this.ok = false; this.still = 0; this.need = 4; this.x = this.y = this.z = this.r = 0; this.cast = false; this.cut = null; this.sg = 0; this.wh = 0; this.bt = null; this.bad = 0; this.seen = -1; } }
 const FREE = 1, BOX = 2, ONE = 3; // FREE 언제나 그림, BOX 속을 하나씩 본다, ONE 통째로 본다
 
 export function lean({ renderer, scene, camera, sun, canvas, ground }) {
@@ -31,12 +31,16 @@ export function lean({ renderer, scene, camera, sun, canvas, ground }) {
   const meta = o => o.__lean || (o.__lean = new Meta());
 
   /* ---------- 자리 계산 ---------- */
+  /* 게임이 자세를 잠깐 바꿔 자리를 계산하고 되돌리면(팔 맞추기 같은 것) 자세는 그대로인데 계산해 둔 자리만 달라진다. 그것도 알아보게 자리의 요약을 적어 둔다 */
+  const mark = e => e[0] * 1.13 + e[1] * 2.71 + e[2] * 3.37 + e[4] * 4.19 + e[5] * 5.03 + e[6] * 6.61 + e[8] * 7.43 + e[9] * 8.09 + e[10] * 9.77 + e[12] * .47 + e[13] * .59 + e[14] * .83;
   function own1(o, m, pv) {
     let ch = false; const p = o.position, q = o.quaternion, s = o.scale;
     if (m.pv !== pv || m.par !== o.parent || m.px !== p.x || m.py !== p.y || m.pz !== p.z || m.qx !== q._x || m.qy !== q._y || m.qz !== q._z || m.qw !== q._w || m.sx !== s.x || m.sy !== s.y || m.sz !== s.z || !o.matrixAutoUpdate && o.matrixWorldNeedsUpdate) {
       if (o.matrixAutoUpdate) o.updateMatrix(); o.matrixWorld.multiplyMatrices(o.parent.matrixWorld, o.matrix); o.matrixWorldNeedsUpdate = false;
       m.pv = pv; m.par = o.parent; m.px = p.x; m.py = p.y; m.pz = p.z; m.qx = q._x; m.qy = q._y; m.qz = q._z; m.qw = q._w; m.sx = s.x; m.sy = s.y; m.sz = s.z; m.v = ++ver; ch = true;
-      if (o.isSkinnedMesh && o.bindMode === 'attached') o.bindMatrixInverse.copy(o.matrixWorld).invert();
+      m.wh = mark(o.matrixWorld.elements); if (o.isSkinnedMesh && o.bindMode === 'attached') o.bindMatrixInverse.copy(o.matrixWorld).invert();
+    } else if (mark(o.matrixWorld.elements) !== m.wh) {
+      if (o.matrixAutoUpdate) o.updateMatrix(); o.matrixWorld.multiplyMatrices(o.parent.matrixWorld, o.matrix); o.matrixWorldNeedsUpdate = false; const h = mark(o.matrixWorld.elements); if (h !== m.wh) { m.wh = h; m.v = ++ver; ch = true; } if (o.isSkinnedMesh && o.bindMode === 'attached') o.bindMatrixInverse.copy(o.matrixWorld).invert();
     }
     if (o.isInstancedMesh) { const iv = o.instanceMatrix.version + (o.instanceColor ? o.instanceColor.version * 65536 : 0); if (m.iv !== iv || m.ic !== o.count) { m.iv = iv; m.ic = o.count; ch = true; } }
     const g = o.geometry; if (g !== undefined) { const a = g.attributes.position, gv = a === undefined ? 0 : a.version || 0; if (m.g !== g || m.gv !== gv) { m.g = g; m.gv = gv; ch = true; } }
