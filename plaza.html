@@ -125,7 +125,7 @@ import { CSS3DRenderer, CSS3DObject } from 'three/addons/renderers/CSS3DRenderer
 import { pgeoL as pgeo, sgeoL as sgeo, COL, tidy, lost, redraw, keepArt, dead } from 'pz/kit'; import { crowd } from 'pz/crowd';
 import { town, STALL } from 'pz/town';
 import { quizUI } from 'pz/quiz';
-import { shop, inShop, toW, toL, HW } from 'pz/shop';
+import { shop, inShop, toW, toL, HW, HB, FRONT } from 'pz/shop';
 import { sauna, roomAt, moundH, foodMesh, sheepHat, FOOD, PRICE, MART, NAME as BATH, RY as BRY, TV as BTV, toW as bW, toL as bL, ROOM as BROOM, LIGHT, HEAR, route, midOf, floorAt } from 'pz/sauna';
 
 const $ = i => document.getElementById(i), XMAS = document.documentElement.classList.contains('xmas'), LOCAL = location.hostname === 'localhost', WINTER = (/[?&]winter=([01])/.exec(location.search)?.[1] ?? (XMAS || [12, 1, 2].includes(new Date(Date.now() + 9 * 3600e3).getUTCMonth() + 1) ? '1' : '0')) === '1';
@@ -574,13 +574,13 @@ function move(dt) { let ix = joy.x, iz = -joy.y; if (!typing()) { if (keys.KeyW 
   const now = performance.now(); if (now - sentT > 180) { const k = [me.x.toFixed(2), me.z.toFixed(2), me.r.toFixed(2), me.s].join(); if (k !== sent) { sent = k; sentT = now; send({ t: 'm', x: +me.x.toFixed(2), z: +me.z.toFixed(2), r: +Math.atan2(Math.sin(me.r), Math.cos(me.r)).toFixed(2), s: me.s }); } }
 }
 /* 카메라가 사진관 벽을 뚫지 않게: 안에 있으면 방 안으로, 밖에 있으면 건물 앞에서 멈춘다 */
-/* 건물 안 카메라: 부스(뒤 가운데)와 소품 선반 속으로는 안 들어간다. 양옆 구석은 뒤까지 쓸 수 있다 */
-const shopFree = (x, h, z) => { const [a, b] = toL(x, z); if (h <= .3 || h >= 3 || Math.abs(a) >= HW - .5 || b >= 3.65) return false; if (Math.abs(a) < 5.35) return b > -1.25; return b > -3.2 && !(a < 0 && a > -5.85 && b < -1.4); };
-function shopCam(y) { if (me.x > -8 || me.z > 0) { if (Math.hypot(_v.x + 22.5, _v.z + 17) > 18) return; } if (inShop(me.x, me.z)) { const [a, b] = toL(_v.x, _v.z), [x, z] = toW(clamp(a, .5 - HW, HW - .5), clamp(b, -1.25, 3.65)); _v.set(x, clamp(_v.y, .5, 3), z); return; }
-  if (me.x > -8 && _v.x > -8) return; for (let t = .1; t <= 1.001; t += .06) { const x = me.x + (_v.x - me.x) * t, z = me.z + (_v.z - me.z) * t, h = y + (_v.y - y) * t, [a, b] = toL(x, z); if (Math.abs(a) < HW + .3 && b > -4.35 && b < 4.35 && h < 8.4) { const k = Math.max(.1, t - .1); _v.set(me.x + (_v.x - me.x) * k, y + (_v.y - y) * k, me.z + (_v.z - me.z) * k); return; } } }
+/* 건물 안 카메라: 맨 뒤에 한 줄로 선 부스와 소품 선반 속으로는 안 들어간다 */
+const shopFree = (x, h, z) => { const [a, b] = toL(x, z); return h > .3 && h < 3 && Math.abs(a) < HW - .5 && b < 3.65 && b > FRONT + .21; };
+function shopCam(y) { if (me.x > -8 || me.z > 0) { if (Math.hypot(_v.x + 22.5, _v.z + 17) > 18) return; } if (inShop(me.x, me.z)) { const [a, b] = toL(_v.x, _v.z), [x, z] = toW(clamp(a, .5 - HW, HW - .5), clamp(b, FRONT + .21, 3.65)); _v.set(x, clamp(_v.y, .5, 3), z); return; }
+  if (me.x > -8 && _v.x > -8) return; for (let t = .1; t <= 1.001; t += .06) { const x = me.x + (_v.x - me.x) * t, z = me.z + (_v.z - me.z) * t, h = y + (_v.y - y) * t, [a, b] = toL(x, z); if (Math.abs(a) < HW + .3 && b > -HB - .35 && b < 4.35 && h < 8.4) { const k = Math.max(.1, t - .1); _v.set(me.x + (_v.x - me.x) * k, y + (_v.y - y) * k, me.z + (_v.z - me.z) * k); return; } } }
 /* 1초에 60장까지만: 주사율이 높은 모니터에서 그래픽카드를 헛되이 쓰지 않는다(켜 두고 다른 일을 해도 덜 느려진다) */
 /* 방마다 불빛: [자리, 불빛 색, 거리, 세기, 위쪽 빛, 아래쪽 빛, 세기, 달빛]. 모닥불 불빛 하나를 옮겨 쓴다(불빛 수가 그대로라서 느려지지 않는다) */
-const bL3 = (x, y, z) => { const [a, b] = bW(x, z); return [a, y, b]; }, ZONE = { shop: [[toW(0, 1.2)[0], 2.75, toW(0, 1.2)[1]], 0xfff1dc, 13, 16, 0xfff6ea, 0xd8d0c4, 1.75, 1.1] }; for (const [k, [x, y, z, ...q]] of Object.entries(LIGHT)) ZONE[k] = [bL3(x, y, z), ...q];
+const bL3 = (x, y, z) => { const [a, b] = bW(x, z); return [a, y, b]; }, ZONE = { shop: [[toW(0, -.6)[0], 2.75, toW(0, -.6)[1]], 0xfff1dc, 15, 19, 0xfff6ea, 0xd8d0c4, 1.75, 1.1] }; for (const [k, [x, y, z, ...q]] of Object.entries(LIGHT)) ZONE[k] = [bL3(x, y, z), ...q];
 function setZone(k) { zone = k; const q = ZONE[k]; if (q) { fireL.position.set(...q[0]); fireL.color.set(q[1]); fireL.distance = q[2]; hemi.color.set(q[4]); hemi.groundColor.set(q[5]); hemi.intensity = q[6]; moon.intensity = q[7]; } else { fireL.position.set(FIRE.x, 1.4, FIRE.z); fireL.color.set(0xff9a48); fireL.distance = 18; hemi.color.copy(hemiC[0]); hemi.groundColor.copy(hemiC[1]); hemi.intensity = 1.1; moon.intensity = 1.35; } const t = !!k && k !== 'shop'; if (t !== tvOn) { tvOn = t; filmPut(); } else setVol(); if (k !== 'dine') $('mart').hidden = true; if (t) actLoad(); throwBtn(); }
 /* 찜질방 안에서 문밖이 안 보이면 바깥은 하나도 그리지 않는다 */
 /* 바깥이 안 보이는 방(1 찜질방, 2 사진관)에서는 그 방 것만 그린다 */ SAUNA.G.userData.keep = 1; SHOP.G.userData.keep = 2; scene.matrixWorldAutoUpdate = false; let far0 = 0; const _off = []; let dark = 0, slitN = 0; const _nF = new THREE.Frustum(), _nM = new THREE.Matrix4(), _nS = new THREE.Matrix4(), _nB = new THREE.Sphere();
