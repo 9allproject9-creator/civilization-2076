@@ -1,9 +1,9 @@
-/* 광장 OX 퀴즈 화면: 방장의 시작 단추, 문제 판, 바닥의 O·X 자리. 진행과 판정은 서버(quiz.js)가 한다 */
+/* 광장 OX 퀴즈 화면: 방장(제작자·문명님)의 시작 단추, 문제 판, 바닥의 O·X 자리. 진행과 판정은 서버(quiz.js)가 한다 */
 import { keepArt } from 'pz/kit';
 const QZ = { O: [-3.6, 9], X: [3.6, 9], r: 2.7 }, MC = [0, 9], COL = { O: '#3f7fd6', X: '#d65548' }; // 서버 quiz.js의 Z와 같아야 한다
 export function quizUI(o) { const { THREE, scene, me, bot, send, toast, note } = o;
   const $ = i => document.getElementById(i), btn = $('bQuiz'), box = $('quiz'), [head, title, sub] = box.children;
-  let host = '', q = null, until = 0, hideT = 0, sure = 0, marks = null, last = '';
+  let hosts = [], q = null, until = 0, hideT = 0, sure = 0, marks = null, last = '';
   const tex = draw => { const c = document.createElement('canvas'); c.width = c.height = 256; draw(c.getContext('2d')); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return keepArt(t, draw); };
   const letter = (g, k, size, col) => { g.fillStyle = col; g.font = `900 ${size}px system-ui, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(k, 128, 134); };
   /* 동그라미는 처음 퀴즈를 할 때 만든다. 바닥 글자와, 멀리서도 보이게 위에 뜬 글자 */
@@ -12,9 +12,9 @@ export function quizUI(o) { const { THREE, scene, me, bot, send, toast, note } =
       floor.rotation.x = -Math.PI / 2; floor.position.set(x, .06, z);
       const up = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex(g => { g.fillStyle = COL[k]; g.beginPath(); g.arc(128, 128, 110, 0, 7); g.fill(); letter(g, k, 150, '#fff'); }), transparent: true })); up.position.set(x, 3.3, z); marks.add(floor, up); }
     scene.add(marks); }
-  const isHost = () => !!me() && host === me().id;
+  const isHost = () => !!me() && hosts.includes(me().id);
   const drawBtn = () => { btn.hidden = !isHost(); btn.textContent = q && q.s !== 'end' ? '퀴즈 그만' : 'OX 퀴즈'; };
-  const setHost = id => { const was = isHost(); host = id; if (isHost() && !was) note('내가 방장이에요. 위의 「OX 퀴즈」를 누르면 퀴즈가 시작돼요.'); drawBtn(); };
+  const setHost = ids => { const was = isHost(); hosts = ids; if (isHost() && !was) note('내가 방장이에요. 위의 「OX 퀴즈」를 누르면 퀴즈가 시작돼요.'); drawBtn(); };
   const show = on => { box.hidden = !on; document.body.classList.toggle('quiz', on); if (marks) marks.visible = on; };
   const stop = () => { clearTimeout(hideT); q = null; show(false); drawBtn(); };
   function state(m) { clearTimeout(hideT); q = m; until = performance.now() + (m.ms || 0); last = ''; if (!marks) build(); show(true); drawBtn(); }
@@ -31,10 +31,10 @@ export function quizUI(o) { const { THREE, scene, me, bot, send, toast, note } =
     box.dataset.at = q.s === 'ask' && !out ? at || '' : ''; }
   btn.onclick = () => { if (!isHost()) return; if (!q || q.s === 'end') return send({ t: 'q', a: 'start' }); const now = performance.now(); if (now - sure < 3000) { sure = 0; send({ t: 'q', a: 'stop' }); } else { sure = now; toast('한 번 더 누르면 퀴즈를 그만해요.'); } };
   return {
-    get host() { return host; },
-    hi(m) { stop(); host = ''; if (m.qz) state(m.qz); setHost(m.host || ''); },
-    msg(m) { if (m.t === 'host') return setHost(m.id); if (m.s === 'end') return end(m); if (m.s === 'ready') note('OX 퀴즈가 곧 시작해요! 가운데 O·X 자리로 오세요.'); state(m); },
-    reset() { stop(); host = ''; btn.hidden = true; },
+    get hosts() { return hosts; },
+    hi(m) { stop(); hosts = []; if (m.qz) state(m.qz); setHost(m.hosts || [m.host].filter(Boolean)); },
+    msg(m) { if (m.t === 'host') return setHost(m.ids || [m.id].filter(Boolean)); if (m.s === 'end') return end(m); if (m.s === 'ready') note('OX 퀴즈가 곧 시작해요! 가운데 O·X 자리로 오세요.'); state(m); },
+    reset() { stop(); hosts = []; btn.hidden = true; },
     tick(dt) {
       /* 문명 봇은 퀴즈 동안 두 동그라미 사이로 걸어가 사회를 보고, 끝나면 제자리로 간다 */
       const b = bot(), [tx, tz] = q ? MC : o.home, d = Math.hypot(tx - b.x, tz - b.z); if (d > .05) { const k = Math.min(1, 3 * dt / d); b.r = Math.atan2(tx - b.x, tz - b.z); b.x += (tx - b.x) * k; b.z += (tz - b.z) * k; b.s = 1; b.walked = 1; } else if (b.walked) { b.walked = 0; b.s = 0; b.r = q ? 0 : .25; }
