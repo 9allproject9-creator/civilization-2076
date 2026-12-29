@@ -308,7 +308,7 @@ html.xmas body.xdeco .dexT{border-color:rgba(226,184,100,.6)}
   var D=window.LD={on:true,end:Infinity,closing:false,
     say:function(t){ if(!dead&&M.textContent!==t) M.textContent=t; }, late:function(b){ L.classList.toggle('late',b); }, skip:function(b,f){ L.classList.toggle('skip',b); q('ldG').onclick=f; },
     go:function(x){ if(!own){ own=true; var m=/matrix\(([\d.]+)/.exec(getComputedStyle(I).transform); v=m?+m[1]:.03; I.style.animation='none'; I.style.transform='scaleX('+v+')'; void I.offsetWidth; I.style.transition='transform .45s linear'; } x=Math.min(1,x); if(x>v+.002){ v=x; I.style.transform='scaleX('+v+')'; } },
-    close:function(){ if(D.closing) return; D.closing=true; D.late(false); D.skip(false); D.go(1); try{ sessionStorage.removeItem(RE); }catch(e){} setTimeout(clr,15000); setTimeout(function(){ L.classList.add('out'); H.classList.remove('ld'); setTimeout(function(){ D.on=false; D.end=performance.now(); L.remove(); },380); },420); } };
+    close:function(){ if(D.closing) return; D.closing=true; D.late(false); D.skip(false); D.go(1); I.style.transition='transform .15s linear'; try{ sessionStorage.removeItem(RE); }catch(e){} setTimeout(clr,15000); setTimeout(function(){ L.classList.add('out'); H.classList.remove('ld'); setTimeout(function(){ D.on=false; D.end=performance.now(); L.remove(); },380); },160); } };
   /* 로딩 화면이 떠 있는 동안 누른 것은 밑의 버튼·키로 넘어가지 않는다. 화면이 멈춘 사이에 눌러서 늦게 전해지는 것도 막는다 */
   var eat=function(e){ if(!e.isTrusted||(!D.on&&e.timeStamp>=D.end)||B.contains(e.target)||W.contains(e.target)) return; e.stopImmediatePropagation(); if(e.type==='click') e.preventDefault(); };
   ['click','pointerdown','pointerup','mousedown','mouseup','touchstart','touchend','keydown','wheel'].forEach(function(t){ addEventListener(t,eat,{capture:true,passive:t!=='click'}); });
@@ -387,11 +387,12 @@ html.xmas body.xdeco .dexT{border-color:rgba(226,184,100,.6)}
 
 <script type="module">
 /* three.js(0.160.0)는 lib/에 같이 둔다: 다른 사이트가 막혀도, importmap을 모르는 예전 아이폰(iOS 16.3까지)에서도 열리게 */
-import * as THREE from './lib/three.module.js';
+import * as THREE_ from './lib/three.module.js';
 import { RoomEnvironment } from './lib/addons/environments/RoomEnvironment.js';
-import { RoundedBoxGeometry } from './lib/addons/geometries/RoundedBoxGeometry.js';
+import { RoundedBoxGeometry as Rounded_ } from './lib/addons/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries } from './lib/addons/utils/BufferGeometryUtils.js';
-import { lean } from './lean.js?v=3';
+import { lean, shapes } from './lean.js?v=4';
+const SHAPES=shapes(Rounded_), THREE=SHAPES.THREE, RoundedBoxGeometry=SHAPES.RoundedBoxGeometry;   /* 같은 모양을 되풀이해 만들 때 베껴 써서 로딩을 줄인다(lean.js) */
 
 const $ = id => document.getElementById(id);
 const XMAS=document.documentElement.classList.contains('xmas');   /* 크리스마스 이벤트 기간(머리의 날짜 스크립트가 정함) */
@@ -399,7 +400,8 @@ const canvas = $('c');
 const isTouch = matchMedia('(pointer: coarse)').matches;
 
 /* ================= utils ================= */
-function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;}}
+function mulberry32(a){const f=function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};
+  f.grain=grain; return f; function grain(d,r,g,b,vari){ let s=a|0; for(let i=0;i<d.length;i+=4){ s=s+0x6D2B79F5|0; let t=Math.imul(s^s>>>15,1|s); t=t+Math.imul(t^t>>>7,61|t)^t; const n=(((t^t>>>14)>>>0)/4294967296-.5)*vari; d[i]=r+n; d[i+1]=g+n; d[i+2]=b+n; d[i+3]=255; } a=s; } }   /* grain: 점무늬를 한 번에(부르는 순서와 값은 하나씩 부를 때와 같다) */
 let rand = mulberry32(2076);
 const R = (a,b) => a + (b-a)*rand();
 const clamp = (v,a,b) => Math.max(a, Math.min(b, v));
@@ -426,7 +428,7 @@ const envTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
 
 /* ================= textures ================= */
 function canvasTex(w,h,draw,rep=[1,1]){const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');draw(g,w,h);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rep[0],rep[1]);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t;}
-function speckle(g,w,h,base,vari){g.fillStyle=base;g.fillRect(0,0,w,h);const id=g.getImageData(0,0,w,h),d=id.data;for(let i=0;i<d.length;i+=4){const n=(rand()-.5)*vari;d[i]+=n;d[i+1]+=n;d[i+2]+=n;}g.putImageData(id,0,0);}
+function speckle(g,w,h,base,vari){g.fillStyle=base; if(rand.grain&&/^#[0-9a-f]{6}$/i.test(base)&&g.globalAlpha===1){ const n=parseInt(base.slice(1),16), id=g.createImageData(w,h); rand.grain(id.data,n>>16,n>>8&255,n&255,vari); g.putImageData(id,0,0); return; } g.fillRect(0,0,w,h);const id=g.getImageData(0,0,w,h),d=id.data;for(let i=0;i<d.length;i+=4){const n=(rand()-.5)*vari;d[i]+=n;d[i+1]+=n;d[i+2]+=n;}g.putImageData(id,0,0);}
 function blotch(g,w,h,n,rgb,r0,r1,a){for(let i=0;i<n;i++){const x=rand()*w,y=rand()*h,r=R(r0,r1);const gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,`rgba(${rgb},${a})`);gr.addColorStop(1,`rgba(${rgb},0)`);g.fillStyle=gr;g.fillRect(x-r,y-r,r*2,r*2);}}
 function cracks(g,w,h,n,col,lw){g.strokeStyle=col;for(let i=0;i<n;i++){g.lineWidth=R(lw*.5,lw);g.beginPath();let x=rand()*w,y=rand()*h,a=rand()*6.28;g.moveTo(x,y);const k=8+rand()*20|0;for(let j=0;j<k;j++){a+=R(-.7,.7);x+=Math.cos(a)*R(4,12);y+=Math.sin(a)*R(4,12);g.lineTo(x,y);}g.stroke();}}
 const T = {
@@ -506,7 +508,9 @@ function signTex(text,sub,bg,fg,fade){
     for(let i=0;i<14;i++){const x=rand()*w;const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'rgba(90,50,25,.5)');gr.addColorStop(1,'rgba(90,50,25,0)');g.fillStyle=gr;g.fillRect(x,0,R(2,6),h);}
   });
 }
-function rockGeo(seed,detail=0){const g=new THREE.IcosahedronGeometry(1,detail);const p=g.attributes.position;const r=mulberry32(seed);const map=new Map();for(let i=0;i<p.count;i++){const k=`${p.getX(i).toFixed(3)},${p.getY(i).toFixed(3)},${p.getZ(i).toFixed(3)}`;if(!map.has(k))map.set(k,.7+r()*.55);const s=map.get(k);p.setXYZ(i,p.getX(i)*s,p.getY(i)*s*.7,p.getZ(i)*s);}g.computeVertexNormals();return g;}
+function rockGeo(seed,detail=0){const g=new THREE.IcosahedronGeometry(1,detail);const p=g.attributes.position;const r=mulberry32(seed);
+  let K=rockGeo[detail]; if(!K){ const map=new Map(); K=rockGeo[detail]=[]; for(let i=0;i<p.count;i++){const k=`${p.getX(i).toFixed(3)},${p.getY(i).toFixed(3)},${p.getZ(i).toFixed(3)}`;if(!map.has(k))map.set(k,map.size);K.push(map.get(k));} }   /* 같은 자리에 있는 꼭짓점끼리 번호를 한 번만 매겨 둔다 */
+  const S=[];for(let i=0;i<p.count;i++){const j=K[i];if(j===S.length)S.push(.7+r()*.55);const s=S[j];p.setXYZ(i,p.getX(i)*s,p.getY(i)*s*.7,p.getZ(i)*s);}g.computeVertexNormals();return g;}
 function lathe(pts,seg=28){return new THREE.LatheGeometry(pts.map(p=>new THREE.Vector2(p[0],p[1])),seg);}
 
 /* ================= terrain ================= */
@@ -558,7 +562,7 @@ roadSeg(215,-45,215,-136,3.4,M.dirt); roadSeg(182,-136,312,-136,3.6,M.dirt); // 
   g.setAttribute('color',new THREE.BufferAttribute(col,3)); g.computeVertexNormals();
   const ground=new THREE.Mesh(g,std({vertexColors:true,map:T.ground,roughness:1})); ground.receiveShadow=true; scene.add(ground);
 }
-const waterNormal=(()=>{const W=[];for(let i=0;i<7;i++)W.push([(1+rand()*6|0)*(rand()<.5?-1:1),(1+rand()*6|0)*(rand()<.5?-1:1),rand()*6.28,R(.4,1)]);const H=(x,y)=>{let s=0;for(const [a,b,p,m] of W)s+=Math.sin((a*x+b*y)*6.2832/256+p)*m;return s;};const t=canvasTex(256,256,(g,w,h)=>{const id=g.createImageData(w,h);for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=(y*w+x)*4;const dx=H(x+1,y)-H(x-1,y),dy=H(x,y+1)-H(x,y-1);id.data[i]=128+clamp(-dx*60,-120,120);id.data[i+1]=128+clamp(-dy*60,-120,120);id.data[i+2]=255;id.data[i+3]=255;}g.putImageData(id,0,0);},[90,90]);t.colorSpace=THREE.NoColorSpace;return t;})();
+const waterNormal=(()=>{const W=[];for(let i=0;i<7;i++)W.push([(1+rand()*6|0)*(rand()<.5?-1:1),(1+rand()*6|0)*(rand()<.5?-1:1),rand()*6.28,R(.4,1)]);const H=(x,y)=>{let s=0;for(const [a,b,p,m] of W)s+=Math.sin((a*x+b*y)*6.2832/256+p)*m;return s;};const t=canvasTex(256,256,(g,w,h)=>{const id=g.createImageData(w,h),n=w+2,U=new Float64Array(n*(h+2));for(let y=0;y<h+2;y++)for(let x=0;x<n;x++)U[y*n+x]=H(x-1,y-1);for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=(y*w+x)*4,o=(y+1)*n+x+1;const dx=U[o+1]-U[o-1],dy=U[o+n]-U[o-n];id.data[i]=128+clamp(-dx*60,-120,120);id.data[i+1]=128+clamp(-dy*60,-120,120);id.data[i+2]=255;id.data[i+3]=255;}g.putImageData(id,0,0);},[90,90]);t.colorSpace=THREE.NoColorSpace;return t;})();
 const water=new THREE.Mesh(new THREE.PlaneGeometry(780,780),std({color:0x4f5c63,roughness:.12,metalness:.35,transparent:true,opacity:.86,envMap:envTex,envMapIntensity:.6,normalMap:waterNormal,normalScale:new THREE.Vector2(.25,.25)}));
 water.rotation.x=-Math.PI/2; water.position.y=WATER_Y; water.receiveShadow=true; scene.add(water);
 const waterU={value:0}; water.material.normalScale.set(.42,.42); water.material.roughness=.16;
@@ -4396,6 +4400,8 @@ Object.assign(OBJ,{e16_seal:'구석의 스텐 용기에서 종자를 꺼내 큰 
   e16_out:'철문을 열고 봄볕 드는 마당으로 나가기',e16_fish:'섬진강교에 가서 낚싯줄 확인하기',e16_field:'돌아오는 길에 보리밭 들르기',e16_stove:'집으로 돌아가 난로에 불 키우기',e16_write:'굳어 가는 몸을 이끌고 책상까지 가기',
   e16_wake:'처음 보는 방에서 정신 차리기',e16_check:'석빙고로 달려가 확인하기',e16_moon:'정신없이 보리밭으로 달려가기',end16:'EP.16 완료 — 「EP.17」에서 계속'});
 Object.assign(TOD,{e16_seal:.08,e16_carry:.12,e16_home:.22,e16_out:.3,e16_fish:.42,e16_field:.6,e16_stove:.88,e16_write:1.0,e16_wake:1.0,e16_check:1.04,e16_moon:1.1,end16:1.1});
+/* 그리기는 lean.js가 맡는다: 화면에 영향이 없는 것만 빼고 그린다. 첫 화면에 보이는 전등이 다 생긴 여기서부터 셰이더를 미리 맡겨, 뒤 이야기의 물건을 만드는 동안 나란히 만들어지게 한다(로딩이 3초쯤 준다) */
+const LEAN=lean({renderer,scene,camera,sun,canvas,ground:(x,z)=>Math.min(terrainH(x,z),groundH(x,z))}); LEAN.warm(scene,true);
 {
   const _r=rand; rand=mulberry32(16016);
   const steel=noSnow(std({color:0xd4d8db,roughness:.3,metalness:.72,envMap:envTex,envMapIntensity:1.15,side:THREE.DoubleSide}));
@@ -9452,6 +9458,7 @@ function contRow20(par,x0,x1,z,lv,ry=0,o={}){ const L=[]; for(let x=x0;x<x1;x+=1
 /* ===== D 창원(맵 밖 먼 곳): 언덕 위 진입로와 버스 정류장 · 산비탈의 태양광 패널 · 끝없는 산업단지(무너진 공장 · 굴뚝 · 배관 다리 · 나무와 덩굴) · 배터리 공장 창고(로봇 팔 라인 · 배터리 선반 · 설비 캐비닛) · 창원시청 로비(계단 · 금속 지도 · 벽) ===== */
 const JDP={SHEL:[-149,7.8],ROADFIRE:[-136,7.6],LOOK:[-140,0],ENTER:[-20,0],FAC:[141,12],FACIN:[141,18],CARTF:[134,8.2],LINE:[124,160,22],RACK:[[36],[41],[46]],CAB:[164.5,29],HALL:[230,0],MAP:[244,-15.4],SIGN:[238.6,-15.9],CARTH:[226,-8]};
 let jdRoot20,jdCols20=[],fac20={},hall20={};
+LEAN.warm(scene,true);
 { const _r=rand; rand=mulberry32(20420);
   jdRoot20=new THREE.Group(); jdRoot20.position.copy(JD20.O); scene.add(jdRoot20); const G=jdRoot20, O=JD20.O, H=hD20;
   const col=(x0,x1,z0,z1,y0,y1)=>{ const c={x0:O.x+x0,x1:O.x+x1,z0:O.z+z0,z1:O.z+z1,y0,y1,y1h:y1}; colliders.push(c); jdCols20.push(c); return c; };
@@ -10593,6 +10600,7 @@ function tetraGeo21(){ const parts=[], dirs=[[0,1,0],[.943,-.333,0],[-.471,-.333
 function barnGeo21(){ const parts=[]; for(let i=0;i<9;i++){ const a=i/9*6.28+R(-.3,.3), r=R(0,.05), st=new THREE.CylinderGeometry(.009,.012,R(.03,.05),5), cp=new THREE.ConeGeometry(.016,R(.04,.06),5); st.translate(0,.02,0); cp.translate(0,.065,0); const m=new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(R(-.5,.5),0,R(-.5,.5))).setPosition(Math.cos(a)*r,0,Math.sin(a)*r);
   st.applyMatrix4(m); cp.applyMatrix4(m); const n=st.attributes.position.count, cn=cp.attributes.position.count; st.setAttribute('color',new THREE.Float32BufferAttribute(new Array(n*3).fill(0).map((v,k)=>[.16,.14,.12][k%3]),3)); cp.setAttribute('color',new THREE.Float32BufferAttribute(new Array(cn*3).fill(0).map((v,k)=>[.78,.76,.68][k%3]),3)); parts.push(st,cp); }
   return mergeGeometries(parts.map(p=>p.toNonIndexed())); }
+LEAN.warm(scene,true);
 { const _r=rand; rand=mulberry32(21300);
   jiRoot21=new THREE.Group(); jiRoot21.position.copy(JI21.O); scene.add(jiRoot21); const G=jiRoot21, O=JI21.O, H=hIT21;
   const col=(x0,x1,z0,z1,y0,y1)=>{ const c={x0:O.x+x0,x1:O.x+x1,z0:O.z+z0,z1:O.z+z1,y0,y1,y1h:y1}; colliders.push(c); jiCols21.push(c); return c; };
@@ -11252,15 +11260,17 @@ function showEnd(ep){
 }
 const sv=loadSave(); if(sv&&sv.stage&&sv.stage!=='wake'){ $('bCont').style.display=''; $('bNew').classList.remove('pri'); $('bNew').textContent='처음부터 시작'; const m=/^e(\d+)_|^end(\d+)/.exec(sv.stage), n=m?Math.min(21,m[1]?+m[1]:(+m[2]===8?15:+m[2]+1)):1; $('bCont').textContent='▶ 이어하기 · '+(n===21?'시즌3 EP.1':'EP.'+n); }
 const lobbyOk=()=>!!(lobbyCam.shown&&(MODELS.skip||MODELS.ready.hero&&MODELS.ready.stove)), modelsOk=()=>MODELS.skip||loadFish.done&&loadBoar.done&&xReady();   /* 앞: 주인공·난로(꼭 기다림) / 뒤: 물고기·멧돼지·크리스마스(예전 모양이 보이지 않게, 30초까지 기다림) */
-function begin(mode){ if(begin.wait) return; if(lobbyOk()&&modelsOk()) return beginNow(mode);
+const restOk=()=>MODELS.skip||lobbyRest.done||begin.t1>0&&performance.now()-begin.t1>8000;   /* 뒤에 나올 장면 준비(이야기를 바로 시작하면 8초까지만 기다림) */
+function begin(mode){ if(begin.wait) return; if(lobbyOk()&&modelsOk()&&restOk()) return beginNow(mode); begin.t1=performance.now(); LEAN.haste=true;
   begin.wait=true; initAudio(); unlockVoice();   /* 소리는 누르는 순간에만 켤 수 있다(휴대폰) */
   const el=$('loading'), bar=document.querySelector('#loadbar i'), pm=$('pickMsg'), b=window.__pick, B=document.body.classList; let t0=0; B.add('loading','picked'); if(b) b.classList.add('pick');
   const done=()=>{ clearInterval(t); begin.wait=false; B.remove('loading','picked'); if(b) b.classList.remove('pick'); if(el) el.textContent='준비 완료'; };
   const f=()=>{ if(started) return done();
     if(lobbyOk()&&!t0){ t0=performance.now(); B.add('loading'); if(el) el.textContent=XMAS?'물고기·멧돼지·크리스마스 모델 받는 중…':'물고기·멧돼지 모델 받는 중…'; if(bar) bar.style.width='100%'; }
-    if(pm&&el) pm.textContent=el.textContent+' 다 받으면 바로 시작해요.';
-    if(t0&&(modelsOk()||performance.now()-t0>30000)){ done(); beginNow(mode); } }, t=setInterval(f,150); f(); }
-function beginNow(mode){
+    const near=t0&&modelsOk()&&!restOk(); if(near&&el) el.textContent='이야기를 준비하는 중…';
+    if(pm&&el) pm.textContent=el.textContent+(near?' 다 되면 바로 시작해요.':' 다 받으면 바로 시작해요.');
+    if(t0&&(modelsOk()&&restOk()||performance.now()-t0>30000)){ done(); beginNow(mode); } }, t=setInterval(f,150); f(); }
+function beginNow(mode){ LEAN.haste=false;
   if(!begin.counted){begin.counted=true;countHit('start');} $('notice1k').classList.add('off'); /* 시작하면 기념 맵 알림 창은 닫는다 */
   initAudio(); unlockVoice(); $('start').style.display='none'; document.body.classList.remove('lobby'); document.body.classList.add('epPlay'); started=true; ended=false;
   const all=()=>{sticks=[1,1,1,1,1];tied=[1,1,1,1,1,1,1,1];acorns=[1,1,1,1,1,1];stones=[1,1,1,1];};
@@ -11755,7 +11765,10 @@ async function fetchModelPair(name,need){ for(let i=0;;i++){ const [meta,buf]=aw
     let ok=false; try{ ok=buf.byteLength>=need(meta); }catch(e){} if(ok) return [meta,buf];
     console.warn(name+'.bin 크기가 맞지 않아 다시 받습니다.'); MODELS.got[name+'.bin']=0; MODELS.lastFail=performance.now(); await waitMs(1500); } }
 function modelReady(k){ MODELS.ready[k]=true; modelUI(); lobbyReady(); if(MODELS.ready.hero&&MODELS.ready.stove){ loadBoar(); loadFish(); } }
-function lobbyReady(){ if(lobbyCam.shown&&MODELS.ready.hero&&MODELS.ready.stove){ document.body.classList.remove('loading'); if(!lobbyReady.w){ lobbyReady.w=1; setTimeout(()=>Promise.resolve(LDG.pre).then(()=>LEAN.warm()).catch(e=>console.warn('셰이더 미리 만들기',e)).then(()=>{ lobbyReady.done=true; }),300); } } }   /* 셰이더는 첫 화면에서 미리 만들어 둔다(새 장소에 갈 때 몇 초씩 멈추지 않게) */
+function lobbyReady(){ if(lobbyCam.shown&&MODELS.ready.hero&&MODELS.ready.stove){ document.body.classList.remove('loading'); if(!lobbyReady.w){ lobbyReady.w=1; setTimeout(()=>Promise.all([LDG.pre,LEAN.warm(scene,true)]).catch(e=>console.warn('셰이더 미리 만들기',e)).then(()=>{ lobbyReady.done=true; return lobbyRest(); }),30); } } }   /* 로딩 화면은 첫 화면에 보이는 것만 준비되면 걷는다 */
+/* 뒤에 나올 장면의 셰이더는 첫 화면이 열린 뒤 조금씩 만들어 둔다(새 장소에 갈 때 몇 초씩 멈추지 않게). 그전에 이야기를 시작하면 begin이 잠깐 기다린다 */
+async function lobbyRest(){ while(window.LD&&window.LD.on) await waitMs(100); for(let i=0;i<15&&!LEAN.haste;i++) await waitMs(100);   /* 걷히자마자 공지를 누를 수 있게 1.5초 비켜 준다 */
+  try{ await LEAN.warm(); }catch(e){ console.warn('셰이더 미리 만들기',e); } LEAN.haste=false; lobbyRest.done=true; }
 async function loadHero(){
   if(char.model||loadHero.busy) return; loadHero.busy=true;
   try{
@@ -11914,10 +11927,10 @@ function perfTick(){
   perf.good=0; if(perf.level>=PERF_ACTS.length||++perf.slow<2)return;
   perf.slow=0; const g=grassIM&&grassIM.count; perfDown(); if(fps<14)perfDown(); if(grassIM&&grassIM.count!==g){LEAN.calm(grassIM);perf.since=now;} perfSave(); // 풀을 줄인 바로 뒤에는 조각을 다시 나누느라 잠깐 무거우니 세지 않는다
 }
-/* 그리기는 lean.js가 맡는다: 화면에 영향이 없는 것만 빼고 그린다 */
-const LEAN=lean({renderer,scene,camera,sun,canvas,ground:(x,z)=>Math.min(terrainH(x,z),groundH(x,z))});
 if(SAFE) for(let i=0;i<20&&perf.level<PERF_ACTS.length;i++) perfDown(); else if(!PERF_OFF)try{const v=JSON.parse(localStorage.getItem(PERF_KEY)||'null');if(v&&v.l>1&&Date.now()-v.t<2592e6){perf.saved=Math.min(v.l,PERF_ACTS.length);for(let i=0;i<20&&perf.level<perf.saved-1;i++)perfDown();}}catch(e){}
-renderer.setAnimationLoop(()=>{const dt=Math.min(.05,clock.getDelta());update(dt);if(!started)lobbyCam();if(!ldHide()){LEAN.draw();if(LDG.show)LDG.n++;}perfTick();});
+renderer.setAnimationLoop(()=>{ if(ldHide()&&lobbyCam.shown){ const n=performance.now(); if(n-(LDG.u||0)<500) return; LDG.u=n; }   /* 로딩 화면이 가린 동안에는 안 보이는 게임을 1초에 두 번만 움직인다(그 힘을 준비에 쓴다) */
+ if(begin.wait&&!started&&lobbyCam.shown){ const n=performance.now(); if(n-(LDG.u||0)<250) return; LDG.u=n; }   /* 이야기를 누르고 기다리는 동안도 마찬가지(1초에 네 번) */
+ const dt=Math.min(.05,clock.getDelta());update(dt);if(!started)lobbyCam();if(!ldHide()){LEAN.draw(camera,false,!!(LDG.show&&!LDG.n&&window.LD&&window.LD.on));if(LDG.show&&++LDG.n===3)ldTick();}perfTick();});
 /* 로딩 화면(#ld)은 모델을 다 받고 셰이더 준비까지 끝난 뒤 걷는다. 그전에는 화면이 몇 초씩 멈춰서 공지를 눌러도 안 닫혔다(2026-12-29 피드백).
    가려진 동안에는 3D를 그리지 않는다: 처음 온 사람은 첫 장면을 그릴 때 셰이더를 하나씩 만드느라 PC에서도 8초쯤 멈췄다. 먼저 여럿을 나란히 만들어 두고, 걷기 바로 전에 몇 장 그린다 */
 var LDG={t0:0,show:false,n:0,pre:null}; function ldHide(){ const D=window.LD; return !!(D&&D.on&&!D.closing&&!started&&!LDG.show); }
@@ -11929,9 +11942,10 @@ function ldTick(){ const D=window.LD; if(!D||!D.on||D.closing) return clearInter
   if(document.documentElement.classList.contains('goHome')){ D.say($('pickMsg').textContent.replace(/^문명님 집으로 가는 중이에요\. /,'')); D.go(.5+.15*p+(lobbyOk()?.05+.25*K_PROPS.filter(P=>P.done).length/K_PROPS.length:0)); return; }   /* 바깥에서 집으로 돌아올 때는 집에 들어갈 때까지 */
   D.go(.5+.15*p+.3*k); if(!lobbyOk()){ const bad=now-MODELS.t0>60000&&now-MODELS.lastFail<15000; D.late(bad); D.say((bad?'인터넷이 불안정해요. 다시 받는 중 ':'캐릭터와 난로를 받는 중이에요 ')+Math.floor(p*100)+'%'); return; }
   D.late(false); if(!LDG.t0) LDG.t0=now; const m=modelsOk(); D.say(!m?'동물과 소품을 받는 중이에요':lobbyReady.done?'거의 다 됐어요':'세상을 꾸미는 중이에요');
-  if((m&&lobbyReady.done)||now-LDG.t0>(m?25000:30000)){ LDG.show=true; D.go(.97); } if(LDG.show&&LDG.n>3) D.close(); }   /* 너무 오래 걸리면 그냥 연다(남은 준비는 뒤에서 이어진다) */
-if(window.LD&&window.LD.on) LDG.pre=waitMs(30).then(()=>LEAN.warm()).catch(()=>{});
-ldTick.iv=setInterval(ldTick,120);
+  if(m&&lobbyReady.done&&!LDG.w){ LDG.w=1; LEAN.warm(scene,true).catch(()=>{}).then(()=>{ LDG.w=2; }); }   /* 물고기·멧돼지·장식까지 붙은 뒤 빠진 것 없이 한 번 더 */
+  if((m&&lobbyReady.done&&LDG.w>1)||now-LDG.t0>(m?25000:30000)){ LDG.show=true; D.go(.97); } if(LDG.show&&LDG.n>2) D.close(); }   /* 너무 오래 걸리면 그냥 연다(남은 준비는 뒤에서 이어진다) */
+if(window.LD&&window.LD.on) LDG.pre=waitMs(30).then(()=>LEAN.warm(scene,true)).catch(()=>{});
+ldTick.iv=setInterval(ldTick,120); SHAPES.done();
 /* 게임 코드가 오기 전에 누른 버튼, 또는 「문명님 집으로」로 새로 불러온 것 */
 window.__gameOk=true; { const b=window.__early; if(b){ b.classList.remove('pick'); document.body.classList.remove('picked'); window.__pick=b; b.click(); } }
 if(document.documentElement.classList.contains('goHome')){ try{ sessionStorage.removeItem('civ2076_goHome'); }catch(e){} kGo($('pickMsg')); }
