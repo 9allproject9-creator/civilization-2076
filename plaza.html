@@ -101,7 +101,7 @@ body.nowdown #now{top:calc(var(--topB) + 10px);left:14px} body.nowdown #xcdP{lef
 body.robing.worn #bOff{bottom:122px} body.worn.touch #acts,body.robing.touch #acts{bottom:288px} body.robing.worn.touch #bOff{right:18px;bottom:288px} body.robing.worn.touch #acts{bottom:348px}
 @media (max-height:520px){body.robing.touch #bRobe{right:162px;bottom:105px}body.worn.touch #bOff{right:162px;bottom:105px}body.robing.worn.touch #bOff{right:162px;bottom:164px}body.robing.touch #acts,body.worn.touch #acts,body.robing.worn.touch #acts{bottom:166px}.touch #emo.on~#bRobe,.touch #emo.on~#bOff{display:none}}
 </style>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/","pz/kit":"./plaza-kit.js?v=3","pz/fish":"./plaza-fish.js?v=1","pz/fishui":"./plaza-fishui.js?v=1","pz/town":"./plaza-town.js?v=6","pz/actor":"./plaza-actor.js?v=3","pz/props":"./plaza-props.js?v=3","pz/studio":"./plaza-studio.js?v=3","pz/shop":"./plaza-shop.js?v=4","pz/wall":"./plaza-wall.js?v=2","pz/booth":"./plaza-booth.js?v=10","pz/crowd":"./plaza-crowd.js?v=1","pz/map":"./plaza-map.js?v=1","pz/sauna":"./plaza-sauna.js?v=4","pz/spa":"./plaza-spa.js?v=1","pz/spa-hall":"./plaza-spa-hall.js?v=1","pz/spa-hot":"./plaza-spa-hot.js?v=1","pz/spa-warm":"./plaza-spa-warm.js?v=1","pz/spa-food":"./plaza-spa-food.js?v=1","pz/spa-rest":"./plaza-spa-rest.js?v=1","pz/spa-play":"./plaza-spa-play.js?v=2","pz/spa-act":"./plaza-spa-act.js?v=2","pz/song":"./plaza-song.js?v=1","pz/quiz":"./plaza-quiz.js?v=3","pz/fb":"./plaza-fb.js?v=2"}}</script>
+<script type="importmap">{"imports":{"three":"./lib/three.module.js","three/addons/":"./lib/addons/","pz/kit":"./plaza-kit.js?v=3","pz/fish":"./plaza-fish.js?v=1","pz/fishui":"./plaza-fishui.js?v=1","pz/town":"./plaza-town.js?v=6","pz/actor":"./plaza-actor.js?v=3","pz/props":"./plaza-props.js?v=3","pz/studio":"./plaza-studio.js?v=3","pz/shop":"./plaza-shop.js?v=4","pz/wall":"./plaza-wall.js?v=2","pz/booth":"./plaza-booth.js?v=10","pz/crowd":"./plaza-crowd.js?v=1","pz/map":"./plaza-map.js?v=1","pz/sauna":"./plaza-sauna.js?v=4","pz/spa":"./plaza-spa.js?v=1","pz/spa-hall":"./plaza-spa-hall.js?v=1","pz/spa-hot":"./plaza-spa-hot.js?v=1","pz/spa-warm":"./plaza-spa-warm.js?v=1","pz/spa-food":"./plaza-spa-food.js?v=1","pz/spa-rest":"./plaza-spa-rest.js?v=1","pz/spa-play":"./plaza-spa-play.js?v=2","pz/spa-act":"./plaza-spa-act.js?v=2","pz/song":"./plaza-song.js?v=1","pz/quiz":"./plaza-quiz.js?v=3","pz/fb":"./plaza-fb.js?v=2"}}</script>
 </head>
 <body>
 <div id="film"></div>
@@ -141,6 +141,8 @@ body.robing.worn #bOff{bottom:122px} body.worn.touch #acts,body.robing.touch #ac
 <div class="scr" id="mart" hidden><div class="box"><h2>찜질방 매점</h2><p>오늘은 주인이 쏴요. 전부 공짜니까 하나 골라 보세요.</p><div class="mt" id="martL"></div><button class="b" id="martX" type="button" style="margin-top:16px">닫기</button></div></div>
 <div class="scr" id="dev" hidden><div class="box"><h2>제작자 🔨</h2><div id="dvRep"></div><label for="dvF">모두가 볼 영화</label><div class="r"><select id="dvF"></select><button class="b" id="dvPlay" type="button">틀기</button></div><div class="r"><button class="b" id="dvBack" type="button">원래 차례로</button><button class="b" id="dvFw" type="button">폭죽 터뜨리기</button></div><form id="dvN" autocomplete="off"><label for="dvT">모두에게 공지 (60자까지)</label><div class="r"><input id="dvT" maxlength="60"><button class="b" type="submit">보내기</button></div></form><p id="dvHint">사람 이름(머리 위, 채팅 글, 사람 목록)을 누르면 말 막기·내보내기를 할 수 있어요.</p><div class="r"><button class="b" id="dvChat" type="button">모두 채팅 끄기</button></div><button class="b" id="dvX" type="button" style="margin-top:16px">닫기</button></div></div>
 
+<script>/* 광장 코드가 안 돌면(인터넷·3D·오래된 브라우저) 까닭과 방법을 알려 준다. 모듈은 DOMContentLoaded보다 먼저 끝난다 */
+document.addEventListener('DOMContentLoaded',function(){ if(window.__plazaOk) return; var s=window.HTMLScriptElement&&HTMLScriptElement.supports; document.getElementById('why').textContent=window.__noGL?'이 브라우저에서는 3D 화면이 안 켜져요. 크롬이나 사파리에서 열어 주세요.':!(s&&s('importmap'))?'브라우저가 오래돼서 광장을 못 열어요. 휴대폰이나 브라우저를 업데이트해 주세요.':'광장을 여는 데 실패했어요. 새로고침하거나 다른 인터넷으로 바꿔 보세요.'; document.getElementById('go').disabled=true; });</script>
 <script type="module">
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
@@ -164,7 +166,7 @@ let sd = 2076; const rnd = () => { sd = (sd * 1664525 + 1013904223) >>> 0; retur
 const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) { } } };
 
 /* ================= 화면 ================= */
-const canvas = $('c'), renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
+const canvas = $('c'), renderer = (() => { /* 좋은 설정으로 안 켜지는 기기는 낮은 설정으로 다시 켠다 */ let err; for (const o of [{ antialias: true, powerPreference: 'high-performance' }, { antialias: false, powerPreference: 'default' }, { antialias: false, powerPreference: 'low-power' }]) try { return new THREE.WebGLRenderer({ canvas, alpha: true, ...o }); } catch (e) { err = e; } window.__noGL = true; throw err; })();
 renderer.setPixelRatio(Math.min(devicePixelRatio, TOUCH ? 1.5 : 2)); renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.15;
 renderer.shadowMap.enabled = !TOUCH; renderer.shadowMap.type = THREE.PCFSoftShadowMap; canvas.addEventListener('webglcontextlost', lost); canvas.addEventListener('webglcontextrestored', redraw); let tidyT = 9;
 const scene = new THREE.Scene(), FOGC = 0x1b2436; scene.fog = new THREE.Fog(FOGC, 50, 170);
@@ -726,6 +728,7 @@ moon.shadow.autoUpdate = false; setQ(QN >= 0 ? QN : clamp(+(store.get('civ2076_p
 /* 재질 준비(셰이더)를 뒤에서 끝낸 다음 그린다. 바로 그리면 준비하는 몇 초 동안 시작 화면이 멈춘다 */
 renderer.debug.checkShaderErrors = LOCAL; Promise.race([renderer.compileAsync(scene, camera), new Promise(r => setTimeout(r, 15e3))]).catch(() => { }).then(() => { clock.getDelta(); qAt = performance.now(); renderer.setAnimationLoop(frame); });
 if (LOCAL) window.__p = { get act() { return ACT; }, BROOM, roomAt, sit, stand, animP, setItem, free: null, setQ, get qual() { return qual; }, scene, camera, draw, boxes, TOWN, SHOP, SAUNA, CROWD, get zone() { return zone; }, bW, bL, addP, bot, TIPS, tip() { tipN = -1; botN = 0; }, biting, holes, keys, throwAt, doAct, doEmote, orns, balls, firework, notice, get acts() { return acts.map(a => a[0]); }, playMsg, people, get ws() { return ws; }, get me() { return me; }, send, seats, solid, onAir, get yt() { return yt; }, get ytOk() { return ytOk; }, get cam() { return cam; }, setBig, set yaw(v) { yaw = v; }, set pitch(v) { pitch = v; }, set dist(v) { dist = v; }, set skew(v) { skew = v; }, renderer, at(x, z) { me.x = x; me.z = z; } };
+window.__plazaOk = true;
 </script>
 </body>
 </html>

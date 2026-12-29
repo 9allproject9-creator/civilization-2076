@@ -7,7 +7,7 @@
    4) 점광원은 화면에 닿는 것만, 언제나 같은 수로 넘긴다(수가 바뀌면 셰이더를 새로 만드느라 멈춘다)
    5) 셰이더는 첫 화면에서 미리 만들어 둔다
    주소 끝에 ?lean=0 을 붙이면 예전 방식으로 그린다(견주어 볼 때) */
-import * as THREE from 'three';
+import * as THREE from './lib/three.module.js';
 
 let SOFT = false;
 /* 빛이 닿지 않는 점광원·손전등 빛은 계산을 건너뛴다(더해 봐야 0이라 그림은 같다) */
