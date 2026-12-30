@@ -11908,29 +11908,52 @@ snowInit(); loadHero(); loadStove(); applyVisuals(); updateHUD(); placeCart(); a
 function lobbyCam(){ const a=.55+time*.035, r=17+Math.sin(time*.05)*2.5; camera.position.set(1+Math.sin(a)*r,5.2+Math.sin(time*.07)*.9,10+Math.cos(a)*r); camLook.set(1.5,1.7,9.5); camera.lookAt(camLook); sky.position.copy(camera.position); tod.t=tod.target=.8+.06*Math.sin(time*.04); fireTarget=1; if(time>.4&&!lobbyCam.shown){lobbyCam.shown=true;$('fade').style.opacity='0';modelUI();lobbyReady();} }
 /* 느린 기기 보호: 게임 중 1.5초 평균이 두 번 연속 27fps 아래면 한 단계 낮춘다(한 번 멈칫한 것으로는 낮추지 않는다). 그림자를 두 장면에 한 번 → 해상도 → 풀 수 → 해 그림자 끄기 → … 차례다.
    게임 중에는 다시 올리지 않는다(오르내리며 끊기지 않게). 낮춘 단계는 기기에 적어 두고 다음에는 한 단계만 되돌린 채 시작한다. 1분쯤 잘 돌아가면 적어 둔 단계도 낮춰서, 어쩌다 느렸던 기기는 켤 때마다 원래 화질로 돌아온다 */
-const perf={saved:0,good:0,pr:renderer.getPixelRatio(),min:Math.max(.7,renderer.getPixelRatio()*.55),t:performance.now(),n:0,acc:0,slow:0,since:0,level:0};
+const perf={saved:0,good:0,pr:renderer.getPixelRatio(),low:renderer.getPixelRatio() /* 느린 기기 보호가 정한 배율 */,want:0,long:0,lob:null,min:Math.max(.7,renderer.getPixelRatio()*.55),t:performance.now(),n:0,acc:0,slow:0,since:0,level:0};
 const PERF_ACTS=['sh2','pr','pr','grass','shadow','pr','grass'], PERF_KEY='civ2076_perf', PERF_OFF=/[?&]perf=0/.test(location.search);
+/* 배율을 바꾸면 화면이 비워진다. 그린 뒤에 바꾸면 한 장이 까맣게 번쩍이니, 적어 두었다가 다음 장을 그리기 바로 전에 바꾼다 */
+function perfPR(v){ perf.pr=perf.want=v; }
 function perfDown(){ if(grassIM&&!perf.g0)perf.g0=grassIM.count;
   while(perf.level<PERF_ACTS.length){const k=PERF_ACTS[perf.level++];
     if(k==='sh2'&&LEAN.every<2){LEAN.every=2;return;}
-    if(k==='pr'&&perf.pr>perf.min+.01){perf.pr=Math.max(perf.min,perf.pr*.82);renderer.setPixelRatio(perf.pr);return;}
+    if(k==='pr'&&perf.low>perf.min+.01){perf.low=Math.max(perf.min,perf.low*.82);perfPR(perf.low);return;}
     if(k==='grass'&&grassIM&&grassIM.count>perf.g0*.3){grassIM.count=Math.floor(grassIM.count*.6);return;}
     if(k==='shadow'&&sun.castShadow){sun.castShadow=false;return;}} }
-function perfSave(){ perf.saved=perf.level; perf.good=0; try{localStorage.setItem(PERF_KEY,JSON.stringify({l:perf.level,t:Date.now()}));}catch(e){} }
+function perfSave(){ perf.saved=perf.level; perf.good=0; try{localStorage.setItem(PERF_KEY,JSON.stringify({l:perf.level,t:Date.now()}));}catch(e){} if(sharp.on&&!sharp.left){sharp.r=perf.pr;sharpSave();} }
+/* 휴대폰 화질 올리기: 휴대폰 화면은 3배쯤 촘촘한데 1.5배로만 그려서 흐릿했다(2026-12-29 피드백 「화질이 안 깨끗하고 흐릿해요」). 다 같이 올리면 느린 휴대폰이 렉 걸리니, 4.5초 동안 여유 있게(1초에 55장 이상) 도는 휴대폰만 한 칸씩 2배까지 올려 본다.
+   올린 뒤 10% 넘게 느려지거나 나중에 48장 아래로 떨어지면 바로 되돌리고, 그 배율은 하루 동안 다시 해 보지 않는다. 잘된 배율은 적어 두고 다음에는 처음부터 그 배율로 켠다. 준비가 끝난 시작 화면에서도 해 보니 게임 중에는 거의 바뀌지 않는다.
+   live는 「올린 채 하는 중」 표시다. 켤 때 이것이 남아 있으면 지난번에 올린 채로 갑자기 꺼진 것이니 일주일 동안 올리지 않는다 */
+const SHARP_KEY='civ2076_sharp', SHARP_DAY=864e5, sharp={on:isTouch&&!SAFE&&!PERF_OFF&&devicePixelRatio>1.55&&!(navigator.deviceMemory<=2),top:Math.min(devicePixelRatio,2),r:0,cap:9,until:0,ok:0,bad:0,left:0,was:0,f:0};
+function sharpSave(){ try{localStorage.setItem(SHARP_KEY,JSON.stringify({r:+(sharp.r||perf.low).toFixed(3),c:sharp.cap,u:sharp.until,t:Date.now(),live:perf.pr>1.51&&!document.hidden?1:0}));}catch(e){} }
+function sharpBack(to,ms){ const s=sharp; s.cap=to; s.until=Date.now()+ms; s.ok=s.bad=s.left=0; s.r=to; perfPR(to); sharpSave(); }
+/* 1.5초마다 한 번. 참을 돌려주면 이번에는 느린 기기 보호가 끼어들지 않는다(올린 것부터 되돌린다) */
+function sharpTick(fps,long,lob){ const s=sharp; if(!s.on) return false;
+  if(perf.pr>perf.low+.01){ const trial=s.left>0;
+    if(trial?fps<s.f*.9:!lob&&fps<48){ s.ok=0; if(++s.bad<2&&fps>=(trial?s.f*.6:30)) return true;   /* 한 번 멈칫한 것으로는 내리지 않는다 */
+      sharpBack(!trial&&fps<40?perf.low:Math.max(perf.low,trial?s.was:perf.pr>1.76?1.75:perf.pr>1.51?1.5:perf.pr*.82),SHARP_DAY); return true; }
+    s.bad=0; if(trial){ if(--s.left===0){ s.r=perf.pr; sharpSave(); } return true; } }
+  const top=Date.now()<s.until?Math.min(s.top,s.cap):s.top; if(perf.pr>top-.01||fps<55||long>1){ s.ok=0; return false; }
+  if(++s.ok<(perf.low<1.49?8:3)) return false;   /* 한 번 느렸던 기기는 12초를 지켜본다 */
+  s.ok=s.bad=0; s.was=perf.pr; s.f=fps; s.left=3; perfPR(Math.min(top,perf.pr<1.49?Math.min(1.5,perf.pr/.82):perf.pr<1.74?1.75:2)); sharpSave(); return true;
+}
 function perfTick(){
   const now=performance.now(),d=now-perf.t; perf.t=now;
-  if(PERF_OFF||!started||ended||d>1500||document.hidden){perf.acc=0;perf.n=0;perf.slow=0;if(!started)perf.since=now;return;} // 멈췄다 돌아온 프레임·시작 전은 세지 않는다
+  const lob=!started; if(perf.lob!==lob){perf.lob=lob;perf.since=now;}
+  if(PERF_OFF||ended||d>1500||document.hidden||lob&&(!sharp.on||!lobbyRest.done||begin.wait||ldHide())){perf.acc=0;perf.n=0;perf.long=0;perf.slow=0;if(lob)perf.since=now;return;} // 멈췄다 돌아온 프레임·시작 전은 세지 않는다(준비가 다 된 시작 화면에서는 화질 올리기만)
   if(now-perf.since<3000)return; // 시작 직후(셰이더 준비 등)는 세지 않는다
-  perf.acc+=d; perf.n++; if(perf.acc<1500)return;
-  const fps=perf.n*1000/perf.acc; perf.acc=0; perf.n=0; perf.fps=fps;
+  perf.acc+=d; perf.n++; if(d>50)perf.long++; if(perf.acc<1500)return;
+  const fps=perf.n*1000/perf.acc, up=sharpTick(fps,perf.long,lob); perf.acc=0; perf.n=0; perf.long=0; perf.fps=fps;
+  if(lob)return; if(up){perf.slow=0;return;}
   if(fps>=27){perf.slow=0;if(perf.saved>perf.level&&++perf.good>=40)perfSave();return;}
   perf.good=0; if(perf.level>=PERF_ACTS.length||++perf.slow<2)return;
   perf.slow=0; const g=grassIM&&grassIM.count; perfDown(); if(fps<14)perfDown(); if(grassIM&&grassIM.count!==g){LEAN.calm(grassIM);perf.since=now;} perfSave(); // 풀을 줄인 바로 뒤에는 조각을 다시 나누느라 잠깐 무거우니 세지 않는다
 }
 if(SAFE) for(let i=0;i<20&&perf.level<PERF_ACTS.length;i++) perfDown(); else if(!PERF_OFF)try{const v=JSON.parse(localStorage.getItem(PERF_KEY)||'null');if(v&&v.l>1&&Date.now()-v.t<2592e6){perf.saved=Math.min(v.l,PERF_ACTS.length);for(let i=0;i<20&&perf.level<perf.saved-1;i++)perfDown();}}catch(e){}
+if(sharp.on){ try{ const v=JSON.parse(localStorage.getItem(SHARP_KEY)||'null'),n=Date.now(); if(v&&n-v.t<2592e6){ if(v.u>n){sharp.cap=+v.c||9;sharp.until=v.u;} if(v.live) sharpBack(Math.min(1.5,perf.low),7*SHARP_DAY); else if(v.r>perf.low+.01) perfPR(Math.min(+v.r,sharp.top,sharp.until>n?sharp.cap:9)); } }catch(e){} sharp.r=perf.pr;
+  document.addEventListener('visibilitychange',sharpSave); addEventListener('pagehide',()=>{ try{const v=JSON.parse(localStorage.getItem(SHARP_KEY)); if(v){v.live=0;localStorage.setItem(SHARP_KEY,JSON.stringify(v));}}catch(e){} }); addEventListener('pageshow',e=>{ if(e.persisted) sharpSave(); }); sharpSave();
+  canvas.addEventListener('webglcontextlost',()=>{ if(!document.hidden&&perf.pr>1.51) sharpBack(Math.min(1.5,perf.low),SHARP_DAY); }); }
 renderer.setAnimationLoop(()=>{ if(ldHide()&&lobbyCam.shown){ const n=performance.now(); if(n-(LDG.u||0)<500) return; LDG.u=n; }   /* 로딩 화면이 가린 동안에는 안 보이는 게임을 1초에 두 번만 움직인다(그 힘을 준비에 쓴다) */
  if(begin.wait&&!started&&lobbyCam.shown){ const n=performance.now(); if(n-(LDG.u||0)<250) return; LDG.u=n; }   /* 이야기를 누르고 기다리는 동안도 마찬가지(1초에 네 번) */
- const dt=Math.min(.05,clock.getDelta());update(dt);if(!started)lobbyCam();if(!ldHide()){LEAN.draw(camera,false,!!(LDG.show&&!LDG.n&&window.LD&&window.LD.on));if(LDG.show&&++LDG.n===3)ldTick();}perfTick();});
+ const dt=Math.min(.05,clock.getDelta());update(dt);if(!started)lobbyCam();if(!ldHide()){if(perf.want){renderer.setPixelRatio(perf.want);perf.want=0;}LEAN.draw(camera,false,!!(LDG.show&&!LDG.n&&window.LD&&window.LD.on));if(LDG.show&&++LDG.n===3)ldTick();}perfTick();});
 /* 로딩 화면(#ld)은 모델을 다 받고 셰이더 준비까지 끝난 뒤 걷는다. 그전에는 화면이 몇 초씩 멈춰서 공지를 눌러도 안 닫혔다(2026-12-29 피드백).
    가려진 동안에는 3D를 그리지 않는다: 처음 온 사람은 첫 장면을 그릴 때 셰이더를 하나씩 만드느라 PC에서도 8초쯤 멈췄다. 먼저 여럿을 나란히 만들어 두고, 걷기 바로 전에 몇 장 그린다 */
 var LDG={t0:0,show:false,n:0,pre:null}; function ldHide(){ const D=window.LD; return !!(D&&D.on&&!D.closing&&!started&&!LDG.show); }
