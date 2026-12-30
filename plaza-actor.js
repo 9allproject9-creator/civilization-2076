@@ -101,6 +101,7 @@ const HOLD = (s, A, id) => { const n = HAND[id][0], hi = n.startsWith('손팻말
 /* 포즈를 실제 팔 두 개로 푼다. 손 소품이 있으면 비어 있는 손이 든다 */
 const TOUCHING = new Set(['반쪽 하트', '어깨동무', '하이파이브', '얘예요!', '쓰담쓰담', '건배'].map(n => POSES.findIndex(p => p[0] === n)));
 function solve(id, A, C, hand) { const P = { lean: 0, bow: 0, turn: 0, tilt: 0, hop: 0, shift: 0, sit: 0, jump: 0, a: null, b: null, ...(POSES[id] || POSES[0])[1](A, C) }; P.held = 0; if (C.many) { /* 옆 사람과 손·팔꿈치가 겹치지 않게 안쪽으로 모은다 */ const lim = C.g / 2 - .062; if (!TOUCHING.has(id)) for (const k of ['a', 'b']) { const t = P[k]; if (!t || Math.abs(t.p[0]) < lim - .03) { if (t && t.b1) { t.b1[0] *= .7; t.b2[0] *= .7; } if (t && t.st) t.st = 1.5; continue; } const s = Math.sign(t.p[0]), out = C.end === s; if (!out) P[k] = { ...t, p: [s * lim, t.p[1], t.p[2] + .03], e: [s * .25, -1, -.1] }; } } if (hand) { if (P.two) P.held = 0; else if (POSES[id][0] === '건배') P.held = C.d; else if (!P.a) { P.a = HOLD(-1, A, hand); P.held = -1; } else if (!P.b) { P.b = HOLD(1, A, hand); P.held = 1; } else { P.a = { ...P.a, k: 'fist' }; P.held = -1; } } return P; }
+/* 3D 없이 자세만 셈할 때(벽 사진 밑그림) */ export const plan = (hero, id, C, hand) => ({ A: hero ? A_HERO : A_PIL, ...solve(id, hero ? A_HERO : A_PIL, C, hero ? 0 : hand) });
 /* 부드럽게 다가가는 값들 */
 class Limb { constructor(s) { this.s = s; this.v = 0; this.p = V(); this.f = V(0, 1, 0); this.n = V(0, 0, 1); this.b1 = V(); this.b2 = V(); this.z = 1; this.k = 'open'; this.fresh = true; }
   /* t: 목표, S: 어깨, q: 얼마나 다가갈지(1이면 바로), rest: 팔을 내린 자리 */
