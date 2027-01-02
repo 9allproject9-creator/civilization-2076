@@ -38,7 +38,7 @@ export function town(X) {
     for (const [x, z, s] of [...a, ...b]) solid.push([x, z, .26 * s]); const g = TOUCH ? 2 : 3; inst(bareGeo(21, { d: g }), tm, mk([...a, ...ring.slice(0, ring.length >> 1)])); inst(bareGeo(8, { d: g, birch: 1, leaf: [0x6f8a45, 0x7d9a4e] }), tm, mk([...b, ...ring.slice(ring.length >> 1)])); }
   /* 억새: 연못 둘레와 숲 앞 */
   { const g = []; const R = rng(4); for (let i = 0; i < 10; i++) { const a = R.r(0, 6.28), t = R.r(.06, .3), h = R.r(.75, 1.3), b = new THREE.PlaneGeometry(.014, h), c = new THREE.OctahedronGeometry(1, 0); { const n = c.attributes.position.count, I = new Uint16Array(n); for (let j = 0; j < n; j++) I[j] = j; c.setIndex(new THREE.BufferAttribute(I, 1)); } c.scale(.028, .16, .022); b.translate(0, h / 2, 0); c.rotateZ(.22); c.translate(-.03, h + .1, 0); for (const [q, k] of [[b, 0xa08a58], [c, W ? 0xcfc6b0 : 0xd8c9a2]]) { q.rotateZ(t); q.rotateY(a); q.translate(R.r(-.12, .12), 0, R.r(-.12, .12)); const C = new Float32Array(q.attributes.position.count * 3); for (let j = 0; j < C.length / 3; j++) { col.set(k); col.toArray(C, j * 3); } q.setAttribute('color', new THREE.BufferAttribute(C, 3)); q.deleteAttribute('uv'); g.push(q); } }
-    const L = []; for (let i = 0; i < 34; i++) { const a = r.r(-1.9, 1.5), d = r.r(5.4, 6.8); const x = 19.2 + Math.cos(a) * d, z = -6 + Math.sin(a) * d; if (z < -11 || x > 34) continue; L.push({ x, z, r: r.r(0, 6), s: r.r(.75, 1.2) }); } for (let i = 0; i < (TOUCH ? 50 : 120); i++) { const a = r.r(0, 6.283), d = r.r(37.2, 40.5), q = { x: Math.cos(a) * d, z: Math.sin(a) * d, r: r.r(0, 6), s: r.r(.8, 1.5) }; if (!byShop(q.x, q.z, .4)) L.push(q); } REED.push(...ring(mergeGeometries(g), new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), L, { shadow: false }, 6)); }
+    const L = []; for (let i = 0; i < 34; i++) { const a = r.r(-1.9, 1.5), d = r.r(5.4, 6.8); const x = 19.2 + Math.cos(a) * d, z = -6 + Math.sin(a) * d; if (z < -11 || x > 34) continue; L.push({ x, z, r: r.r(0, 6), s: r.r(.75, 1.2) }); } for (let i = 0; i < (TOUCH ? 50 : 120); i++) { const a = r.r(0, 6.283), d = r.r(37.2, 40.5), q = { x: Math.cos(a) * d, z: Math.sin(a) * d, r: r.r(0, 6), s: r.r(.8, 1.5) }; if (!byShop(q.x, q.z, .4)) L.push(q); } REED.push(...ring(mergeGeometries(g), new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), L.filter(q => Math.hypot(q.x - 21.36, q.z + 10.84) > 1.5 && Math.hypot(q.x - 24.5, q.z + 7) > 1.7 && Math.hypot(q.x - 19.2, q.z + 11.4) > 1.3) /* 덕장·도구 자리는 비운다 */, { shadow: false }, 6)); }
 
   /* ================= 바닥: 둥근 돌 포장과 판석 길 ================= */
   { const S = [], stone = (x, z, s) => S.push({ sz: s * r.r(.78, 1.08), x, y: .004 + r.r(0, .016), z, r: r.r(0, 6), s, sy: 1, c: W ? r.pick([0x8f97a6, 0x9aa2b0, 0x838b9b, 0xa9afb9, 0xb9c0cb]) : r.pick([0x8a857a, 0x979186, 0x7c776d, 0xa39c8e]) });
@@ -167,6 +167,85 @@ export function town(X) {
     /* 빗자루·삽·썰매 */ K.at(-6.9, 0, 26.4, .6, () => { for (const s of [-1, 1]) { K.box(.05, .05, 1.5, 0x9c3b36, s * .24, .12, 0, { m: 'wood' }); K.bar([s * .24, .12, .72], [s * .24, .34, .92], .025, 0x9c3b36); } for (let i = 0; i < 5; i++) K.box(.56, .03, .2, 0xb98d5a, 0, .3, -.5 + i * .25, { m: 'wood', snow: .85 }); for (const zz of [-.45, .45]) for (const s of [-1, 1]) K.box(.04, .18, .04, 0x9c3b36, s * .24, .2, zz); }); solid.push([-6.9, 26.4, .55]); for (const [x, z] of [[-3, 27.6], [9.2, 16.1]]) sheaf(K, x, 0, z, .9, { n: 12, seed: 40 + x }); }
   if (XMAS) { /* 지팡이 사탕 길 */ for (const [x, z] of [[-1.5, 24], [1.5, 24], [-1.5, 28.2], [1.5, 28.2]]) { const s = x < 0 ? 1 : -1, P = [[x, 0, z], [x, .75, z], [x + s * .06, .95, z], [x + s * .2, 1.02, z], [x + s * .33, .92, z]]; for (let i = 0; i < 11; i++) { const c = new THREE.CatmullRomCurve3(P.map(p => V(...p))), a = c.getPointAt(i / 11), b = c.getPointAt((i + 1) / 11); K.bar(a.toArray(), b.toArray(), .05, i % 2 ? 0xb3222a : 0xf5efe4, { m: 'shine', n: 9 }); } solid.push([x, z, .15]); } }
 
+  /* ================= 얼음낚시터 (2027-01-02): 문, 텐트, 덕장, 도구 자리, 등급 안내판, 낚시 자리 꾸밈 =================
+     큰 것은 마을 덩어리(K)에 합쳐서 그리는 횟수가 거의 안 늘고, 작은 것(pondFx)은 멀리 있거나 화질이 낮으면 안 그린다.
+     연못과 구덩이 자리는 plaza.html(서버 play.js의 P.pond)과 같다. 낚시하는 사람은 가운데에서 3.62m 대각선에 선다 */
+  let pondFx = null;
+  {
+    const CX = 19.2, CZ = -6, R = rng(911), F = new Kit(W), B = new Atlas(1024, 512, TOUCH ? .75 : 1).once(), S = new Kit(W);
+    const WOOD = 0x6b4a31, DARK = 0x4c3524, SNOWC = 0xe9eff8;
+    const at = (x, z, ry, lx, lz) => W2(x, z, ry, lx, lz), stop = (x, z, ry, lx, lz, rad) => solid.push([...at(x, z, ry, lx, lz), rad]);
+    const drift = (k, x, z, rad) => k.ball(rad, SNOWC, x, -.02, z, { s: [1, .32, .8], n: 9, m: 'matte' });
+
+    /* 문: 길 쪽(서쪽)에서 들어온다 */
+    { const x = 13.85, z = CZ, ry = -Math.PI / 2;
+      const name = B.put(512, 136, (g, w, h) => { g.fillStyle = '#5b3f2a'; g.fillRect(0, 0, w, h); for (let i = 0; i < 40; i++) { g.fillStyle = `rgba(25,15,8,${R.r(.05, .18)})`; g.fillRect(0, R.r(0, h), w, R.r(1, 4)); } g.strokeStyle = '#d9b77c'; g.lineWidth = 5; g.strokeRect(10, 10, w - 20, h - 20);
+        label(g, '얼음낚시터', w / 2, h / 2 + 4, w - 170, 74, { c: '#fff2d2', fat: .03 });
+        for (const s of [-1, 1]) { const cx = w / 2 + s * (w / 2 - 52), cy = h / 2; g.fillStyle = '#ffd35a'; g.beginPath(); g.ellipse(cx, cy, 24, 13, 0, 0, 7); g.fill(); g.beginPath(); g.moveTo(cx + s * 20, cy); g.lineTo(cx + s * 38, cy - 15); g.lineTo(cx + s * 38, cy + 15); g.fill(); g.fillStyle = '#5b3f2a'; g.beginPath(); g.arc(cx - s * 11, cy - 3, 3.2, 0, 7); g.fill(); } });
+      K.at(x, 0, z, ry, () => {
+        for (const s of [-1, 1]) { K.box(.17, 2.86, .17, WOOD, s * 1.5, 1.43, 0, { m: 'wood', ao: .25 }); K.box(.26, .2, .26, 0x7b7f88, s * 1.5, .1, 0, { snow: .6 }); K.bar([s * 1.44, 2.3, 0], [s * 1.08, 2.7, 0], .035, DARK, { m: 'wood' });
+          K.box(.03, .16, .03, DARK, s * 1.5, 1.86, .12, { m: 'wood' }); K.box(.2, .04, .2, 0x2b2520, s * 1.5, 1.78, .19); K.box(.14, .2, .14, 0xffc987, s * 1.5, 1.66, .19, { m: 'glow' }); K.box(.18, .03, .18, 0x2b2520, s * 1.5, 1.55, .19); drift(K, s * 1.62, .05, .34); }
+        K.box(3.4, .16, .2, WOOD, 0, 2.76, 0, { m: 'wood' }); for (const s of [-1, 1]) K.box(3.6, .06, .34, DARK, 0, 2.93, s * .13, { m: 'wood', r: [s * .5, 0, 0], snow: .95 });
+        K.box(2.34, .66, .06, DARK, 0, 2.3, 0, { m: 'wood' }); });
+      S.at(x, 0, z, ry, () => { S.pic(B, name, 2.26, .6, 0, 2.3, .036); S.pic(B, name, 2.26, .6, 0, 2.3, -.036, { r: [0, Math.PI, 0] }); });
+      for (let i = 0; i < 5; i++) K.box(.16, .025, 1.7 - i * .06, i % 2 ? 0x8a6a48 : 0x7b5d3f, 13.98 + i * .19, .028, z, { m: 'wood', snow: .35 });
+      lights([x, 2.98, z - 1.5], [12.4, 4.32, -12], .45); lights([x, 2.98, z + 1.5], [28.7, 3.9, -7.2], 1.05); }
+
+    /* 등급 안내판: 서버 play.js의 FISH 몫과 맞춰야 한다 */
+    { const x = 13.75, z = -8.5, ry = -1.9;
+      const info = B.put(420, 470, (g, w, h) => { g.fillStyle = '#f3ead6'; g.fillRect(0, 0, w, h); g.fillStyle = '#1f4763'; g.fillRect(0, 0, w, 78); label(g, '이 연못의 물고기', w / 2, 42, w - 40, 40, { c: '#f3f7f4', fat: .03 });
+        [['흔함', '#8d939c', '2번에 1번'], ['보통', '#3f8f45', '4번에 1번'], ['드묾', '#2f6fc4', '7번에 1번'], ['아주 드묾', '#7a47c9', '25번에 1번'], ['전설', '#c28a00', '125번에 1번']].forEach(([n, c, t], i) => { const y = 112 + i * 54; if (i === 4) { g.fillStyle = '#ffe9a6'; g.fillRect(16, y - 27, w - 32, 54); } g.fillStyle = c; g.beginPath(); g.arc(42, y, 11, 0, 7); g.fill(); label(g, n, 66, y + 2, 180, 30, { c: '#2c241c', align: 'left' }); label(g, t, w - 28, y + 2, 170, 26, { c, align: 'right' }); });
+        const fx = w / 2 - 14, fy = 398; g.fillStyle = '#e2a400'; g.beginPath(); g.ellipse(fx, fy, 62, 26, 0, 0, 7); g.fill(); g.beginPath(); g.moveTo(fx + 52, fy); g.lineTo(fx + 100, fy - 30); g.lineTo(fx + 88, fy); g.lineTo(fx + 100, fy + 30); g.fill(); g.beginPath(); g.moveTo(fx - 14, fy - 24); g.lineTo(fx + 20, fy - 42); g.lineTo(fx + 30, fy - 22); g.fill(); label(g, '?', fx - 4, fy + 2, 40, 40, { c: '#fff8e0' });
+        label(g, '파닥거리면 손을 떼세요!', w / 2, 449, w - 40, 27, { c: '#8a2f2a' }); });
+      K.at(x, 0, z, ry, () => { for (const s of [-1, 1]) { K.box(.1, 2.2, .1, WOOD, s * .72, 1.1, -.03, { m: 'wood' }); drift(K, s * .74, .05, .26); }
+        K.box(1.4, 1.55, .07, DARK, 0, 1.36, 0, { m: 'wood' }); for (const s of [-1, 1]) K.box(1.7, .05, .26, DARK, 0, 2.24, s * .1, { m: 'wood', r: [s * .5, 0, 0], snow: .95 }); });
+      S.at(x, 0, z, ry, () => S.pic(B, info, 1.27, 1.42, 0, 1.36, .04)); stop(x, z, ry, -.5, 0, .3); stop(x, z, ry, .5, 0, .3); }
+
+    /* 얼음낚시 텐트: 안에 불을 켜 둔 것처럼 창이 노랗다 */
+    for (const [x, z, col, trim] of [[19.75, .6, 0x2f6ea8, 0x1f4a74], [22.4, .45, 0xc8642c, 0x8f421c]]) {
+      const ry = Math.atan2(CX - x, CZ - z), s = 1.22;
+      K.at(x, 0, z, ry, () => {
+        K.lathe([[1.05, 0], [1.02, .5], [.86, 1.02], [.54, 1.38], [0, 1.54]], col, 0, 0, 0, { m: 'cloth', n: 6, r: [0, Math.PI / 6, 0], ao: .2 });
+        for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3 + Math.PI / 6, P = [[1.05, 0], [1.02, .5], [.86, 1.02], [.54, 1.38], [0, 1.54]].map(([r0, y]) => [Math.sin(a) * r0 * 1.012, y, Math.cos(a) * r0 * 1.012]); for (let j = 0; j < 4; j++) K.bar(P[j], P[j + 1], .017, trim, { n: 5 }); }
+        K.box(.56, .84, .03, 0x15202c, 0, .43, .915, { r: [-.06, 0, 0] }); K.box(.2, .86, .03, col, -.34, .44, .93, { m: 'cloth', r: [-.06, 0, -.14] }); K.box(.025, .84, .02, 0xe9dfc4, .285, .43, .93, { r: [-.06, 0, 0] });
+        for (const k of [-1, 1]) { const a = k * Math.PI / 3; K.box(.34, .28, .02, 0xffd9a0, Math.sin(a) * .895, .68, Math.cos(a) * .895, { m: 'glow', r: [0, a, 0] }); K.box(.36, .022, .03, trim, Math.sin(a) * .905, .68, Math.cos(a) * .905, { r: [0, a, 0] }); K.box(.022, .3, .03, trim, Math.sin(a) * .905, .68, Math.cos(a) * .905, { r: [0, a, 0] }); }
+        K.ball(.24, SNOWC, 0, 1.52, 0, { s: [1, .42, 1], n: 9 });
+        for (const k of [-1, 1]) { K.bar([k * .92, .62, -.2], [k * 1.36, 0, -.3], .007, 0xd8d0bc, { n: 4 }); K.bar([k * 1.36, 0, -.3], [k * 1.38, .14, -.31], .018, DARK, { n: 5 }); }
+        drift(K, -.95, -.5, .42); drift(K, .9, -.62, .36); drift(K, .05, -1.0, .45); }, s);
+      solid.push([x, z, 1.18]); }
+
+    /* 덕장: 잡은 물고기를 줄에 걸어 말린다 */
+    { const x = 24.5, z = -7, ry = -Math.PI / 2;
+      K.at(x, 0, z, ry, () => { for (const s of [-1, 1]) { for (const q of [-1, 1]) K.bar([s * 1.12, 0, q * .36], [s * 1.12, 1.93, 0], .04, WOOD, { m: 'wood', n: 6 }); drift(K, s * 1.12, 0, .3); }
+        for (const y of [1.9, 1.36]) K.bar([-1.28, y, 0], [1.28, y, 0], .032, DARK, { m: 'wood', n: 6 }); K.box(2.5, .03, .09, SNOWC, 0, 1.94, 0);
+      });
+      /* 생선은 면이 많아서 네 마리만 늘 그리고 나머지는 작은 것(pondFx)에 넣는다 */
+      { let k = 0; for (const [y, n, off] of [[1.9, 8, 0], [1.36, 7, .14]]) for (let i = 0; i < n; i++) { const kit = k++ % 4 === 1 ? K : F, fx = -.98 + off + i * .28, L = R.r(.28, .4); kit.at(x, 0, z, ry, () => { kit.bar([fx, y, 0], [fx, y - .08, 0], .005, 0xc9b48a, { n: 4 }); fish(kit, L, R.pick([0x8a6a3e, 0x7c5f42, 0x94713f, 0x6f6454]), fx, y - .08 - L * .45, 0, { r: [0, R.r(-.5, .5), Math.PI / 2] }); }); } }
+      for (const lx of [-1.1, 0, 1.1]) stop(x, z, ry, lx, 0, .34); }
+
+    /* 도구 자리: 낮은 상, 보온병, 낚시 상자, 얼음 뚫는 송곳, 낚싯대 */
+    { const x = 19.2, z = -11.4, ry = 0;
+      K.at(x, 0, z, ry, () => { K.box(1.1, .06, .52, 0x8a6a48, 0, .5, 0, { m: 'wood', bev: .015 }); for (const a of [-1, 1]) for (const b of [-1, 1]) K.box(.07, .48, .07, DARK, a * .47, .24, b * .18, { m: 'wood' });
+        K.box(.09, 2.0, .09, WOOD, -.78, 1.0, -.1, { m: 'wood' }); K.box(.5, .05, .06, DARK, -.78, 1.06, -.04, { m: 'wood' }); drift(K, -.8, -.08, .24); });
+      F.at(x, 0, z, ry, () => { F.cyl(.075, .075, .27, 0xb3363a, -.3, .67, .02, { m: 'shine', n: 10 }); F.cyl(.055, .06, .07, 0xc9cdd2, -.3, .84, .02, { m: 'metal', n: 10 }); F.cyl(.04, .034, .08, 0xf2ede0, -.14, .57, .1, { n: 9 });
+        F.box(.4, .17, .24, 0x3d6b52, .24, .62, 0, { bev: .02 }); F.box(.42, .06, .26, 0x2f5440, .24, .73, 0, { bev: .015 }); F.box(.14, .03, .04, 0x1d1f22, .24, .78, 0); F.box(.05, .05, .02, 0xd6b25a, .24, .69, .135, { m: 'metal' });
+        const A0 = [.86, .02, .2], A1 = [.66, 1.36, .02]; F.bar(A0, A1, .022, 0x8f969e, { m: 'metal' }); for (let i = 0; i < 6; i++) { const t = .03 + i * .05; F.ring(.085, .012, 0x747b83, lerp(A0[0], A1[0], t), lerp(A0[1], A1[1], t), lerp(A0[2], A1[2], t), { r: [Math.PI / 2 + .13, .15, 0], k: 5, n: 12, m: 'metal' }); } F.bar([.52, 1.34, .02], [.8, 1.4, .02], .022, 0xb3363a); F.bar([.66, 1.36, .02], [.66, 1.5, .02], .018, 0x2b2520);
+        [[-.94, 0xb3363a], [-.78, 0x2f5a7c], [-.62, 0xc89a2c]].forEach(([lx, c], i) => { F.bar([lx, .05, .16], [lx - .02, 1.55 + i * .08, -.06], .012, c, { r2: .02 }); F.cyl(.048, .048, .045, 0x2b2f35, lx, .42, .14, { r: [0, 0, Math.PI / 2], m: 'metal', n: 9 }); }); });
+      stop(x, z, ry, 0, 0, .55); stop(x, z, ry, -.78, -.1, .22); }
+
+    /* 낚시 자리 네 곳: 양동이, 접는 의자, 얼음 가루 */
+    for (let i = 0; i < 4; i++) {
+      const a = i * Math.PI / 2 + .78, c = Math.cos(a), s = Math.sin(a), fx = CX + c * 3.62, fz = CZ + s * 3.62;
+      const bx = fx - s * .74, bz = fz + c * .74, sx = fx + s * .74, sz = fz - c * .74, col = [0x3f6f9e, 0xa8473f, 0x4d7d5a, 0xb08a2e][i];
+      F.lathe([[0, 0], [.15, 0], [.19, .27], [.205, .29], [.185, .295], [.145, .035]], col, bx, .02, bz, { m: 'shine', n: 12 }); F.cyl(.17, .17, .012, 0x4f8296, bx, .22, bz, { m: 'shine', n: 12 }); F.ring(.19, .008, 0xb9bdc0, bx, .29, bz, { r: [.5, a, 0], arc: Math.PI, k: 5, n: 12, m: 'metal' });
+      for (let j = 0; j < 1 + i % 2; j++) fish(F, .2 + j * .03, [0x586b55, 0x4c6272][j], bx + (j ? -.05 : .04), .25, bz + (j ? .05 : -.03), { r: [.25, a + j * 2.4, .55 - j * .2] });
+      F.cyl(.17, .17, .05, col, sx, .36, sz, { m: 'cloth', n: 12 }); for (let j = 0; j < 3; j++) { const t = j * 2.094 + a; F.bar([sx + Math.cos(t) * .17, .02, sz + Math.sin(t) * .17], [sx - Math.cos(t) * .06, .34, sz - Math.sin(t) * .06], .014, 0x8f969e, { m: 'metal', n: 5 }); }
+      if (W) { const hx = CX + c * 2.2, hz = CZ + s * 2.2; for (let j = 0; j < 11; j++) { const t = R.r(0, 6.28), d = R.r(.44, .68); F.geo(new THREE.OctahedronGeometry(R.r(.028, .06)), 0xe4f1fa, hx + Math.cos(t) * d, .035, hz + Math.sin(t) * d, { m: 'lit', r: [R.r(0, 3), R.r(0, 3), 0], s: [1, .6, 1] }); }
+        if (i === 1) { F.bar([hx + .55, .05, hz + .35], [hx + 1.15, .06, hz + .75], .013, DARK); F.ring(.1, .013, 0x8f969e, hx + .47, .05, hz + .3, { r: [Math.PI / 2, 0, 0], k: 5, n: 14, m: 'metal' }); } }
+    }
+    S.build(scene, { shadow: false }); pondFx = new THREE.Group(); F.build(pondFx, { shadow: false }); scene.add(pondFx);
+  }
+
   /* ================= 마무리: 전구, 김 ================= */
   /* 구역: 장터, 연못·트리, 모닥불, 보리밭·장독대, 석빙고, 배, 입구, 가운데 */
   const { small } = K.zoned(scene, [[20, -17], [16, 6], [-14, 9], [-27, 6], [-8, 22], [19, 23], [0, 27], [0, 3]]);
@@ -175,7 +254,7 @@ export function town(X) {
   const N = 5, sp = new Float32Array(steam.length * N * 3), sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.BufferAttribute(sp, 3)); const sc = new Float32Array(steam.length * N * 3); sg.setAttribute('color', new THREE.BufferAttribute(sc, 3)); const sm = new THREE.Points(sg, new THREE.PointsMaterial({ map: glow, size: .75, vertexColors: true, transparent: true, opacity: .5, depthWrite: false, blending: THREE.AdditiveBlending })); sm.frustumCulled = false; scene.add(sm);
   /* 화질 단계(0 좋음 ~ 3 가벼움)와 거리에 따라 작은 것을 숨긴다 */
   let lod = 0, lodT = 0; function setQ(q) { lod = q; for (const m of REED) m.count = Math.ceil(m.instanceMatrix.count * [1, .7, .45, .2][q]); for (const m of FAR) m.count = Math.ceil(m.instanceMatrix.count * [1, .85, .6, .4][q]); lodT = 0; }
-  function cull(c) { const d = [30, 24, 17, 12][lod]; for (const s of small) s.g.visible = Math.hypot(s.x - c.x, s.z - c.z) < d + 7; if (fishLo) { const near = fishHi && lod < 2 && Math.hypot(20.7 - c.x, -16.3 - c.z) < 11; if (fishHi) fishHi.visible = !!near; fishLo.visible = !near; } sm.visible = lod < 3; }
+  function cull(c) { const d = [30, 24, 17, 12][lod]; for (const s of small) s.g.visible = Math.hypot(s.x - c.x, s.z - c.z) < d + 7; if (fishLo) { const near = fishHi && lod < 2 && Math.hypot(20.7 - c.x, -16.3 - c.z) < 11; if (fishHi) fishHi.visible = !!near; fishLo.visible = !near; } sm.visible = lod < 3; if (pondFx) pondFx.visible = lod < 2 && Math.hypot(19.2 - c.x, -6 - c.z) < 24; }
   let T = 0; function tick(dt, me, cam) { T += dt; if (cam && (lodT -= dt) < 0) { lodT = .25; cull(cam); } steam.forEach(([p, k], i) => { for (let j = 0; j < N; j++) { const t = (T * .28 + j / N + i * .37) % 1, o = (i * N + j) * 3; sp[o] = p.x + Math.sin(t * 5 + i + j) * .1 * t * 2; sp[o + 1] = p.y + t * 1.3 * k; sp[o + 2] = p.z + Math.cos(t * 4 + j) * .06; const a = Math.sin(t * Math.PI) * .32 * k; sc[o] = sc[o + 1] = a; sc[o + 2] = a * 1.05; } }); sg.attributes.position.needsUpdate = sg.attributes.color.needsUpdate = true;
     for (const k of keeper) { k.g.position.y = Math.abs(Math.sin(T * 1.6 + k.p)) * .035; let w = k.y + Math.sin(T * .5 + k.p) * .18; if (me && Math.hypot(me.x - k.x, me.z - k.z) < 6) { const a = Math.atan2(me.x - k.x, me.z - k.z), d = Math.atan2(Math.sin(a - k.y), Math.cos(a - k.y)); w = k.y + clamp(d, -.8, .8); } k.g.rotation.y += (w - k.g.rotation.y) * Math.min(1, dt * 4); } }
   return { tick, filmBoard, setQ, atlas: A };
